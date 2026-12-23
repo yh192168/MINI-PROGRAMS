@@ -181,6 +181,29 @@ The direction-table version is 32 bytes smaller than the previous freestanding b
 
 This is a small but genuine reduction with no declared rule-scope loss. The optimization is retained in the measured freestanding profile. The benchmark now reports the smallest freestanding profile separately from the smallest dynamically linked profile so the two categories cannot be confused.
 
+## Shogi mailbox/sentinel board experiment (Run #294)
+
+Run #294 completed successfully on 2026-12-23 with all 13 GitHub Actions jobs passing. This included the normal Ubuntu/macOS test suites, the dedicated mailbox-board test suite on both platforms, relative-direction tests, compact-buffer tests, packed-Move tests, both size-report jobs, and Linux ASan/UBSan.
+
+The experimental `MINI_SHOGI_MAILBOX` path adapts the sentinel-board technique used by compact chess programs to a 9×9 Shogi board. It creates an 11-column mailbox with two guard rows above and below the nine playable rows (143 cells total). Playable squares are copied into the padded board; all other cells contain an off-board sentinel. Step moves and sliding moves stop or reject when they reach the sentinel. The interface still emits the original 0–80 Shogi square indices, so the rest of the legality engine does not need a different position format.
+
+| Target | Profile | Unstripped | Stripped | SHA-256 |
+|---|---|---:|---:|---|
+| Linux x86-64, GCC 15.2.0 | `Freestanding-Linux-Oz-Min` baseline | 14,896 bytes | 13,056 bytes | `085a9977c577b027acffa8e07d496fccc46a39a96433c69b88e73b3100897b55` |
+| Linux x86-64, GCC 15.2.0 | `Freestanding-Linux-Oz-Min-RelativeDirs` | 14,776 bytes | 13,024 bytes | `140ccfdc06b5ae0b181e8e8bf30cece454e9516e0c89fec052b09d81a7932efc` |
+| Linux x86-64, GCC 15.2.0 | `Freestanding-Linux-Oz-Min-Mailbox` | 14,816 bytes | **13,000 bytes** | `3cc88db9df5e40d0770e60b6fcc74183bffb26a492fb3a49bab5e952669b224c` |
+
+The mailbox candidate is 24 bytes smaller than the relative-direction candidate and 56 bytes smaller than the original 13,056-byte freestanding baseline. It preserves the same declared freestanding feature scope: standard-start move replay, legal board moves, promotion, captures, drops, self-check filtering, nifu, dead-rank restrictions, and uchifuzume. It still omits arbitrary SFEN input, in-process repetition history, move-number tracking, and entering-king/impasse adjudication.
+
+Both the unstripped and stripped mailbox candidates passed `tests/freestanding_test.sh`. In addition, the general C test suite was compiled with `MINI_SHOGI_MAILBOX` on both Ubuntu and macOS. The CI logs report:
+- seeded playout: 227 plies, 24 captures, 4 promotions, 19 drops;
+- `All tests passed.`;
+- `History tests passed.`;
+- `Rule tests passed.`;
+- `USI protocol tests passed.`.
+
+The mailbox approach is retained as the current smallest Linux freestanding profile. The reference 81-square generator remains available as the default and as the comparison baseline. The redundant `MAILBOX + RELATIVE_DIRECTIONS` benchmark invocation was removed after it was confirmed to produce the same binary hash and size as the mailbox profile alone; the two compile-time branches are independent.
+
 ## Guinness measurement compatibility
 
 The public Guinness World Records page for **Smallest chess computer program** displays 354 bytes (achieved 23 September 2022), but the public page does not define whether that number counts source text, assembled machine code, a complete executable image, or code plus data. The page warns that records can change and may not be published immediately.
