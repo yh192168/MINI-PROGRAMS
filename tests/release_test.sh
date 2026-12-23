@@ -2,7 +2,7 @@
 set -eu
 
 engine=${1:-./mini-shogi}
-output=$(
+if ! output=$(
     printf '%s\n' \
         'usi' \
         'isready' \
@@ -13,7 +13,10 @@ output=$(
         'declare' \
         'quit' |
         "$engine"
-)
+); then
+    printf '%s\n' "Tiny engine process failed: $engine" >&2
+    exit 1
+fi
 
 require_line()
 {
@@ -36,8 +39,20 @@ if [ "$bestmove_count" -ne 1 ]; then
     exit 1
 fi
 
-printf '%s\n' "$output" |
-    grep -E '^bestmove ([1-9][a-i][1-9][a-i]\+?|[PLNSGBR]\*[1-9][a-i])$' >/dev/null
+if ! printf '%s\n' "$output" |
+    grep -E '^bestmove ([1-9][a-i][1-9][a-i]\+?|[PLNSGBR]\*[1-9][a-i])
+    grep -E '^(game result|game declaration|  9 8 7|side to move:)' >/dev/null; then
+    printf '%s\n' 'Debug-only output was found in the tiny executable.' >&2
+    printf '%s\n' "$output" >&2
+    exit 1
+fi
+
+printf '%s\n' 'Tiny release protocol tests passed.'
+ >/dev/null; then
+    printf '%s\n' 'The tiny engine returned an invalid bestmove line:' >&2
+    printf '%s\n' "$output" >&2
+    exit 1
+fi
 
 if printf '%s\n' "$output" |
     grep -E '^(game result|game declaration|  9 8 7|side to move:)' >/dev/null; then
