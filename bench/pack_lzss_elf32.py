@@ -90,7 +90,7 @@ def main() -> None:
     if BODY_BASE < LOAD_VADDR + p_filesz:
         raise ValueError("decompression target overlaps compressed input")
 
-    ident = b"\\x7fELF" + bytes((1, 1, 1, 0)) + bytes(8)
+    ident = b"\x7fELF" + bytes((1, 1, 1, 0)) + bytes(8)
     # The program header at offset 32 deliberately overwrites section-table
     # fields. The image has no usable section-header table.
     struct.pack_into(
@@ -126,6 +126,10 @@ def main() -> None:
         1,                  # p_align
     )
 
+    if image[:4] != b"\x7fELF":
+        raise ValueError("packed image does not have an ELF magic header")
+    if image[4:7] != bytes((1, 1, 1)):
+        raise ValueError("packed image must be ELF32, little-endian, version 1")
     output_path.write_bytes(image)
     output_path.chmod(0o755)
     digest = hashlib.sha256(image).hexdigest()
