@@ -105,7 +105,7 @@ A dynamic history module detects fourfold repetition and identifies a single sid
 The following decisions must still be resolved before implementation is considered specification-complete:
 
 1. Target platform and architecture for the primary record attempt.
-2. Exact treatment of both-sides-perpetual-check, agreement-based earlier impasse, event-specific 27-point variants, resignation, and complete tournament adjudication. Fourfold repetition, single-side perpetual-check detection, entering-king declaration evaluation, and 500-move impasse detection are implemented and tested.
+2. Exact treatment of both-sides-perpetual-check, agreement-based earlier impasse, event-specific 27-point variants, resignation, and complete tournament adjudication. Fourfold repetition, single-side perpetual-check detection, entering-king declaration evaluation, and mechanical 500-move impasse-candidate detection are implemented and tested. The code does not verify whether either player still has a mating prospect, so it is not a full impasse arbiter.
 3. Whether the official title measures only executable bytes or includes required runtime assets.
 4. Whether Guinness World Records accepts a deterministic legal-move player as a qualifying Shogi-playing program.
 
