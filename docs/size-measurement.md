@@ -120,7 +120,24 @@ The standard-start reduced-feature build sets `SHOGI_MAX_MOVES=523` instead of t
 
 The exact pseudo-legal drop-candidate upper bound is 523. Place both kings on Black's dead-rank row: there are 72 legal pawn-drop squares, 72 lance-drop squares, 63 knight-drop squares, and 79 each for silver, gold, bishop, and rook, totaling 72 + 72 + 63 + 4 × 79 = 523. The test fixture constructs this arrangement and verifies exactly 523 generated candidates. Both bounds fit the 523-entry arrays.
 
-The full unit, history, rule, and USI protocol suites are tested with `SHOGI_MAX_MOVES=523` on Ubuntu and macOS. The candidate arrays in `first_legal_action` require 2,615 bytes (523 entries of 3-byte `Move` plus 2-byte `Drop`) instead of 10,240 bytes at the default capacity, a 7,625-byte reduction for those arrays. This is a stack-memory optimization; it did **not** reduce the measured executable file length in Run #230. The default capacity remains 2,048 for the general build, which accepts a broader set of SFEN compositions.
+The full unit, history, rule, and USI protocol suites are tested with `SHOGI_MAX_MOVES=523` on Ubuntu and macOS. At 523 entries, the candidate arrays in `first_legal_action` require 2,615 bytes with the default 3-byte `Move` plus 2-byte `Drop` layout, instead of 10,240 bytes at the general default of 2,048 entries, a 7,625-byte reduction. This is a stack-memory optimization; it did **not** reduce the measured executable file length in Run #230.
+
+A separate `MINI_SHOGI_PACKED_MOVE` representation stores `Move` in exactly 2 bytes (7-bit source, 7-bit destination, 2-bit promotion flag), verified by a compile-time size assertion on both CI platforms. With packed moves, the two arrays use 2,092 bytes at 523 entries, saving 8,148 bytes compared with the general 2,048-entry, 3-byte `Move` layout. The default general build retains its original 3-byte `Move` and 2,048-entry capacity.
+
+### Packed Move representation
+
+The compile-time option `MINI_SHOGI_PACKED_MOVE` replaces the default three-byte `Move` structure with a two-byte C bit-field structure: 7 bits for `from`, 7 bits for `to`, and 2 bits for `promote`. `_Static_assert(sizeof(Move) == 2)` prevents the profile from silently building with a larger representation. The fields are internal data, not a serialized file format; the build verifies the target compiler's layout.
+
+GitHub Actions Run #250 tested the packed representation on macOS and Ubuntu with the full unit, history, rule, and USI protocol suites, plus the 523-entry compact-buffer suite and Linux ASan/UBSan. All nine jobs passed.
+
+| Scope | Target | Default Move layout | Packed Move layout | Result |
+|---|---|---:|---:|---|
+| Full SFEN | Linux x86-64 | 18,192 bytes | 18,192 bytes | no executable-size change |
+| Full SFEN | macOS arm64 | 34,272 bytes | 34,280 bytes | packed build is 8 bytes larger |
+| Startpos / no history / no move counter | Linux x86-64 | 18,192 bytes | 18,192 bytes | no executable-size change |
+| Startpos / no history / no move counter | macOS arm64 | 34,000 bytes | 34,000 bytes | no executable-size change |
+
+The packed representation is retained as a memory-layout experiment, not adopted as the smaller executable profile. It reduces the move/drop candidate arrays by 523 bytes in the 523-entry player profile (and by 2,048 bytes at the general 2,048-entry capacity), but it did not improve stripped executable length in this run.
 
 ### Additional compiler experiments
 
