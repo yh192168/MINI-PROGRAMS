@@ -26,7 +26,7 @@ static int add_move(const Position *p, Move *out, int capacity,
 
 static int step_moves(const Position *p, Move *out, int capacity, int count,
                       int from, int rank, int file,
-                      const int *directions, int direction_count)
+                      const int8_t *directions, int direction_count)
 {
     for (int i = 0; i < direction_count; ++i) {
         int r = rank + directions[2 * i];
@@ -63,20 +63,20 @@ static int slide_moves(const Position *p, Move *out, int capacity, int count,
 
 int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 {
-    static const int gold_black[6][2] = {
+    static const int8_t gold_black[6][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {0,-1}, {0,1}, {1,0}
     };
-    static const int silver_black[5][2] = {
+    static const int8_t silver_black[5][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {1,-1}, {1,1}
     };
-    static const int king_dirs[8][2] = {
+    static const int8_t king_dirs[8][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {0,-1},
         {0,1}, {1,-1}, {1,0}, {1,1}
     };
-    static const int bishop_dirs[4][2] = {
+    static const int8_t bishop_dirs[4][2] = {
         {-1,-1}, {-1,1}, {1,-1}, {1,1}
     };
-    static const int rook_dirs[4][2] = {
+    static const int8_t rook_dirs[4][2] = {
         {-1,0}, {1,0}, {0,-1}, {0,1}
     };
     int count = 0;
