@@ -68,6 +68,11 @@ static int captured_hand_index(uint8_t piece)
 {
     int kind = PIECE_KIND(piece);
 
+#ifdef MINI_SHOGI_BIT_PIECE_MAP
+    /* Promoted minor pieces are base | 8; Horse/Dragon are base + 7. */
+    if (kind >= PRO_PAWN && kind <= DRAGON)
+        kind -= kind <= PRO_SILVER ? 8 : 7;
+#else
     switch (kind) {
     case PRO_PAWN: kind = PAWN; break;
     case PRO_LANCE: kind = LANCE; break;
@@ -77,6 +82,7 @@ static int captured_hand_index(uint8_t piece)
     case DRAGON: kind = ROOK; break;
     default: break;
     }
+#endif
 
     if (kind >= PAWN && kind <= ROOK)
         return kind - PAWN;
@@ -306,6 +312,13 @@ int position_in_check(const Position *p, int side)
 
 static int promoted_kind_for(int kind)
 {
+#ifdef MINI_SHOGI_BIT_PIECE_MAP
+    if (kind >= PAWN && kind <= SILVER)
+        return kind | 8;
+    if (kind == BISHOP || kind == ROOK)
+        return kind + 7;
+    return 0;
+#else
     switch (kind) {
     case PAWN: return PRO_PAWN;
     case LANCE: return PRO_LANCE;
@@ -315,6 +328,7 @@ static int promoted_kind_for(int kind)
     case ROOK: return DRAGON;
     default: return 0;
     }
+#endif
 }
 
 static int in_promotion_zone(int side, int square)
