@@ -91,6 +91,13 @@ static int base_piece_kind(int kind)
 
 static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTES])
 {
+#ifdef MINI_SHOGI_TRUST_VALID_SNAPSHOT
+    /* Caller guarantees a valid 96-byte Position snapshot. */
+    uint8_t *destination = (uint8_t *)position;
+    for (int i = 0; i < SNAPSHOT_BYTES; ++i)
+        destination[i] = input[i];
+    return 1;
+#else
     static const uint8_t material[SHOGI_HAND_TYPES] = {
         18, 4, 4, 4, 4, 2, 2
     };
@@ -146,6 +153,7 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
         return 0;
 
     return 1;
+#endif
 }
 
 static int choose_move(const Position *position, uint8_t output[2])
