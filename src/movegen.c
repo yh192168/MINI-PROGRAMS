@@ -26,10 +26,17 @@ static int add_move(const Position *p, Move *out, int capacity,
 
 static int step_moves(const Position *p, Move *out, int capacity, int count,
                       int from, int rank, int file,
-                      const int8_t *directions, int direction_count)
+                      const int8_t *directions, int direction_count,
+                      int forward)
 {
+#ifdef MINI_SHOGI_RELATIVE_DIRECTIONS
+    const int row_direction = forward;
+#else
+    const int row_direction = 1;
+    (void)forward;
+#endif
     for (int i = 0; i < direction_count; ++i) {
-        int r = rank + directions[2 * i];
+        int r = rank + directions[2 * i] * row_direction;
         int f = file + directions[2 * i + 1];
         if (!inside(r, f))
             continue;
@@ -42,10 +49,17 @@ static int step_moves(const Position *p, Move *out, int capacity, int count,
 
 static int slide_moves(const Position *p, Move *out, int capacity, int count,
                        int from, int rank, int file,
-                       const int8_t *directions, int direction_count)
+                       const int8_t *directions, int direction_count,
+                       int forward)
 {
+#ifdef MINI_SHOGI_RELATIVE_DIRECTIONS
+    const int row_direction = forward;
+#else
+    const int row_direction = 1;
+    (void)forward;
+#endif
     for (int i = 0; i < direction_count; ++i) {
-        int r = rank + directions[2 * i];
+        int r = rank + directions[2 * i] * row_direction;
         int f = file + directions[2 * i + 1];
         while (inside(r, f)) {
             int next = add_move(p, out, capacity, count, from, r, f);
@@ -54,7 +68,7 @@ static int slide_moves(const Position *p, Move *out, int capacity, int count,
             count = next;
             if (p->board[r * 9 + f] != EMPTY)
                 break;
-            r += directions[2 * i];
+            r += directions[2 * i] * row_direction;
             f += directions[2 * i + 1];
         }
     }
@@ -66,15 +80,19 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     static const int8_t gold_black[6][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {0,-1}, {0,1}, {1,0}
     };
+#ifndef MINI_SHOGI_RELATIVE_DIRECTIONS
     static const int8_t gold_white[6][2] = {
         {1,-1}, {1,0}, {1,1}, {0,-1}, {0,1}, {-1,0}
     };
+#endif
     static const int8_t silver_black[5][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {1,-1}, {1,1}
     };
+#ifndef MINI_SHOGI_RELATIVE_DIRECTIONS
     static const int8_t silver_white[5][2] = {
         {1,-1}, {1,0}, {1,1}, {-1,-1}, {-1,1}
     };
+#endif
     static const int8_t king_dirs[8][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {0,-1},
         {0,1}, {1,-1}, {1,0}, {1,1}
@@ -137,9 +155,14 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             break;
 
         case SILVER:
+#ifdef MINI_SHOGI_RELATIVE_DIRECTIONS
+            count = step_moves(p, out, capacity, count, from, rank, file,
+                               &silver_black[0][0], 5, forward);
+#else
             count = step_moves(p, out, capacity, count, from, rank, file,
                                p->side_to_move ? &silver_white[0][0]
-                                               : &silver_black[0][0], 5);
+                                               : &silver_black[0][0], 5, forward);
+#endif
             break;
 
         case GOLD:
@@ -147,31 +170,36 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         case PRO_LANCE:
         case PRO_KNIGHT:
         case PRO_SILVER:
+#ifdef MINI_SHOGI_RELATIVE_DIRECTIONS
+            count = step_moves(p, out, capacity, count, from, rank, file,
+                               &gold_black[0][0], 6, forward);
+#else
             count = step_moves(p, out, capacity, count, from, rank, file,
                                p->side_to_move ? &gold_white[0][0]
-                                               : &gold_black[0][0], 6);
+                                               : &gold_black[0][0], 6, forward);
+#endif
             break;
 
         case BISHOP:
             count = slide_moves(p, out, capacity, count, from,
-                                rank, file, &bishop_dirs[0][0], 4);
+                                rank, file, &bishop_dirs[0][0], 4, forward);
             break;
 
         case ROOK:
             count = slide_moves(p, out, capacity, count, from,
-                                rank, file, &rook_dirs[0][0], 4);
+                                rank, file, &rook_dirs[0][0], 4, forward);
             break;
 
         case KING:
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, &king_dirs[0][0], 8);
+                               rank, file, &king_dirs[0][0], 8, forward);
             break;
 
         case HORSE:
             count = slide_moves(p, out, capacity, count, from,
-                                rank, file, &bishop_dirs[0][0], 4);
+                                rank, file, &bishop_dirs[0][0], 4, forward);
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, &rook_dirs[0][0], 4);
+                               rank, file, &rook_dirs[0][0], 4, forward);
             break;
 
         case DRAGON:
