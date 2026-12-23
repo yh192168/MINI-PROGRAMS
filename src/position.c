@@ -364,3 +364,67 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
     *p = next;
     return 1;
 }
+
+int position_has_legal_move(const Position *p)
+{
+    Move moves[SHOGI_MAX_MOVES];
+    Drop drops[SHOGI_MAX_MOVES];
+    int side;
+    int count;
+
+    if (p == NULL || p->side_to_move > 1)
+        return -1;
+    side = p->side_to_move;
+    if (position_in_check(p, side) < 0)
+        return -1;
+
+    count = generate_pseudo_legal(p, moves, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return -1;
+
+    for (int i = 0; i < count; ++i) {
+        Position next = *p;
+        Move candidate = moves[i];
+
+        candidate.promote = 0;
+        if (position_apply_legal_move(&next, candidate))
+            return 1;
+
+        next = *p;
+        candidate.promote = 1;
+        if (position_apply_legal_move(&next, candidate))
+            return 1;
+    }
+
+    count = generate_pseudo_legal_drops(p, drops, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return -1;
+
+    for (int i = 0; i < count; ++i) {
+        Position next = *p;
+        if (position_apply_drop_if_king_safe(&next, drops[i]))
+            return 1;
+    }
+
+    return 0;
+}
+
+int position_is_checkmate(const Position *p)
+{
+    int checked;
+    int has_move;
+
+    if (p == NULL || p->side_to_move > 1)
+        return -1;
+
+    checked = position_in_check(p, p->side_to_move);
+    if (checked < 0)
+        return -1;
+    if (!checked)
+        return 0;
+
+    has_move = position_has_legal_move(p);
+    if (has_move < 0)
+        return -1;
+    return has_move == 0;
+}
