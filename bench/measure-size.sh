@@ -979,9 +979,15 @@ build_freestanding_i386_lzss_profile()
     test_log="$OUT_DIR/$profile.test.log"
     stub_source=src/freestanding/i386_lzss_start.S
     compressor=bench/compress_lzss11.py
+    generated_flags=
     case "$profile" in
         *LZSS12*) stub_source=src/freestanding/i386_lzss12_start.S
                   compressor=bench/compress_lzss12.py ;;
+    esac
+    case "$profile" in
+        *FastGenerated*)
+            generated_flags="-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE"
+            ;;
     esac
 
     common_flags="
@@ -1022,6 +1028,7 @@ build_freestanding_i386_lzss_profile()
         -DMINI_SHOGI_INPLACE_LEGAL_DROP \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DSHOGI_MAX_MOVES=523 \
+        $generated_flags \
         -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
         -DMINI_SHOGI_STARTPOS_COMPACT_TABLES \
         -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX \
@@ -1723,6 +1730,8 @@ build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict
     -DMINI_SHOGI_TABLE_PROMOTION_MAP
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-FastGenerated-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
