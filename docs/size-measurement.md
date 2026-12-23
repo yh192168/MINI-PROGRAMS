@@ -116,13 +116,11 @@ The Linux reduced-feature build has the same measured file length as the full-SF
 
 ### Compact move/drop buffers
 
-The standard-start reduced-feature build sets `SHOGI_MAX_MOVES=576` instead of the default 2,048. This is based on conservative per-side bounds for positions reached from the standard start:
-- board candidates: at most 189 by a conservative piece-by-piece bound: 9 pawns × 1, 2 lances × 8, 2 knights × 2, 2 silvers × 5, 17 gold-moving pieces (2 golds plus 15 promoted minors) × 6, one bishop/horse × 20, one rook/dragon × 20, and one king × 8;
-- drop candidates: at most 553, because there are at most seven hand-piece kinds and no more than 79 empty squares while both kings occupy the board.
+The standard-start reduced-feature build sets `SHOGI_MAX_MOVES=523` instead of the default 2,048. The conservative board-move upper bound for a side that has captured and can drop all non-king pieces is 292: 30 minor pieces (18 pawns, 4 lances, 4 knights, 4 silvers) × at most 6 gold-like moves each, 4 golds × 6, two bishop/horse pieces × 20, two rook/dragon pieces × 20, and one king × 8. This bound deliberately assumes one side can own all 38 non-king pieces and ignores blockers.
 
-A stress test creates a two-king position with all seven hand types available and verifies 520 generated drop candidates. The full unit, history, rule, and USI protocol suites also pass with `SHOGI_MAX_MOVES=576` on both Ubuntu and macOS.
+The exact pseudo-legal drop-candidate upper bound is 523. Place both kings on Black's dead-rank row: there are 72 legal pawn-drop squares, 72 lance-drop squares, 63 knight-drop squares, and 79 each for silver, gold, bishop, and rook, totaling 72 + 72 + 63 + 4 × 79 = 523. The test fixture constructs this arrangement and verifies exactly 523 generated candidates. Both bounds fit the 523-entry arrays.
 
-The smaller capacity reduces local candidate-array storage in `first_legal_action` from 10,240 bytes (2,048 entries of 3-byte `Move` plus 2-byte `Drop`) to 2,880 bytes (576 entries), a 7,360-byte reduction for those arrays. It did **not** reduce the measured executable file length in run #230; it is a stack-memory optimization, not a binary-size improvement. The default capacity remains 2,048 for the general build.
+The full unit, history, rule, and USI protocol suites are tested with `SHOGI_MAX_MOVES=523` on Ubuntu and macOS. The candidate arrays in `first_legal_action` require 2,615 bytes (523 entries of 3-byte `Move` plus 2-byte `Drop`) instead of 10,240 bytes at the default capacity, a 7,625-byte reduction for those arrays. This is a stack-memory optimization; it did **not** reduce the measured executable file length in Run #230. The default capacity remains 2,048 for the general build, which accepts a broader set of SFEN compositions.
 
 ### Additional compiler experiments
 
