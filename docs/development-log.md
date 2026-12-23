@@ -1960,3 +1960,9 @@ The header contract now documents the invalid-input result and count-only behavi
 ### Verification status
 
 The previous full suite, including SFEN, USI integration, and the C11 warning cleanup, passed on macOS and Ubuntu and on the Linux ASan/UBSan job. These API-hardening tests have not yet run in CI.
+
+### CI-discovered include dependency
+
+The first CI compile after adding `NULL` checks failed on macOS because `src/movegen.c` did not include the standard header that defines `NULL`. Added an explicit `#include <stddef.h>` to `src/movegen.c`. This is a compile dependency correction only; the input-validation behavior is unchanged.
+
+The first failed run is retained in workflow history. The corrected source has not yet passed CI.
