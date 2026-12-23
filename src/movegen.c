@@ -117,13 +117,13 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     for (int row = 0; row < 9; ++row)
         for (int file = 0; file < 9; ++file)
             board[(row + 2) * MAILBOX_WIDTH + file + 1] =
-                p->board[row * 9 + file];
+                BOARD_GET(p, row * 9 + file);
 
     side = p->side_to_move;
     forward = side ? MAILBOX_WIDTH : -MAILBOX_WIDTH;
 
     for (int from = 0; from < 81; ++from) {
-        uint8_t piece = p->board[from];
+        uint8_t piece = BOARD_GET(p, from);
         int kind;
         int source;
         int next;
@@ -235,7 +235,7 @@ static int add_move(const Position *p, Move *out, int capacity,
                     int count, int from, int rank, int file)
 {
     int to = rank * 9 + file;
-    uint8_t target = p->board[to];
+    uint8_t target = BOARD_GET(p, to);
 
     if (target != EMPTY && PIECE_SIDE(target) == p->side_to_move)
         return -1;
@@ -292,7 +292,7 @@ static int slide_moves(const Position *p, Move *out, int capacity, int count,
             if (next < 0)
                 break;
             count = next;
-            if (p->board[r * 9 + f] != EMPTY)
+            if (BOARD_GET(p, r * 9 + f) != EMPTY)
                 break;
             r += directions[2 * i] * row_direction;
             f += directions[2 * i + 1];
@@ -340,7 +340,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     forward = p->side_to_move ? 1 : -1;
 
     for (int from = 0; from < SHOGI_SQUARES; ++from) {
-        uint8_t piece = p->board[from];
+        uint8_t piece = BOARD_GET(p, from);
         int kind, rank, file, next;
         if (piece == EMPTY || PIECE_SIDE(piece) != p->side_to_move)
             continue;
@@ -364,7 +364,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 next = add_move(p, out, capacity, count, from, r, file);
                 if (next < 0) break;
                 count = next;
-                if (p->board[r * 9 + file] != EMPTY) break;
+                if (BOARD_GET(p, r * 9 + file) != EMPTY) break;
                 r += forward;
             }
             break;
