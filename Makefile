@@ -6,11 +6,11 @@ CPPFLAGS ?= -Isrc
 
 all: mini-shogi
 
-mini-shogi: src/main.c src/position.c src/movegen.c src/shogi.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) src/main.c src/position.c src/movegen.c -o $@
+mini-shogi: src/main.c src/position.c src/movegen.c src/notation.c src/shogi.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) src/main.c src/position.c src/movegen.c src/notation.c -o $@
 
-test: tests/test.c src/position.c src/movegen.c src/shogi.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test.c src/position.c src/movegen.c -o test-mini-shogi
+test: tests/test.c src/position.c src/movegen.c src/notation.c src/shogi.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test.c src/position.c src/movegen.c src/notation.c -o test-mini-shogi
 	./test-mini-shogi
 
 clean:
