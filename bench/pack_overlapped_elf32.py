@@ -90,6 +90,7 @@ def main() -> None:
     )
 
     out_path.write_bytes(image)
+    out_path.chmod(0o755)
     digest = hashlib.sha256(image).hexdigest()
     print(f"overlapped_elf32_bytes: {len(image)}")
     print(f"entry: 0x{entry:08x}")
