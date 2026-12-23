@@ -707,3 +707,61 @@ make
 ### Next step
 
 If these tests pass, extend coverage to promoted lance/knight/pawn edge-rank behavior and both-side lance/knight orientation. After movement geometry is adequately tested, begin implementing explicit legal-move filtering and promotion handling. The current API still generates pseudo-legal board moves only.
+
+
+## 2026-12-23 — Record promoted-minor test success and add lance/knight edge tests
+
+### Previous verification confirmed by the user
+
+The user ran `git pull`, `make clean`, `make test`, and `make`. The output included `All tests passed.` and a successful compilation command for `mini-shogi`.
+
+This verifies the test suite as it existed after adding promoted pawn, promoted lance, promoted knight, and promoted silver tests for both sides. It does not verify the new tests described below, and it does not establish full Shogi legality.
+
+### New objective
+
+Add focused tests for lance and knight movement orientation for both sides, and for the absence of off-board moves at the board edges.
+
+### File changed
+
+- `tests/test.c`
+
+Added and registered:
+- `test_lance_and_knight_both_sides`
+- `test_dead_rank_movement_limits`
+
+### Test design
+
+From center square 40:
+- Black lance: 31, 22, 13, 4.
+- White lance: 49, 58, 67, 76.
+- Black knight: 21, 23.
+- White knight: 57, 59.
+
+Edge cases:
+- Black pawn and lance on rank 0 have no forward destination.
+- Black knights on ranks 0 and 1 have no valid on-board jump.
+- White pawn and lance on rank 8 have no forward destination.
+- White knights on ranks 7 and 8 have no valid on-board jump.
+
+These checks concern geometric pseudo-legal move generation only. They do not yet enforce mandatory promotion when an unpromoted piece would otherwise have no legal move.
+
+### Implementation impact
+
+Only `tests/test.c` was changed. No production source file was modified.
+
+### Verification status
+
+The new tests have been committed but have not yet been run locally. Do not treat the previous successful run as verification of these additions.
+
+Run:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+### Next step
+
+After these tests pass, inspect and test the move generator's board-boundary and sliding-piece behavior comprehensively. Then implement explicit move application and legal-move filtering, including promotion choices and mandatory promotion. The generator remains pseudo-legal at this stage.
