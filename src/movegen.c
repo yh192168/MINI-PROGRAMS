@@ -42,7 +42,7 @@ static int step_moves(const Position *p, Move *out, int capacity, int count,
 
 static int slide_moves(const Position *p, Move *out, int capacity, int count,
                        int from, int rank, int file,
-                       const int *directions, int direction_count)
+                       const int8_t *directions, int direction_count)
 {
     for (int i = 0; i < direction_count; ++i) {
         int r = rank + directions[2 * i];
@@ -133,7 +133,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             break;
 
         case SILVER: {
-            int dirs[5][2];
+            int8_t dirs[5][2];
             for (int i = 0; i < 5; ++i) {
                 dirs[i][0] = silver_black[i][0] * black_relative;
                 dirs[i][1] = silver_black[i][1];
@@ -148,7 +148,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         case PRO_LANCE:
         case PRO_KNIGHT:
         case PRO_SILVER: {
-            int dirs[6][2];
+            int8_t dirs[6][2];
             for (int i = 0; i < 6; ++i) {
                 dirs[i][0] = gold_black[i][0] * black_relative;
                 dirs[i][1] = gold_black[i][1];
