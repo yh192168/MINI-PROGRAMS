@@ -1638,3 +1638,37 @@ The checkmate query first checks the side-to-move king. A safe king means the po
 ### Verification status
 
 These checkmate-query tests have not yet run in CI. The uchifuzume suite immediately preceding this change passed on macOS, Ubuntu, and Linux sanitizers. That earlier result does not verify the new checkmate logic.
+
+## 2026-12-23 — Legal-action enumeration and checkmate queries pass hosted CI
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51243378886)
+
+- Tested commit: `7c7f03c3d6c3989f660a79c6f45559959ca6adda`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+### Job results
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+All clean, test, executable-build, AddressSanitizer, and UndefinedBehaviorSanitizer steps completed successfully.
+
+### Verified behavior
+
+The tests now verify:
+- checkmate when the side to move is checked and all board responses are illegal;
+- a checked king with an available escape is not checkmate;
+- a checked king with no legal board move can still avoid checkmate by dropping a piece to interpose on a rook line;
+- invalid positions and missing kings are reported as invalid queries.
+
+The legal-action search checks board moves with both promotion states and then legal drops. Drop application includes self-check and uchifuzume validation.
+
+### Scope
+
+This is a checkmate query over the currently implemented move rules. The project still lacks repetition/sennichite and perpetual-check handling, impasse/jishogi, declaration wins, resignation/adjudication protocol, and a complete move-playing CLI. The latest suite has not yet been reported as run on the user's local Mac.
