@@ -1240,6 +1240,14 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-Oz
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInline \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -fno-inline-functions -fno-inline-small-functions -fno-inline-functions-called-once
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-EnumMerge \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -fshort-enums -fmerge-all-constants -fno-tree-loop-distribute-patterns
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic --trusted-input-test --plain-move -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
