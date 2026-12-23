@@ -110,6 +110,22 @@ static void test_position_identity_includes_hands_and_turn(void)
     game_history_destroy(&history);
 }
 
+
+static void test_position_identity_ignores_move_number(void)
+{
+    GameHistory history;
+    Position p = repeated_base();
+
+    game_history_init(&history);
+    for (uint32_t move_number = 1; move_number <= 4; ++move_number) {
+        Position variant = p;
+        variant.move_number = move_number * 20;
+        assert(game_history_push(&history, &variant, 0) == 1);
+    }
+    assert(game_history_result(&history) == HISTORY_DRAW);
+    game_history_destroy(&history);
+}
+
 static void test_history_grows_and_rejects_invalid_input(void)
 {
     GameHistory history;
@@ -139,6 +155,7 @@ int main(void)
     test_intermittent_check_is_draw();
     test_both_sides_continuously_check_is_explicit();
     test_position_identity_includes_hands_and_turn();
+    test_position_identity_ignores_move_number();
     test_history_grows_and_rejects_invalid_input();
     puts("History tests passed.");
     return 0;
