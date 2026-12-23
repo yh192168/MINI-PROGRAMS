@@ -85,13 +85,24 @@ The modern lighttransport/tinyshogi project is a useful Shogi rules reference ra
 
 MINI-SHOGI should borrow the validation principle, not its large search/evaluation architecture: maintain explicit rule fixtures, add independent position/move transcripts, and avoid accepting a byte reduction unless the same rule tests still pass.
 
-## Current MINI-SHOGI size baseline
+## Current MINI-SHOGI size baseline (2026-12-23)
 
-The latest verified freestanding measurement is 13,000 bytes on Linux x86-64 (GCC 15.2.0), using the 9×9 mailbox/sentinel move generator. The previous relative-direction-table version was 13,024 bytes and the original 81-square version was 13,056 bytes. It is a statically linked ELF executable with no libc dependency. It supports only standard-start move replay and legal move selection; it omits arbitrary SFEN input, in-process repetition history, move-number tracking, and entering-king/impasse adjudication.
+The 13,000-byte x86-64 mailbox program described in the earlier development stage is a historical baseline, not the current minimum. The current experiments use several separately named contracts and must not be mixed into one unqualified number:
 
-The dynamically linked full-SFEN reference build is 18,192 bytes on Linux x86-64 and 34,272 bytes on macOS arm64 in the same recent measurement family. These platforms are reported separately because their executable formats and ABIs differ.
+| Candidate | Verified bytes | Main scope |
+|---|---:|---|
+| Linux i386 ELF32, strict input | **3,457** | Standalone two-byte Shogi player; engine validates incoming board moves and drops. |
+| Linux i386 ELF32, referee validates incoming board moves and drops | **3,105** | Standalone player process, but input legality is delegated to an external referee. |
+| Linux i386 ELF32, trusted 96-byte snapshot service | 3,048 | Stateless move helper; caller provides the complete position on each request. Not standalone. |
+| Linux i386 freestanding USI | 4,856 | Reduced-scope standard-start USI player; no arbitrary SFEN, in-process repetition history, or move-counter tracking. |
+| Linux x86-64 freestanding USI | 5,272 | Same reduced-scope text protocol family. |
+| DOS 16-bit COM, IA-16 GCC -O1 | 6,498 | Runs under DOSBox and passes protocol smoke tests; larger than the i386 ELF candidates. |
 
-GitHub Actions Run #282 verified the relative-direction table optimization at 13,024 bytes. Run #294 verified the mailbox/sentinel version at 13,000 bytes. The mailbox version passed the freestanding protocol test before and after stripping, and the full move/history/rule/USI suites passed with the mailbox macro enabled on both Ubuntu and macOS. The mailbox path removes 56 bytes from the original 13,056-byte freestanding candidate without removing a supported move rule in its stated standard-start-only scope.
+All ELF sizes refer to the final runnable file after symbol stripping and removal of the ELF section-header table, using the custom one-`PT_LOAD` linker script. The SHA-256 hashes, exact compiler/linker flags, profile tests and limitations are in [docs/size-measurement.md](size-measurement.md). The 3,105-byte profile assumes the external referee has already validated every incoming opponent board move and drop; it is not equivalent to the strict 3,457-byte candidate. The 3,048-byte helper is stateless and must never be described as the smallest standalone player.
+
+The 3,457-byte strict-input executable and the 3,105-byte referee-assisted executable both start from the standard position and use a custom two-byte protocol. The current interface starts as Black and delegates clocks, repetition and tournament adjudication to an external GUI/referee. It is not a complete tournament arbiter. Full-SFEN engine functionality and the full rule/history suite are maintained separately.
+
+Older x86-64 freestanding measurements of 13,056 bytes (plain 81-square), 13,024 bytes (relative-direction tables), and 13,000 bytes (mailbox) remain useful historical experiments. They showed the initial effect of sentinel/mailbox movement generation; later ABI, linker, and profile-specific work reduced the dedicated freestanding candidates further.
 
 ## References
 
@@ -105,3 +116,55 @@ GitHub Actions Run #282 verified the relative-direction table optimization at 13
 - lighttransport/tinyshogi: https://github.com/lighttransport/tinyshogi
 
 The external measurements above are reproduced as published claims, not independently rebuilt measurements. No third-party implementation code is copied into MINI-SHOGI by this survey.
+
+
+## New prior art and competition review (2026-12-23)
+
+### Guinness: smallest chess computer program
+
+The official Guinness World Records listing states that Alejandro García achieved **354 bytes** for “Smallest chess computer program” on 23 September 2022 in Boadilla del Monte, Spain. The public record page does not specify the exact executable/source artifact counted, CPU/architecture, operating environment, full rule coverage, input/output contract, or byte-measurement procedure. Consequently, the 354-byte public result is a valid historical precedent, but is not a directly comparable engineering benchmark for a Linux ELF32 Shogi player.
+
+Official listing: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+
+### Compact chess projects: what they teach and what they omit
+
+- **LeanChess** describes 288-byte DOS COM and 292-byte BIOS editions. Its own feature notes disclose that the smallest build omits input validation, the two-square pawn advance, promotion, en passant, castling, checkmate/stalemate detection, repetition and the fifty-move rule. This is useful evidence for the value of assembly, minimal executable formats and aggressive scope definition, but not a full-rules chess comparison.
+- **Toledo Atomchess** documents 352-byte COM / 356-byte bootable editions and a smaller HACK variant. The author documents omitted chess functionality in the very small editions; its more complete Reloaded implementation is a different, larger product.
+- **Super Micro Chess** publishes a 583-byte assembly version described by its author as supporting full FIDE rules. This is a useful independent engineering reference, but remains an author-published size claim rather than a Guinness measurement.
+
+Project references:
+- LeanChess: https://leanchess.github.io/
+- Toledo Atomchess: https://github.com/nanochess/Toledo-Atomchess
+- Super Micro Chess: https://smmax.sourceforge.net/
+
+The practical lesson is to report rule coverage and the exact artifact, not merely the smallest headline number. DOS COM, BIOS boot images and Linux ELF files have different headers, loading contracts and available platform services. Their lengths should be treated as separate profiles unless Guinness issues a common measurement rule.
+
+### Shogi engine reference: tinyshogi
+
+The public `lighttransport/tinyshogi` project is a useful modern rules reference: a clean-room C11 Shogi engine for the orthodox 9×9 game. It documents move legality, promotion, drops and Shogi-specific restrictions such as nifu and uchifuzume, together with repetition/perpetual-check handling and a formal Lean 4 specification for parts of the implementation. It does not publish a directly comparable tiny executable size.
+
+Project: https://github.com/lighttransport/tinyshogi
+
+This project is more useful as a reference for independent rule fixtures and adjudication than as a candidate to copy or compare by binary bytes.
+
+### A separate size-and-strength arena: TinyAI
+
+The TinyAI arena is a separate competition for chess and Shogi engines, not a Guinness record. Its published Shogi introduction dated 15 November 2026 says the Shogi ranking had four entries at that time and invites more engine submissions. The arena executes WebAssembly and counts instructions rather than relying on wall-clock speed; its public rules/article describe a 4 MiB WASM binary ceiling, a memory ceiling up to 32 MiB, and a per-move budget of four billion instructions corresponding to its nominal 100 ms reference. More memory reduces the instruction/time budget in Shogi. The companion Japanese introduction describes continuous 24/7 rated games.
+
+References:
+- https://tinyai.run/
+- https://zenn.dev/tinyairun/articles/46b2c55983debf
+- https://zenn.dev/tinyairun/articles/f8814b3de8715f
+
+This suggests a useful second track: measure playing strength under identical deterministic instruction and memory budgets. Guinness would measure an approved record's defined size variable; TinyAI measures competitive engine performance. A 3,105-byte referee-assisted player is not automatically a strong engine, and a strong AI is not automatically a Guinness-size candidate.
+
+### Guinness new-title requirements and proposal strategy
+
+The current Japanese Guinness guidance describes requirements including objective measurability, repeatability/breakability, standardisability, verifiability, a single measurement variable and worldwide relevance. It also says a proposed title that is substantially similar to an existing record can be directed toward the existing title instead. The FAQ says new-title proposals are assessed by the Records Management Team and that specific guidelines are sent after an application is accepted.
+
+Official Japanese sources:
+- https://www.guinnessworldrecords.jp/records/what-makes-a-guinness-world-records-record-title
+- https://www.guinnessworldrecords.jp/records/faqs
+- https://www.guinnessworldrecords.jp/records/the-application-process
+
+For MINI-SHOGI, the novelty argument must be the standard Japanese Shogi game and its distinctive 9×9 board, captured-piece hand, drops, promotion rules and drop restrictions—not merely a different executable format. Guinness alone decides whether this is sufficiently distinct from the 354-byte chess title. The title proposal should explicitly state the measured artifact, architecture, executable format, dependencies, required rules, input/referee contract and evidence process. Do not attempt to claim or advertise an official Guinness record until the title is accepted and its exact Record Guidelines have been followed.
