@@ -1554,3 +1554,11 @@ The reply search considers board moves only. A pawn check is a direct attack on 
 ### Verification status
 
 The new uchifuzume tests have not yet run in CI. The prior basic drop implementation passed on macOS, Ubuntu, and Linux sanitizers; that result does not verify the new mate test.
+
+### Follow-up: make the ordinary pawn-drop fixture a valid two-king position
+
+The first CI run after adding uchifuzume failed in `test_drop_consumes_hand_and_changes_turn`. The test had created only the dropping side's king. The strengthened pawn-drop operation now queries the opposing king to determine whether a pawn drop gives check; it correctly rejects a position with no opposing king.
+
+Updated the fixture to include a White king on square 0, far from the dropped Black pawn on square 40. The test continues to verify that a normal pawn drop consumes one pawn, places it on the board, and changes the side to move. This is a test-fixture correction, not a relaxation of the two-king requirement for pawn-drop mate validation.
+
+The corrected test has not yet passed CI.
