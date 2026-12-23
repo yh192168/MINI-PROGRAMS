@@ -979,6 +979,8 @@ build_freestanding_i386_lzss_profile()
     test_log="$OUT_DIR/$profile.test.log"
     stub_source=src/freestanding/i386_lzss_start.S
     compressor=bench/compress_lzss11.py
+    preprocessor=
+    compression_input="$body_raw"
     generated_flags=
     case "$profile" in
         *LZSS12*) stub_source=src/freestanding/i386_lzss12_start.S
@@ -986,6 +988,10 @@ build_freestanding_i386_lzss_profile()
     esac
     case "$profile" in
         *Optimal*) compressor=bench/compress_lzss11_optimal.py ;;
+    esac
+    case "$profile" in
+        *BCJ*) stub_source=src/freestanding/i386_lzss_bcj_start.S
+               preprocessor=bench/x86_bcj32.py ;;
     esac
     case "$profile" in
         *FastGenerated*)
@@ -1113,7 +1119,17 @@ build_freestanding_i386_lzss_profile()
         return 1
     fi
 
-    if ! python3 "$compressor" "$body_raw" "$compressed" \
+    if [ -n "$preprocessor" ]; then
+        compression_input="$OUT_DIR/$profile-bcj.raw"
+        if ! python3 "$preprocessor" "$body_raw" "$compression_input" \
+            >"$OUT_DIR/$profile-bcj.log" 2>&1; then
+            say "I386_LZSS_PREPROCESS_FAILED: $profile"
+            cat "$OUT_DIR/$profile-bcj.log" | tee -a "$REPORT"
+            return 1
+        fi
+    fi
+
+    if ! python3 "$compressor" "$compression_input" "$compressed" \
         >"$OUT_DIR/$profile-compress.log" 2>&1; then
         say "I386_LZSS_COMPRESS_FAILED: $profile"
         cat "$OUT_DIR/$profile-compress.log" | tee -a "$REPORT"
@@ -1736,6 +1752,7 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-Strict-AtomicFra
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Optimal-FastGenerated-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
