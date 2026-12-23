@@ -815,3 +815,48 @@ The result verifies the movement cases represented in the current tests. It does
 ### Next implementation milestone
 
 The movement geometry now has a useful baseline of passing tests. Before implementing the legal-move layer, add targeted tests for sliding-piece blockers and captures in all directions and for edge-file/rank behavior of step pieces. Then define and test move application, including capture demotion into hand and side-to-move changes. Legal filtering should follow only after move application and attack detection have independent tests. Promotion choice and mandatory promotion must be represented explicitly rather than silently folded into the current two-field `Move` structure.
+
+
+## 2026-12-23 — Expand sliding-piece blocker and board-edge tests
+
+### Objective
+
+Extend pseudo-legal movement tests beyond the earlier single-ray blocker case. The new tests check all four rook directions, all four bishop diagonals, and a king on a board corner.
+
+### File changed
+
+- `tests/test.c`
+
+Added and registered:
+- `test_rook_blockers_all_directions`
+- `test_bishop_blockers_all_diagonals`
+- `test_king_corner_boundary`
+
+### Test details
+
+The rook test places a rook on square 40 and blockers on each orthogonal ray. It checks that:
+- a friendly piece blocks movement and is not a destination;
+- an enemy piece can be included as a capture destination;
+- no generated rook move passes beyond either kind of blocker;
+- the blocker pawns' own moves are included in the global move count.
+
+The bishop test applies the same checks to diagonal rays and also verifies the unobstructed diagonals reach the board edge. The corner-king test checks that a king on square 0 has exactly three on-board adjacent destinations.
+
+### Implementation impact
+
+Only the test file was changed. No production movement code was modified.
+
+### Verification status
+
+These are newly committed test cases. They have not yet been compiled or run in the user's environment. The expected counts and destinations are assertions to be verified, not reported test results.
+
+Run locally:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+The next implementation milestone remains move application, but it should not begin until this expanded movement suite passes. Move application must define capture demotion, hand indexing, side-to-move switching, and promotion behavior explicitly.
