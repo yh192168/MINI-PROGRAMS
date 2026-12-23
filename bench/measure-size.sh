@@ -886,6 +886,11 @@ build_freestanding_i386_overlapped_profile()
         *CachedKings)
             if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
                 -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_CACHED_KINGS \
+                -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+                -DMINI_SHOGI_INPLACE_LEGAL_DROP -DMINI_SHOGI_MAILBOX \
+                -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_STARTPOS_ZERO_BSS \
+                -DMINI_SHOGI_STARTPOS_COMPACT_TABLES -DMINI_SHOGI_FLAT_RANK_TESTS \
+                -DMINI_SHOGI_MAILBOX_FAST_INDEX -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
                 tests/cached_king_test.c src/position.c src/movegen.c \
                 src/notation.c src/history.c \
                 -o "$OUT_DIR/$profile-king-test" \
