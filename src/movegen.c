@@ -26,11 +26,10 @@ static int add_move(const Position *p, Move *out, int capacity,
 
 static int step_moves(const Position *p, Move *out, int capacity, int count,
                       int from, int rank, int file,
-                      const int8_t *directions, int direction_count,
-                      int rank_sign)
+                      const int8_t *directions, int direction_count)
 {
     for (int i = 0; i < direction_count; ++i) {
-        int r = rank + directions[2 * i] * rank_sign;
+        int r = rank + directions[2 * i];
         int f = file + directions[2 * i + 1];
         if (!inside(r, f))
             continue;
@@ -67,8 +66,14 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     static const int8_t gold_black[6][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {0,-1}, {0,1}, {1,0}
     };
+    static const int8_t gold_white[6][2] = {
+        {1,-1}, {1,0}, {1,1}, {0,-1}, {0,1}, {-1,0}
+    };
     static const int8_t silver_black[5][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {1,-1}, {1,1}
+    };
+    static const int8_t silver_white[5][2] = {
+        {1,-1}, {1,0}, {1,1}, {-1,-1}, {-1,1}
     };
     static const int8_t king_dirs[8][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {0,-1},
@@ -82,7 +87,6 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     };
     int count = 0;
     int forward;
-    int black_relative;
 
     if (p == NULL || p->side_to_move > 1)
         return -1;
@@ -90,7 +94,6 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         capacity = 0;
 
     forward = p->side_to_move ? 1 : -1;
-    black_relative = p->side_to_move ? -1 : 1;
 
     for (int from = 0; from < SHOGI_SQUARES; ++from) {
         uint8_t piece = p->board[from];
@@ -135,7 +138,8 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 
         case SILVER:
             count = step_moves(p, out, capacity, count, from, rank, file,
-                               &silver_black[0][0], 5, black_relative);
+                               p->side_to_move ? &silver_white[0][0]
+                                               : &silver_black[0][0], 5);
             break;
 
         case GOLD:
@@ -144,7 +148,8 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         case PRO_KNIGHT:
         case PRO_SILVER:
             count = step_moves(p, out, capacity, count, from, rank, file,
-                               &gold_black[0][0], 6, black_relative);
+                               p->side_to_move ? &gold_white[0][0]
+                                               : &gold_black[0][0], 6);
             break;
 
         case BISHOP:
@@ -159,21 +164,21 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 
         case KING:
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, &king_dirs[0][0], 8, 1);
+                               rank, file, &king_dirs[0][0], 8);
             break;
 
         case HORSE:
             count = slide_moves(p, out, capacity, count, from,
                                 rank, file, &bishop_dirs[0][0], 4);
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, &rook_dirs[0][0], 4, 1);
+                               rank, file, &rook_dirs[0][0], 4);
             break;
 
         case DRAGON:
             count = slide_moves(p, out, capacity, count, from,
                                 rank, file, &rook_dirs[0][0], 4);
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, &bishop_dirs[0][0], 4, 1);
+                               rank, file, &bishop_dirs[0][0], 4);
             break;
 
         default:
