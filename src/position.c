@@ -15,12 +15,17 @@ void position_start(Position *p)
         0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
     };
 
+#ifndef MINI_SHOGI_STARTPOS_ZERO_BSS
+    /* General-purpose callers may pass an uninitialized Position. */
     for (int i = 0; i < SHOGI_SQUARES; ++i)
         p->board[i] = EMPTY;
 
     for (int side = 0; side < 2; ++side)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             p->hand[side][i] = 0;
+#else
+    /* The tiny standalone binary passes its zero-initialized .bss object. */
+#endif
 
     /* Board index = rank * 9 + file. Black starts at the bottom. */
     for (int file = 0; file < 9; ++file) {
