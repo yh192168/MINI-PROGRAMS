@@ -141,6 +141,32 @@ jobs:
           python3 tests/binary_protocol_test.py ./mini-shogi-binary
           test -z "$(nm -u mini-shogi-binary)"
 
+  snapshot-protocol-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build stateless position-snapshot player
+        run: |
+          cc -Isrc -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
+            -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic \
+            -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+            -fno-unwind-tables -fno-asynchronous-unwind-tables \
+            -ffunction-sections -fdata-sections \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DSHOGI_MAX_MOVES=523 \
+            -nostdlib -static -no-pie -Wl,-e,_start \
+            -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
+            src/tiny_snapshot.c src/tiny_snapshot_start.S \
+            src/position.c src/movegen.c -o mini-shogi-snapshot
+      - name: Test stateless position snapshots
+        run: |
+          python3 tests/snapshot_protocol_test.py ./mini-shogi-snapshot
+          strip --strip-all mini-shogi-snapshot
+          python3 tests/snapshot_protocol_test.py ./mini-shogi-snapshot
+          test -z "$(nm -u mini-shogi-snapshot)"
+
   linux-sanitizers:
     runs-on: ubuntu-latest
     steps:
