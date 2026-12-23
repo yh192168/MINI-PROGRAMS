@@ -1904,3 +1904,11 @@ No movement logic or direction values changed. The purpose is to retain const-co
 ### Verification status
 
 The previous CI run passed but showed these warnings. This cleanup has not yet been compiled by CI.
+
+### Follow-up: convert the remaining horse and dragon direction-array calls
+
+The first CI compile after changing `slide_moves` to use a flat `const int *` found four remaining call sites in the horse and dragon cases that still passed two-dimensional array pointers. The compiler reported incompatible-pointer-type errors at the horse and dragon branches.
+
+Updated those four calls to pass the address of the first scalar direction element, matching the revised helper signature. No movement direction values or piece rules changed.
+
+The failed compile is retained in the CI history. This follow-up has not yet passed CI.
