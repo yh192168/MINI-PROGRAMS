@@ -432,14 +432,15 @@ fi
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
 say "SMALLEST_BINARY: $SMALLEST_FILE"
+UNSTRIPPED_SMALLEST="$OUT_DIR/mini-shogi-$SMALLEST_PROFILE"
 if [ "$OS" = Darwin ]; then
     if command -v size >/dev/null 2>&1; then
         say "SMALLEST_BINARY_SECTION_BREAKDOWN:"
         size -m "$SMALLEST_FILE" 2>&1 | tee -a "$REPORT"
     fi
     if command -v nm >/dev/null 2>&1; then
-        say "LARGEST_SYMBOLS (Mach-O; nm sorted by size):"
-        nm -S -sort=size "$SMALLEST_FILE" 2>/dev/null | tail -n 25 | tee -a "$REPORT"
+        say "LARGEST_SYMBOLS (unstripped Mach-O; nm sorted by size):"
+        nm -S -sort=size "$UNSTRIPPED_SMALLEST" 2>/dev/null | tail -n 25 | tee -a "$REPORT"
     fi
 else
     if command -v size >/dev/null 2>&1; then
@@ -447,8 +448,8 @@ else
         size -A "$SMALLEST_FILE" 2>&1 | tee -a "$REPORT"
     fi
     if command -v nm >/dev/null 2>&1; then
-        say "LARGEST_SYMBOLS (ELF; nm sorted by size):"
-        nm -S --size-sort --radix=d "$SMALLEST_FILE" 2>/dev/null | tail -n 25 | tee -a "$REPORT"
+        say "LARGEST_SYMBOLS (unstripped ELF; nm sorted by size):"
+        nm -S --size-sort --radix=d "$UNSTRIPPED_SMALLEST" 2>/dev/null | tail -n 25 | tee -a "$REPORT"
     fi
 fi
 say "Note: this is a reproducible engineering measurement, not a Guinness-certified result."
