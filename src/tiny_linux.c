@@ -198,7 +198,7 @@ static int select_first_legal_action(const Position *position, char out[8])
         next = *position;
         candidate.promote = 1;
         if (position_apply_legal_move(&next, candidate))
-            return format_usi_move(candidate, out);
+            return format_move(candidate, out);
     }
 
     count = generate_pseudo_legal_drops(position, drops, SHOGI_MAX_MOVES);
