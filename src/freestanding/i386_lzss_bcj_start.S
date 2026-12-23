@@ -56,25 +56,22 @@ __output_end_patch:
 /* Restore x86 E8/E9 relative operands from absolute virtual targets. */
 .Lbcj_start:
     movl $0x00204000, %esi
+    subl $4, %edi
 .Lbcj_scan:
     cmpl %edi, %esi
     jae .Lfinished
-    movb (%esi), %al
+    lodsb
+    andb $0xfe, %al
     cmpb $0xe8, %al
     je .Lbcj_fix
-    cmpb $0xe9, %al
-    je .Lbcj_fix
-    incl %esi
     jmp .Lbcj_scan
 
 .Lbcj_fix:
-    leal 5(%esi), %ecx
-    cmpl %edi, %ecx
-    ja .Lfinished
-    movl 1(%esi), %eax
+    movl (%esi), %eax
+    leal 4(%esi), %ecx
     subl %ecx, %eax
-    movl %eax, 1(%esi)
-    leal 5(%esi), %esi
+    movl %eax, (%esi)
+    leal 4(%esi), %esi
     jmp .Lbcj_scan
 
 .Lfinished:
