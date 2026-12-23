@@ -114,12 +114,13 @@ build_freestanding_linux_profile()
         return 0
     fi
 
-    profile=Freestanding-Linux-Os
+    profile=$1
+    shift
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
 
-    if ! "$CC" -Isrc -std=c11 -Os -flto -Wall -Wextra -Wpedantic \
+    if ! "$CC" -Isrc -std=c11 "$@" -Wall -Wextra -Wpedantic \
         -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
@@ -494,7 +495,10 @@ else
         "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
 fi
 
-build_freestanding_linux_profile
+build_freestanding_linux_profile Freestanding-Linux-Os -Os -flto
+build_freestanding_linux_profile Freestanding-Linux-Oz -Oz -flto
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
