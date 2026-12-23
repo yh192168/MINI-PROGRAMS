@@ -3408,7 +3408,7 @@ Record 2,571 bytes as the smallest observed, CI-executed self-unpacking candidat
 
 ### Follow-up verification
 
-1. Build an uncompressed counterpart using exactly the 2,571-byte candidate's body flags, then compare complete executable sizes and hashes.
+1. Added an uncompressed control profile using the 2,571-byte candidate's common body flags in commit `317c6331c2997a8c94ac7a16ba6f9357b9caaca9`. Its CI measurement is pending; compare complete executable sizes and hashes before attributing the net saving to compression.
 2. Add the fixed-drop-capacity and static-start-board checks to the LZSS profile's final-artifact verification where applicable.
 3. Strengthen the protocol test with an independent legal-move validator for every emitted reply.
 4. Fix or remove the separate failing uncompressed `StaticStartBoard` benchmark variant, then rerun the full Ubuntu and macOS size-report matrix.
