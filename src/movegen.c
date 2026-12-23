@@ -66,14 +66,8 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     static const int gold_black[6][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {0,-1}, {0,1}, {1,0}
     };
-    static const int gold_white[6][2] = {
-        {1,-1}, {1,0}, {1,1}, {0,-1}, {0,1}, {-1,0}
-    };
     static const int silver_black[5][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {1,-1}, {1,1}
-    };
-    static const int silver_white[5][2] = {
-        {1,-1}, {1,0}, {1,1}, {-1,-1}, {-1,1}
     };
     static const int king_dirs[8][2] = {
         {-1,-1}, {-1,0}, {-1,1}, {0,-1},
@@ -87,6 +81,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     };
     int count = 0;
     int forward;
+    int black_relative;
 
     if (p == NULL || p->side_to_move > 1)
         return -1;
@@ -94,6 +89,8 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         capacity = 0;
 
     forward = p->side_to_move ? 1 : -1;
+    black_relative = p->side_to_move ? -1 : 1;
+
     for (int from = 0; from < SHOGI_SQUARES; ++from) {
         uint8_t piece = p->board[from];
         int kind, rank, file, next;
@@ -135,21 +132,31 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             }
             break;
 
-        case SILVER:
-            count = step_moves(p, out, capacity, count, from, rank, file,
-                               p->side_to_move ? &silver_white[0][0]
-                                               : &silver_black[0][0], 5);
+        case SILVER: {
+            int dirs[5][2];
+            for (int i = 0; i < 5; ++i) {
+                dirs[i][0] = silver_black[i][0] * black_relative;
+                dirs[i][1] = silver_black[i][1];
+            }
+            count = step_moves(p, out, capacity, count, from,
+                               rank, file, &dirs[0][0], 5);
             break;
+        }
 
         case GOLD:
         case PRO_PAWN:
         case PRO_LANCE:
         case PRO_KNIGHT:
-        case PRO_SILVER:
-            count = step_moves(p, out, capacity, count, from, rank, file,
-                               p->side_to_move ? &gold_white[0][0]
-                                               : &gold_black[0][0], 6);
+        case PRO_SILVER: {
+            int dirs[6][2];
+            for (int i = 0; i < 6; ++i) {
+                dirs[i][0] = gold_black[i][0] * black_relative;
+                dirs[i][1] = gold_black[i][1];
+            }
+            count = step_moves(p, out, capacity, count, from,
+                               rank, file, &dirs[0][0], 6);
             break;
+        }
 
         case BISHOP:
             count = slide_moves(p, out, capacity, count, from,
