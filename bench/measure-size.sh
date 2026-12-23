@@ -185,6 +185,8 @@ build_freestanding_linux_profile()
 
     say "  section_breakdown:"
     size -A "$stripped" 2>&1 | tee -a "$REPORT"
+    say "  elf_program_headers:"
+    readelf -lW "$binary" 2>&1 | tee -a "$REPORT"
     say "  largest_symbols:"
     nm -S --size-sort --radix=d "$binary" 2>/dev/null | tail -n 25 | tee -a "$REPORT"
     say ""
@@ -527,6 +529,10 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs -O
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoSeparate -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+    -Wl,-z,noseparate-code
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
