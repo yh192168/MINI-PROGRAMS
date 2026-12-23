@@ -3076,3 +3076,23 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+## 2026-12-24 — ELF section-header removal experiment added
+
+### Objective
+
+Determine whether a statically linked Linux x86-64 executable can omit its non-loadable ELF section-header table while remaining a valid executable with unchanged Shogi protocol behavior.
+
+### Files changed
+
+- `tools/elf-strip-sections.py`: added a conservative post-link transform for little-endian x86-64 ELF64 `ET_EXEC` files. It rejects dynamic/interpreter segments and unsupported file-backed segments, preserves all `PT_LOAD` bytes, clears the section-table fields in the ELF header, and truncates only trailing non-loadable metadata.
+- `bench/measure-size.sh`: added sectionless variants for the existing `-Wl,-N` and `-Wl,-z,noseparate-code` freestanding profiles. Each candidate is tested after the transform using the existing freestanding protocol test.
+
+### Preliminary local experiment
+
+A copy of the Run #526 `-Wl,-N` stripped artifact was transformed locally. Its file length fell from 5,272 to 4,852 bytes (420 bytes removed). The resulting ELF executed and answered the USI smoke sequence with `usiok`, `readyok`, and a legal `bestmove`. This is preliminary evidence only; the repository CI run is the acceptance gate.
+
+### Important limitations
+
+The transformation removes section metadata, not executable code. The `-Wl,-N` candidate retains a single RWE LOAD segment; the sectionless variant therefore retains that same writable-executable permission trade-off. A separate sectionless `noseparate-code` candidate is included to measure the alternative RX/RW layout. No new minimum is claimed until CI confirms both transformed candidates and reports their exact sizes.
+
