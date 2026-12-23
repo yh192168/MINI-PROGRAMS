@@ -43,12 +43,22 @@ static void show_board(const Position *p)
     printf("side to move: %s\n", p->side_to_move ? "White" : "Black");
 }
 
-static int read_position_command(Position *position)
+static int read_position_command(Position *position,
+                                 GameHistory *history,
+                                 int *history_result)
 {
     Position next;
-    char *token = strtok(NULL, TOKEN_SEPARATORS);
-    if (token == NULL)
+    GameHistory next_history;
+    int next_result = HISTORY_NONE;
+    char *token;
+
+    if (position == NULL || history == NULL || history_result == NULL)
         return 0;
+
+    game_history_init(&next_history);
+    token = strtok(NULL, TOKEN_SEPARATORS);
+    if (token == NULL)
+        goto fail;
 
     if (strcmp(token, "startpos") == 0) {
         position_start(&next);
@@ -61,27 +71,53 @@ static int read_position_command(Position *position)
 
         if (board == NULL || turn == NULL || hands == NULL ||
             move_number == NULL)
-            return 0;
+            goto fail;
         if (snprintf(sfen, sizeof(sfen), "%s %s %s %s",
                      board, turn, hands, move_number) >= (int)sizeof(sfen))
-            return 0;
+            goto fail;
         if (!position_from_sfen(&next, sfen))
-            return 0;
+            goto fail;
     } else {
-        return 0;
+        goto fail;
     }
+
+    if (!game_history_push(&next_history, &next, 0))
+        goto fail;
 
     token = strtok(NULL, TOKEN_SEPARATORS);
     if (token != NULL) {
         if (strcmp(token, "moves") != 0)
-            return 0;
-        while ((token = strtok(NULL, TOKEN_SEPARATORS)) != NULL)
+            goto fail;
+        while ((token = strtok(NULL, TOKEN_SEPARATORS)) != NULL) {
+            int gave_check;
+
+            /* No moves may follow a repetition result in the supplied record. */
+            if (next_result != HISTORY_NONE)
+                goto fail;
             if (!position_apply_usi_move(&next, token))
-                return 0;
+                goto fail;
+
+            gave_check = position_in_check(&next, next.side_to_move);
+            if (gave_check < 0 ||
+                !game_history_push(&next_history, &next, gave_check))
+                goto fail;
+
+            next_result = game_history_result(&next_history);
+            if (next_result < 0)
+                goto fail;
+        }
     }
 
     *position = next;
+    game_history_destroy(history);
+    *history = next_history;
+    *history_result = next_result;
     return 1;
+
+fail:
+    game_history_destroy(&next_history);
+    game_history_destroy(&history);
+    return 0;
 }
 
 /* Select the first legal action in generator order. This is not a search. */
@@ -125,6 +161,41 @@ static int first_legal_action(const Position *p, char out[8])
     return 0;
 }
 
+static void print_game_result(const Position *position, int valid,
+                              int history_result)
+{
+    if (!valid || history_result < 0) {
+        puts("game result invalid");
+        return;
+    }
+
+    switch (history_result) {
+    case HISTORY_DRAW:
+        puts("game result repetition-draw");
+        return;
+    case HISTORY_BLACK_LOSES:
+        puts("game result black-loses-perpetual-check");
+        return;
+    case HISTORY_WHITE_LOSES:
+        puts("game result white-loses-perpetual-check");
+        return;
+    case HISTORY_BOTH_PERPETUAL_CHECK:
+        puts("game result unresolved-both-perpetual-check");
+        return;
+    default:
+        break;
+    }
+
+    if (position_is_checkmate(position, position->side_to_move) == 1)
+        puts(position->side_to_move == 0
+             ? "game result black-checkmated"
+             : "game result white-checkmated");
+    else if (position_has_legal_move(position) == 0)
+        puts("game result no-legal-move");
+    else
+        puts("game result ongoing");
+}
+
 static void make_bestmove(const Position *position, int valid, char out[8])
 {
     if (!valid || !first_legal_action(position, out))
@@ -140,12 +211,19 @@ static void send_bestmove(const char *move)
 int main(void)
 {
     Position position;
+    GameHistory history;
     char line[INPUT_SIZE];
     char pending_move[8] = "resign";
     int position_valid = 1;
+    int history_result = HISTORY_NONE;
     int pending = 0;
 
     position_start(&position);
+    game_history_init(&history);
+    if (!game_history_push(&history, &position, 0)) {
+        position_valid = 0;
+        history_result = -1;
+    }
 
     while (fgets(line, sizeof(line), stdin) != NULL) {
         char *command = strtok(line, TOKEN_SEPARATORS);
@@ -163,12 +241,20 @@ int main(void)
             fflush(stdout);
         } else if (strcmp(command, "usinewgame") == 0) {
             position_start(&position);
-            position_valid = 1;
+            game_history_destroy(&history);
+            game_history_init(&history);
+            position_valid = game_history_push(&history, &position, 0);
+            history_result = position_valid ? HISTORY_NONE : -1;
             pending = 0;
         } else if (strcmp(command, "position") == 0) {
-            position_valid = read_position_command(&position);
-            if (!position_valid)
+            position_valid = read_position_command(
+                &position, &history, &history_result);
+            if (!position_valid) {
                 puts("info string invalid position");
+                game_history_destroy(&history);
+                game_history_init(&history);
+                history_result = -1;
+            }
             if (pending)
                 make_bestmove(&position, position_valid, pending_move);
             fflush(stdout);
@@ -210,6 +296,9 @@ int main(void)
         } else if (strcmp(command, "board") == 0) {
             if (position_valid)
                 show_board(&position);
+            fflush(stdout);
+        } else if (strcmp(command, "result") == 0) {
+            print_game_result(&position, position_valid, history_result);
             fflush(stdout);
         } else if (strcmp(command, "quit") == 0) {
             break;
