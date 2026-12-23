@@ -64,6 +64,7 @@ static int read_position_command(Position *position,
 
     if (strcmp(token, "startpos") == 0) {
         position_start(&next);
+#ifndef MINI_SHOGI_STARTPOS_ONLY
     } else if (strcmp(token, "sfen") == 0) {
         char *board = strtok(NULL, TOKEN_SEPARATORS);
         char *turn = strtok(NULL, TOKEN_SEPARATORS);
@@ -79,6 +80,7 @@ static int read_position_command(Position *position,
             goto fail;
         if (!position_from_sfen(&next, sfen))
             goto fail;
+#endif
     } else {
         goto fail;
     }
