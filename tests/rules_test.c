@@ -184,6 +184,23 @@ static void test_promoted_major_piece_is_five_points(void)
     assert(position_entering_king_declaration(&p) == DECLARATION_WINS);
 }
 
+static void test_maximal_hand_drop_candidate_count_fits_1024(void)
+{
+    Position p = {0};
+    Drop drops[1024];
+    int count;
+
+    p.board[4] = MAKE_PIECE(1, KING);
+    p.board[76] = MAKE_PIECE(0, KING);
+    p.side_to_move = 0;
+    for (int kind = PAWN; kind <= ROOK; ++kind)
+        p.hand[0][kind - PAWN] = 1;
+
+    count = generate_pseudo_legal_drops(&p, drops, 1024);
+    assert(count == 520);
+    assert(count <= 1024);
+}
+
 static void test_500_move_impasse_waits_for_check_to_end(void)
 {
     Position p = declaration_position();
@@ -269,6 +286,7 @@ int main(void)
     test_entering_king_declaration_conditions();
     test_white_entering_king_orientation();
     test_promoted_major_piece_is_five_points();
+    test_maximal_hand_drop_candidate_count_fits_1024();
     test_500_move_impasse_waits_for_check_to_end();
     puts("Rule tests passed.");
     return 0;
