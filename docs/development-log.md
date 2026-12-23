@@ -3322,3 +3322,21 @@ The stream candidate was tested with a deliberately fragmented frame: one byte w
 - The subsequent mailbox/lance and drop-rollback experiments are still under CI and may change the best size.
 
 The 3,113-byte candidate is a legal-move generator from the standard start position using a private two-byte protocol. It is not a USI engine, does not load arbitrary SFEN, does not maintain game history/repetition, and selects the first legal action rather than performing strategic search. These scope limits must accompany any size comparison or record proposal.
+
+
+## 2026-12-23 — Fixed 523-entry drop buffer optimization
+
+Added `MINI_SHOGI_FIXED_DROP_CAPACITY` for the tiny standard-start binary profile only. It removes the capacity comparison in `generate_pseudo_legal_drops`; the general generator keeps its original null/capacity checks. The fixed path is used only with a non-null `Drop[523]` buffer.
+
+The bound is 523: four unrestricted hand-piece types can each target at most 79 empty squares; pawn and lance each exclude one dead rank (72); knight excludes two dead ranks (63). The formula is `4*79 + 2*72 + 63 = 523`. Nifu can only reduce the pawn count. The two kings are the two occupied squares in the constructed worst-case test.
+
+Added `tests/fixed_drop_capacity_test.c`, compiled with the fixed-capacity macro by the size-report job for every `FixedDropCapacity` profile. It constructs a position with both kings on Black's dead-rank row and all seven hand-piece types available, requires exactly 523 candidates, and checks a canary entry immediately after the buffer. CI run #493 passed this test twice (for the base fixed-capacity and the trusted-generated-drops variants), with no overflow.
+
+Measured on the overlapped Linux/i386 ELF32 profile:
+| Variant | Bytes | SHA-256 |
+|---|---:|---|
+| Generic lance, atomic frames | 3,075 | `48d3e2b4831338e4854a4329b682baa8ea02092333e6e08341ebc855faa9f34d` |
+| Generic lance + fixed drop capacity | **3,067** | `574f3c308b539537c7dc089005494b84fb9bf109e781d60c3d30af0bb4595ab2` |
+| Generic lance + fixed drop capacity + trusted generated drops / external prevalidation | 3,085 | `674347fabb69c7393dd71b03e09c95352ba79685f80e24ec25d45512fada0551` |
+
+The trusted-generated-drops/external-prevalidation arrangement increases the image by 18 bytes versus the 3,067-byte best; it is rejected. The 3,067-byte image is 402 bytes (11.59%) below the latest PR #2 reference of 3,469 bytes. CI run #493 (run ID `51314775557`) passed all 20 jobs. The standard ELF and fragmented-stream variants remain separate; the overlapped ELF32 is Linux-specific and non-canonical.
