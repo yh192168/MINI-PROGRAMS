@@ -149,12 +149,12 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 
         case BISHOP:
             count = slide_moves(p, out, capacity, count, from,
-                                rank, file, &bishop_dirs[0][0], 4, 1);
+                                rank, file, &bishop_dirs[0][0], 4);
             break;
 
         case ROOK:
             count = slide_moves(p, out, capacity, count, from,
-                                rank, file, &rook_dirs[0][0], 4, 1);
+                                rank, file, &rook_dirs[0][0], 4);
             break;
 
         case KING:
@@ -166,14 +166,14 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             count = slide_moves(p, out, capacity, count, from,
                                 rank, file, &bishop_dirs[0][0], 4);
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, &rook_dirs[0][0], 4);
+                               rank, file, &rook_dirs[0][0], 4, 1);
             break;
 
         case DRAGON:
             count = slide_moves(p, out, capacity, count, from,
                                 rank, file, &rook_dirs[0][0], 4);
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, &bishop_dirs[0][0], 4);
+                               rank, file, &bishop_dirs[0][0], 4, 1);
             break;
 
         default:
