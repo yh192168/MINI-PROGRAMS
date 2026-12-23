@@ -1201,3 +1201,43 @@ The test result is from GitHub Actions. The user has not yet reported running th
 ### Remaining rule-engine limitations
 
 Attack detection currently reuses the pseudo-legal movement generator. It is a geometric attack query, not a complete legal-move validator. Promotion, drops, nifu, dead-rank drop rules, uchifuzume, self-check filtering, checkmate, repetition, and game-ending rules remain incomplete.
+
+## 2026-12-23 — Add self-check filtering for board moves
+
+### Objective
+
+Use the geometric check query to distinguish a pseudo-legal board move from a board move that preserves the moving side's king safety.
+
+### Files changed
+
+- `src/shogi.h`
+- `src/position.c`
+- `tests/test.c`
+
+### API
+
+Added `position_apply_legal_move(Position *p, Move move)`.
+
+The function:
+1. Validates the position pointer and side-to-move.
+2. Applies the candidate to a temporary position using `position_apply_pseudo_legal_move`.
+3. Locates the moving side's king in the resulting position and tests whether the opponent attacks it.
+4. Commits the temporary position only if the check query returns exactly 0.
+
+A candidate that fails pseudo-legal movement, leaves the king attacked, or produces an invalid king count is rejected without modifying the original position. A move that starts while the moving side is in check is still allowed when it successfully resolves that check.
+
+### Tests added
+
+- An ordinary opening pawn move is accepted.
+- Moving a gold that currently blocks a rook line is rejected when it exposes the king.
+- A gold move that blocks a checking rook line is accepted as a check evasion.
+- A king move onto a square attacked by an enemy pawn is rejected.
+- Rejected self-check moves are checked for position immutability.
+
+### Scope and limitations
+
+This legal-move function handles board moves only. Promotion is not represented in `Move`; drops are not generated; mandatory promotion and drop restrictions are absent. The attack query is geometric and based on pseudo-legal movement. This is an intermediate legality layer, not yet a complete standard-Shogi legal move generator.
+
+### Verification status
+
+The preceding geometric attack implementation passed the three-job GitHub Actions workflow on macOS, Ubuntu, and Linux sanitizers. The self-check filtering tests added here have not yet run. Await the next workflow result before claiming this stage is verified.
