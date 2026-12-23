@@ -1,0 +1,183 @@
+#include "shogi.h"
+
+static Position current_position;
+
+static long linux_read(void *buffer, unsigned long length)
+{
+    long result;
+    __asm__ volatile (
+        "syscall"
+        : "=a"(result)
+        : "0"(0L), "D"(0L), "S"(buffer), "d"(length)
+        : "rcx", "r11", "memory"
+    );
+    return result;
+}
+
+static long linux_write(const void *buffer, unsigned long length)
+{
+    long result;
+    __asm__ volatile (
+        "syscall"
+        : "=a"(result)
+        : "0"(1L), "D"(1L), "S"(buffer), "d"(length)
+        : "rcx", "r11", "memory"
+    );
+    return result;
+}
+
+static int read_pair(uint8_t pair[2])
+{
+    unsigned long received = 0;
+
+    while (received < 2) {
+        long count = linux_read(pair + received, 2 - received);
+        if (count == 0)
+            return received == 0 ? 0 : -1;
+        if (count < 0)
+            return -1;
+        received += (unsigned long)count;
+    }
+    return 1;
+}
+
+static int write_pair(const uint8_t pair[2])
+{
+    unsigned long sent = 0;
+
+    while (sent < 2) {
+        long count = linux_write(pair + sent, 2 - sent);
+        if (count <= 0)
+            return 0;
+        sent += (unsigned long)count;
+    }
+    return 1;
+}
+
+/*
+ * Binary move protocol:
+ *   board move: byte 0 = source square (0..80)
+ *               byte 1 = destination square (0..80), bit 7 = promote
+ *   drop:       byte 0 = 0x80 + (piece kind - PAWN), byte 1 = square (0..80)
+ *   terminal:   FF FF
+ *
+ * The process starts a standard game as Black and immediately emits its first
+ * move. Each following two-byte input is the opponent's move; the engine then
+ * emits one reply. One process represents one game. The GUI handles clocks,
+ * repetition and tournament adjudication.
+ */
+
+static int apply_opponent_move(const uint8_t pair[2])
+{
+    unsigned int first = pair[0];
+    unsigned int second = pair[1];
+
+    if (first & 0x80u) {
+        Drop drop;
+        drop.kind = (uint8_t)(first - 0x80u + PAWN);
+        drop.to = (uint8_t)second;
+        if (second > 80u)
+            return 0;
+        return position_apply_drop_if_king_safe(&current_position, drop);
+    }
+
+    if (first > 80u || (second & 0x7fu) > 80u)
+        return 0;
+
+    {
+        Move move;
+        move.from = (uint8_t)first;
+        move.to = (uint8_t)(second & 0x7fu);
+        move.promote = (uint8_t)(second >> 7);
+        return position_apply_legal_move(&current_position, move);
+    }
+}
+
+static int choose_move(uint8_t pair[2])
+{
+    Move moves[SHOGI_MAX_MOVES];
+    Drop drops[SHOGI_MAX_MOVES];
+    int count;
+
+    count = generate_pseudo_legal(&current_position, moves, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return 0;
+
+    for (int i = 0; i < count; ++i) {
+        Position next = current_position;
+        Move move = moves[i];
+
+        move.promote = 0;
+        if (position_apply_legal_move(&next, move)) {
+            pair[0] = move.from;
+            pair[1] = move.to;
+            return 1;
+        }
+
+        next = current_position;
+        move.promote = 1;
+        if (position_apply_legal_move(&next, move)) {
+            pair[0] = move.from;
+            pair[1] = (uint8_t)(move.to | 0x80u);
+            return 1;
+        }
+    }
+
+    count = generate_pseudo_legal_drops(&current_position, drops,
+                                        SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return 0;
+
+    for (int i = 0; i < count; ++i) {
+        Position next = current_position;
+        if (position_apply_drop_if_king_safe(&next, drops[i])) {
+            pair[0] = (uint8_t)(0x80u + drops[i].kind - PAWN);
+            pair[1] = drops[i].to;
+            return 1;
+        }
+    }
+
+    pair[0] = 0xff;
+    pair[1] = 0xff;
+    return 1;
+}
+
+int tiny_binary_main(void)
+{
+    uint8_t pair[2];
+
+    position_start(&current_position);
+
+    if (!choose_move(pair) || !write_pair(pair))
+        return 1;
+
+    for (;;) {
+        int result = read_pair(pair);
+        if (result == 0)
+            return 0;
+        if (result < 0 || !apply_opponent_move(pair))
+            return 1;
+        if (!choose_move(pair) || !write_pair(pair))
+            return 1;
+        if (pair[0] == 0xff && pair[1] == 0xff)
+            return 0;
+    }
+}
+
+/* Freestanding support for compiler-generated structure operations. */
+void *memcpy(void *destination, const void *source, size_t length)
+{
+    unsigned char *out = (unsigned char *)destination;
+    const unsigned char *in = (const unsigned char *)source;
+    for (size_t i = 0; i < length; ++i)
+        out[i] = in[i];
+    return destination;
+}
+
+void *memset(void *destination, int value, size_t length)
+{
+    unsigned char *out = (unsigned char *)destination;
+    for (size_t i = 0; i < length; ++i)
+        out[i] = (unsigned char)value;
+    return destination;
+}
