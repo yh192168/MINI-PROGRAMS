@@ -37,10 +37,10 @@ static void test_start_position(void)
     assert(PIECE_SIDE(p.board[8 * 9 + 4]) == 0);
 
     /* Standard rook/bishop files, with columns displayed as 9 to 1. */
-    assert(p.board[9 + 1] == MAKE_PIECE(1, BISHOP));
-    assert(p.board[9 + 7] == MAKE_PIECE(1, ROOK));
-    assert(p.board[7 * 9 + 1] == MAKE_PIECE(0, ROOK));
-    assert(p.board[7 * 9 + 7] == MAKE_PIECE(0, BISHOP));
+    assert(p.board[9 + 1] == MAKE_PIECE(1, ROOK));
+    assert(p.board[9 + 7] == MAKE_PIECE(1, BISHOP));
+    assert(p.board[7 * 9 + 1] == MAKE_PIECE(0, BISHOP));
+    assert(p.board[7 * 9 + 7] == MAKE_PIECE(0, ROOK));
     assert(p.board[9 + 0] == EMPTY && p.board[9 + 8] == EMPTY);
     assert(p.board[7 * 9 + 0] == EMPTY && p.board[7 * 9 + 8] == EMPTY);
 
