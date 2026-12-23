@@ -25,6 +25,10 @@ output=$(
         'position startpos' \
         'go infinite' \
         'stop' \
+        'position sfen GGGG1GGGG/GG7/4K4/9/9/9/9/9/4k4 b RB11P 1' \
+        'declare' \
+        'position sfen GGGG1GGGG/GG7/4K4/9/9/9/9/9/4k4 b RB11P 501' \
+        'result' \
         'quit' |
         "$engine"
 )
@@ -44,6 +48,8 @@ require_line 'usiok'
 require_line 'readyok'
 require_line 'game result ongoing'
 require_line 'game result repetition-draw'
+require_line 'game declaration win'
+require_line 'game result impasse-replay'
 require_line 'game result black-loses-perpetual-check'
 require_line 'bestmove G*5b'
 require_line 'bestmove resign'
