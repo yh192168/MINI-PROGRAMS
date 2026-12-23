@@ -30,3 +30,81 @@ void position_start(Position *p)
 
     p->side_to_move = 0;
 }
+
+/* Return the hand-array index for a captured piece after demotion. */
+static int captured_hand_index(uint8_t piece)
+{
+    int kind = PIECE_KIND(piece);
+
+    switch (kind) {
+    case PRO_PAWN: kind = PAWN; break;
+    case PRO_LANCE: kind = LANCE; break;
+    case PRO_KNIGHT: kind = KNIGHT; break;
+    case PRO_SILVER: kind = SILVER; break;
+    case HORSE: kind = BISHOP; break;
+    case DRAGON: kind = ROOK; break;
+    default: break;
+    }
+
+    if (kind >= PAWN && kind <= ROOK)
+        return kind - PAWN;
+    return -1;
+}
+
+int position_apply_pseudo_legal_move(Position *p, Move move)
+{
+    Move generated[SHOGI_MAX_MOVES];
+    Position next;
+    int move_count;
+    int found = 0;
+    int hand_index;
+    uint8_t moving_piece;
+    uint8_t captured_piece;
+
+    if (p == NULL || p->side_to_move > 1)
+        return 0;
+    if (move.from >= SHOGI_SQUARES || move.to >= SHOGI_SQUARES ||
+        move.from == move.to)
+        return 0;
+
+    moving_piece = p->board[move.from];
+    if (moving_piece == EMPTY ||
+        PIECE_SIDE(moving_piece) != p->side_to_move)
+        return 0;
+
+    /* Require the exact move to be present in the pseudo-legal generator. */
+    move_count = generate_pseudo_legal(p, generated, SHOGI_MAX_MOVES);
+    if (move_count < 0 || move_count > SHOGI_MAX_MOVES)
+        return 0;
+    for (int i = 0; i < move_count; ++i) {
+        if (generated[i].from == move.from &&
+            generated[i].to == move.to) {
+            found = 1;
+            break;
+        }
+    }
+    if (!found)
+        return 0;
+
+    captured_piece = p->board[move.to];
+    if (captured_piece != EMPTY) {
+        /* In legal Shogi, a king is checked/mated, never captured as a move. */
+        if (PIECE_KIND(captured_piece) == KING)
+            return 0;
+        hand_index = captured_hand_index(captured_piece);
+        if (hand_index < 0 ||
+            p->hand[p->side_to_move][hand_index] == UINT8_MAX)
+            return 0;
+    }
+
+    /* Commit only after every validation has succeeded. */
+    next = *p;
+    if (captured_piece != EMPTY)
+        ++next.hand[next.side_to_move][hand_index];
+    next.board[move.to] = moving_piece;
+    next.board[move.from] = EMPTY;
+    next.side_to_move = (uint8_t)(1 - next.side_to_move);
+    *p = next;
+    return 1;
+}
+
