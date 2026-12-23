@@ -1352,6 +1352,10 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
     -UMINI_SHOGI_BINARY_INPLACE -UMINI_SHOGI_INPLACE_LEGAL_MOVE \
     -UMINI_SHOGI_INPLACE_LEGAL_DROP
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-TrustedOpponent \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES
 build_freestanding_i386_clang_minelf_profile BinaryProtocol-i386-Clang-Oz
 build_freestanding_i386_clang_minelf_profile BinaryProtocol-i386-Clang-LTO -flto -fuse-ld=lld
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic --trusted-input-test --plain-move -Oz -flto \
