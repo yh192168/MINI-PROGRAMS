@@ -209,7 +209,7 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
 #endif
 }
 
-static int choose_move(const Position *position, uint8_t output[2])
+static int choose_move(Position *position, uint8_t output[2])
 {
     Move moves[SHOGI_MAX_MOVES];
     Drop drops[SHOGI_MAX_MOVES];
@@ -220,19 +220,17 @@ static int choose_move(const Position *position, uint8_t output[2])
         return 0;
 
     for (int i = 0; i < count; ++i) {
-        Position next = *position;
         Move move = moves[i];
 
         move.promote = 0;
-        if (position_apply_legal_move(&next, move)) {
+        if (position_apply_legal_move(position, move)) {
             output[0] = move.from;
             output[1] = move.to;
             return 1;
         }
 
-        next = *position;
         move.promote = 1;
-        if (position_apply_legal_move(&next, move)) {
+        if (position_apply_legal_move(position, move)) {
             output[0] = move.from;
             output[1] = (uint8_t)(move.to | 0x80u);
             return 1;
@@ -244,8 +242,7 @@ static int choose_move(const Position *position, uint8_t output[2])
         return 0;
 
     for (int i = 0; i < count; ++i) {
-        Position next = *position;
-        if (position_apply_drop_if_king_safe(&next, drops[i])) {
+        if (position_apply_drop_if_king_safe(position, drops[i])) {
             output[0] = (uint8_t)(0x80u + drops[i].kind - PAWN);
             output[1] = drops[i].to;
             return 1;
