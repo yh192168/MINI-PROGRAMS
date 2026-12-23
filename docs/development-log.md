@@ -431,3 +431,54 @@ make
 ```
 
 The expected starting-position count remains 22, but that expectation must be confirmed by an actual test run. The suite also needs to confirm that silver and gold movement is mirrored correctly for White, not only that the initial Black position has the expected count.
+
+
+## 2026-12-23 — Correct silver movement test destinations
+
+### User-reported test result
+
+The user pulled commit `3ed2313` and ran the clean build/test sequence. The test executable compiled, then failed at:
+
+```text
+Assertion failed: (has_move(moves, n, 40, 39)), function test_knight_and_silver, file test.c, line 77.
+```
+
+The subsequent `make` command did not report a compilation error in the supplied output, but the test suite had failed and must not be marked as passing.
+
+### Diagnosis
+
+The failing assertion was in the silver-general test, not evidence of another move-generator defect.
+
+The test placed a Black silver at square 40 (rank 4, file 4). A silver moves one square to any of the three forward squares or either backward diagonal. It does **not** move horizontally sideways.
+
+The test incorrectly expected destinations 39 and 41, which are the horizontal left and right squares. Those are gold-general movement destinations, not silver-general destinations.
+
+Using the board indexing rule `rank * 9 + file`, the correct Black silver destinations from square 40 are:
+- 30: forward-left;
+- 31: forward;
+- 32: forward-right;
+- 48: backward-left;
+- 50: backward-right.
+
+### Correction
+
+File changed: `tests/test.c`
+
+Replaced the two incorrect horizontal destination assertions (39 and 41) with the correct backward-diagonal destinations (48 and 50). The movement implementation was not changed in this correction.
+
+Commit: `dea5ff83bc9fdf4c122b30cd9cec5e9ce29257ee`
+
+### Verification status
+
+This is a test-expectation correction based on the standard silver movement rule and board-index mapping. The revised test suite has **not** yet been run. No test pass is claimed.
+
+Next local verification:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+If the suite passes, the next improvement should add explicit White-side silver and gold orientation tests so the corrected side-relative logic is checked in both directions.
