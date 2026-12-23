@@ -1519,3 +1519,38 @@ The tested drop implementation:
 ### Remaining limitation
 
 Uchifuzume (pawn-drop mate prohibition) is not implemented. The API is intentionally named `position_apply_drop_if_king_safe` and must not be treated as complete legal-drop validation until uchifuzume is added. Checkmate and complete game handling also remain unimplemented.
+
+## 2026-12-23 — Enforce the pawn-drop mate prohibition (uchifuzume)
+
+### Objective
+
+Reject a pawn drop that gives immediate checkmate, while permitting a checking pawn drop when the defender has at least one legal response.
+
+### Files changed
+
+- `src/shogi.h`
+- `src/position.c`
+- `tests/test.c`
+
+### Implementation
+
+Added `side_has_legal_board_reply`, which enumerates the defender's pseudo-legal board moves and tests both promotion choices through `position_apply_legal_move`. Mandatory promotion is therefore considered when checking whether a reply exists.
+
+After a pawn drop is applied to a temporary position:
+1. The dropping side's king must remain safe.
+2. The opposing side's king must be present exactly once so check can be evaluated.
+3. If the drop does not give check, it may proceed.
+4. If the drop gives check and the defender has no legal board move, the drop is rejected as uchifuzume.
+5. Otherwise the position is committed.
+
+The reply search considers board moves only. A pawn check is a direct attack on the adjacent square in front of the dropped pawn; a drop cannot capture the checking pawn or interpose between it and the king. The defender must move a board piece or king to answer it.
+
+### Tests added
+
+- A constructed pawn-drop mate position is rejected and leaves the original position unchanged.
+- A checking pawn drop is accepted when the defending king has a legal escape.
+- The post-drop check state and subsequent king escape are verified.
+
+### Verification status
+
+The new uchifuzume tests have not yet run in CI. The prior basic drop implementation passed on macOS, Ubuntu, and Linux sanitizers; that result does not verify the new mate test.
