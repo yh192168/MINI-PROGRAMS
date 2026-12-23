@@ -2,10 +2,24 @@
 
 static Position current_position;
 
-static long linux_read(void *buffer, unsigned long length)
+static long platform_read(void *buffer, unsigned long length)
 {
     long result;
-#ifdef MINI_SHOGI_I386_SYSCALL
+#ifdef MINI_SHOGI_DOS
+    uint16_t ax = 0x3f00u;
+    uint16_t cx = (uint16_t)length;
+    uint16_t dx = (uint16_t)(uintptr_t)buffer;
+    __asm__ volatile (
+        "int $0x21\n\t"
+        "jnc 1f\n\t"
+        "xor %%ax, %%ax\n"
+        "1:"
+        : "+a"(ax)
+        : "b"((uint16_t)0), "c"(cx), "d"(dx)
+        : "memory", "cc"
+    );
+    result = (unsigned int)ax;
+#elif defined(MINI_SHOGI_I386_SYSCALL)
     __asm__ volatile (
         "int $0x80"
         : "=a"(result)
@@ -23,10 +37,24 @@ static long linux_read(void *buffer, unsigned long length)
     return result;
 }
 
-static long linux_write(const void *buffer, unsigned long length)
+static long platform_write(const void *buffer, unsigned long length)
 {
     long result;
-#ifdef MINI_SHOGI_I386_SYSCALL
+#ifdef MINI_SHOGI_DOS
+    uint16_t ax = 0x4000u;
+    uint16_t cx = (uint16_t)length;
+    uint16_t dx = (uint16_t)(uintptr_t)buffer;
+    __asm__ volatile (
+        "int $0x21\n\t"
+        "jnc 1f\n\t"
+        "xor %%ax, %%ax\n"
+        "1:"
+        : "+a"(ax)
+        : "b"((uint16_t)1), "c"(cx), "d"(dx)
+        : "memory", "cc"
+    );
+    result = (unsigned int)ax;
+#elif defined(MINI_SHOGI_I386_SYSCALL)
     __asm__ volatile (
         "int $0x80"
         : "=a"(result)
@@ -49,7 +77,7 @@ static int read_pair(uint8_t pair[2])
     unsigned long received = 0;
 
     while (received < 2) {
-        long count = linux_read(pair + received, 2 - received);
+        long count = platform_read(pair + received, 2 - received);
         if (count == 0)
             return received == 0 ? 0 : -1;
         if (count < 0)
@@ -64,7 +92,7 @@ static int write_pair(const uint8_t pair[2])
     unsigned long sent = 0;
 
     while (sent < 2) {
-        long count = linux_write(pair + sent, 2 - sent);
+        long count = platform_write(pair + sent, 2 - sent);
         if (count <= 0)
             return 0;
         sent += (unsigned long)count;
@@ -232,3 +260,11 @@ void *memset(void *destination, int value, size_t length)
         out[i] = (unsigned char)value;
     return destination;
 }
+
+#ifdef MINI_SHOGI_DOS
+int main(void)
+{
+    return tiny_binary_main();
+}
+#endif
+
