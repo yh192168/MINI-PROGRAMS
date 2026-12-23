@@ -2289,3 +2289,36 @@ The `result` command is a local diagnostic extension, not standard USI. A GUI re
 ### User local verification
 
 A separate user-reported Mac run is recorded in the preceding entry. The hosted run above independently verifies the integrated source on GitHub's macOS and Ubuntu runners and on Linux sanitizers.
+
+## 2026-12-23 — Add a legal USI perpetual-check replay integration test
+
+### Objective
+
+Extend the protocol integration suite beyond ordinary fourfold repetition and verify that the USI replay layer records checking moves correctly and identifies a single side that perpetually checks.
+
+### File changed
+
+- `tests/protocol_test.sh`
+
+### Test position and move cycle
+
+Added a minimal SFEN position with:
+- White king on 5a;
+- Black rook on 4b;
+- Black king on 9i;
+- Black to move.
+
+The test replays this four-ply cycle three times:
+
+```text
+4b5b 5a4a 5b4b 4a5a
+```
+
+Black's rook move gives check on every Black turn; White's king moves between two adjacent safe escape squares. The four-ply sequence returns to the exact same board, hand material, and side to move. After the initial position plus three repetitions, the replay should classify the result as `HISTORY_BLACK_LOSES`.
+
+The script now requires the debug output:
+`game result black-loses-perpetual-check`.
+
+### Verification status
+
+This new real-move-sequence integration test has not yet run in CI. The prior CI run verified ordinary repetition-draw replay and the standalone history tests, but did not exercise a legal perpetual-check transcript through USI.
