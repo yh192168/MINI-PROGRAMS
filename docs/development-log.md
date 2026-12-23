@@ -3076,3 +3076,22 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-24 — Compiler alignment-size experiment added
+
+### Objective
+
+Test whether reducing compiler-inserted alignment padding makes the existing 13,000-byte freestanding Linux x86-64 mailbox candidate smaller, without changing its source code or supported Shogi behavior.
+
+### Files changed
+
+- `bench/measure-size.sh`: added a separate `Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoAlign` profile using GCC/Clang-compatible `-falign-functions=1`, `-falign-jumps=1`, `-falign-labels=1`, and `-falign-loops=1` flags. It uses the existing freestanding build function, so the executable is tested before and after stripping with the same protocol test and undefined-symbol check.
+
+### Status
+
+This is a benchmark experiment only. No size reduction or test pass is claimed yet. GitHub Actions must build the profile and report its stripped byte count. The existing default candidate and source implementation are unchanged.
+
+### Next step
+
+Compare the new candidate against the 13,000-byte baseline. Retain the flags only if the candidate is smaller and all existing test gates pass; otherwise remove the experiment from the benchmark script.
