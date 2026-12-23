@@ -9,6 +9,15 @@ static void empty_position(Position *p, int side)
     p->side_to_move = (uint8_t)side;
 }
 
+/* Compare semantic position fields, not implementation-defined struct padding. */
+static int positions_equal(const Position *a, const Position *b)
+{
+    return memcmp(a->board, b->board, sizeof(a->board)) == 0 &&
+           memcmp(a->hand, b->hand, sizeof(a->hand)) == 0 &&
+           a->side_to_move == b->side_to_move &&
+           a->move_number == b->move_number;
+}
+
 static int has_move(const Move *moves, int count, int from, int to)
 {
     for (int i = 0; i < count; ++i)
@@ -512,7 +521,7 @@ static void test_apply_rejects_invalid_moves_without_mutation(void)
          i < sizeof(invalid_moves) / sizeof(invalid_moves[0]); ++i) {
         before = p;
         assert(position_apply_pseudo_legal_move(&p, invalid_moves[i]) == 0);
-        assert(memcmp(&p, &before, sizeof(p)) == 0);
+        assert(positions_equal(&p, &before));
     }
 
     p.side_to_move = 2;
@@ -520,7 +529,7 @@ static void test_apply_rejects_invalid_moves_without_mutation(void)
     {
         Move move = {40, 31, 0};
         assert(position_apply_pseudo_legal_move(&p, move) == 0);
-        assert(memcmp(&p, &before, sizeof(p)) == 0);
+        assert(positions_equal(&p, &before));
     }
 
     assert(position_apply_pseudo_legal_move(NULL, invalid_moves[0]) == 0);
@@ -537,7 +546,7 @@ static void test_apply_rejects_king_capture_and_hand_overflow(void)
     p.board[41] = MAKE_PIECE(1, KING);
     before = p;
     assert(position_apply_pseudo_legal_move(&p, move) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 
     empty_position(&p, 0);
     p.board[40] = MAKE_PIECE(0, ROOK);
@@ -545,7 +554,7 @@ static void test_apply_rejects_king_capture_and_hand_overflow(void)
     p.hand[0][PAWN - PAWN] = UINT8_MAX;
     before = p;
     assert(position_apply_pseudo_legal_move(&p, move) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 }
 
 static void test_attack_direction_and_check(void)
@@ -672,7 +681,7 @@ static void test_legal_move_rejects_exposed_king(void)
     assert(position_in_check(&p, 0) == 0);
     before = p;
     assert(position_apply_legal_move(&p, expose_file) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 
     /* The lower-level state transition is intentionally only pseudo-legal. */
     assert(position_apply_pseudo_legal_move(&p, expose_file) == 1);
@@ -712,7 +721,7 @@ static void test_legal_move_rejects_king_entering_attack(void)
     assert(position_is_square_attacked(&p, 31, 1) == 1);
     before = p;
     assert(position_apply_legal_move(&p, king_steps_into_pawn) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 }
 
 static void test_optional_promotions_for_both_sides(void)
@@ -788,7 +797,7 @@ static void test_mandatory_promotion_both_sides(void)
             {
                 Position before = p;
                 assert(position_apply_legal_move(&p, move) == 0);
-                assert(memcmp(&p, &before, sizeof(p)) == 0);
+                assert(positions_equal(&p, &before));
             }
 
             move.promote = 1;
@@ -811,7 +820,7 @@ static void test_invalid_promotion_choices(void)
         Move move = {40, 31, 1};
         before = p;
         assert(position_apply_legal_move(&p, move) == 0);
-        assert(memcmp(&p, &before, sizeof(p)) == 0);
+        assert(positions_equal(&p, &before));
     }
 
     /* Gold cannot promote. */
@@ -822,21 +831,21 @@ static void test_invalid_promotion_choices(void)
         Move move = {22, 13, 1};
         before = p;
         assert(position_apply_legal_move(&p, move) == 0);
-        assert(memcmp(&p, &before, sizeof(p)) == 0);
+        assert(positions_equal(&p, &before));
     }
 
     /* The pseudo-legal state-transition API does not accept promotion flags. */
     {
         Move move = {22, 13, 1};
         assert(position_apply_pseudo_legal_move(&p, move) == 0);
-        assert(memcmp(&p, &before, sizeof(p)) == 0);
+        assert(positions_equal(&p, &before));
     }
 
     /* Only the values 0 and 1 are valid promotion flags. */
     {
         Move move = {22, 13, 2};
         assert(position_apply_legal_move(&p, move) == 0);
-        assert(memcmp(&p, &before, sizeof(p)) == 0);
+        assert(positions_equal(&p, &before));
     }
 }
 
@@ -929,19 +938,19 @@ static void test_drop_rejects_missing_hand_and_occupied_square(void)
     p.board[80] = MAKE_PIECE(0, KING);
     before = p;
     assert(position_apply_drop_if_king_safe(&p, drop) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 
     p.hand[0][PAWN - PAWN] = 1;
     p.board[40] = MAKE_PIECE(1, GOLD);
     before = p;
     assert(position_apply_drop_if_king_safe(&p, drop) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 
     drop.kind = PRO_PAWN; /* promoted pieces cannot be dropped */
     p.board[40] = EMPTY;
     before = p;
     assert(position_apply_drop_if_king_safe(&p, drop) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 }
 
 static void test_drop_must_preserve_king_safety_and_can_block_check(void)
@@ -959,7 +968,7 @@ static void test_drop_must_preserve_king_safety_and_can_block_check(void)
 
     before = p;
     assert(position_apply_drop_if_king_safe(&p, unrelated) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 
     assert(position_apply_drop_if_king_safe(&p, block) == 1);
     assert(p.board[67] == MAKE_PIECE(0, GOLD));
@@ -985,7 +994,7 @@ static void test_uchifuzume_rejects_pawn_drop_mate(void)
     assert(position_in_check(&p, 1) == 0);
     before = p;
     assert(position_apply_drop_if_king_safe(&p, mate) == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 }
 
 static void test_pawn_drop_check_with_king_escape_is_allowed(void)
@@ -1088,7 +1097,7 @@ static void test_sfen_start_position_matches_initializer(void)
 
     position_start(&expected);
     assert(position_from_sfen(&actual, sfen) == 1);
-    assert(memcmp(&actual, &expected, sizeof(actual)) == 0);
+    assert(positions_equal(&actual, &expected));
 }
 
 static void test_sfen_promotions_hands_and_side(void)
@@ -1129,7 +1138,7 @@ static void test_sfen_rejects_malformed_input_without_mutation(void)
     for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         before = p;
         assert(position_from_sfen(&p, invalid[i]) == 0);
-        assert(memcmp(&p, &before, sizeof(p)) == 0);
+        assert(positions_equal(&p, &before));
     }
     assert(position_from_sfen(NULL, invalid[0]) == 0);
     assert(position_from_sfen(&p, NULL) == 0);
@@ -1195,7 +1204,7 @@ static void test_usi_invalid_moves_preserve_position(void)
         for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
             before = p;
             assert(position_apply_usi_move(&p, invalid[i]) == 0);
-            assert(memcmp(&p, &before, sizeof(p)) == 0);
+            assert(positions_equal(&p, &before));
         }
     }
 
@@ -1203,7 +1212,7 @@ static void test_usi_invalid_moves_preserve_position(void)
         "4k4/9/9/9/9/9/9/9/4K4 b P 1") == 1);
     before = p;
     assert(position_apply_usi_move(&p, "P*5a") == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 
     {
         char text[6];
