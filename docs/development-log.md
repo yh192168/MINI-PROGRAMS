@@ -1992,3 +1992,29 @@ All three job logs contain both:
 No compiler warning, compiler error, AddressSanitizer diagnostic, or UndefinedBehaviorSanitizer diagnostic was present in the extracted build/test log lines.
 
 The first attempt exposed two separate issues and both are preserved in this log: a missing `<stddef.h>` include for `NULL`, and a test that incorrectly expected a buffer's original sentinel to survive a prior capacity-1 write. The corrected implementation and corrected test are what passed this workflow.
+
+## 2026-12-23 — Add a seeded multi-ply material-integrity test
+
+### Objective
+
+Exercise repeated legal move application over many plies and detect accidental piece loss, duplication, king removal, side-to-move errors, or invalid king states.
+
+### File changed
+
+- `tests/test.c`
+
+### Test design
+
+Added a fixed-seed linear-congruential generator for deterministic candidate ordering. Starting from the standard initial position, the test tries legal board moves in a reproducibly shuffled order, considers both promotion choices, and falls back to legal drops when no board move is available.
+
+After every accepted action, the test verifies:
+- side-to-move changed exactly once;
+- both kings still exist exactly once;
+- total piece inventory, counting promoted pieces as their base types and including both hands, remains equal to the standard initial inventory (18 pawns, four each of lance/knight/silver/gold, two bishops, two rooks);
+- both king-check queries still return a valid result.
+
+The test is capped at 256 plies and requires at least 24 successful plies. It is a deterministic state-integrity smoke test, not a complete game adjudication test; it does not establish repetition, perpetual-check, impasse, or winning strength.
+
+### Verification status
+
+This new multi-ply test has not yet run in CI. The preceding test suite, including API hardening and the USI executable integration script, passed on macOS, Ubuntu, and Linux sanitizers.
