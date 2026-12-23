@@ -1720,3 +1720,51 @@ GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/
 - Linux AddressSanitizer + UndefinedBehaviorSanitizer test/build: success
 
 This run verifies the corrected official rook/bishop orientation assertions and the complete previously implemented rules test suite on all three jobs. It supersedes the earlier run whose tests had asserted the reversed placement. The local Mac has not yet run this corrected full suite.
+
+## 2026-12-23 — Add SFEN parsing and USI move notation helpers
+
+### Objective
+
+Implement reusable notation functions for an interoperable Shogi engine interface. The project selected the core USI command flow rather than inventing a separate move notation. The selected scope is a documented subset; full USI timing, search, ponder, option, and arbitrary adjudication behavior is not being claimed.
+
+### Files changed
+
+- `src/notation.c` (new)
+- `src/shogi.h`
+- `tests/test.c`
+- `Makefile`
+
+### SFEN parsing
+
+Added `position_from_sfen`, which parses the four SFEN fields:
+- board ranks with piece letters and empty-run counts;
+- side to move (`b` or `w`);
+- hands, including piece counts and case-based ownership;
+- positive move number (validated but not stored).
+
+The parser supports promoted board pieces and rejects malformed ranks, invalid promotion encodings, invalid side markers, missing/duplicate kings, kings in hand, zero or overflowing hand counts, missing/extra fields, and invalid move numbers. It parses into a temporary position and only replaces the caller's position after the entire string validates.
+
+The standard start-position SFEN is used as an exact oracle against `position_start`:
+`lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1`.
+
+### USI move notation
+
+Added:
+- `position_apply_usi_move` for board moves, promoted moves (trailing `+`), and drops such as `P*5e`;
+- `format_usi_move`;
+- `format_usi_drop`.
+
+USI file numbers map to the repository's internal file index in reverse order; rank letters `a` through `i` map to rows 0 through 8. Parsed moves are applied through the existing legal board-move and legal-drop functions, so promotion, nifu, dead-rank restrictions, self-check, and uchifuzume remain enforced.
+
+### Tests added
+
+- Standard start SFEN must reproduce byte-for-byte the initialized start position.
+- Parsing a promoted pawn and both sides' hand pieces.
+- Both side-to-move markers.
+- Malformed/short ranks, wrong side marker, invalid promotion, missing/duplicate kings, king in hand, invalid/overflow hand counts, invalid move number, and extra fields.
+- Applying and formatting normal USI moves, promotion moves, and drops.
+- Invalid notation must leave the position unchanged.
+
+### Verification status
+
+The new notation tests have not yet run in CI. The preceding corrected-start-position and checkmate suite passed on all three hosted runners.
