@@ -883,6 +883,29 @@ build_freestanding_i386_overlapped_profile()
     fi
 
     case "$profile" in
+        *EqualAndTables)
+            if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
+                -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_EQUAL_PIECE_TESTS \
+                -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
+                tests/rules_test.c src/position.c src/movegen.c \
+                src/notation.c src/history.c \
+                -o "$OUT_DIR/$profile-rules-test" \
+                >"$OUT_DIR/$profile-rules-build.log" 2>&1; then
+                say "I386_TABLE_MAP_TEST_BUILD_FAILED: $profile"
+                cat "$OUT_DIR/$profile-rules-build.log" | tee -a "$REPORT"
+                return 1
+            fi
+            if ! "$OUT_DIR/$profile-rules-test" \
+                >"$OUT_DIR/$profile-rules-test.log" 2>&1; then
+                say "I386_TABLE_MAP_TEST_FAILED: $profile"
+                cat "$OUT_DIR/$profile-rules-test.log" | tee -a "$REPORT"
+                return 1
+            fi
+            cat "$OUT_DIR/$profile-rules-test.log" | tee -a "$REPORT"
+            ;;
+    esac
+
+    case "$profile" in
         *PackedBoard5*)
             if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
                 -DMINI_SHOGI_PACKED_BOARD tests/packed_board_test.c \
