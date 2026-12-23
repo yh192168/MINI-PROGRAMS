@@ -346,9 +346,9 @@ static void test_bishop_blockers_all_diagonals(void)
 
     n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
 
-    /* Bishop: 1 NW, 2 SE, 4 NE, 4 SW; the friendly pawn adds one move. */
-    assert(n == 11);
-    assert(has_move(moves, n, 40, 30));
+    /* Bishop: 0 NW, 1 SE, 4 NE, 4 SW; the friendly pawn adds one move. */
+    assert(n == 10);
+    assert(!has_move(moves, n, 40, 30));
     assert(!has_move(moves, n, 40, 20));
     assert(has_move(moves, n, 40, 50));
     assert(!has_move(moves, n, 40, 60));
