@@ -983,3 +983,38 @@ make
 ```
 
 Do not begin move application until the full test suite passes. If the assertion still fails, report the complete output so the exact position and generator behavior can be inspected again.
+
+## 2026-12-23 — User confirms the corrected bishop blocker tests pass
+
+### User-reported commands
+
+The user pulled commit `838d4c1` and ran the full local build sequence on the MacBook Air M4:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+### Exact reported test/build output
+
+```text
+rm -f mini-shogi test-mini-shogi
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic tests/test.c src/position.c src/movegen.c -o test-mini-shogi
+./test-mini-shogi
+All tests passed.
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic src/main.c src/position.c src/movegen.c -o mini-shogi
+```
+
+The pull fast-forwarded local `main` from `27dddb3` to `838d4c1`. Git reported updates to `docs/development-log.md` and `tests/test.c`.
+
+### Verified result
+
+The user-reported `test-mini-shogi` executable completed and printed `All tests passed.`. The main executable also compiled successfully with the repository's C11 warning flags. No warning or error appears in the supplied output.
+
+This confirms the corrected bishop blocker test, including the distinction between a friendly blocker (not a destination) and an enemy blocker (a capturable destination), along with the complete existing movement test suite.
+
+### Scope
+
+This verifies the current pseudo-legal movement tests only. It does not verify move application, hand updates, promotion, drops, check detection, self-check prevention, checkmate, uchifuzume, repetition, or complete-game play. Those features remain unimplemented at this point in the development history.
