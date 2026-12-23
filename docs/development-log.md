@@ -1380,3 +1380,15 @@ The initial-position test now asserts the exact four rook/bishop squares, assert
 ### Verification status
 
 This correction has not yet run in CI. Earlier movement tests passed but did not check the exact initial rook/bishop files; those earlier results must not be interpreted as verifying the corrected starting formation.
+
+### Follow-up: update the initial move-count expectation
+
+The first CI run after correcting the rook/bishop files failed because the initial-position test still expected the old total of 22. That number came from the previous incorrectly arranged starting position.
+
+For the corrected standard setup, the pseudo-legal board-move count is 30:
+- 9 pawn advances;
+- 15 moves from the back-rank pieces (including the two lances);
+- 6 horizontal rook moves along the second rank;
+- the bishop remains blocked by the opening formation.
+
+Updated the assertion in `tests/test.c` from 22 to 30. This is a correction to the test's expected result; no move-generation code change was needed. The corrected expectation has not yet passed CI.
