@@ -1966,3 +1966,11 @@ The previous full suite, including SFEN, USI integration, and the C11 warning cl
 The first CI compile after adding `NULL` checks failed on macOS because `src/movegen.c` did not include the standard header that defines `NULL`. Added an explicit `#include <stddef.h>` to `src/movegen.c`. This is a compile dependency correction only; the input-validation behavior is unchanged.
 
 The first failed run is retained in workflow history. The corrected source has not yet passed CI.
+
+### Follow-up: correct the count-only test's sentinel expectation
+
+After the compile include was fixed, CI reached the new capacity test and exposed an incorrect test assertion. The test first called the generator with capacity 1, which correctly wrote a move into the sentinel slot, but then expected the original sentinel values to remain after a capacity-0 call.
+
+Updated the test to save the values produced by the capacity-1 call and verify they remain unchanged after the capacity-0 call. It then resets the sentinel and verifies that null-output and negative-capacity count-only calls do not write to the provided slot.
+
+This corrects the test expectation; the generator implementation is unchanged. The new test version has not yet passed CI.
