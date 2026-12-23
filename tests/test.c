@@ -61,7 +61,7 @@ static void test_start_position(void)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             assert(p.hand[side][i] == 0);
 
-    assert(generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES) == 22);
+    assert(generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES) == 30);
 }
 
 static void test_pawn_and_orientation(void)
