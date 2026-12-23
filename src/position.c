@@ -35,6 +35,7 @@ void position_start(Position *p)
     }
 
     p->side_to_move = 0;
+    p->move_number = 1;
 }
 
 /* Return the hand-array index for a captured piece after demotion. */
@@ -67,7 +68,8 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     uint8_t moving_piece;
     uint8_t captured_piece;
 
-    if (p == NULL || p->side_to_move > 1 || move.promote != 0)
+    if (p == NULL || p->side_to_move > 1 || move.promote != 0 ||
+        p->move_number == UINT32_MAX)
         return 0;
     if (move.from >= SHOGI_SQUARES || move.to >= SHOGI_SQUARES ||
         move.from == move.to)
@@ -110,6 +112,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     next.board[move.to] = moving_piece;
     next.board[move.from] = EMPTY;
     next.side_to_move = (uint8_t)(1 - next.side_to_move);
+    ++next.move_number;
     *p = next;
     return 1;
 }
@@ -337,7 +340,8 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
     Position next;
     int side;
 
-    if (p == NULL || p->side_to_move > 1)
+    if (p == NULL || p->side_to_move > 1 ||
+        p->move_number == UINT32_MAX)
         return 0;
 
     side = p->side_to_move;
@@ -349,6 +353,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
     --next.hand[side][drop.kind - PAWN];
     next.board[drop.to] = MAKE_PIECE(side, drop.kind);
     next.side_to_move = (uint8_t)(1 - side);
+    ++next.move_number;
 
     if (position_in_check(&next, side) != 0)
         return 0;
@@ -428,3 +433,81 @@ int position_is_checkmate(const Position *p)
         return -1;
     return has_move == 0;
 }
+
+
+int position_entering_king_declaration(const Position *p)
+{
+    int side;
+    int king_square = -1;
+    int camp_pieces = 0;
+    int points = 0;
+    int checked;
+    int other_checked;
+
+    if (p == NULL || p->side_to_move > 1 || p->move_number == 0)
+        return DECLARATION_INVALID;
+
+    side = p->side_to_move;
+    checked = position_in_check(p, side);
+    other_checked = position_in_check(p, 1 - side);
+    if (checked < 0 || other_checked < 0 || other_checked != 0)
+        return DECLARATION_INVALID;
+
+    if (p->move_number > 500 || checked != 0)
+        return DECLARATION_LOSES;
+
+    for (int square = 0; square < SHOGI_SQUARES; ++square) {
+        uint8_t piece = p->board[square];
+        int kind;
+
+        if (piece == EMPTY)
+            continue;
+        kind = PIECE_KIND(piece);
+        if (kind < PAWN || kind > DRAGON)
+            return DECLARATION_INVALID;
+
+        if (PIECE_SIDE(piece) != side)
+            continue;
+        if (kind == KING) {
+            king_square = square;
+            continue;
+        }
+        if (in_promotion_zone(side, square)) {
+            ++camp_pieces;
+            points += (kind == BISHOP || kind == ROOK ||
+                       kind == HORSE || kind == DRAGON) ? 5 : 1;
+        }
+    }
+
+    if (king_square < 0)
+        return DECLARATION_INVALID;
+    if (!in_promotion_zone(side, king_square) || camp_pieces < 10)
+        return DECLARATION_LOSES;
+
+    for (int kind = PAWN; kind <= ROOK; ++kind) {
+        int value = (kind == BISHOP || kind == ROOK) ? 5 : 1;
+        points += p->hand[side][kind - PAWN] * value;
+    }
+
+    if (points >= 31)
+        return DECLARATION_WINS;
+    if (points >= 24)
+        return DECLARATION_REPLAY;
+    return DECLARATION_LOSES;
+}
+
+int position_impasse_due(const Position *p)
+{
+    int checked;
+
+    if (p == NULL || p->side_to_move > 1 || p->move_number == 0)
+        return -1;
+    if (p->move_number <= 500)
+        return 0;
+
+    checked = position_in_check(p, p->side_to_move);
+    if (checked < 0)
+        return -1;
+    return checked == 0;
+}
+
