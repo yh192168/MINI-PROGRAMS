@@ -45,6 +45,55 @@ static void show_board(const Position *p)
 }
 #endif
 
+#ifdef MINI_SHOGI_NO_HISTORY
+static int read_position_command(Position *position)
+{
+    Position next;
+    char *token;
+
+    if (position == NULL)
+        return 0;
+
+    token = strtok(NULL, TOKEN_SEPARATORS);
+    if (token == NULL)
+        return 0;
+
+    if (strcmp(token, "startpos") == 0) {
+        position_start(&next);
+#ifndef MINI_SHOGI_STARTPOS_ONLY
+    } else if (strcmp(token, "sfen") == 0) {
+        char *board = strtok(NULL, TOKEN_SEPARATORS);
+        char *turn = strtok(NULL, TOKEN_SEPARATORS);
+        char *hands = strtok(NULL, TOKEN_SEPARATORS);
+        char *move_number = strtok(NULL, TOKEN_SEPARATORS);
+        char sfen[320];
+
+        if (board == NULL || turn == NULL || hands == NULL ||
+            move_number == NULL)
+            return 0;
+        if (snprintf(sfen, sizeof(sfen), "%s %s %s %s",
+                     board, turn, hands, move_number) >= (int)sizeof(sfen))
+            return 0;
+        if (!position_from_sfen(&next, sfen))
+            return 0;
+#endif
+    } else {
+        return 0;
+    }
+
+    token = strtok(NULL, TOKEN_SEPARATORS);
+    if (token != NULL) {
+        if (strcmp(token, "moves") != 0)
+            return 0;
+        while ((token = strtok(NULL, TOKEN_SEPARATORS)) != NULL)
+            if (!position_apply_usi_move(&next, token))
+                return 0;
+    }
+
+    *position = next;
+    return 1;
+}
+#else
 static int read_position_command(Position *position,
                                  GameHistory *history,
                                  int *history_result)
@@ -122,6 +171,7 @@ fail:
     game_history_destroy(&next_history);
     return 0;
 }
+#endif
 
 /* Select the first legal action in generator order. This is not a search. */
 static int first_legal_action(const Position *p, char out[8])
@@ -262,19 +312,25 @@ static void send_bestmove(const char *move)
 int main(void)
 {
     Position position;
+#ifndef MINI_SHOGI_NO_HISTORY
     GameHistory history;
+#endif
     char line[INPUT_SIZE];
     char pending_move[8] = "resign";
     int position_valid = 1;
+#ifndef MINI_SHOGI_NO_HISTORY
     int history_result = HISTORY_NONE;
+#endif
     int pending = 0;
 
     position_start(&position);
+#ifndef MINI_SHOGI_NO_HISTORY
     game_history_init(&history);
     if (!game_history_push(&history, &position, 0)) {
         position_valid = 0;
         history_result = -1;
     }
+#endif
 
     while (fgets(line, sizeof(line), stdin) != NULL) {
         char *command = strtok(line, TOKEN_SEPARATORS);
@@ -292,19 +348,29 @@ int main(void)
             fflush(stdout);
         } else if (strcmp(command, "usinewgame") == 0) {
             position_start(&position);
+#ifndef MINI_SHOGI_NO_HISTORY
             game_history_destroy(&history);
             game_history_init(&history);
             position_valid = game_history_push(&history, &position, 0);
             history_result = position_valid ? HISTORY_NONE : -1;
+#else
+            position_valid = 1;
+#endif
             pending = 0;
         } else if (strcmp(command, "position") == 0) {
+#ifdef MINI_SHOGI_NO_HISTORY
+            position_valid = read_position_command(&position);
+#else
             position_valid = read_position_command(
                 &position, &history, &history_result);
+#endif
             if (!position_valid) {
                 puts("info string invalid position");
+#ifndef MINI_SHOGI_NO_HISTORY
                 game_history_destroy(&history);
                 game_history_init(&history);
                 history_result = -1;
+#endif
             }
             if (pending)
                 make_bestmove(&position, position_valid, pending_move);
@@ -362,6 +428,8 @@ int main(void)
         /* Unrecognized commands and unsupported options are ignored. */
     }
 
+#ifndef MINI_SHOGI_NO_HISTORY
     game_history_destroy(&history);
+#endif
     return 0;
 }
