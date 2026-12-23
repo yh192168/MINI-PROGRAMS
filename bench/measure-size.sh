@@ -1335,6 +1335,10 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-Oz
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInline \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
