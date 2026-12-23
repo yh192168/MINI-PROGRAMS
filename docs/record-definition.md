@@ -8,6 +8,17 @@
 
 The title wording is provisional. Guinness World Records must review and approve the title, eligibility criteria, evidence requirements, and measurement method before any attempt can be represented as an official record attempt.
 
+### Existing related title and approval risk
+
+As checked on 2026-12-23, Guinness World Records lists an existing title, **Smallest chess computer programme**, with a published result of 354 bytes, achieved on 23 September 2022: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme.
+
+Guinness World Records says a title must be measurable, breakable, standardisable, verifiable, and based on one variable. Its FAQ also says a proposed title must be substantially different from an existing title; where a proposal is similar, applicants may be asked to attempt the existing title instead. Therefore, a separate Shogi title is a proposal to be reviewed, not an accepted category. The only reliable way to establish whether it is eligible is to submit an application and receive the official decision and guidelines.
+
+References:
+- https://www.guinnessworldrecords.com/records/what-makes-a-guinness-world-records-record-title
+- https://www.guinnessworldrecords.com/records/faqs
+- https://www.guinnessworldrecords.com/contact/application-enquiry
+
 ## 2. What counts as a Shogi-playing program?
 
 The candidate must:
