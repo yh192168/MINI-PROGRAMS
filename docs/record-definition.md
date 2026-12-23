@@ -126,6 +126,10 @@ The test suite should include:
 A small executable is not a valid record candidate unless its behavior can be independently verified.
 
 
+## 9. Standard-start-only experimental candidate
+
+An optional compile-time profile, `MINI_SHOGI_STARTPOS_ONLY`, disables arbitrary SFEN position loading while preserving standard start-position setup, USI move replay, legal move generation, and legal move output. This profile is measured separately and must not be confused with the full-SFEN candidate. Its eligibility depends on whether Guinness accepts a record definition limited to games beginning from the standard initial position. No such scope has been approved. Measurements and CI evidence are recorded in [docs/size-measurement.md](size-measurement.md).
+
 ## 8. Impasse boundary scope
 
 The implementation detects the mechanical 500-move boundary only when at least one king is in the opponent's three-rank camp and the side to move is no longer in check. The Japanese Shogi Association's Article 9 also requires the practical condition that neither side has a mating prospect. This cannot be established by the current deterministic legal-move engine, so the debug output is an `impasse-candidate`, not an independently adjudicated official result. See the official rules: https://www.shogi.or.jp/match/taikyoku_rules/.
