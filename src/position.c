@@ -319,18 +319,28 @@ static int promoted_kind_for(int kind)
 
 static int in_promotion_zone(int side, int square)
 {
+#ifdef MINI_SHOGI_FLAT_RANK_TESTS
+    return side == 0 ? square < 27 : square >= 54;
+#else
     int rank = square / 9;
     return side == 0 ? rank <= 2 : rank >= 6;
+#endif
 }
 
 static int promotion_is_mandatory(int side, int kind, int to)
 {
+#ifdef MINI_SHOGI_FLAT_RANK_TESTS
+    if (kind == PAWN || kind == LANCE)
+        return side == 0 ? to < 9 : to >= 72;
+    if (kind == KNIGHT)
+        return side == 0 ? to < 18 : to >= 63;
+#else
     int rank = to / 9;
-
     if (kind == PAWN || kind == LANCE)
         return side == 0 ? rank == 0 : rank == 8;
     if (kind == KNIGHT)
         return side == 0 ? rank <= 1 : rank >= 7;
+#endif
     return 0;
 }
 
@@ -426,7 +436,9 @@ int position_apply_legal_move(Position *p, Move move)
 static int drop_is_pseudo_legal(const Position *p, int side,
                                 int kind, int square)
 {
+#ifndef MINI_SHOGI_FLAT_RANK_TESTS
     int rank = square / 9;
+#endif
     int file = square % 9;
 
     if (kind < PAWN || kind > ROOK)
@@ -434,12 +446,21 @@ static int drop_is_pseudo_legal(const Position *p, int side,
     if (p->hand[side][kind - PAWN] == 0 || p->board[square] != EMPTY)
         return 0;
 
+#ifdef MINI_SHOGI_FLAT_RANK_TESTS
+    if ((kind == PAWN || kind == LANCE) &&
+        ((side == 0 && square < 9) || (side == 1 && square >= 72)))
+        return 0;
+    if (kind == KNIGHT &&
+        ((side == 0 && square < 18) || (side == 1 && square >= 63)))
+        return 0;
+#else
     if ((kind == PAWN || kind == LANCE) &&
         ((side == 0 && rank == 0) || (side == 1 && rank == 8)))
         return 0;
     if (kind == KNIGHT &&
         ((side == 0 && rank <= 1) || (side == 1 && rank >= 7)))
         return 0;
+#endif
 
     if (kind == PAWN) {
         for (int r = 0; r < 9; ++r) {
