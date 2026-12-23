@@ -1437,6 +1437,15 @@ build_freestanding_i386_usi_profile
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-FullStream
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-SingleDropRollback \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_DROP_SINGLE_ROLLBACK
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-DirectAttack \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_DIRECT_ATTACK
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-SingleDropRollback \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_DROP_SINGLE_ROLLBACK
 build_freestanding_i386_binary_profile
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-Oz
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI \
