@@ -113,6 +113,27 @@ static int write_pair(const uint8_t pair[2])
  * repetition and tournament adjudication.
  */
 
+#ifdef MINI_SHOGI_BINARY_INPUT_PREVALIDATE
+/* The binary protocol accepts external moves, while internally generated
+   candidates use MINI_SHOGI_TRUST_GENERATED_MOVES to avoid regenerating the
+   same candidate list during each legality test. Validate protocol input
+   here before the shared move-application routine sees it. */
+static int binary_input_move_is_pseudo_legal(Move move)
+{
+    Move generated[SHOGI_MAX_MOVES];
+    int count = generate_pseudo_legal(&current_position, generated,
+                                      SHOGI_MAX_MOVES);
+
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return 0;
+    for (int i = 0; i < count; ++i)
+        if (generated[i].from == move.from &&
+            generated[i].to == move.to)
+            return 1;
+    return 0;
+}
+#endif
+
 static int apply_opponent_move(const uint8_t pair[2])
 {
     unsigned int first = pair[0];
@@ -135,6 +156,10 @@ static int apply_opponent_move(const uint8_t pair[2])
         move.from = (uint8_t)first;
         move.to = (uint8_t)(second & 0x7fu);
         move.promote = (uint8_t)(second >> 7);
+#ifdef MINI_SHOGI_BINARY_INPUT_PREVALIDATE
+        if (!binary_input_move_is_pseudo_legal(move))
+            return 0;
+#endif
         return position_apply_legal_move(&current_position, move);
     }
 }
