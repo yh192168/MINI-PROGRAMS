@@ -24,13 +24,50 @@ enum Piece {
 #define MAKE_PIECE(side, kind) ((uint8_t)((kind) | ((side) ? WHITE_BIT : 0)))
 
 typedef struct {
+#ifdef MINI_SHOGI_PACKED_BOARD
+    /* 81 five-bit piece codes need 51 bytes; one pad byte permits
+       a uniform 16-bit extraction window at square 80. */
+    uint8_t board[52];
+#else
     uint8_t board[SHOGI_SQUARES];
+#endif
     uint8_t hand[2][SHOGI_HAND_TYPES];
     uint8_t side_to_move; /* 0 = Black, 1 = White */
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
     uint32_t move_number; /* SFEN move number; the initial position is 1 */
 #endif
 } Position;
+
+#ifdef MINI_SHOGI_PACKED_BOARD
+static inline uint8_t shogi_board_get(const Position *p, unsigned int square)
+{
+    unsigned int bit = square * 5u;
+    unsigned int index = bit >> 3;
+    unsigned int shift = bit & 7u;
+    unsigned int word = (unsigned int)p->board[index] |
+                        ((unsigned int)p->board[index + 1u] << 8);
+    return (uint8_t)((word >> shift) & 31u);
+}
+
+static inline void shogi_board_set(Position *p, unsigned int square,
+                                   uint8_t piece)
+{
+    unsigned int bit = square * 5u;
+    unsigned int index = bit >> 3;
+    unsigned int shift = bit & 7u;
+    unsigned int word = (unsigned int)p->board[index] |
+                        ((unsigned int)p->board[index + 1u] << 8);
+    unsigned int mask = 31u << shift;
+    word = (word & ~mask) | (((unsigned int)piece & 31u) << shift);
+    p->board[index] = (uint8_t)word;
+    p->board[index + 1u] = (uint8_t)(word >> 8);
+}
+#define BOARD_GET(p, square) shogi_board_get((p), (square))
+#define BOARD_SET(p, square, piece) shogi_board_set((p), (square), (uint8_t)(piece))
+#else
+#define BOARD_GET(p, square) ((p)->board[(square)])
+#define BOARD_SET(p, square, piece) ((p)->board[(square)] = (uint8_t)(piece))
+#endif
 
 
 /* Dynamic game history for repetition detection. Each entry stores the
