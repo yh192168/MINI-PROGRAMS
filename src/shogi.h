@@ -113,6 +113,8 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity);
 
 /* Apply a drop under hand, square, nifu, dead-rank, king-safety, and
    uchifuzume rules. Returns 1 on success, 0 without mutation on failure. */
+int position_drop_is_pseudo_legal(const Position *p, int side,
+                                  int kind, int square);
 int position_apply_drop_if_king_safe(Position *p, Drop drop);
 
 /* Return 1 if side to move has at least one legal move, 0 if none, -1 invalid. */
