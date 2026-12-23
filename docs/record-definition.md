@@ -85,13 +85,14 @@ Secondary measurements (reported separately):
 
 ## 7. Open decisions
 
-These decisions must be resolved before implementation is considered specification-complete:
+The protocol choice is resolved: the project uses a documented USI core subset. The current implementation is not yet fully USI-feature-compatible; see `docs/usi-protocol.md`.
+
+The following decisions must still be resolved before implementation is considered specification-complete:
 
 1. Target platform and architecture for the primary record attempt.
-2. Whether a custom text protocol or USI is used.
-3. Exact treatment of repetition, perpetual check, impasse, and declaration wins.
-4. Whether the official title measures only executable bytes or includes required runtime assets.
-5. Whether Guinness World Records accepts a deterministic legal-move player as a qualifying Shogi-playing program.
+2. Exact treatment of repetition, perpetual check, impasse, and declaration wins.
+3. Whether the official title measures only executable bytes or includes required runtime assets.
+4. Whether Guinness World Records accepts a deterministic legal-move player as a qualifying Shogi-playing program.
 
 ## 8. Verification plan
 
