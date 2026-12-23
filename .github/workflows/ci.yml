@@ -94,6 +94,11 @@ jobs:
           make clean
           make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DSHOGI_MAX_MOVES=523"
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DSHOGI_MAX_MOVES=523"
+      - name: Test shared mailbox direction tables
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DSHOGI_MAX_MOVES=523"
 
   relative-direction-test:
     strategy:
