@@ -87,7 +87,7 @@ Secondary measurements (reported separately):
 
 The protocol choice is resolved: the project uses a documented USI core subset. The current implementation is not yet fully USI-feature-compatible; see `docs/usi-protocol.md`.
 
-A dynamic history module detects fourfold repetition and identifies a single side that gave check on every move in the repetition interval. USI `position ... moves` replay reconstructs this history, and a debug-only `result` command reports the detected classification; the GUI remains responsible for standard game adjudication. See `docs/repetition.md` and `docs/usi-protocol.md`. The both-sides-perpetual-check edge case remains unresolved.
+A dynamic history module detects fourfold repetition and identifies a single side that gave check on every move in the repetition interval. USI `position ... moves` replay reconstructs this history. Protocol integration tests cover a fourfold repetition draw and a legal single-side perpetual-check loss; a debug-only `result` command reports the classification, while the GUI remains responsible for standard game adjudication. See `docs/repetition.md` and `docs/usi-protocol.md`. The both-sides-perpetual-check edge case remains unresolved.
 
 The following decisions must still be resolved before implementation is considered specification-complete:
 
