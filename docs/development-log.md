@@ -2387,3 +2387,27 @@ The both-sides-perpetual-check rule outcome remains intentionally unresolved rat
 ### Verification distinction
 
 This was a hosted GitHub Actions result. It is separate from the user-reported local Mac test entry already present above. No claim is made that the assistant's local container cloned and built the repository.
+
+## 2026-12-23 — Make Position equality tests independent of struct padding
+
+### Discovery
+
+A recent concurrent change added a 32-bit SFEN move number to `Position`. Because the structure now contains a 32-bit member after the one-byte side-to-move field, the compiler may insert padding bytes before that member. Comparing the complete `Position` object with `memcmp` is therefore not a portable semantic equality test: C does not require padding bytes to have a stable value after structure initialization or assignment.
+
+### Change
+
+File changed: `tests/test.c`
+
+Added `positions_equal`, which compares only the meaningful position fields:
+- all 81 board squares;
+- both hands;
+- side to move;
+- SFEN move number.
+
+Replaced all whole-`Position` `memcmp` assertions with this helper, including the start-position SFEN equivalence test and no-mutation assertions. The helper still uses `memcmp` on the byte arrays, where every byte is actual array data and there is no internal structure padding in the comparison range.
+
+No engine behavior changes. This prevents compiler/platform padding differences from creating false test failures or hiding actual state changes.
+
+### Verification status
+
+The current source tree including move-number support passed the newer CI run #122 on macOS, Ubuntu, and Linux sanitizers. The test portability cleanup has not yet run in CI.
