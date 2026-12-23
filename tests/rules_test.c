@@ -201,6 +201,29 @@ static void test_500_move_impasse_waits_for_check_to_end(void)
     assert(position_impasse_due(&p) == 1);
 }
 
+
+static void test_entering_king_declaration_for_white(void)
+{
+    Position p = white_declaration_position();
+
+    assert(position_entering_king_declaration(&p) == DECLARATION_WINS);
+
+    p.hand[1][PAWN - PAWN] = 10;
+    assert(position_entering_king_declaration(&p) == DECLARATION_REPLAY);
+
+    p.hand[1][PAWN - PAWN] = 3;
+    assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
+
+    p = white_declaration_position();
+    p.board[58] = EMPTY;
+    p.board[49] = MAKE_PIECE(1, KING);
+    assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
+
+    p = white_declaration_position();
+    p.move_number = 501;
+    assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
+}
+
 int main(void)
 {
     test_sfen_move_number();
