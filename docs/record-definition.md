@@ -30,7 +30,7 @@ To avoid counting a graphical interface or external UI framework, the first cand
 - The process must be able to continue for multiple plies in one game.
 - The protocol, encoding, and examples will be published in this repository.
 
-A standard protocol such as USI may be evaluated, but it must not be adopted automatically: protocol support adds code and may affect the minimum-size result. Any custom protocol must be unambiguous and independently testable.
+The project has selected a documented USI core subset. Its supported commands and limitations are specified in [docs/usi-protocol.md](usi-protocol.md). Protocol size overhead will be measured separately during executable-size optimization.
 
 ## 4. Rules scope
 
@@ -86,6 +86,8 @@ Secondary measurements (reported separately):
 ## 7. Open decisions
 
 The protocol choice is resolved: the project uses a documented USI core subset. The current implementation is not yet fully USI-feature-compatible; see `docs/usi-protocol.md`.
+
+A dynamic history module now detects fourfold repetition and identifies a single side that gave check on every move in the repetition interval. The detection module is not yet connected to USI replay/game termination; see `docs/repetition.md`.
 
 The following decisions must still be resolved before implementation is considered specification-complete:
 
