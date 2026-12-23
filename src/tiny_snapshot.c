@@ -96,8 +96,8 @@ static int base_piece_kind(int kind)
 static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTES])
 {
 #ifdef MINI_SHOGI_PACKED_SNAPSHOT
-    /* 476-bit little-endian layout: 81 x 5-bit board pieces, 14 x 5-bit
-       hand counts, and one side-to-move bit. Total: 60 bytes. */
+    /* 476-bit little-endian layout: 81 x 5-bit pieces, 14 x 5-bit hand
+       counts, and one side-to-move bit. Total: 60 bytes. */
     uint32_t bits = 0;
     unsigned int available = 0;
     unsigned int offset = 0;
@@ -122,27 +122,30 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
             available -= 5;
         }
     }
-    if (available == 0) {
+    while (available < 1) {
         bits |= (uint32_t)input[offset++] << available;
         available += 8;
     }
     position->side_to_move = (uint8_t)(bits & 1u);
-#ifdef MINI_SHOGI_TRUST_VALID_SNAPSHOT
-    return 1;
 #else
-    /* This decoder profile uses the same legality checks as the 96-byte
-       format after decoding its compact fields. */
-#endif
-#endif
-
 #ifdef MINI_SHOGI_TRUST_VALID_SNAPSHOT
-#ifndef MINI_SHOGI_PACKED_SNAPSHOT
     /* Caller guarantees a valid 96-byte Position snapshot. */
     uint8_t *destination = (uint8_t *)position;
     for (int i = 0; i < SNAPSHOT_BYTES; ++i)
         destination[i] = input[i];
-    return 1;
+#else
+    for (int square = 0; square < SHOGI_SQUARES; ++square)
+        position->board[square] = input[square];
+    for (int side = 0; side < 2; ++side)
+        for (int kind = 0; kind < SHOGI_HAND_TYPES; ++kind)
+            position->hand[side][kind] =
+                input[81 + side * SHOGI_HAND_TYPES + kind];
+    position->side_to_move = input[95];
 #endif
+#endif
+
+#ifdef MINI_SHOGI_TRUST_VALID_SNAPSHOT
+    return 1;
 #else
     static const uint8_t material[SHOGI_HAND_TYPES] = {
         18, 4, 4, 4, 4, 2, 2
@@ -151,14 +154,12 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
     unsigned int kings[2] = {0, 0};
 
     for (int square = 0; square < SHOGI_SQUARES; ++square) {
-        uint8_t piece = input[square];
+        uint8_t piece = position->board[square];
         int kind;
         int side;
 
-        if (piece == EMPTY) {
-            position->board[square] = EMPTY;
+        if (piece == EMPTY)
             continue;
-        }
         if ((piece & 0xe0u) != 0)
             return 0;
 
@@ -167,7 +168,6 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
             return 0;
 
         side = PIECE_SIDE(piece) ? 1 : 0;
-        position->board[square] = piece;
         kind = base_piece_kind(kind);
         if (kind == KING) {
             ++kings[side];
@@ -179,16 +179,12 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
     }
 
     for (int side = 0; side < 2; ++side) {
-        for (int kind = PAWN; kind <= ROOK; ++kind) {
-            uint8_t number = input[81 + side * SHOGI_HAND_TYPES + kind - PAWN];
-            position->hand[side][kind - PAWN] = number;
-            counts[kind - PAWN] += number;
-        }
+        for (int kind = 0; kind < SHOGI_HAND_TYPES; ++kind)
+            counts[kind] += position->hand[side][kind];
     }
 
-    if (input[95] > 1 || kings[0] != 1 || kings[1] != 1)
+    if (position->side_to_move > 1 || kings[0] != 1 || kings[1] != 1)
         return 0;
-    position->side_to_move = input[95];
 
     for (int kind = 0; kind < SHOGI_HAND_TYPES; ++kind)
         if (counts[kind] != material[kind])
