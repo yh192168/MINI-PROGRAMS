@@ -78,6 +78,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     };
     int count = 0;
     int forward = p->side_to_move ? 1 : -1;
+    int black_relative = p->side_to_move ? -1 : 1;
 
     if (capacity < 0)
         capacity = 0;
@@ -126,7 +127,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         case SILVER: {
             int dirs[5][2];
             for (int i = 0; i < 5; ++i) {
-                dirs[i][0] = silver_black[i][0] * forward;
+                dirs[i][0] = silver_black[i][0] * black_relative;
                 dirs[i][1] = silver_black[i][1];
             }
             count = step_moves(p, out, capacity, count, from,
@@ -141,7 +142,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         case PRO_SILVER: {
             int dirs[6][2];
             for (int i = 0; i < 6; ++i) {
-                dirs[i][0] = gold_black[i][0] * forward;
+                dirs[i][0] = gold_black[i][0] * black_relative;
                 dirs[i][1] = gold_black[i][1];
             }
             count = step_moves(p, out, capacity, count, from,
