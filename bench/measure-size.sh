@@ -1343,6 +1343,20 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
     -fshort-enums -fmerge-all-constants -fno-tree-loop-distribute-patterns
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-O1 \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -O1
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-O2 \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -O2
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoSwitchConversion \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -fno-tree-switch-conversion
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoIPA \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -fno-ipa-cp -fno-ipa-sra -fno-partial-inlining
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoSharedDirs \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
