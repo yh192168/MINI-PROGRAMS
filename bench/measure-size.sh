@@ -59,7 +59,8 @@ build_startpos_play_profile()
 
     if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY \
         -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
-        -DSHOGI_MAX_MOVES=523 "$@" $play_sources -o "$binary" >"$build_log" 2>&1; then
+        -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523 \
+        "$@" $play_sources -o "$binary" >"$build_log" 2>&1; then
         say "STARTPOS_PLAY_PROFILE_FAILED: $profile"
         cat "$build_log" | tee -a "$REPORT"
         return 1
