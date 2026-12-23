@@ -2234,3 +2234,58 @@ The documentation retains the explicit limitation that both-sides-perpetual-chec
 ### Verification
 
 This was a documentation-only correction. No source or test behavior changed. The preceding user-reported macOS run passed the unit, history, and USI protocol tests. The documentation correction itself has not required a new compilation.
+## 2026-12-23 — USI replay history integration passes hosted CI
+
+### Objective
+
+Verify the integration that reconstructs fourfold-repetition and perpetual-check history while replaying a USI `position ... moves` command.
+
+### Tested workflow
+
+GitHub Actions run: [C11 build and test #115](https://github.com/yh192168/MINI-SHOGI/actions/runs/51246866753)
+
+- Tested commit: `0e0c68b83107f9ac927368631641f96e08cb9cda`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+All three hosted jobs passed:
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+Each job log reported `All tests passed.`, `History tests passed.`, and `USI protocol tests passed.` The Linux sanitizer job ran with AddressSanitizer and UndefinedBehaviorSanitizer enabled. The extracted logs contained no compiler warning/error or sanitizer diagnostic.
+
+### Multi-ply state-integrity result
+
+The deterministic seeded playout produced the same result on all three runners:
+
+```text
+Seeded playout: 227 plies, 24 captures, 4 promotions, 19 drops.
+```
+
+This test exercises repeated state transitions while checking total material inventory, exactly one king per side, and side-to-move alternation. It is not a full-game adjudication or playing-strength test.
+
+### USI history integration verified
+
+The shell-level protocol test loads an SFEN position with a legal king-move cycle that returns to the exact same board, hands, and side-to-move state four times. The debug `result` command reports `game result repetition-draw`. A normal opening transcript is also queried and expected to report `game result ongoing`.
+
+During replay, the engine creates a fresh history for the loaded startpos/SFEN, applies each move through the existing legal board-move/drop validation, records whether the move gave check by checking the new side to move, appends each resulting position and queries the history result, rejects further tokens in the same position command after a repetition result, and commits the new position/history only if the supplied transcript is valid.
+
+### Failure and correction history
+
+The first history-integration CI run failed to compile because `print_game_result` called `position_is_checkmate` with two arguments, while its established API accepts one `Position *`. The call was corrected to `position_is_checkmate(position)`. The corrected commit passed all three hosted jobs.
+
+A source review also caught and corrected a history ownership cleanup mistake before the passing run: the helper destroys only its temporary history on failure, while `main` destroys the active history on process exit.
+
+### Verification boundaries
+
+This run verifies ordinary fourfold repetition detection through USI replay and the standalone history tests for a single side's perpetual-check classification. The USI shell integration transcript currently tests the ordinary repetition-draw case, not a complete legal perpetual-check cycle. The both-sides-perpetual-check outcome remains explicitly unresolved.
+
+The `result` command is a local diagnostic extension, not standard USI. A GUI remains responsible for game adjudication and should stop the game and send `gameover` when a repetition result is reached. Impasse/jishogi, entering-king declarations, and tournament adjudication are not implemented.
+
+### User local verification
+
+A separate user-reported Mac run is recorded in the preceding entry. The hosted run above independently verifies the integrated source on GitHub's macOS and Ubuntu runners and on Linux sanitizers.
