@@ -977,6 +977,12 @@ build_freestanding_i386_lzss_profile()
     binary="$OUT_DIR/mini-shogi-$profile"
     build_log="$OUT_DIR/$profile.build.log"
     test_log="$OUT_DIR/$profile.test.log"
+    stub_source=src/freestanding/i386_lzss_start.S
+    compressor=bench/compress_lzss11.py
+    case "$profile" in
+        *LZSS12*) stub_source=src/freestanding/i386_lzss12_start.S
+                  compressor=bench/compress_lzss12.py ;;
+    esac
 
     common_flags="
         -m32 -march=i386 -Isrc/freestanding/include -Isrc
@@ -1067,7 +1073,7 @@ build_freestanding_i386_lzss_profile()
     fi
 
     # Assemble and link the independent unpacker stub.
-    if ! "$CC" -m32 -march=i386 -c src/freestanding/i386_lzss_start.S \
+    if ! "$CC" -m32 -march=i386 -c "$stub_source" \
         -o "$stub_obj" >"$OUT_DIR/$profile-stub-asm.log" 2>&1; then
         say "I386_LZSS_STUB_ASSEMBLY_FAILED: $profile"
         cat "$OUT_DIR/$profile-stub-asm.log" | tee -a "$REPORT"
@@ -1097,7 +1103,7 @@ build_freestanding_i386_lzss_profile()
         return 1
     fi
 
-    if ! python3 bench/compress_lzss11.py "$body_raw" "$compressed" \
+    if ! python3 "$compressor" "$body_raw" "$compressed" \
         >"$OUT_DIR/$profile-compress.log" 2>&1; then
         say "I386_LZSS_COMPRESS_FAILED: $profile"
         cat "$OUT_DIR/$profile-compress.log" | tee -a "$REPORT"
@@ -1716,6 +1722,7 @@ build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_TABLE_CAPTURE_MAP \
     -DMINI_SHOGI_TABLE_PROMOTION_MAP
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
