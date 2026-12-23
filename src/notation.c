@@ -124,7 +124,7 @@ static int parse_sfen_board(Position *position, const char *board)
         if (!isalpha((unsigned char)c))
             return 0;
         side = isupper((unsigned char)c) ? 0 : 1;
-        position->board[rank * 9 + file] = MAKE_PIECE(side, kind);
+        BOARD_SET(position, rank * 9 + file, MAKE_PIECE(side, kind));
         if (kind == KING)
             ++kings[side];
         ++file;
