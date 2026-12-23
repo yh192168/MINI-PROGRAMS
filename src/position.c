@@ -301,6 +301,37 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity)
     return count;
 }
 
+
+/*
+ * A pawn attacks only the immediately adjacent square in front of it.
+ * A drop cannot capture that pawn or interpose on this direct attack, so
+ * only board moves can answer a check caused by a pawn drop.
+ */
+static int side_has_legal_board_reply(const Position *p)
+{
+    Move moves[SHOGI_MAX_MOVES];
+    int count = generate_pseudo_legal(p, moves, SHOGI_MAX_MOVES);
+
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return 0;
+
+    for (int i = 0; i < count; ++i) {
+        Position reply = *p;
+        Move candidate = moves[i];
+
+        candidate.promote = 0;
+        if (position_apply_legal_move(&reply, candidate))
+            return 1;
+
+        /* Check the promotion alternative, including mandatory promotion. */
+        reply = *p;
+        candidate.promote = 1;
+        if (position_apply_legal_move(&reply, candidate))
+            return 1;
+    }
+    return 0;
+}
+
 int position_apply_drop_if_king_safe(Position *p, Drop drop)
 {
     Position next;
@@ -321,6 +352,14 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 
     if (position_in_check(&next, side) != 0)
         return 0;
+
+    if (drop.kind == PAWN) {
+        int defender_check = position_in_check(&next, 1 - side);
+        if (defender_check < 0)
+            return 0;
+        if (defender_check == 1 && !side_has_legal_board_reply(&next))
+            return 0;
+    }
 
     *p = next;
     return 1;
