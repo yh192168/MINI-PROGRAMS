@@ -185,7 +185,7 @@ static void print_game_result(const Position *position, int valid,
         break;
     }
 
-    if (position_is_checkmate(position, position->side_to_move) == 1)
+    if (position_is_checkmate(position) == 1)
         puts(position->side_to_move == 0
              ? "game result black-checkmated"
              : "game result white-checkmated");
