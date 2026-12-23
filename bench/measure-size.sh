@@ -708,6 +708,10 @@ build_freestanding_i386_binary_minelf_profile()
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     no_sections="$OUT_DIR/mini-shogi-$profile-no-sections"
     build_log="$OUT_DIR/$profile.build.log"
+    test_script=tests/binary_protocol_test.py
+    case "$profile" in
+        *TrustedOpponentAndDrop*) test_script=tests/binary_protocol_trusted_referee_test.py ;;
+    esac
 
     if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
         -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
@@ -733,7 +737,7 @@ build_freestanding_i386_binary_minelf_profile()
         return 1
     fi
 
-    if ! python3 tests/binary_protocol_test.py "$binary" \
+    if ! python3 "$test_script" "$binary" \
         >"$OUT_DIR/$profile.test.log" 2>&1; then
         say "I386_MINELF_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
@@ -749,7 +753,7 @@ build_freestanding_i386_binary_minelf_profile()
 
     cp "$binary" "$stripped"
     strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
-    if ! python3 tests/binary_protocol_test.py "$stripped" \
+    if ! python3 "$test_script" "$stripped" \
         >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
         say "I386_MINELF_STRIPPED_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
@@ -763,7 +767,7 @@ build_freestanding_i386_binary_minelf_profile()
         cat "$OUT_DIR/$profile-objcopy.log" | tee -a "$REPORT"
         return 1
     fi
-    if ! python3 tests/binary_protocol_test.py "$no_sections" \
+    if ! python3 "$test_script" "$no_sections" \
         >"$OUT_DIR/$profile-no-sections.test.log" 2>&1; then
         say "I386_MINELF_SECTION_STRIPPED_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile-no-sections.test.log" | tee -a "$REPORT"
@@ -1356,6 +1360,10 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-TrustedOpponentAndDrop \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_GENERATED_DROPS
 build_freestanding_i386_clang_minelf_profile BinaryProtocol-i386-Clang-Oz
 build_freestanding_i386_clang_minelf_profile BinaryProtocol-i386-Clang-LTO -flto -fuse-ld=lld
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic --trusted-input-test --plain-move -Oz -flto \
