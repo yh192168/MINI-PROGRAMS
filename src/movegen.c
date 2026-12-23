@@ -4,10 +4,13 @@
 
 #ifdef MINI_SHOGI_MAILBOX
 
+/* 9 playable files + 2 side sentinels; 2 guard rows at each end cover
+   every Shogi move, including the two-rank knight jump. */
 #define MAILBOX_WIDTH 11
 #define MAILBOX_ROWS 13
 #define MAILBOX_SIZE (MAILBOX_WIDTH * MAILBOX_ROWS)
 #define MAILBOX_OFFBOARD UINT8_MAX
+#define MAILBOX_MIRROR_DELTA (2 * MAILBOX_WIDTH)
 
 static int mailbox_add(const uint8_t *board, Move *out, int capacity,
                        int count, int from, int target)
@@ -47,11 +50,12 @@ static int mailbox_step(const uint8_t *board, Move *out, int capacity,
     for (int i = 0; i < direction_count; ++i) {
         int direction = directions[i];
 #ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
+        /* Flip row direction for White; preserve horizontal +/-1 steps. */
         if (side) {
             if (direction < -1)
-                direction += 22;
+                direction += MAILBOX_MIRROR_DELTA;
             else if (direction > 1)
-                direction -= 22;
+                direction -= MAILBOX_MIRROR_DELTA;
         }
 #endif
         int target = source + direction;
