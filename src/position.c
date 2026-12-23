@@ -66,7 +66,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     Position next;
     int move_count;
     int found = 0;
-    int hand_index;
+    int hand_index = 0;
     uint8_t moving_piece;
     uint8_t captured_piece;
 
