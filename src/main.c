@@ -3,7 +3,6 @@
 
 static char piece_char(uint8_t piece)
 {
-    static const char names[] = "?PLNSGBRK+ p l n s g b r k";
     unsigned kind = PIECE_KIND(piece);
     char c;
 
@@ -16,10 +15,8 @@ static char piece_char(uint8_t piece)
     case BISHOP: c = 'B'; break;
     case ROOK: c = 'R'; break;
     case KING: c = 'K'; break;
-    case PRO_PAWN: c = '+'; break;
-    case PRO_LANCE: c = '+'; break;
-    case PRO_KNIGHT: c = '+'; break;
-    case PRO_SILVER: c = '+'; break;
+    case PRO_PAWN: case PRO_LANCE: case PRO_KNIGHT: case PRO_SILVER:
+        c = '+'; break;
     case HORSE: c = 'H'; break;
     case DRAGON: c = 'D'; break;
     default: return '.';
