@@ -716,6 +716,7 @@ build_freestanding_i386_binary_minelf_profile()
     case "$profile" in
         *TrustedOpponentAndDrop*) test_script=tests/binary_protocol_trusted_referee_test.py ;;
         *TrustedOpponent*) test_script=tests/binary_protocol_trusted_board_test.py ;;
+        *FullStream*) test_script=tests/binary_protocol_fragmented_test.py ;;
     esac
 
     if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
@@ -1435,6 +1436,8 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-
 build_freestanding_i386_snapshot_profile
 build_freestanding_i386_usi_profile
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-FullStream
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-FullStream-GenericLance \
+    -DMINI_SHOGI_LANCE_GENERIC_SLIDE
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance \
@@ -1514,6 +1517,21 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-
     -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
     -DMINI_SHOGI_STARTPOS_COMPACT_TABLES -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO \
     -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-Strict-FullStream-FlatRanksFastIndex-GenericLance \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
+    -DMINI_SHOGI_STARTPOS_COMPACT_TABLES -DMINI_SHOGI_FLAT_RANK_TESTS \
+    -DMINI_SHOGI_MAILBOX_FAST_INDEX -DMINI_SHOGI_LANCE_GENERIC_SLIDE
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-Strict-AtomicFrames-FlatRanksFastIndex-GenericLance \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
+    -DMINI_SHOGI_STARTPOS_COMPACT_TABLES -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO \
+    -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX \
+    -DMINI_SHOGI_LANCE_GENERIC_SLIDE
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInline \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
