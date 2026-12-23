@@ -1845,3 +1845,44 @@ Changed `read_position_command` to continue consuming the existing `strtok` toke
 The protocol shell test now prints the complete engine response when an expected line or response count is missing, making future integration failures diagnosable from CI logs.
 
 The correction has not yet passed CI.
+
+## 2026-12-23 — SFEN parsing and the USI core pass hosted CI
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51244692322)
+
+- Tested commit: `e4d461de034cf85e720db46919769f0174740b9b`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+### Job results
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+The C unit tests, executable build, shell-level USI protocol integration test, and Linux AddressSanitizer/UndefinedBehaviorSanitizer checks completed successfully.
+
+### Verified protocol behavior
+
+The integration session verifies:
+- engine identification (`usi`) and readiness (`isready`);
+- loading the standard start and replaying normal USI moves;
+- loading an SFEN position where the only legal evasion is a drop;
+- returning a legal drop in USI notation;
+- returning `bestmove resign` in a checkmate position;
+- rejecting an invalid move sequence rather than reusing stale state;
+- holding a result for `go infinite` until `stop`.
+
+The SFEN unit tests also compare the standard SFEN start position byte-for-byte against `position_start`, parse promoted pieces and both sides' hands, and reject malformed input.
+
+### Failure and correction retained in history
+
+The first integration CI attempt passed all C unit tests but failed the shell protocol test because the command loop restarted `strtok` on a line whose first delimiter had already been replaced. The parser now continues the existing token stream. The shell test also prints the captured engine output when an expected response is missing. The corrected version passed all three jobs.
+
+### Limitations
+
+The executable returns the first legal action in deterministic generator order; it has no move evaluation or game-tree search. Clock values are ignored, and this is a USI core subset rather than full USI feature compatibility. Repetition, sennichite/perpetual-check handling, impasse, declaration wins, and full tournament adjudication remain unimplemented. The user has not yet reported running this newest version locally.
