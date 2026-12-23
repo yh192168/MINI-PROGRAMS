@@ -145,6 +145,27 @@ Run #225 tested `-fno-jump-tables` and `-fomit-frame-pointer`. Neither changed t
 
 All executable sizes are file lengths after the platform-specific strip operation. Dynamic runtime libraries are not included: Linux candidates depend on `libc.so.6` and the ELF interpreter; macOS candidates depend on `/usr/lib/libSystem.B.dylib`.
 
+## Freestanding Linux standard-start candidate (Run #262)
+
+A separate Linux x86-64 candidate was built without the C standard library or a dynamic loader. It uses a small `_start` entry point and direct Linux `read`/`write` syscalls for the USI text protocol. The move legality and board implementation are reused from the existing C engine.
+
+| Target | Compiler | Scope/profile | Unstripped executable | Stripped executable | SHA-256 |
+|---|---|---|---:|---:|---|
+| Linux x86-64, Ubuntu 26.04.1 LTS | GCC 15.2.0 | `-Os -flto -ffreestanding -nostdlib -static`, standard-start only, no SFEN/history/move counter, packed Move, 523-entry buffers | 15,128 bytes | **13,416 bytes** | `68ed9c7f89b3cbd17c8b8558b80455b8445ed8fa01875aafc37d76c862bbb923` |
+
+The artifact is a statically linked ELF executable with no dynamic dependencies. The CI check `nm -u` reports no undefined symbols. The stripped and unstripped binaries both passed `tests/freestanding_test.sh`, which checks:
+- USI identification and readiness responses;
+- replay of a standard-start move list;
+- two legal `bestmove` responses, including after `usinewgame`;
+- rejection of arbitrary SFEN input;
+- `bestmove resign` after an invalid position.
+
+Run #262 passed all nine GitHub Actions jobs: Ubuntu and macOS full build/test, Ubuntu and macOS compact-buffer test, Ubuntu and macOS packed-Move test, Ubuntu and macOS size-report, and Linux ASan/UBSan. The freestanding build is an extra profile inside the Ubuntu size-report job.
+
+The 13,416-byte result is 4,776 bytes (about 26.3%) smaller than the 18,192-byte dynamically linked full-SFEN Linux executable measured by this repository. This is a reduced-scope executable, not a like-for-like replacement: it is Linux x86-64-specific, starts only from the standard initial position, does not load arbitrary SFEN, stores no repetition history, and has no SFEN move counter or entering-king/impasse logic. It relies on its GUI to manage repetition and game-end adjudication. It uses Linux kernel syscalls directly and is not portable to macOS without a separate system-call implementation.
+
+This is currently the smallest verified executable in the repository. It is still a first-legal-action player, not a search engine, and its USI implementation is limited. Its byte count is an engineering measurement and has not been approved by Guinness World Records.
+
 ## Guinness measurement compatibility
 
 The public Guinness World Records page for **Smallest chess computer program** displays 354 bytes (achieved 23 September 2022), but the public page does not define whether that number counts source text, assembled machine code, a complete executable image, or code plus data. The page warns that records can change and may not be published immediately.
