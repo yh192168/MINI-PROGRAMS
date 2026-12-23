@@ -1018,3 +1018,56 @@ This confirms the corrected bishop blocker test, including the distinction betwe
 ### Scope
 
 This verifies the current pseudo-legal movement tests only. It does not verify move application, hand updates, promotion, drops, check detection, self-check prevention, checkmate, uchifuzume, repetition, or complete-game play. Those features remain unimplemented at this point in the development history.
+
+## 2026-12-23 — Add pseudo-legal board move application and hosted CI
+
+### User-confirmed baseline
+
+Before this implementation, the user reported that the corrected movement test suite passed on macOS and that the main executable compiled successfully. That result is recorded in the preceding entry.
+
+### Objective
+
+Add a separately testable state-transition operation for an already generated pseudo-legal board move. This is an intermediate engine layer: it must move the piece, transfer captured material into the mover's hand in unpromoted form, and switch the side to move, without claiming full legal-move support.
+
+### Files changed
+
+- `src/shogi.h`
+- `src/position.c`
+- `tests/test.c`
+- `.github/workflows/ci.yml` (new)
+
+### Implementation
+
+Added `position_apply_pseudo_legal_move(Position *p, Move move)`.
+
+The function:
+- rejects a null position, invalid side-to-move value, out-of-range square, same-square move, empty source, and a source piece belonging to the other side;
+- verifies that the exact from/to pair is currently returned by `generate_pseudo_legal`;
+- rejects king capture rather than treating a king as hand material;
+- demotes captured promoted pawn/lance/knight/silver, horse, and dragon to pawn/lance/knight/silver, bishop, and rook respectively;
+- increments the correct hand counter for the moving side;
+- moves the piece, clears the source square, and switches the side to move;
+- checks the destination hand counter for `UINT8_MAX` before incrementing;
+- uses a temporary `Position` and only copies it back after validation, so rejected moves leave the input position unchanged.
+
+The new API is explicitly named and documented as pseudo-legal. It does not implement promotion choices, drops, self-check, check evasion, or checkmate.
+
+### Tests added
+
+- A normal opening pawn move updates the board and side to move.
+- Captures of every hand-eligible base and promoted piece are checked for both moving sides.
+- Captured promoted minors and promoted major pieces enter hand in demoted form.
+- Invalid moves, invalid side-to-move, null position, king capture, and hand-counter overflow are rejected.
+- Rejected moves are checked for full-position immutability with `memcmp`.
+
+### Continuous integration
+
+Added a GitHub Actions workflow to run `make clean`, `make test`, and `make` on both Ubuntu and macOS. An additional Linux run enables AddressSanitizer and UndefinedBehaviorSanitizer for the test executable and main build.
+
+### Verification status
+
+The user has not yet run these new tests locally. The GitHub Actions workflow has not yet been observed completing. No passing result is claimed for this new implementation until the hosted jobs or a local run report success.
+
+### Known limitations and next work
+
+The move application routine validates pseudo-legal movement only; it can still apply a move that leaves the moving side's king in check. It does not apply promotion and cannot process drops. The next rules-engine layer is attack detection and check validation, followed by explicit promotion representation and drop handling.
