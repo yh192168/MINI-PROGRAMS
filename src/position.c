@@ -162,3 +162,25 @@ int position_in_check(const Position *p, int side)
 
     return position_is_square_attacked(p, king_square, 1 - side);
 }
+
+int position_apply_legal_move(Position *p, Move move)
+{
+    Position next;
+    int moving_side;
+
+    if (p == NULL || p->side_to_move > 1)
+        return 0;
+
+    moving_side = p->side_to_move;
+    next = *p;
+
+    if (!position_apply_pseudo_legal_move(&next, move))
+        return 0;
+
+    /* Reject both self-check and invalid king state. */
+    if (position_in_check(&next, moving_side) != 0)
+        return 0;
+
+    *p = next;
+    return 1;
+}
