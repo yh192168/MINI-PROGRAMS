@@ -4,6 +4,7 @@
 
 void position_start(Position *p)
 {
+#ifndef MINI_SHOGI_STARTPOS_STATIC_TABLE
     static const uint8_t back_rank[9] = {
         LANCE, KNIGHT, SILVER, GOLD, KING, GOLD, SILVER, KNIGHT, LANCE
     };
@@ -12,7 +13,6 @@ void position_start(Position *p)
         0, ROOK, 0, 0, 0, 0, 0, BISHOP, 0
     };
 #else
-    /* Files are indexed left-to-right as 9, 8, ..., 1. */
     static const uint8_t white_hand_rank[9] = {
         0, ROOK, 0, 0, 0, 0, 0, BISHOP, 0
     };
@@ -20,9 +20,11 @@ void position_start(Position *p)
         0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
     };
 #endif
+#endif
 
 #ifndef MINI_SHOGI_STARTPOS_ZERO_BSS
     /* General-purpose callers may pass an uninitialized Position. */
+#ifndef MINI_SHOGI_STARTPOS_STATIC_TABLE
 #ifdef MINI_SHOGI_PACKED_BOARD
     for (size_t i = 0; i < sizeof p->board; ++i)
         p->board[i] = 0;
@@ -30,14 +32,39 @@ void position_start(Position *p)
     for (int i = 0; i < SHOGI_SQUARES; ++i)
         BOARD_SET(p, i, EMPTY);
 #endif
-
+#endif
     for (int side = 0; side < 2; ++side)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             p->hand[side][i] = 0;
-#else
-    /* The tiny standalone binary passes its zero-initialized .bss object. */
 #endif
 
+#ifdef MINI_SHOGI_STARTPOS_STATIC_TABLE
+    {
+        static const uint8_t initial_board[SHOGI_SQUARES] = {
+            MAKE_PIECE(1, LANCE), MAKE_PIECE(1, KNIGHT), MAKE_PIECE(1, SILVER),
+            MAKE_PIECE(1, GOLD), MAKE_PIECE(1, KING), MAKE_PIECE(1, GOLD),
+            MAKE_PIECE(1, SILVER), MAKE_PIECE(1, KNIGHT), MAKE_PIECE(1, LANCE),
+            EMPTY, MAKE_PIECE(1, ROOK), EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+            MAKE_PIECE(1, BISHOP), EMPTY,
+            MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN),
+            MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN),
+            MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN),
+            EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+            EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+            EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+            MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN),
+            MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN),
+            MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN),
+            EMPTY, MAKE_PIECE(0, BISHOP), EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+            MAKE_PIECE(0, ROOK), EMPTY,
+            MAKE_PIECE(0, LANCE), MAKE_PIECE(0, KNIGHT), MAKE_PIECE(0, SILVER),
+            MAKE_PIECE(0, GOLD), MAKE_PIECE(0, KING), MAKE_PIECE(0, GOLD),
+            MAKE_PIECE(0, SILVER), MAKE_PIECE(0, KNIGHT), MAKE_PIECE(0, LANCE)
+        };
+        for (int square = 0; square < SHOGI_SQUARES; ++square)
+            BOARD_SET(p, square, initial_board[square]);
+    }
+#else
     /* Board index = rank * 9 + file. Black starts at the bottom. */
     for (int file = 0; file < 9; ++file) {
         /* back_rank is palindromic, so both camps use the same index. */
@@ -61,6 +88,7 @@ void position_start(Position *p)
         BOARD_SET(p, 6 * 9 + file, MAKE_PIECE(0, PAWN));
         BOARD_SET(p, 8 * 9 + file, MAKE_PIECE(0, back_rank[file]));
     }
+#endif
 
     p->side_to_move = 0;
 #ifdef MINI_SHOGI_CACHED_KINGS
