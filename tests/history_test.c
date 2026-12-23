@@ -42,7 +42,7 @@ static void fill_fourfold_history(GameHistory *history, int check_mode)
         else if (check_mode == 2)
             gave_check = (ply > 0 && ply % 2 == 0); /* White checks. */
         else if (check_mode == 3)
-            gave_check = (ply > 0 && ply != 5); /* Black misses one check. */
+            gave_check = (ply > 0 && ply != 5 && ply != 6); /* Both sides miss one. */
         else if (check_mode == 4)
             gave_check = (ply > 0); /* Both sides check on every move. */
 
