@@ -62,8 +62,8 @@ jobs:
       - name: Test all rule suites with compact move buffers
         run: |
           make clean
-          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DSHOGI_MAX_MOVES=576"
-          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DSHOGI_MAX_MOVES=576"
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DSHOGI_MAX_MOVES=523"
 
   linux-sanitizers:
     runs-on: ubuntu-latest
