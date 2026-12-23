@@ -63,8 +63,7 @@ __output_end_patch:
     lodsb
     andb $0xfe, %al
     cmpb $0xe8, %al
-    je .Lbcj_fix
-    jmp .Lbcj_scan
+    jne .Lbcj_scan
 
 .Lbcj_fix:
     movl (%esi), %eax
