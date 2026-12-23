@@ -263,3 +263,48 @@ The 4,856-byte i386 USI player is a more conventional text-protocol candidate th
 - Run #391 (51295562138) completed successfully with all 19 jobs passing, including Ubuntu/macOS build and test, mailbox, compact-buffer, packed-move, relative-direction, in-place move, direct-attack, snapshot and binary-protocol tests, both size reports, and Linux ASan/UBSan. It verified the 3,457-byte i386 RegABI image.
 
 These are reproducible CI engineering measurements, not Guinness-approved measurements. The final 3,457-byte image is a custom ELF32 executable with no section-header table; GWR must explicitly decide whether this is an eligible artifact and what its measurement rules require.
+
+## Referee-assisted profiles and additional format/compiler comparisons (2026-12-23)
+
+### Standalone two-byte protocol player: input-validation contracts
+
+All three ELF32 candidates below are statically linked Linux i386 executables, have one `PT_LOAD` segment, omit the ELF section-header table, have no dynamic dependencies/undefined symbols, and are executed by the binary-protocol test after the section-header table is removed.
+
+| Profile | Size | SHA-256 | Incoming opponent move contract |
+|---|---:|---|---|
+| `BinaryProtocol-i386-MinELF-RegABI` | **3,457 bytes** | `aa4e92ffb546fbdfe23076e246c4236e35137e7d26a6997c82ab120ec253fd83` | Engine independently validates incoming board moves and drops. |
+| `BinaryProtocol-i386-MinELF-RegABI-TrustedOpponent` | **3,145 bytes** | `77c15afa3fa23ffc66ad26ef9244b77c5209919d826cc570d961b7723f46a03e` | External referee guarantees incoming board moves are legal; drop input is still validated by the engine. |
+| `BinaryProtocol-i386-MinELF-RegABI-TrustedOpponentAndDrop` | **3,105 bytes** | `c8aa3b574a1f0227603447eccf3d23f738b6dc1da8ea9eedf9d61ea985d5e4f3` | External referee guarantees all incoming board moves and drops are legal; engine retains range checks, generates its own replies and checks its own king safety. |
+
+The 3,105-byte build uses `MINI_SHOGI_TRUST_GENERATED_MOVES` and `MINI_SHOGI_TRUST_GENERATED_DROPS`. The referee contract must cover board ownership, piece movement geometry, path obstruction, promotion validity, hand-piece availability, empty drop squares, nifu, dead-rank restrictions, and all other incoming-move legality. The engine still generates its own legal candidate moves, applies self-check filtering, and enforces uchifuzume for its own pawn drops. It is **not** equivalent to the 3,457-byte self-validating input profile.
+
+The dedicated trusted-referee protocol test is deliberately supplied only referee-approved board moves. It verifies the two-byte request/reply exchange and runs against the original, stripped and no-section-header binaries. It does not independently prove the referee's legality checker; that must be supplied and tested by the enclosing referee. The generic engine unit/rule suites remain separately tested.
+
+### Architecture and code-generation controls
+
+| Experiment | Final file size | Result |
+|---|---:|---|
+| i386 RegABI baseline | 3,457 bytes | Best self-validating incoming-input ELF profile. |
+| i386 without shared direction tables | 3,497 bytes | 40 bytes larger. |
+| i386 without mailbox board | 3,489 bytes | 32 bytes larger. |
+| i386 without in-place move/drop update | 3,545 bytes | 88 bytes larger. |
+| i386 no-inline-functions profile | 3,621 bytes | 164 bytes larger. |
+| i386 short-enum / constant-merge profile | 3,457 bytes | No change. |
+| Clang 21.1.8 i386 `-Oz` | 4,288 bytes | Larger than GCC. |
+| Clang 21.1.8 i386 `-Oz -flto` | 3,696 bytes | Still 239 bytes larger than GCC RegABI. |
+
+The no-mailbox/no-shared/no-in-place profiles were rerun after fixing the benchmark's command-line macro override ordering. The override options now occur after the default feature defines, so those comparison rows represent the intended configurations. The results support retaining the mailbox, shared direction tables, and in-place legal-move/drop paths in the GCC RegABI baseline.
+
+### 16-bit DOS COM control
+
+The IA-16 GCC 6.3.0 DOS COM profile at `-O1` measures **6,498 bytes**, SHA-256 `84e3ada51d700ea5eba43c9e090b8164f10f12106c1457241f3bb066a48650d1`. The exact COM file was launched under DOSBox and passed the protocol smoke tests, including two legal opponent moves and rejection of an illegal pawn drop. This is a useful proof that the 16-bit COM backend runs, but it is larger than the 3,105/3,145/3,457-byte ELF variants and is not the current minimum.
+
+The `-O0` debug COM build also ran under DOSBox at 9,672 bytes. The experimental `-Os` COM mailbox build measured 5,188 bytes but failed the protocol test (it emitted only two zero bytes instead of the expected three replies); it is therefore excluded from the valid-size table. The `-O1` standard-board COM build is retained as the CI-tested DOS target. These measurements are format-specific and must not be compared as though COM and ELF had identical loading/runtime conditions.
+
+### Verification chronology
+
+- Run #394 verified the no-inline (3,621-byte) and enum/constant-merge (3,457-byte) GCC comparisons.
+- Run #404/407 verified Clang i386 `-Oz` and LTO builds, with the later rerun at 4,288 and 3,696 bytes respectively.
+- Run #406 verified the 9,672-byte DOS COM debug profile under DOSBox.
+- Run #417 verified the 3,105-byte trusted-board-and-drop ELF profile, including the no-section-header executable test; its DOS COM `-O1` and `-Os` mailbox experiments were also measured, with only the `-O1` COM test passing.
+- These are reproducible CI byte counts under the declared build scripts, not Guinness-approved measurements.
