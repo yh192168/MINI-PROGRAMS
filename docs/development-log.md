@@ -1347,3 +1347,36 @@ These promotion tests have not yet run in CI. The prior self-check stage passed 
 ### Test-fixture audit
 
 After extending `Move` with the promotion flag, a source audit found one older test fixture still using a two-field aggregate initializer. It was updated to explicitly initialize `promote = 0` so all move fixtures have defined promotion state and compile without missing-field warnings.
+
+## 2026-12-23 — Correct the standard initial rook and bishop placement
+
+### Discovery
+
+A source review of `position_start` found that both players' rook and bishop placements were not in the standard files. The existing initialization used the same symmetric `hand_rank` array for both sides, placing rooks on the outer files and bishops one file inward. This did not match the standard opening diagram.
+
+The Japanese Shogi Association's official match rules show the standard initial arrangement and identify the rook and bishop positions in the starting formation:
+- Rules page: https://www.shogi.or.jp/match/taikyoku_rules/
+- Initial-position diagram: https://www.shogi.or.jp/match/images/taikyoku_rules01.jpg
+
+With this repository's board index, columns are displayed from left to right as 9, 8, ..., 1. The correct second-rank placement is:
+- upper/White side: bishop on file 2 and rook on file 8;
+- lower/Black side: rook on file 2 and bishop on file 8.
+
+### Files changed
+
+- `src/position.c`
+- `tests/test.c`
+
+### Correction
+
+Replaced the shared `hand_rank` array with separate `white_hand_rank` and `black_hand_rank` arrays. The board now initializes:
+- White bishop at row 1, file index 1; White rook at row 1, file index 7.
+- Black rook at row 7, file index 1; Black bishop at row 7, file index 7.
+
+### Tests added
+
+The initial-position test now asserts the exact four rook/bishop squares, asserts that the two outer second-rank squares are empty, and counts one king, one rook, and one bishop for each side.
+
+### Verification status
+
+This correction has not yet run in CI. Earlier movement tests passed but did not check the exact initial rook/bishop files; those earlier results must not be interpreted as verifying the corrected starting formation.
