@@ -2636,3 +2636,62 @@ Official source: https://www.shogi.or.jp/match/taikyoku_rules/
 ### Verification status
 
 The preceding run #129 passed all four suites on macOS, Ubuntu, and Linux sanitizers. The entering-king precondition and candidate-result change have not yet run in CI.
+
+
+## 2026-12-23 — Add and measure a standard-start-only executable profile
+
+### Objective
+
+Test whether the program can become smaller when the only supported game origin is the standard Shogi starting position. This is a separate reduced-input profile; it must not replace or be confused with the full-SFEN reference engine.
+
+### Source and test changes
+
+- `src/main.c`: added compile-time flag `MINI_SHOGI_STARTPOS_ONLY`. When enabled, the `position` command accepts `startpos` and its move list, but compiles out the arbitrary `sfen` loading branch. The standard board setup, legal move replay, repetition history, and `bestmove` path remain.
+- `tests/startpos_only_test.sh`: added a separate integration test that starts from the standard setup, replays Black's `7g7f` and White's `3c3d`, requests a legal response, resets to the standard starting position, and requests another legal response.
+- `bench/measure-size.sh`: added `build_startpos_only_profile`, which compiles the reduced-scope candidate, checks both the normal tiny-release protocol smoke test and the new move-replay test, strips a copy, and repeats both tests against the stripped file. The reduced candidate is printed as `REDUCED_SCOPE_PROFILE` and is excluded from the full-SFEN `SMALLEST_TESTED_PROFILE` calculation.
+- `docs/size-measurement.md`, `README.md`, and `docs/record-definition.md`: document the alternate scope and label its measurements separately.
+
+### CI issue and correction: Mach-O UUID
+
+The first macOS attempt failed because the benchmark passed `-Wl,-no_uuid` to the Mach-O linker. The resulting executable lacked the `LC_UUID` load command, and macOS `dyld` refused to launch it. This flag is not an acceptable size optimization for a runnable candidate.
+
+Corrected the platform flags:
+- Linux ELF builds may use `-Wl,--build-id=none`.
+- macOS Mach-O builds retain their required UUID load command. They continue to use `-Wl,-dead_strip` and `strip -S -x`.
+- The macOS unwind-table experiment no longer removes the UUID.
+- The benchmark now stores separate test logs for the reduced-scope executable, so a later failure reports which smoke test failed.
+
+The rejected `-no_uuid` profile is not counted as a valid size result.
+
+### Run #210 verification
+
+GitHub Actions run #210:
+https://github.com/yh192168/MINI-SHOGI/actions/runs/51250905470
+
+All five jobs completed successfully:
+- `build-and-test (ubuntu-latest)`;
+- `build-and-test (macos-latest)`;
+- `linux-sanitizers`;
+- `size-report (ubuntu-latest)`;
+- `size-report (macos-latest)`.
+
+The full reference-engine suites passed on both platforms. The Linux sanitizer suite passed. Both stripped and unstripped versions of the reduced-scope profile passed the release and standard-start move-replay tests on each platform.
+
+### Verified measurements from run #210
+
+**Full-SFEN scope (the current general-purpose reference candidate):**
+- Linux x86-64, GCC 15.2.0, `-Os -flto`, section garbage collection, hidden visibility, constant merging, and `--build-id=none`: 22,568 stripped bytes; SHA-256 `2efa77d55230bbf705fb720cd0e333635f424a87f37b18940dc5391b38d21ed3`.
+- macOS arm64, Apple Clang 21.0.0, `-Os`, section garbage collection, hidden visibility, constant merging, and Mach-O dead stripping: 34,384 stripped bytes; SHA-256 `8f7f2646cc92e823615d228994a4bdf55a373c289a59a8c889d5da79b58fb641`.
+
+**Standard-start-only reduced-input scope:**
+- Linux x86-64, GCC 15.2.0, `StartposOnly-Os`: 18,472 stripped bytes; SHA-256 `0fe1d89966ef9fbefdf6a5ea003c1ca1ee209e92ae74751696363285b6111675`.
+- macOS arm64, Apple Clang 21.0.0, `StartposOnly-Oz`: 34,224 stripped bytes; SHA-256 `c5a1b7f07d66ab7fd25657da385aa8f6af043e91bdd0a5a157cc231b418a459f`.
+
+The Linux reduced-input profile is 4,096 bytes smaller than the full-SFEN profile. The macOS profile is 160 bytes smaller. These OS/compiler/ABI measurements are not directly comparable to each other. The reduced-input profile does not support arbitrary SFEN positions, which must be stated whenever its size is quoted.
+
+### Remaining work
+
+- Continue size reduction within each clearly labelled scope without removing standard Shogi legality.
+- Determine whether a standard-start-only input contract would be acceptable for any proposed GWR title; no such scope has been approved.
+- Keep dynamic runtime dependencies explicit: Linux reports `libc.so.6`; macOS reports `/usr/lib/libSystem.B.dylib`.
+- Keep the first-legal-action policy and incomplete tournament adjudication limits visible. A small binary is not proof of strong play or complete tournament-rule support.
