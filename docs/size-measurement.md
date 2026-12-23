@@ -313,3 +313,23 @@ The `-O0` debug COM build also ran under DOSBox at 9,672 bytes. The experimental
 - Run #406 verified the 9,672-byte DOS COM debug profile under DOSBox.
 - Run #417 verified the 3,105-byte trusted-board-and-drop ELF profile, including the no-section-header executable test; its DOS COM `-O1` and `-Os` mailbox experiments were also measured, with only the `-O1` COM test passing.
 - These are reproducible CI byte counts under the declared build scripts, not Guinness-approved measurements.
+
+
+## 2026-12-23 — Compact i386 binary-protocol experiments
+
+The newest current reference on the main optimization line is the 3,469-byte strict-input i386 minimal-ELF profile from CI run #435. The previously published 3,457-byte figure belongs to an earlier measurement and is not the current baseline.
+
+| Profile | Transport | File size | Notes |
+|---|---|---:|---|
+| Strict i386 minimal ELF, stripped of section headers | Two-byte binary protocol | 3,469 bytes | PR #2 current reference |
+| Strict input fast-path candidate | Two-byte binary protocol | 3,293 bytes | External board moves still explicitly validated |
+| Compact start tables + zero-BSS + startup optimizations | Two-byte binary protocol | 3,229 bytes | Standard ELF, one PT_LOAD |
+| Flat rank checks + fast mailbox index | Atomic two-byte framing | 3,133 bytes | Standard ELF, section headers removed |
+| Overlapped ELF32 | Fragmentable two-byte stream | 3,167 bytes | Linux/i386-specific non-canonical ELF |
+| Overlapped ELF32 | Single atomic two-byte read and write | **3,113 bytes** | Smallest measured strict-input candidate; transport restriction applies |
+
+The 3,113-byte candidate uses a single PT_LOAD header at file offset 32, overlapping ELF section-table metadata. It runs on the tested Linux x86-64 host with i386 compatibility enabled, but it is not a portable or generally well-formed ELF file. Its SHA-256 is `4d2f0a9351668357c74c3e489ae46422ec31f906f03393a6f3e113304437678c`. The stream-capable 3,167-byte version has SHA-256 `26619585dc8f140572839b0b33d9d5497a733ca6f6e76389507182026854711b`.
+
+The full-stream version is separately tested with a frame split across two writes. The atomic version assumes each two-byte frame is available in a single read and uses one write for each two-byte reply. These are distinct input/output contracts and must be reported separately. The 3,113-byte version is 356 bytes (about 10.3%) smaller than the 3,469-byte reference.
+
+The program accepts only standard-start games through a custom two-byte binary protocol. It validates opponent board moves, generates legal replies, but does not implement arbitrary SFEN, USI, repetition/history adjudication, or strategic search. This is a constrained engineering candidate, not yet an approved Guinness record attempt. It must not be compared as though it were a full USI tournament engine.
