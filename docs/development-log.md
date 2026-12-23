@@ -2034,3 +2034,7 @@ All three job logs contain `All tests passed.` and `USI protocol tests passed.`.
 No compiler warning/error or sanitizer diagnostic appeared in the extracted log lines.
 
 This test is a multi-ply state-integrity exercise. It does not constitute verification of a complete game, draw/repetition adjudication, or playing strength.
+
+### Playout coverage instrumentation
+
+Added one test-output line reporting the actual deterministic playout length, captures, promotions, and drops. This makes it possible to distinguish merely having the corresponding code paths from the fixed-seed test actually traversing them. The next CI logs will establish the counts; no particular count is claimed yet.
