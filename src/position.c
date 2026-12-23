@@ -67,7 +67,9 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     int move_count;
     int found = 0;
 #endif
+#ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
     Position next;
+#endif
     int hand_index = 0;
     uint8_t moving_piece;
     uint8_t captured_piece;
@@ -118,6 +120,16 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
             return 0;
     }
 
+#ifdef MINI_SHOGI_TRUST_GENERATED_MOVES
+    /* All rejectable conditions were checked above. This private build
+       receives only generated moves, so commit directly without a second
+       rollback copy. */
+    if (captured_piece != EMPTY)
+        ++p->hand[p->side_to_move][hand_index];
+    p->board[move.to] = moving_piece;
+    p->board[move.from] = EMPTY;
+    p->side_to_move = (uint8_t)(1 - p->side_to_move);
+#else
     /* Commit only after every validation has succeeded. */
     next = *p;
     if (captured_piece != EMPTY)
@@ -129,6 +141,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     ++next.move_number;
 #endif
     *p = next;
+#endif
     return 1;
 }
 
