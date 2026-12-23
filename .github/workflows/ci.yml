@@ -323,3 +323,36 @@ jobs:
       - name: Run DOS COM protocol tests under DOSBox
         run: |
           python3 tests/dos_binary_protocol_test.py ./mini-shogi-dos.com
+      - name: Build optimized DOS COM reference profile
+        run: |
+          set -euxo pipefail
+          ia16-elf-gcc -std=gnu11 -Os -march=i8086 -mcmodel=tiny \
+            -fno-builtin -fno-stack-protector -fno-jump-tables \
+            -fomit-frame-pointer -fdata-sections -ffunction-sections \
+            -DMINI_SHOGI_DOS -DMINI_SHOGI_TINY \
+            -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DSHOGI_MAX_MOVES=523 \
+            src/tiny_binary.c src/position.c src/movegen.c \
+            -o mini-shogi-dos-os-reference.com
+          bytes=$(wc -c < mini-shogi-dos-os-reference.com)
+          echo "DOS_COM_OS_REFERENCE_BYTES: $bytes"
+          sha256sum mini-shogi-dos-os-reference.com
+          python3 tests/dos_binary_protocol_test.py ./mini-shogi-dos-os-reference.com
+      - name: Build optimized DOS COM mailbox profile
+        run: |
+          set -euxo pipefail
+          ia16-elf-gcc -std=gnu11 -Os -march=i8086 -mcmodel=tiny \
+            -fno-builtin -fno-stack-protector -fno-jump-tables \
+            -fomit-frame-pointer -fdata-sections -ffunction-sections \
+            -DMINI_SHOGI_DOS -DMINI_SHOGI_TINY \
+            -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DSHOGI_MAX_MOVES=523 \
+            src/tiny_binary.c src/position.c src/movegen.c \
+            -o mini-shogi-dos-os-mailbox.com
+          bytes=$(wc -c < mini-shogi-dos-os-mailbox.com)
+          echo "DOS_COM_OS_MAILBOX_BYTES: $bytes"
+          sha256sum mini-shogi-dos-os-mailbox.com
+          python3 tests/dos_binary_protocol_test.py ./mini-shogi-dos-os-mailbox.com
