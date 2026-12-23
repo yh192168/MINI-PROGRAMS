@@ -326,7 +326,7 @@ jobs:
       - name: Build optimized DOS COM reference profile
         run: |
           set -euxo pipefail
-          ia16-elf-gcc -std=gnu11 -Os -march=i8086 -mcmodel=tiny \
+          ia16-elf-gcc -std=gnu11 -O1 -march=i8086 -mcmodel=tiny \
             -fno-builtin -fno-stack-protector -fno-jump-tables \
             -fomit-frame-pointer -fdata-sections -ffunction-sections \
             -DMINI_SHOGI_DOS -DMINI_SHOGI_TINY \
