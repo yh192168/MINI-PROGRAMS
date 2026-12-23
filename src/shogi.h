@@ -60,9 +60,8 @@ int position_apply_legal_move(Position *p, Move move);
    Self-check and pawn-drop mate are not filtered here. */
 int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity);
 
-/* Apply a drop if it obeys drop restrictions and leaves the mover's king safe.
-   Returns 1 on success, 0 without mutation on failure.
-   The uchifuzume (pawn-drop mate) rule is not yet enforced. */
+/* Apply a drop under hand, square, nifu, dead-rank, king-safety, and
+   uchifuzume rules. Returns 1 on success, 0 without mutation on failure. */
 int position_apply_drop_if_king_safe(Position *p, Drop drop);
 
 /* Generate pseudo-legal board moves for side_to_move.
