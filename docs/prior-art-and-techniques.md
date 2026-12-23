@@ -1,0 +1,83 @@
+# Prior art and transferable size-reduction techniques
+
+Research snapshot: 2026-12-23. This document compares published size claims and identifies implementation patterns that may be evaluated in MINI-SHOGI. It does not reproduce third-party source code.
+
+## Comparable small chess programs
+
+| Project | Published size | What is counted | Important scope |
+|---|---:|---|---|
+| LeanChess Barebone DOS | 288 bytes | DOS COM executable | 16-bit x86 assembly; compact UI and engine |
+| LeanChess Barebone BIOS | 292 bytes | BIOS COM executable | 16-bit x86 assembly |
+| LeanChess Classic DOS / BIOS | 302 / 306 bytes | COM executable | Same AI with a different UI |
+| Toledo Atomchess | 352 bytes COM; 356 bytes boot sector | Assembled x86 machine code | Basic piece movement; no promotion, castling, or en passant; human moves are not validated |
+| Toledo Atomchess HACK | 326 bytes COM; 330 bytes boot sector | Assembled x86 machine code | Also removes randomization, shortest-mate preference, and the normal two-square pawn advance |
+| Toledo Atomchess Reloaded | 754 bytes COM; 779 bytes bootable image | Assembled x86 machine code / boot image | Validates human moves and adds castling, en passant, and promotion to queen |
+| Super Micro Chess, simplified | 678 characters | C source text | Simplified chess rules |
+| Super Micro Chess, full FIDE | 760 characters | C source text | Full FIDE rules |
+| Super Micro Chess assembler editions | 455 / 583 bytes | DOS executable | Simplified / full FIDE versions |
+| H. G. Muller Micro-Max | Under 1,200 characters | C source text | Engine, interface, and legal-move checking in one compact source |
+| MINI-SHOGI freestanding profile | 13,056 bytes | Stripped ELF executable | Linux x86-64 only; standard starting position only; no libc, arbitrary SFEN, history, or move-number adjudication |
+
+These figures are not directly interchangeable. They mix source characters, DOS COM files, BIOS boot images, and Linux ELF executable length. Their instruction sets, calling conventions, platform services, user interfaces, and rule coverage differ.
+
+The Guinness World Records page currently displays 354 bytes for its “Smallest chess computer program” title, achieved on 23 September 2022. The public page does not explain the full byte-counting procedure. MINI-SHOGI must not claim equivalence with that measurement until Guinness supplies applicable guidelines.
+
+## Techniques found in the predecessor projects
+
+### 1. Sentinel or mailbox board
+
+Toledo Atomchess uses an 0x88-style padded board and a FRONTIER marker. LeanChess also places border cells around its board. A generated move that reaches a border marker is rejected; a sliding move stops when it reaches one. This avoids repeating coordinate-range logic for every individual step.
+
+The exact 0x88 layout is specific to an 8×8 board and must not be copied verbatim for 9×9 Shogi. A Shogi adaptation needs a stride and enough top/bottom guard rows for the two-rank knight jump. An 11-column mailbox with guard rows is a candidate design. It must be benchmarked against the current 81-square representation because padding reduces bounds-check code but increases board storage and address arithmetic.
+
+### 2. Piece-type movement tables
+
+Atomchess and LeanChess store movement vectors in compact tables and select the vector sequence from the piece type. MINI-SHOGI already uses shared step/slide helpers and compact int8 direction tables. Its new experimental MINI_SHOGI_RELATIVE_DIRECTIONS path shares the Gold/Silver direction tables by mirroring their row direction for the opposite player.
+
+The experiment is kept behind a compile-time option until it proves both:
+- all move-generation and legal-move tests pass;
+- the stripped Linux freestanding executable is smaller.
+
+The move table must preserve Shogi-specific movement: lance rays, knight jumps, promoted minors, horse/dragon additions, promotion choices, and drop legality.
+
+### 3. Scope-specific builds rather than silent rule removal
+
+Atomchess documents exactly which features are removed to reach its smallest version. Its 326-byte HACK edition deliberately drops features beyond the basic 352-byte COM edition; its fuller Reloaded edition is substantially larger. Super Micro Chess similarly publishes separate simplified and full-FIDE results.
+
+MINI-SHOGI follows the same reporting discipline but does not silently remove required rules from the reference engine. It reports separate named candidates:
+- full-SFEN reference engine;
+- standard-start reduced-input player;
+- freestanding Linux standard-start player.
+
+Each candidate must state which rules, input forms, and runtime facilities it does not support. A smaller restricted profile is not presented as a smaller full-rule engine.
+
+### 4. Freestanding entry point and platform services
+
+The historical DOS COM and boot-sector projects avoid a conventional operating-system runtime and use the platform's BIOS/DOS services directly. MINI-SHOGI applies the same high-level idea on Linux x86-64: _start plus direct read/write/exit syscalls, no C runtime, no dynamic loader, and no undefined symbols.
+
+This is intentionally platform-specific. It is a valid engineering profile only when the Linux x86-64 execution environment is part of the declared measurement scope. It is not a portable replacement for the C11 reference engine.
+
+### 5. Independent rules validation
+
+The modern lighttransport/tinyshogi project is a useful Shogi rules reference rather than a size competitor. Its public repository describes a clean-room C11 9×9 engine, orthodox move legality, repetition/perpetual-check handling, and a Lean 4 formal specification with proofs for parts of its C implementation. It does not publish a directly comparable stripped executable-size result.
+
+MINI-SHOGI should borrow the validation principle, not its large search/evaluation architecture: maintain explicit rule fixtures, add independent position/move transcripts, and avoid accepting a byte reduction unless the same rule tests still pass.
+
+## Current MINI-SHOGI size baseline
+
+The latest verified freestanding measurement before the relative-direction experiment is 13,056 bytes on Linux x86-64 (GCC 15.2.0). It is a statically linked ELF executable with no libc dependency. It supports only standard-start move replay and legal move selection; it omits arbitrary SFEN input, in-process repetition history, move-number tracking, and entering-king/impasse adjudication.
+
+The dynamically linked full-SFEN reference build is 18,192 bytes on Linux x86-64 and 34,272 bytes on macOS arm64 in the same recent measurement family. These platforms are reported separately because their executable formats and ABIs differ.
+
+## References
+
+- Guinness World Records, “Smallest chess computer program”: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+- Toledo Atomchess project and source: https://github.com/nanochess/Toledo-Atomchess
+- Toledo Atomchess design history: https://nanochess.org/chess6.html
+- LeanChess project and source: https://github.com/leanchess/leanchess
+- LeanChess size overview: https://leanchess.github.io/
+- Super Micro Chess: https://smmax.sourceforge.net/
+- H. G. Muller, Micro-Max source page: http://home.hccnet.nl/h.g.muller/max-src2.html
+- lighttransport/tinyshogi: https://github.com/lighttransport/tinyshogi
+
+The external measurements above are reproduced as published claims, not independently rebuilt measurements. No third-party implementation code is copied into MINI-SHOGI by this survey.
