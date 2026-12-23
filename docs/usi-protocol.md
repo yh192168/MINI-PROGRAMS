@@ -19,7 +19,7 @@ The executable uses the Universal Shogi Interface (USI) command style so that a 
 | `gameover` | Clears any held response. |
 | `quit` | Exits the process. |
 
-The debug-only `board` command prints the current position for terminal inspection. The debug-only `result` command reports `ongoing`, `repetition-draw`, a single-side perpetual-check loss, checkmate, or an unresolved both-sides-perpetual-check result. The protocol test replays a fourfold king cycle from SFEN and checks `repetition-draw`, then replays a legal rook-check/king-escape cycle to verify `black-loses-perpetual-check`.
+The debug-only `board` command prints the current position for terminal inspection. The debug-only `result` command reports `ongoing`, `repetition-draw`, a single-side perpetual-check loss, checkmate, or an unresolved both-sides-perpetual-check result. The protocol test replays a fourfold king cycle from SFEN and checks `repetition-draw`, then replays a legal four-ply rook-check/king-escape cycle three times to verify `black-loses-perpetual-check`.
 
 ## Move notation
 
