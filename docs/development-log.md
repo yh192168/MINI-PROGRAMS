@@ -1974,3 +1974,21 @@ After the compile include was fixed, CI reached the new capacity test and expose
 Updated the test to save the values produced by the capacity-1 call and verify they remain unchanged after the capacity-0 call. It then resets the sentinel and verifies that null-output and negative-capacity count-only calls do not write to the provided slot.
 
 This corrects the test expectation; the generator implementation is unchanged. The new test version has not yet passed CI.
+
+### Move-generator input-hardening change passes hosted CI
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51245548508)
+
+- Tested commit: `67d9bf66729c37465260b12d161c1bbe04a74ffb`
+- Overall conclusion: `success`
+- macOS build/test: success
+- Ubuntu build/test: success
+- Linux AddressSanitizer + UndefinedBehaviorSanitizer: success
+
+All three job logs contain both:
+- `All tests passed.`
+- `USI protocol tests passed.`
+
+No compiler warning, compiler error, AddressSanitizer diagnostic, or UndefinedBehaviorSanitizer diagnostic was present in the extracted build/test log lines.
+
+The first attempt exposed two separate issues and both are preserved in this log: a missing `<stddef.h>` include for `NULL`, and a test that incorrectly expected a buffer's original sentinel to survive a prior capacity-1 write. The corrected implementation and corrected test are what passed this workflow.
