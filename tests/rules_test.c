@@ -235,7 +235,7 @@ static void test_impasse_requires_an_entered_king(void)
 
     p = declaration_position();
     p.move_number = 501;
-    p.board[4] = MAKE_PIECE(0, ROOK); /* Non-moving White king is checked. */
+    p.board[75] = MAKE_PIECE(0, ROOK); /* Non-moving White king is checked. */
     assert(position_impasse_due(&p) == -1);
 
     position_start(&p);
