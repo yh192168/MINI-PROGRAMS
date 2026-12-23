@@ -184,3 +184,81 @@ For every subsequent development session, add a dated entry to this file. Each e
 9. remaining work and risks.
 
 Never record a test as passed unless it was actually run and the result is known. Separate completed work from proposed next steps. Keep this log updated in the same repository as the implementation.
+
+
+## 2026-12-23 — User confirmation of corrected initial-position tests
+
+### Objective
+
+Verify that the corrected initial-position test from commit `854c7ed510173c8593b7d9b2da5c8eccb4c14fc7` passes in the user's local macOS environment.
+
+### Environment and actions reported
+
+The user reported running the following commands in Terminal on a MacBook Air M4:
+
+```sh
+git clone https://github.com/yh192168/MINI-SHOGI.git
+cd MINI-SHOGI
+make
+./mini-shogi
+```
+
+The build command invoked:
+
+```sh
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic src/main.c src/position.c -o mini-shogi
+```
+
+The compiler completed without reported warnings or errors. The program started and displayed the initial board when the user entered `board`. The displayed position was:
+
+```text
+  9 8 7 6 5 4 3 2 1
+a l n s g k g s n l
+b r b . . . . . b r
+c p p p p p p p p p
+d . . . . . . . . .
+e . . . . . . . . .
+f . . . . . . . . .
+g P P P P P P P P P
+h R B . . . . . B R
+i L N S G K G S N L
+side to move: Black
+```
+
+The user entered `quit`; the program returned to the shell prompt.
+
+### Initial test failure and repository update
+
+The user next ran `make test` against the initially cloned checkout. It failed with:
+
+```text
+Assertion failed: (PIECE_KIND(p.board[9 + file]) == PAWN), function main, file test.c, line 17.
+make: *** [test] Abort trap: 6
+```
+
+This was the previously identified test-index error: the test expected pawns on rank b, while the standard initial position places them on ranks c and g.
+
+The user then ran:
+
+```sh
+git pull
+make test
+```
+
+Git updated the local `main` branch from `8416fbe` to `854c7ed`, changing `tests/test.c` (5 insertions, 1 deletion). The updated test was compiled and executed:
+
+```text
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic tests/test.c src/position.c -o test-mini-shogi
+./test-mini-shogi
+All tests passed.
+```
+
+### Verified result
+
+**The corrected initial-position test passed on the user's MacBook Air M4.** This is a user-reported local test result, not a test run performed by the repository maintainer or by CI.
+
+The verified scope is limited to the assertions in `tests/test.c`: initial side to move, king positions and ownership, pawn ranks and ownership, and empty hands. It does not verify move generation or full Shogi rules.
+
+### Current next step
+
+Proceed to the next implementation milestone: define a move representation and implement pseudo-legal move generation for the piece types. Add focused tests for each movement pattern before implementing the full legality filter. Keep this log synchronized with every code and test change.
