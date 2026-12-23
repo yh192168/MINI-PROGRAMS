@@ -223,7 +223,9 @@ static int choose_move(uint8_t pair[2])
 
 int tiny_binary_main(void)
 {
-    uint8_t pair[2];
+    /* DOS INT 21h transfers through DS:DX. A static buffer guarantees the
+       protocol bytes reside in the COM program's data segment, not SS. */
+    static uint8_t pair[2];
 
     position_start(&current_position);
 
