@@ -15,12 +15,19 @@ from binary_protocol_test import encode_move, valid_reply
 def run_dosbox(directory: Path, command: str) -> None:
     env = os.environ.copy()
     env.setdefault("SDL_AUDIODRIVER", "dummy")
+    command = (
+        command.replace("mini.com", r"c:\\mini.com")
+        .replace("input.bin", r"c:\\input.bin")
+        .replace("output.bin", r"c:\\output.bin")
+        .replace("invalid.bin", r"c:\\invalid.bin")
+    )
     completed = subprocess.run(
         [
             "xvfb-run", "-a", "dosbox",
             "-c", f"mount c {directory}",
             "-c", "c:",
-            "-c", "echo DOSBOX_READY > ready.txt",
+            "-c", r"echo DOSBOX_READY > c:\\ready.txt",
+            "-c", r"dir c:\\",
             "-c", command,
             "-c", "exit",
         ],
