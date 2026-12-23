@@ -765,3 +765,53 @@ make
 ### Next step
 
 After these tests pass, inspect and test the move generator's board-boundary and sliding-piece behavior comprehensively. Then implement explicit move application and legal-move filtering, including promotion choices and mandatory promotion. The generator remains pseudo-legal at this stage.
+
+
+## 2026-12-23 — User confirms lance, knight, and edge-rank tests pass
+
+### User-reported commands
+
+The user pulled commit `509386a` and ran the following commands in the repository on the MacBook Air M4:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+### Exact reported output
+
+```text
+rm -f mini-shogi test-mini-shogi
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic tests/test.c src/position.c src/movegen.c -o test-mini-shogi
+./test-mini-shogi
+All tests passed.
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic src/main.c src/position.c src/movegen.c -o mini-shogi
+```
+
+The pull fast-forwarded local `main` from `60cef70` to `509386a`. Git reported changes to `docs/development-log.md` and `tests/test.c` (137 insertions across the two files).
+
+### Verified result
+
+The user-reported test executable completed and printed `All tests passed.`. The main executable also compiled successfully with `-std=c11 -O2 -Wall -Wextra -Wpedantic`. No warning or error was present in the supplied output.
+
+This confirms the current test suite, including:
+- initial-position setup and the 22 pseudo-legal board-move count;
+- pawn direction for both sides;
+- knight and silver movement;
+- silver and gold direction for both sides;
+- all four promoted minor pieces moving as gold for both sides;
+- lance and knight direction for both sides;
+- pawn, lance, and knight geometric limits at the far ranks;
+- rook and bishop sliding, blockers, and capture-square inclusion;
+- gold, king, horse, and dragon movement;
+- output-capacity behavior.
+
+### Scope
+
+The result verifies the movement cases represented in the current tests. It does not verify promotion selection or mandatory promotion, capture application, hand updates, drops, check detection, self-check prevention, checkmate, uchifuzume, repetition, or complete game play. The current generator remains pseudo-legal.
+
+### Next implementation milestone
+
+The movement geometry now has a useful baseline of passing tests. Before implementing the legal-move layer, add targeted tests for sliding-piece blockers and captures in all directions and for edge-file/rank behavior of step pieces. Then define and test move application, including capture demotion into hand and side-to-move changes. Legal filtering should follow only after move application and attack detection have independent tests. Promotion choice and mandatory promotion must be represented explicitly rather than silently folded into the current two-field `Move` structure.
