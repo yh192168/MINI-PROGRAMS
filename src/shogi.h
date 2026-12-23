@@ -1,6 +1,7 @@
 #ifndef MINI_SHOGI_H
 #define MINI_SHOGI_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #define SHOGI_SQUARES 81
@@ -25,6 +26,36 @@ typedef struct {
     uint8_t hand[2][SHOGI_HAND_TYPES];
     uint8_t side_to_move; /* 0 = Black, 1 = White */
 } Position;
+
+
+/* Dynamic game history for repetition detection. Each entry stores the
+   position and whether the move leading to it gave check. */
+typedef struct {
+    Position position;
+    uint8_t gave_check;
+} HistoryEntry;
+
+typedef struct {
+    HistoryEntry *entries;
+    size_t count;
+    size_t capacity;
+} GameHistory;
+
+enum HistoryResult {
+    HISTORY_NONE = 0,
+    HISTORY_DRAW = 1,
+    HISTORY_BLACK_LOSES = 2,
+    HISTORY_WHITE_LOSES = 3,
+    /* Explicit unresolved edge case; do not silently adjudicate it. */
+    HISTORY_BOTH_PERPETUAL_CHECK = 4
+};
+
+void game_history_init(GameHistory *history);
+void game_history_destroy(GameHistory *history);
+int game_history_push(GameHistory *history, const Position *position,
+                     int gave_check);
+/* Returns HISTORY_* or -1 for invalid history. */
+int game_history_result(const GameHistory *history);
 
 /* A board move; promote selects optional or mandatory promotion. Drops use Drop. */
 typedef struct {
