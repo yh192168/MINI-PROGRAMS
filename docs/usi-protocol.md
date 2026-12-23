@@ -38,7 +38,7 @@ This is a deterministic legal-action baseline. It performs no evaluation, minima
 - No options are advertised; `setoption` and unknown commands are ignored.
 - No time management or real pondering/search is implemented.
 - The `position ... moves` replay reconstructs fourfold-repetition and perpetual-check history. The GUI remains responsible for game adjudication and should stop the game and send `gameover` when a repetition result is reached.
-- The engine evaluates entering-king declaration and detects the 500-move impasse point through debug diagnostics, but does not implement player agreement, event-specific 27-point rules, clocks, resignation negotiation, or complete tournament adjudication.
+- The engine evaluates entering-king declaration and reports a mechanical 500-move impasse candidate through debug diagnostics. It does not establish the Article 9 condition that neither side has a mating prospect, and it does not implement player agreement, event-specific 27-point rules, clocks, resignation negotiation, or complete tournament adjudication.
 - The move-selection policy still returns the first legal action and does not search for wins, declarations, or strategic play.
 
 The program should therefore be described as a **minimal USI-core Shogi engine under development**, not as a fully USI-compliant engine or a complete tournament-rules implementation.
