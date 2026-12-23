@@ -2990,3 +2990,89 @@ This is not a like-for-like feature comparison. The 13,416-byte program is Linux
 ### Current status
 
 This is the smallest verified executable in the repository so far. It is an engineering result, not a Guinness-certified record. The 354-byte chess-program figure on the public GWR page has an unspecified public measurement definition, so the two numbers must not be compared as equivalent. The proposed Shogi title is still unapproved.
+
+
+## 2026-12-23 — Survey prior compact engines and adopt a measured direction-table optimization
+
+### Research objective
+
+The user requested that MINI-SHOGI incorporate techniques used by earlier compact chess projects and compare executable sizes against published projects. The research deliberately distinguishes source-character counts, DOS COM binaries, boot images, and Linux ELF executable lengths. These are different metrics and are not directly ranked as if they were the same measurement.
+
+### Projects reviewed
+
+- **Toledo Atomchess** (Óscar Toledo): the source README states 352 bytes for a COM build and 356 bytes for a boot-sector build. Its HACK variant reaches 326/330 bytes by removing randomization, shortest-mate preference, and the normal two-square pawn advance. The basic version omits promotion, castling, and en passant, and does not validate the human player's moves. The Reloaded version is 754 bytes as a COM file / 779 bytes as a bootable image and adds legal input validation, castling, en passant, and promotion to queen.
+- **LeanChess** (Dmitry Shechtman): the project page lists Barebone DOS 288 bytes, Barebone BIOS 292 bytes, Classic DOS 302 bytes, and Classic BIOS 306 bytes. Its source demonstrates a padded board with border cells, compact piece encoding, and movement-vector lookup tables.
+- **Super Micro Chess** (Stefano Maragò): the project page lists 678 characters for its simplified C source, 760 characters for its full-FIDE C source, and 455/583 bytes for simplified/full-FIDE assembler editions.
+- **Micro-Max** (H. G. Muller): the Super Micro Chess project page describes the original as under 1,200 source characters including engine, interface, and legal-move checking.
+- **lighttransport/tinyshogi**: a clean-room C11 9×9 Shogi engine, useful as a rules/verification reference. Its public README lists legal movement, promotion, drops, nifu, dead-rank drops, uchifuzume, checkmate, repetition/perpetual-check handling, and an associated Lean 4 rules specification/proof project. It does not publish a directly comparable small executable-size figure.
+- **Guinness World Records** currently displays 354 bytes for “Smallest chess computer program”, achieved 23 September 2022. Its public page does not state the full measurement protocol, so this project's ELF byte counts must not be compared as equivalent without accepted guidelines.
+
+External references:
+- https://github.com/nanochess/Toledo-Atomchess
+- https://nanochess.org/chess6.html
+- https://github.com/leanchess/leanchess
+- https://leanchess.github.io/
+- https://smmax.sourceforge.net/
+- http://home.hccnet.nl/h.g.muller/max-src2.html
+- https://github.com/lighttransport/tinyshogi
+- https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+
+No third-party implementation code was copied into MINI-SHOGI. The survey records high-level techniques and the original projects' published metrics only.
+
+### Transferable methods identified
+
+1. **Sentinel/mailbox board**: Atomchess and LeanChess place border markers around the board so off-board moves can be rejected by testing a sentinel cell. The 0x88 representation is specific to an 8×8 board; a Shogi version needs an adapted stride and sufficient guard rows for knight jumps. An 11-column mailbox plus top/bottom guard rows remains a separate experiment, not yet adopted.
+2. **Compact movement tables**: select vectors by piece type and share symmetric geometry. This is already partially present in `src/movegen.c`.
+3. **Strict profile separation**: publish a small restricted build separately from the rules-complete reference build; document every omitted feature instead of silently removing rules.
+4. **Freestanding execution**: DOS COM/boot-sector projects avoid a general OS runtime. MINI-SHOGI's Linux x86-64 candidate applies the analogous approach with `_start` and direct Linux syscalls, but is explicitly Linux-specific.
+5. **Independent validation**: use rule fixtures and independent transcripts; a size optimization is not accepted merely because it compiles.
+
+### Direction-table experiment
+
+File changed: `src/movegen.c`.
+
+The compile-time option `MINI_SHOGI_RELATIVE_DIRECTIONS` stores one Black-oriented Gold table and one Black-oriented Silver table, then mirrors their row offsets by multiplying by the current side's forward direction. This avoids storing separate White-oriented Gold and Silver tables. Symmetric king, bishop, and rook vectors are unchanged in meaning.
+
+File changed: `bench/measure-size.sh`.
+
+Added a distinct freestanding profile `Freestanding-Linux-Oz-Min-RelativeDirs`, using the same Linux x86-64 standard-start/no-libc scope and the same `tests/freestanding_test.sh` test both before and after stripping.
+
+### Verification — GitHub Actions Run #282
+
+Run #282, commit `3b82452713c14e4e081673cddd460ce25c991162`, passed all nine jobs:
+- Ubuntu build/test;
+- macOS build/test;
+- Ubuntu size report;
+- macOS size report;
+- Ubuntu compact-buffer test;
+- macOS compact-buffer test;
+- Ubuntu packed-Move test;
+- macOS packed-Move test;
+- Linux AddressSanitizer/UndefinedBehaviorSanitizer.
+
+The relative-direction candidate passed the freestanding protocol tests before and after stripping.
+
+Measured results:
+- Baseline `Freestanding-Linux-Oz-Min`: 13,056 stripped bytes, SHA-256 `085a9977c577b027acffa8e07d496fccc46a39a96433c69b88e73b3100897b55`.
+- `Freestanding-Linux-Oz-Min-RelativeDirs`: 13,024 stripped bytes, SHA-256 `e85814be7dd65af4bf6775f38847453ec1c6c4f93fbc2a5e87395710bf361534`.
+
+The optimized file is 32 bytes smaller; the unstripped file is 120 bytes smaller (14,776 vs 14,896 bytes). The same standard-start-only, no-libc scope is preserved. The optimization is retained.
+
+### Benchmark-report correction
+
+File changed: `bench/measure-size.sh`.
+
+The script previously reported `SMALLEST_TESTED_PROFILE` only for dynamically linked builds and did not show the smaller freestanding candidate in a dedicated summary. Added separate tracking and output:
+- `SMALLEST_FREESTANDING_PROFILE`;
+- `SMALLEST_FREESTANDING_STRIPPED_BYTES`;
+- `SMALLEST_FREESTANDING_BINARY`.
+
+This preserves the separate full-SFEN/dynamic and Linux-freestanding categories rather than comparing incompatible scopes as though they were one profile.
+
+### Documentation changes
+
+Added `docs/prior-art-and-techniques.md` with the comparison table, metric cautions, transferability assessment, and references. Updated `docs/size-measurement.md` with Run #282's 13,024-byte result. Updated `README.md` to link the survey and report the current freestanding minimum.
+
+### Remaining experiment
+
+A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
