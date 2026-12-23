@@ -124,3 +124,8 @@ The test suite should include:
 - full-game transcripts checked by an independent Shogi rules implementation.
 
 A small executable is not a valid record candidate unless its behavior can be independently verified.
+
+
+## 8. Impasse boundary scope
+
+The implementation detects the mechanical 500-move boundary only when at least one king is in the opponent's three-rank camp and the side to move is no longer in check. The Japanese Shogi Association's Article 9 also requires the practical condition that neither side has a mating prospect. This cannot be established by the current deterministic legal-move engine, so the debug output is an `impasse-candidate`, not an independently adjudicated official result. See the official rules: https://www.shogi.or.jp/match/taikyoku_rules/.
