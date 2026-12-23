@@ -3,6 +3,33 @@
 #include <string.h>
 #include "shogi.h"
 
+#ifdef MINI_SHOGI_DIRECT_ATTACK
+static int reference_is_square_attacked(const Position *position,
+                                        int square, int by_side)
+{
+    Position probe = *position;
+    Move moves[SHOGI_MAX_MOVES];
+    int count;
+
+    probe.board[square] = EMPTY;
+    probe.side_to_move = (uint8_t)by_side;
+    count = generate_pseudo_legal(&probe, moves, SHOGI_MAX_MOVES);
+    assert(count >= 0 && count <= SHOGI_MAX_MOVES);
+    for (int i = 0; i < count; ++i)
+        if (moves[i].to == square)
+            return 1;
+    return 0;
+}
+
+static void verify_direct_attack_equivalence(const Position *position)
+{
+    for (int side = 0; side < 2; ++side)
+        for (int square = 0; square < SHOGI_SQUARES; ++square)
+            assert(position_is_square_attacked(position, square, side) ==
+                   reference_is_square_attacked(position, square, side));
+}
+#endif
+
 static void empty_position(Position *p, int side)
 {
     memset(p, 0, sizeof(*p));
@@ -1363,6 +1390,9 @@ static void test_seeded_multi_ply_state_integrity(void)
 
     position_start(&p);
     assert_standard_material_inventory(&p);
+#ifdef MINI_SHOGI_DIRECT_ATTACK
+    verify_direct_attack_equivalence(&p);
+#endif
 
     for (int ply = 0; ply < 256; ++ply) {
         uint8_t side_before = p.side_to_move;
@@ -1375,6 +1405,10 @@ static void test_seeded_multi_ply_state_integrity(void)
         assert_standard_material_inventory(&p);
         assert(position_in_check(&p, 0) >= 0);
         assert(position_in_check(&p, 1) >= 0);
+#ifdef MINI_SHOGI_DIRECT_ATTACK
+        if ((ply & 7) == 7)
+            verify_direct_attack_equivalence(&p);
+#endif
     }
 
     /* Confirm that this was a multi-ply exercise, not just the opening move. */
