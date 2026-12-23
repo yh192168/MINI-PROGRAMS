@@ -114,13 +114,13 @@ static void test_position_identity_includes_hands_and_turn(void)
 static void test_position_identity_ignores_move_number(void)
 {
     GameHistory history;
-    Position p = repeated_base();
+    Position base = repeated_base();
 
     game_history_init(&history);
-    for (uint32_t move_number = 1; move_number <= 4; ++move_number) {
-        Position variant = p;
-        variant.move_number = move_number * 20;
-        assert(game_history_push(&history, &variant, 0) == 1);
+    for (int ply = 0; ply <= 12; ++ply) {
+        Position position = position_at_ply(&base, ply);
+        position.move_number = (uint32_t)(ply + 1);
+        assert(game_history_push(&history, &position, 0) == 1);
     }
     assert(game_history_result(&history) == HISTORY_DRAW);
     game_history_destroy(&history);
