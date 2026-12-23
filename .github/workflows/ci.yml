@@ -24,6 +24,32 @@ jobs:
       - name: Build executable
         run: make
 
+
+  size-report:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Verify full test suite before measuring
+        run: |
+          make clean
+          make test
+      - name: Build and test optimized size profiles
+        env:
+          OUT_DIR: ${{ runner.temp }}/mini-shogi-size
+        run: make size
+      - name: Upload size report and candidate binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-size-${{ matrix.os }}
+          path: ${{ runner.temp }}/mini-shogi-size
+          if-no-files-found: error
+          retention-days: 14
+
   linux-sanitizers:
     runs-on: ubuntu-latest
     steps:
