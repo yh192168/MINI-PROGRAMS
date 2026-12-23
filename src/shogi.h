@@ -25,6 +25,7 @@ typedef struct {
     uint8_t board[SHOGI_SQUARES];
     uint8_t hand[2][SHOGI_HAND_TYPES];
     uint8_t side_to_move; /* 0 = Black, 1 = White */
+    uint32_t move_number; /* SFEN move number; the initial position is 1 */
 } Position;
 
 
@@ -48,6 +49,13 @@ enum HistoryResult {
     HISTORY_WHITE_LOSES = 3,
     /* Explicit unresolved edge case; do not silently adjudicate it. */
     HISTORY_BOTH_PERPETUAL_CHECK = 4
+};
+
+enum DeclarationResult {
+    DECLARATION_INVALID = -1,
+    DECLARATION_LOSES = 0,
+    DECLARATION_REPLAY = 1,
+    DECLARATION_WINS = 2
 };
 
 void game_history_init(GameHistory *history);
@@ -99,6 +107,12 @@ int position_has_legal_move(const Position *p);
 
 /* Return 1 for checkmate, 0 otherwise, or -1 for an invalid position. */
 int position_is_checkmate(const Position *p);
+
+/* Outcome if side_to_move attempts an entering-king declaration. */
+int position_entering_king_declaration(const Position *p);
+/* Return 1 when the 500-move impasse is due and check has ended,
+   0 when not yet due or check is still active, or -1 on invalid input. */
+int position_impasse_due(const Position *p);
 
 /* Parse a four-field SFEN string, validate one king per side, and replace p. */
 int position_from_sfen(Position *p, const char *sfen);
