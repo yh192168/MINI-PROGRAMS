@@ -46,6 +46,8 @@ int game_history_push(GameHistory *history, const Position *position,
     size_t new_capacity;
 
     if (history == NULL || position == NULL ||
+        history->count > history->capacity ||
+        (history->capacity != 0 && history->entries == NULL) ||
         position->side_to_move > 1 ||
         (gave_check != 0 && gave_check != 1))
         return 0;
@@ -82,6 +84,7 @@ int game_history_result(const GameHistory *history)
     int white_always_checked = 1;
 
     if (history == NULL ||
+        history->count > history->capacity ||
         (history->count != 0 && history->entries == NULL))
         return -1;
     if (history->count < 4)
