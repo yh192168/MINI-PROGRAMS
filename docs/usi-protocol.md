@@ -1,0 +1,43 @@
+# MINI-SHOGI USI protocol subset
+
+## Purpose
+
+The executable uses the Universal Shogi Interface (USI) command style so that a Shogi GUI or test harness can provide positions and receive legal moves. This is a deliberately small subset, not a claim of full USI feature compatibility.
+
+## Supported commands
+
+| Command | Behavior |
+|---|---|
+| `usi` | Returns `id name`, `id author`, and `usiok`. |
+| `isready` | Returns `readyok`. |
+| `usinewgame` | Resets the internal position to the standard start. |
+| `position startpos [moves ...]` | Loads the standard start and replays the supplied moves. |
+| `position sfen <board> <turn> <hands> <move-number> [moves ...]` | Loads an SFEN position and replays the supplied moves. |
+| `go` | Returns the first legal board move or drop as `bestmove <move>`. |
+| `go infinite`, `go ponder` | Computes the same deterministic move immediately, but holds the response until `stop` or `ponderhit`. |
+| `stop`, `ponderhit` | Releases a held `bestmove`. |
+| `gameover` | Clears any held response. |
+| `quit` | Exits the process. |
+
+The debug-only `board` command prints the current position for terminal inspection.
+
+## Move notation
+
+Board moves use USI coordinates such as `7g7f`; a promoting move adds `+`, for example `5c5b+`. Drops use an uppercase piece letter and an asterisk, such as `P*5e`. These moves are passed through the engine's legal move/drop validation before they change the position.
+
+## Current move-selection policy
+
+The engine scans the pseudo-legal board moves in generator order. For each board move it tries non-promotion first, then promotion. If no board move is legal, it scans drops. It returns the first action that passes the full currently implemented move validation.
+
+This is a deterministic legal-action baseline. It performs no evaluation, minimax, alpha-beta search, or opening-book lookup. Clock arguments on `go` are ignored because the response is immediate.
+
+## Deliberate limitations
+
+- `position sfen` is supported; `position startpos` is supported.
+- `go mate` returns `checkmate notimplemented`.
+- No options are advertised; `setoption` and unknown commands are ignored.
+- No time management or real pondering/search is implemented.
+- No repetition/sennichite or perpetual-check history is tracked.
+- Impasse/jishogi, entering-king declaration, resignation negotiation, and tournament adjudication are not implemented.
+
+The program should therefore be described as a **minimal USI-core Shogi engine under development**, not as a fully USI-compliant engine or a complete tournament-rules implementation.
