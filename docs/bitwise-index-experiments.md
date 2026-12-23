@@ -41,3 +41,10 @@ The overlapped ELF32 candidate places one PT_LOAD program header at file offset 
 `MINI_SHOGI_FIXED_DROP_CAPACITY` omits the per-candidate capacity check only in the tiny standard-start build, whose drop generator always receives a non-null 523-element array. The proof is `4*79 + 2*72 + 63 = 523`; see `tests/fixed_drop_capacity_test.c`, which constructs the maximum candidate position and checks a canary after the array.
 
 CI run #493 passed all 20 jobs and the exact 523-candidate/no-overflow test. The overlapped ELF32 atomic-frame profile fell from 3,075 to **3,067 bytes**. Explicit drop prevalidation plus trusted-generated-drop application was 3,085 bytes and is rejected. The 3,067-byte artifact SHA-256 is `574f3c308b539537c7dc089005494b84fb9bf109e781d60c3d30af0bb4595ab2`.
+
+
+## Latest piece-code experiment
+
+`MINI_SHOGI_EQUAL_PIECE_TESTS` plus `MINI_SHOGI_TABLE_CAPTURE_MAP` and `MINI_SHOGI_TABLE_PROMOTION_MAP` reduced the atomic overlapped ELF32 profile from 3,067 to **3,011 bytes**. Individual results: exact piece tests 3,043, capture table 3,043, promotion table 3,059, both tables 3,035, and exact tests + both tables 3,011. The best SHA-256 is `57fa2d298f829ca6714b5dc3637eca794eaf7a9e05f6f1e1ab7edc3be62642b5`.
+
+A full rules-test build with those macros is now included in the size-report job, pending CI. The earlier generic bit-piece arithmetic transformation increased executable size and remains rejected.
