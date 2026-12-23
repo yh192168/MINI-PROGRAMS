@@ -125,6 +125,11 @@ build_freestanding_linux_profile()
 
     profile=$1
     shift
+    move_flags=-DMINI_SHOGI_PACKED_MOVE
+    if [ "${1:-}" = "--plain-move" ]; then
+        move_flags=
+        shift
+    fi
     snapshot_bytes=96
     case "$profile" in
         SnapshotPacked-*) snapshot_bytes=60 ;;
@@ -841,6 +846,10 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-TrustedGen-Lin
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -Wl,-N
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-Oz-OMagic --trusted-input-test -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
+    -DMINI_SHOGI_TRUSTED_COPY_REP -Wl,-N
+build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic --trusted-input-test --plain-move -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
     -DMINI_SHOGI_TRUSTED_COPY_REP -Wl,-N
