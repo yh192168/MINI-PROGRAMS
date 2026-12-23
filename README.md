@@ -57,7 +57,7 @@ A record claim must specify exactly what is counted. Source size, compressed arc
 
 The detailed chronological record of work, changed files, implementation decisions, user-reported build results, corrections, and outstanding tasks is maintained in [docs/development-log.md](docs/development-log.md).
 
-The provisional record scope is documented in [docs/record-definition.md](docs/record-definition.md). The supported USI command subset is specified in [docs/usi-protocol.md](docs/usi-protocol.md). Repetition-history design and its current integration boundary are documented in [docs/repetition.md](docs/repetition.md).
+The provisional record scope is documented in [docs/record-definition.md](docs/record-definition.md). The supported USI command subset is specified in [docs/usi-protocol.md](docs/usi-protocol.md). Repetition-history design, USI replay integration, and verification coverage are documented in [docs/repetition.md](docs/repetition.md).
 
 ## Current status
 
