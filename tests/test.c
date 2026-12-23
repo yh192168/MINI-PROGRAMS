@@ -590,7 +590,7 @@ static void test_attack_validation_and_king_count(void)
 static void test_legal_move_accepts_safe_move(void)
 {
     Position p;
-    Move move = {58, 49};
+    Move move = {58, 49, 0};
 
     position_start(&p);
     assert(position_apply_legal_move(&p, move) == 1);
