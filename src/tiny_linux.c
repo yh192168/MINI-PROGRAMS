@@ -88,6 +88,92 @@ static char *next_token(char **cursor)
     return start;
 }
 
+static int parse_square(char file_char, char rank_char, uint8_t *square)
+{
+    if (file_char < '1' || file_char > '9' ||
+        rank_char < 'a' || rank_char > 'i')
+        return 0;
+    *square = (uint8_t)((rank_char - 'a') * 9 + ('9' - file_char));
+    return 1;
+}
+
+static int apply_move_token(Position *position, const char *token)
+{
+    unsigned long length = 0;
+
+    while (token[length] != '\0')
+        ++length;
+
+    if (length == 4 && token[1] == '*') {
+        static const char letters[] = "PLNSGBR";
+        Drop drop;
+        int kind = 0;
+
+        for (int i = 0; i < 7; ++i)
+            if (token[0] == letters[i])
+                kind = i + PAWN;
+        if (kind == 0 || !parse_square(token[2], token[3], &drop.to))
+            return 0;
+        drop.kind = (uint8_t)kind;
+        return position_apply_drop_if_king_safe(position, drop);
+    }
+
+    if ((length != 4 && length != 5) ||
+        (length == 5 && token[4] != '+'))
+        return 0;
+
+    {
+        Move move;
+        uint8_t from;
+        uint8_t to;
+
+        if (!parse_square(token[0], token[1], &from) ||
+            !parse_square(token[2], token[3], &to))
+            return 0;
+        move.from = from;
+        move.to = to;
+        move.promote = (uint8_t)(length == 5);
+        return position_apply_legal_move(position, move);
+    }
+}
+
+static int format_move(Move move, char out[6])
+{
+    if (move.from >= SHOGI_SQUARES || move.to >= SHOGI_SQUARES ||
+        move.from == move.to || move.promote > 1)
+        return 0;
+
+    out[0] = (char)('9' - move.from % 9);
+    out[1] = (char)('a' + move.from / 9);
+    out[2] = (char)('9' - move.to % 9);
+    out[3] = (char)('a' + move.to / 9);
+    if (move.promote) {
+        out[4] = '+';
+        out[5] = '\0';
+    } else {
+        out[4] = '\0';
+    }
+    return 1;
+}
+
+static int format_drop(Drop drop, char out[5])
+{
+    static const char letters[SHOGI_HAND_TYPES] = {
+        'P', 'L', 'N', 'S', 'G', 'B', 'R'
+    };
+
+    if (drop.to >= SHOGI_SQUARES ||
+        drop.kind < PAWN || drop.kind > ROOK)
+        return 0;
+
+    out[0] = letters[drop.kind - PAWN];
+    out[1] = '*';
+    out[2] = (char)('9' - drop.to % 9);
+    out[3] = (char)('a' + drop.to / 9);
+    out[4] = '\0';
+    return 1;
+}
+
 static int select_first_legal_action(const Position *position, char out[8])
 {
     Move moves[SHOGI_MAX_MOVES];
@@ -107,7 +193,7 @@ static int select_first_legal_action(const Position *position, char out[8])
 
         candidate.promote = 0;
         if (position_apply_legal_move(&next, candidate))
-            return format_usi_move(candidate, out);
+            return format_move(candidate, out);
 
         next = *position;
         candidate.promote = 1;
@@ -122,7 +208,7 @@ static int select_first_legal_action(const Position *position, char out[8])
     for (int i = 0; i < count; ++i) {
         Position next = *position;
         if (position_apply_drop_if_king_safe(&next, drops[i]))
-            return format_usi_drop(drops[i], out);
+            return format_drop(drops[i], out);
     }
 
     return 0;
@@ -142,7 +228,7 @@ static int apply_position_line(char *cursor)
         if (!text_equal(token, "moves"))
             return 0;
         while ((token = next_token(&cursor)) != 0)
-            if (!position_apply_usi_move(&next, token))
+            if (!apply_move_token(&next, token))
                 return 0;
     }
 
