@@ -2932,3 +2932,61 @@ GitHub Actions Run #250, commit `d1054357fcf373ad047e3368bb3f153878f6227c`, comp
 - `linux-sanitizers`.
 
 The exact size/hash table and measurement limitations are documented in `docs/size-measurement.md`. The Guinness title remains unapproved, and this benchmark remains an engineering measurement only.
+
+
+## 2026-12-23 — Add a freestanding Linux executable with no C library
+
+### Objective
+
+The regular Linux binary still included an ELF interpreter and dynamic dependency on `libc.so.6`. A reduced-scope player can use the Linux kernel's `read` and `write` syscalls directly, so this experiment removes the normal C runtime and standard I/O path while reusing the existing Shogi legality implementation.
+
+This is a separate Linux x86-64 candidate, not a replacement for the portable full-SFEN reference engine.
+
+### Files added and changed
+
+- `src/tiny_linux.c`: added a small USI-facing input/output loop using direct Linux x86-64 `read` and `write` syscalls. It handles `usi`, `isready`, `usinewgame`, `position startpos [moves ...]`, `go`, `quit`, and a minimal `go mate` not-implemented response. It chooses the first move accepted by the existing full legal-move validation path.
+- `src/tiny_linux_start.S`: added a freestanding ELF entry point that calls `tiny_linux_main` and terminates through the Linux `exit` syscall.
+- `src/notation.c`: added `MINI_SHOGI_FREESTANDING` guards so the standard-start build avoids ctype dependencies and uses a small local token-length loop instead of `strlen`. The ordinary build retains the prior case-insensitive SFEN-related behavior.
+- `tests/freestanding_test.sh`: added protocol tests for engine identity/readiness, standard-start move replay, legal move responses, `usinewgame`, rejection of arbitrary SFEN, and resignation after an invalid position.
+- `bench/measure-size.sh`: added a Linux x86-64-only freestanding profile built with `-ffreestanding -fno-builtin -nostdlib -static`. It verifies the raw and stripped executables, checks `nm -u` for unresolved symbols, and reports zero dynamic dependencies.
+- `docs/size-measurement.md` and `README.md`: document the separate profile and its restrictions.
+
+The freestanding build reuses `src/position.c`, `src/movegen.c`, and `src/notation.c` with:
+- standard start position only;
+- no arbitrary SFEN parsing;
+- no in-process `GameHistory`;
+- no move-number field or entering-king/impasse evaluation;
+- packed two-byte `Move`;
+- `SHOGI_MAX_MOVES=523`;
+- GUI-managed repetition and game-end adjudication.
+
+It retains legal board movement, promotion, captures, drops, self-check restrictions, nifu, dead-rank drop rules, and uchifuzume validation. It does not rely on libc, dynamic linking, `printf`, or `fgets`.
+
+### CI result — Run #262
+
+GitHub Actions Run #262, commit `1880a1b2be96ef298dfddcf8839ba5e93cc47400`, passed all nine jobs:
+- Ubuntu and macOS full build/test;
+- Ubuntu and macOS compact-buffer test at 523;
+- Ubuntu and macOS packed-Move test;
+- Ubuntu and macOS size report;
+- Linux AddressSanitizer/UndefinedBehaviorSanitizer.
+
+The Ubuntu size-report job additionally built the freestanding executable and verified:
+- the unstripped executable runs the protocol tests;
+- the stripped executable runs the same tests;
+- `nm -u` returns no undefined symbols;
+- the artifact is statically linked with no dynamic library dependencies.
+
+### Measured result
+
+| Target | Profile | Unstripped | Stripped | SHA-256 |
+|---|---|---:|---:|---|
+| Linux x86-64, GCC 15.2.0 | Freestanding Linux `-Os -flto` | 15,128 bytes | 13,416 bytes | `68ed9c7f89b3cbd17c8b8558b80455b8445ed8fa01875aafc37d76c862bbb923` |
+
+The 13,416-byte ELF is 4,776 bytes (about 26.3%) smaller than the repository's 18,192-byte dynamically linked full-SFEN Linux executable.
+
+This is not a like-for-like feature comparison. The 13,416-byte program is Linux x86-64-specific, accepts only standard-start move transcripts, has no in-process repetition history, and does not track the SFEN move number or implement entering-king/impasse adjudication. It also has a smaller USI command surface. Its dependencies are Linux kernel syscalls and therefore must be disclosed in any future measurement definition.
+
+### Current status
+
+This is the smallest verified executable in the repository so far. It is an engineering result, not a Guinness-certified record. The 354-byte chess-program figure on the public GWR page has an unspecified public measurement definition, so the two numbers must not be compared as equivalent. The proposed Shogi title is still unapproved.
