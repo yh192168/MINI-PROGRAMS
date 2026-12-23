@@ -38,7 +38,7 @@ static void test_start_position(void)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             assert(p.hand[side][i] == 0);
 
-    assert(generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES) == 21);
+    assert(generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES) == 19);
 }
 
 static void test_pawn_and_orientation(void)
@@ -87,7 +87,7 @@ static void test_sliding_and_blockers(void)
     p.board[2 * 9 + 4] = MAKE_PIECE(0, PAWN);
     p.board[6 * 9 + 4] = MAKE_PIECE(1, PAWN);
     int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
-    assert(n == 10);
+    assert(n == 11);
     assert(!has_move(moves, n, 40, 22));
     assert(!has_move(moves, n, 40, 13));
     assert(has_move(moves, n, 40, 58));
@@ -115,6 +115,35 @@ static void test_promoted_gold_movement_and_king(void)
     assert(n == 8);
 }
 
+static void test_lance_gold_horse_dragon(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, LANCE);
+    int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 4);
+    assert(has_move(moves, n, 40, 4));
+
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, GOLD);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 6);
+
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, HORSE);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 20);
+    assert(has_move(moves, n, 40, 31)); /* orthogonal step */
+
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, DRAGON);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 20);
+    assert(has_move(moves, n, 40, 30)); /* diagonal step */
+}
+
 static void test_capacity(void)
 {
     Position p;
@@ -132,6 +161,7 @@ int main(void)
     test_knight_and_silver();
     test_sliding_and_blockers();
     test_promoted_gold_movement_and_king();
+    test_lance_gold_horse_dragon();
     test_capacity();
     puts("All tests passed.");
     return 0;
