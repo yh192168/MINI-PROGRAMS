@@ -6,7 +6,9 @@
 
 #define SHOGI_SQUARES 81
 #define SHOGI_HAND_TYPES 7
+#ifndef SHOGI_MAX_MOVES
 #define SHOGI_MAX_MOVES 2048
+#endif
 
 /* Piece codes: 0 is empty; low 4 bits are the piece kind.
    Bit 4 identifies White. Kinds 1..14 include promoted pieces. */
