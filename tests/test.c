@@ -490,6 +490,103 @@ static void test_apply_rejects_king_capture_and_hand_overflow(void)
     assert(memcmp(&p, &before, sizeof(p)) == 0);
 }
 
+static void test_attack_direction_and_check(void)
+{
+    Position p;
+
+    /* Black pawn attacks one rank toward rank 0. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, PAWN);
+    p.board[31] = MAKE_PIECE(1, KING);
+    assert(position_is_square_attacked(&p, 31, 0) == 1);
+    assert(position_in_check(&p, 1) == 1);
+
+    /* White pawn attacks one rank toward rank 8. */
+    empty_position(&p, 1);
+    p.board[40] = MAKE_PIECE(1, PAWN);
+    p.board[49] = MAKE_PIECE(0, KING);
+    assert(position_is_square_attacked(&p, 49, 1) == 1);
+    assert(position_in_check(&p, 0) == 1);
+
+    /* A king outside the pawn's attack square is not in check. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, PAWN);
+    p.board[32] = MAKE_PIECE(1, KING);
+    assert(position_is_square_attacked(&p, 32, 0) == 0);
+    assert(position_in_check(&p, 1) == 0);
+}
+
+static void test_attack_sliders_and_blockers(void)
+{
+    Position p;
+
+    /* A rook ray is stopped by the first occupied square. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, ROOK);
+    p.board[31] = MAKE_PIECE(1, PAWN);
+    p.board[22] = MAKE_PIECE(1, KING);
+    assert(position_is_square_attacked(&p, 22, 0) == 0);
+    p.board[31] = EMPTY;
+    assert(position_is_square_attacked(&p, 22, 0) == 1);
+    assert(position_in_check(&p, 1) == 1);
+
+    /* A bishop ray is also stopped by a blocker. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, BISHOP);
+    p.board[30] = MAKE_PIECE(1, PAWN);
+    p.board[20] = MAKE_PIECE(1, KING);
+    assert(position_is_square_attacked(&p, 20, 0) == 0);
+    p.board[30] = EMPTY;
+    assert(position_is_square_attacked(&p, 20, 0) == 1);
+}
+
+static void test_attack_jumps_and_lance_orientation(void)
+{
+    Position p;
+
+    /* A knight jumps over an occupied intermediate square. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, KNIGHT);
+    p.board[31] = MAKE_PIECE(0, PAWN);
+    p.board[21] = MAKE_PIECE(1, KING);
+    assert(position_in_check(&p, 1) == 1);
+
+    /* Black lance attacks forward only. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, LANCE);
+    p.board[31] = MAKE_PIECE(1, KING);
+    assert(position_in_check(&p, 1) == 1);
+
+    /* White lance attacks in the opposite direction. */
+    empty_position(&p, 1);
+    p.board[40] = MAKE_PIECE(1, LANCE);
+    p.board[49] = MAKE_PIECE(0, KING);
+    assert(position_in_check(&p, 0) == 1);
+}
+
+static void test_attack_validation_and_king_count(void)
+{
+    Position p;
+
+    empty_position(&p, 0);
+    assert(position_is_square_attacked(&p, -1, 0) == -1);
+    assert(position_is_square_attacked(&p, 81, 0) == -1);
+    assert(position_is_square_attacked(&p, 40, 2) == -1);
+    assert(position_is_square_attacked(NULL, 40, 0) == -1);
+    assert(position_in_check(&p, 2) == -1);
+    assert(position_in_check(&p, 0) == -1); /* no Black king */
+
+    p.board[0] = MAKE_PIECE(0, KING);
+    p.board[8] = MAKE_PIECE(0, KING);
+    assert(position_in_check(&p, 0) == -1); /* duplicate Black kings */
+
+    p.board[8] = EMPTY;
+    p.board[80] = MAKE_PIECE(1, KING);
+    p.board[0] = EMPTY;
+    assert(position_in_check(&p, 0) == -1); /* king still missing */
+    assert(position_in_check(&p, 1) == 0);  /* White king is safe */
+}
+
 int main(void)
 {
     test_start_position();
@@ -510,6 +607,10 @@ int main(void)
     test_capture_demotes_into_mover_hand();
     test_apply_rejects_invalid_moves_without_mutation();
     test_apply_rejects_king_capture_and_hand_overflow();
+    test_attack_direction_and_check();
+    test_attack_sliders_and_blockers();
+    test_attack_jumps_and_lance_orientation();
+    test_attack_validation_and_king_count();
     puts("All tests passed.");
     return 0;
 }
