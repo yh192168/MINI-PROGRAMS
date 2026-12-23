@@ -1218,6 +1218,141 @@ static void test_usi_invalid_moves_preserve_position(void)
     }
 }
 
+static uint32_t test_random_next(uint32_t *state)
+{
+    *state = *state * UINT32_C(1664525) + UINT32_C(1013904223);
+    return *state;
+}
+
+static int unpromoted_material_kind(int kind)
+{
+    switch (kind) {
+    case PRO_PAWN: return PAWN;
+    case PRO_LANCE: return LANCE;
+    case PRO_KNIGHT: return KNIGHT;
+    case PRO_SILVER: return SILVER;
+    case HORSE: return BISHOP;
+    case DRAGON: return ROOK;
+    default: return kind;
+    }
+}
+
+static void assert_standard_material_inventory(const Position *p)
+{
+    static const int expected[SHOGI_HAND_TYPES] = {
+        18, 4, 4, 4, 4, 2, 2
+    };
+    int totals[SHOGI_HAND_TYPES] = {0};
+    int kings[2] = {0, 0};
+
+    for (int square = 0; square < SHOGI_SQUARES; ++square) {
+        uint8_t piece = p->board[square];
+        int kind;
+
+        if (piece == EMPTY)
+            continue;
+        kind = unpromoted_material_kind(PIECE_KIND(piece));
+        if (kind == KING) {
+            ++kings[PIECE_SIDE(piece)];
+        } else {
+            assert(kind >= PAWN && kind <= ROOK);
+            ++totals[kind - PAWN];
+        }
+    }
+
+    for (int side = 0; side < 2; ++side)
+        for (int kind = 0; kind < SHOGI_HAND_TYPES; ++kind)
+            totals[kind] += p->hand[side][kind];
+
+    assert(kings[0] == 1);
+    assert(kings[1] == 1);
+    for (int kind = 0; kind < SHOGI_HAND_TYPES; ++kind)
+        assert(totals[kind] == expected[kind]);
+}
+
+static int apply_seeded_legal_action(Position *p, uint32_t *random_state,
+                                     int *captures, int *promotions,
+                                     int *drops_made)
+{
+    Move moves[SHOGI_MAX_MOVES];
+    Drop drops[SHOGI_MAX_MOVES];
+    int count;
+
+    count = generate_pseudo_legal(p, moves, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return 0;
+
+    if (count > 0) {
+        int first = (int)(test_random_next(random_state) % (uint32_t)count);
+        for (int offset = 0; offset < count; ++offset) {
+            Move candidate = moves[(first + offset) % count];
+            int captured = p->board[candidate.to] != EMPTY;
+            int promote_first = (int)(test_random_next(random_state) & 1U);
+
+            for (int attempt = 0; attempt < 2; ++attempt) {
+                Position next = *p;
+                candidate.promote = (uint8_t)(attempt == 0
+                    ? promote_first : 1 - promote_first);
+                if (position_apply_legal_move(&next, candidate)) {
+                    *p = next;
+                    if (captured)
+                        ++*captures;
+                    if (candidate.promote)
+                        ++*promotions;
+                    return 1;
+                }
+            }
+        }
+    }
+
+    count = generate_pseudo_legal_drops(p, drops, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return 0;
+    if (count > 0) {
+        int first = (int)(test_random_next(random_state) % (uint32_t)count);
+        for (int offset = 0; offset < count; ++offset) {
+            Drop candidate = drops[(first + offset) % count];
+            Position next = *p;
+            if (position_apply_drop_if_king_safe(&next, candidate)) {
+                *p = next;
+                ++*drops_made;
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+static void test_seeded_multi_ply_state_integrity(void)
+{
+    Position p;
+    uint32_t random_state = UINT32_C(0x192168);
+    int captures = 0;
+    int promotions = 0;
+    int drops_made = 0;
+    int plies = 0;
+
+    position_start(&p);
+    assert_standard_material_inventory(&p);
+
+    for (int ply = 0; ply < 256; ++ply) {
+        uint8_t side_before = p.side_to_move;
+        if (!apply_seeded_legal_action(&p, &random_state,
+                                       &captures, &promotions, &drops_made))
+            break;
+
+        ++plies;
+        assert(p.side_to_move == (uint8_t)(1 - side_before));
+        assert_standard_material_inventory(&p);
+        assert(position_in_check(&p, 0) >= 0);
+        assert(position_in_check(&p, 1) >= 0);
+    }
+
+    /* Confirm that this was a multi-ply exercise, not just the opening move. */
+    assert(plies >= 24);
+}
+
 int main(void)
 {
     test_start_position();
@@ -1267,6 +1402,7 @@ int main(void)
     test_usi_board_move_and_promotion_notation();
     test_usi_drop_notation();
     test_usi_invalid_moves_preserve_position();
+    test_seeded_multi_ply_state_integrity();
     puts("All tests passed.");
     return 0;
 }
