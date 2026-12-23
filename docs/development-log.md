@@ -1099,3 +1099,33 @@ No behavior or API changed. This is a compile-time dependency correction.
 ### Verification status
 
 The failed CI run is recorded as a failure, not a passing test. The include fix has been committed, but the rerun has not yet completed. Await the new macOS, Ubuntu, and sanitizer job results before treating the move-application implementation as verified.
+
+## 2026-12-23 — Hosted CI passes after the standard-header fix
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test #2](https://github.com/yh192168/MINI-SHOGI/actions/runs/51241441352)
+
+- Tested commit: `4c83235e62ed0f916a7f74534fc713d683d36132`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+### Job results
+
+| Job | Result | Verified steps |
+|---|---|---|
+| `build-and-test (macos-latest)` | Success | clean, test suite, executable build |
+| `build-and-test (ubuntu-latest)` | Success | clean, test suite, executable build |
+| `linux-sanitizers` | Success | test suite with AddressSanitizer + UndefinedBehaviorSanitizer; executable build with both sanitizers |
+
+All steps in all three jobs completed successfully.
+
+### Verification significance
+
+The new pseudo-legal move application tests compile and pass on the GitHub-hosted macOS and Ubuntu runners. The Linux sanitizer job also passed, providing additional runtime checks for the exercised test paths. The macOS runner used an ARM64 image.
+
+This is hosted CI verification, not a direct build inside the assistant's local container. The assistant's container could not resolve `github.com` for a direct clone, so no local-container test is claimed. The user has not yet reported running the newly added move-application tests on their own Mac.
+
+### Resolved status
+
+The missing `<stddef.h>` include was the only failure observed in the initial CI attempt. After adding it, all three jobs passed. The original failed run remains part of the development history; the successful rerun is the verification result for this implementation.
