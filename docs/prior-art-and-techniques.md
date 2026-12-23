@@ -168,3 +168,17 @@ Official Japanese sources:
 - https://www.guinnessworldrecords.jp/records/the-application-process
 
 For MINI-SHOGI, the novelty argument must be the standard Japanese Shogi game and its distinctive 9×9 board, captured-piece hand, drops, promotion rules and drop restrictions—not merely a different executable format. Guinness alone decides whether this is sufficiently distinct from the 354-byte chess title. The title proposal should explicitly state the measured artifact, architecture, executable format, dependencies, required rules, input/referee contract and evidence process. Do not attempt to claim or advertise an official Guinness record until the title is accepted and its exact Record Guidelines have been followed.
+
+
+### ChesSkelet: an important distinction between source length and GWR byte count
+
+A public JavaScript port of Alex García's ChesSkelet says the original Z80 assembly source was 268 bytes and highlights its unusual piece encoding as a key compactness technique. A 2024 Computer Chess Club forum post by the port author describes the original as a 269-byte Z80 assembly chess program. The same port's README explains that it was created to preserve the original's behaviour and reports known quirks in the very shallow 1.5-ply play, including cases where it can leave its king in check. The original project site could not be independently retrieved during this review.
+
+This 268/269-byte secondary-source claim is not the official Guinness measurement. Guinness's current public listing states 354 bytes. The 268/269 figures may describe a source/listing variant or a different measured artifact; the public sources do not establish that the byte-counting conditions are identical. Do not silently substitute 268 or 269 for the official 354-byte record.
+
+Sources:
+- Port README and its description of the 268-byte original Z80 source / piece encoding: https://github.com/maksimKorzh/chesskelet-js
+- 2024 discussion quoting 269 bytes and attributing the original to Alex García: https://talkchess.com/viewtopic.php?t=83927
+- Official GWR listing (354 bytes): https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+
+Engineering takeaway: compact piece representation can save code and data, but MINI-SHOGI should preserve a separately tested standard-Shogi legality contract. A project that can make plausible moves but occasionally leaves its own king in check is not an equivalent reference for a legal Shogi player.
