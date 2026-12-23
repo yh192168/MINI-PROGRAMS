@@ -66,6 +66,13 @@ void position_start(Position *p)
 /* Return the hand-array index for a captured piece after demotion. */
 static int captured_hand_index(uint8_t piece)
 {
+#ifdef MINI_SHOGI_TABLE_CAPTURE_MAP
+    static const int8_t hand_index[16] = {
+        -1, 0, 1, 2, 3, 4, 5, 6,
+        -1, 0, 1, 2, 3, 5, 6, -1
+    };
+    return hand_index[PIECE_KIND(piece)];
+#else
     int kind = PIECE_KIND(piece);
 
     switch (kind) {
@@ -81,6 +88,7 @@ static int captured_hand_index(uint8_t piece)
     if (kind >= PAWN && kind <= ROOK)
         return kind - PAWN;
     return -1;
+#endif
 }
 
 int position_apply_pseudo_legal_move(Position *p, Move move)
@@ -306,6 +314,14 @@ int position_in_check(const Position *p, int side)
 
 static int promoted_kind_for(int kind)
 {
+#ifdef MINI_SHOGI_TABLE_PROMOTION_MAP
+    static const uint8_t promoted_kind[16] = {
+        0, PRO_PAWN, PRO_LANCE, PRO_KNIGHT,
+        PRO_SILVER, 0, HORSE, DRAGON,
+        0, 0, 0, 0, 0, 0, 0, 0
+    };
+    return promoted_kind[kind & 15];
+#else
     switch (kind) {
     case PAWN: return PRO_PAWN;
     case LANCE: return PRO_LANCE;
@@ -315,6 +331,7 @@ static int promoted_kind_for(int kind)
     case ROOK: return DRAGON;
     default: return 0;
     }
+#endif
 }
 
 static int in_promotion_zone(int side, int square)
