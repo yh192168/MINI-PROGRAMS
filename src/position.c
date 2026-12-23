@@ -63,7 +63,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     uint8_t moving_piece;
     uint8_t captured_piece;
 
-    if (p == NULL || p->side_to_move > 1)
+    if (p == NULL || p->side_to_move > 1 || move.promote != 0)
         return 0;
     if (move.from >= SHOGI_SQUARES || move.to >= SHOGI_SQUARES ||
         move.from == move.to)
@@ -163,19 +163,76 @@ int position_in_check(const Position *p, int side)
     return position_is_square_attacked(p, king_square, 1 - side);
 }
 
+static int promoted_kind_for(int kind)
+{
+    switch (kind) {
+    case PAWN: return PRO_PAWN;
+    case LANCE: return PRO_LANCE;
+    case KNIGHT: return PRO_KNIGHT;
+    case SILVER: return PRO_SILVER;
+    case BISHOP: return HORSE;
+    case ROOK: return DRAGON;
+    default: return 0;
+    }
+}
+
+static int in_promotion_zone(int side, int square)
+{
+    int rank = square / 9;
+    return side == 0 ? rank <= 2 : rank >= 6;
+}
+
+static int promotion_is_mandatory(int side, int kind, int to)
+{
+    int rank = to / 9;
+
+    if (kind == PAWN || kind == LANCE)
+        return side == 0 ? rank == 0 : rank == 8;
+    if (kind == KNIGHT)
+        return side == 0 ? rank <= 1 : rank >= 7;
+    return 0;
+}
+
 int position_apply_legal_move(Position *p, Move move)
 {
     Position next;
+    Move plain_move;
     int moving_side;
+    int moving_kind;
+    int promoted_kind;
+    uint8_t moving_piece;
 
-    if (p == NULL || p->side_to_move > 1)
+    if (p == NULL || p->side_to_move > 1 || move.promote > 1)
+        return 0;
+    if (move.from >= SHOGI_SQUARES || move.to >= SHOGI_SQUARES ||
+        move.from == move.to)
         return 0;
 
     moving_side = p->side_to_move;
-    next = *p;
-
-    if (!position_apply_pseudo_legal_move(&next, move))
+    moving_piece = p->board[move.from];
+    if (moving_piece == EMPTY || PIECE_SIDE(moving_piece) != moving_side)
         return 0;
+
+    moving_kind = PIECE_KIND(moving_piece);
+    promoted_kind = promoted_kind_for(moving_kind);
+
+    if (move.promote) {
+        if (promoted_kind == 0 ||
+            (!in_promotion_zone(moving_side, move.from) &&
+             !in_promotion_zone(moving_side, move.to)))
+            return 0;
+    } else if (promotion_is_mandatory(moving_side, moving_kind, move.to)) {
+        return 0;
+    }
+
+    next = *p;
+    plain_move = move;
+    plain_move.promote = 0;
+    if (!position_apply_pseudo_legal_move(&next, plain_move))
+        return 0;
+
+    if (move.promote)
+        next.board[move.to] = MAKE_PIECE(moving_side, promoted_kind);
 
     /* Reject both self-check and invalid king state. */
     if (position_in_check(&next, moving_side) != 0)
