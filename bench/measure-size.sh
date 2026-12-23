@@ -721,7 +721,7 @@ build_freestanding_i386_binary_minelf_profile()
         -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
         -DMINI_SHOGI_INPLACE_LEGAL_DROP \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DSHOGI_MAX_MOVES=523 \
+        -DSHOGI_MAX_MOVES=523 "$@" \
         -nostdlib -static -no-pie -Wl,-m,elf_i386 \
         -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
         -Wl,-T,src/freestanding/i386-minimal.ld \
