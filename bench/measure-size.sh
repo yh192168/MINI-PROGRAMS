@@ -696,6 +696,93 @@ build_freestanding_i386_binary_profile()
     say ""
 }
 
+build_freestanding_i386_binary_minelf_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=BinaryProtocol-i386-MinELF-Oz
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    no_sections="$OUT_DIR/mini-shogi-$profile-no-sections"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
+        -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+        -DMINI_SHOGI_INPLACE_LEGAL_DROP \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-T,src/freestanding/i386-minimal.ld \
+        src/tiny_binary.c src/tiny_binary_i386_start.S \
+        src/position.c src/movegen.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "I386_MINELF_BUILD_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 tests/binary_protocol_test.py "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "I386_MINELF_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$binary" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "I386_MINELF_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! python3 tests/binary_protocol_test.py "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "I386_MINELF_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$stripped" "$no_sections"
+    if ! objcopy --strip-section-headers "$no_sections" \
+        >"$OUT_DIR/$profile-objcopy.log" 2>&1; then
+        say "I386_MINELF_SECTION_STRIP_FAILED: $profile"
+        cat "$OUT_DIR/$profile-objcopy.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! python3 tests/binary_protocol_test.py "$no_sections" \
+        >"$OUT_DIR/$profile-no-sections.test.log" 2>&1; then
+        say "I386_MINELF_SECTION_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-no-sections.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "I386_MINELF_PROFILE: $profile"
+    say "  scope: Linux i386 ABI; one PT_LOAD segment; no section-header table; standalone two-byte Shogi protocol"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  no_section_headers_bytes: $(bytes "$no_sections")"
+    say "  format: $(file -b "$no_sections" 2>/dev/null || printf 'unknown')"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  no_section_headers_sha256: $(sha256sum "$no_sections" | awk '{print $1}')"
+    say "  program_headers:"
+    readelf -lW "$no_sections" 2>&1 | tee -a "$REPORT"
+    say ""
+}
+
 build_profile()
 {
     profile=$1
@@ -1062,6 +1149,7 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-
 build_freestanding_i386_snapshot_profile
 build_freestanding_i386_usi_profile
 build_freestanding_i386_binary_profile
+build_freestanding_i386_binary_minelf_profile
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic --trusted-input-test --plain-move -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
