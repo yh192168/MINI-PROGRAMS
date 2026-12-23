@@ -2616,3 +2616,23 @@ The run #177 report identifies the runtime dependencies as `libc.so.6` on the Ub
 The benchmark is reproducible for the tested runner/compiler combinations, and each size candidate passes the release protocol smoke test. These are engineering measurements, not Guinness-certified measurements. The GWR title remains only a proposal; a related chess-program title already exists, so title eligibility and distinctness must be decided by Guinness.
 
 The code is still a first-legal-action baseline, not a strong engine. Full tournament-rule adjudication, agreement-based earlier impasse, tournament-specific 27-point variants, complete USI compatibility, and the both-sides-perpetual-check edge case remain open. Further byte reduction must preserve the tested standard-Shogi behavior and keep runtime dependencies explicit.
+
+## 2026-12-23 — Restrict the 500-move impasse boundary to entering-king positions
+
+### Rule review
+
+The Japanese Shogi Association's Article 9 places the 500-move impasse provision in the context of entering-king or mutual-entering-king positions where neither side has a mating prospect. The previous detector checked only the move number and whether the side to move remained in check. It could therefore mark an ordinary non-entering-king position as an impasse.
+
+Official source: https://www.shogi.or.jp/match/taikyoku_rules/
+
+### Changes
+
+- `src/position.c`: `position_impasse_due` now validates that both kings exist exactly once, rejects impossible positions where the non-moving side is in check, requires at least one king to be in the opponent's three-rank camp, requires the SFEN move number to be greater than 500, and waits until the side to move is no longer in check.
+- `src/shogi.h`: documents the mechanical boundary and explicitly states that the caller must separately establish the Article 9 condition that neither side has a mating prospect.
+- `src/main.c`: renames the debug result from `impasse-replay` to `impasse-candidate`; the program must not present an unverified practical adjudication condition as a final tournament result.
+- `tests/rules_test.c`: adds checks that a normal starting position at move number 501 is not an impasse candidate, either Black- or White-entering-king positions can meet the mechanical boundary, and a missing king is rejected.
+- `tests/protocol_test.sh`, `docs/usi-protocol.md`, and `docs/record-definition.md`: align tests and documentation with the candidate-only status.
+
+### Verification status
+
+The preceding run #129 passed all four suites on macOS, Ubuntu, and Linux sanitizers. The entering-king precondition and candidate-result change have not yet run in CI.
