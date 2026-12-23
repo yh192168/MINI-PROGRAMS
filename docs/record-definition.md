@@ -10,14 +10,17 @@ The title wording is provisional. Guinness World Records must review and approve
 
 ### Existing related title and approval risk
 
-As checked on 2026-12-23, Guinness World Records lists an existing title, **Smallest chess computer programme**, with a published result of 354 bytes, achieved on 23 September 2022: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme.
+As checked on 2026-12-23, the Guinness World Records public page for **Smallest chess computer program** lists Alejandro García and a result of **354 bytes**, achieved on 23 September 2022: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme. The page also states that records can change daily and are not immediately published online, so 354 bytes must be described as the result currently displayed on that page, not guaranteed to be the live target.
 
-Guinness World Records says a title must be measurable, breakable, standardisable, verifiable, and based on one variable. Its FAQ also says a proposed title must be substantially different from an existing title; where a proposal is similar, applicants may be asked to attempt the existing title instead. Therefore, a separate Shogi title is a proposal to be reviewed, not an accepted category. The only reliable way to establish whether it is eligible is to submit an application and receive the official decision and guidelines.
+The public GWR page does not explain what exactly the 354-byte figure counts: for example, source text, assembled machine-code image, executable file, or code plus data. The current MINI-SHOGI benchmark counts the stripped executable file length for specific ELF and Mach-O builds. These are engineering measurements only and **must not be compared numerically with the published 354-byte figure as if they used the same measurement rule**. An official GWR guideline is needed to define the measured artifact, permitted platform, included data/runtime, and verification procedure.
+
+GWR's public criteria require a title to be measurable, breakable, standardisable, verifiable, and based on one variable. Its FAQ additionally requires a proposed title to be substantially different from an existing record; where an idea is similar, GWR may ask the applicant to attempt the existing title instead. Whether a Shogi-specific title is sufficiently distinct is therefore an open approval question, not something this repository can decide. GWR says that after a proposal is accepted, it issues title-specific guidelines describing the rules, measurement method, and evidence requirements. The proposed Shogi title remains unapproved.
 
 References:
-- https://www.guinnessworldrecords.com/records/what-makes-a-guinness-world-records-record-title
-- https://www.guinnessworldrecords.com/records/faqs
-- https://www.guinnessworldrecords.com/contact/application-enquiry
+- Existing chess title and displayed result: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+- Title acceptance criteria: https://www.guinnessworldrecords.com/records/what-makes-a-guinness-world-records-record-title
+- FAQ, including similarity to existing titles: https://www.guinnessworldrecords.com/records/faqs
+- Measurement guidance: https://www.guinnessworldrecords.com/records/how-are-records-measured
 
 ## 2. What counts as a Shogi-playing program?
 
