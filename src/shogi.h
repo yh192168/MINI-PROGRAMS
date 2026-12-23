@@ -80,10 +80,12 @@ int format_usi_move(Move move, char out[6]);
 int format_usi_drop(Drop drop, char out[5]);
 
 /* Generate pseudo-legal board moves for side_to_move.
+   Returns -1 for a null position or invalid side-to-move. If out is NULL or
+   capacity is non-positive, counts moves without writing them. Otherwise
+   writes at most capacity entries and returns the total count.
    Generated moves have promote = 0; promotion choice is supplied separately
    to position_apply_legal_move. Friendly pieces block destinations; enemy
-   pieces may be captured. Self-check is not tested here.
-   Returns the total number found; writes at most capacity entries. */
+   pieces may be captured. Self-check is not tested here. */
 int generate_pseudo_legal(const Position *p, Move *out, int capacity);
 
 #endif
