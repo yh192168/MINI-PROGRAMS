@@ -1672,3 +1672,39 @@ The legal-action search checks board moves with both promotion states and then l
 ### Scope
 
 This is a checkmate query over the currently implemented move rules. The project still lacks repetition/sennichite and perpetual-check handling, impasse/jishogi, declaration wins, resignation/adjudication protocol, and a complete move-playing CLI. The latest suite has not yet been reported as run on the user's local Mac.
+
+## 2026-12-23 — Correct the rook/bishop orientation against the official board diagram
+
+### Discovery and correction
+
+A second cross-check was made while defining SFEN parsing for the USI protocol. The previous initial-position correction had fixed the outer-file placement but had the rook and bishop reversed between file indexes 1 and 7. The cause was confusing the displayed file labels (9 through 1, left to right) with the internal zero-based array index.
+
+The Japanese Shogi Association's official initial-position diagram shows:
+- Upper side (White in this internal representation): rook on 8筋 and bishop on 2筋.
+- Lower side (Black): bishop on 8筋 and rook on 2筋.
+
+The official diagram uses 9筋 on the left and 1筋 on the right:
+https://www.shogi.or.jp/match/images/taikyoku_rules01.jpg
+
+In this repository, file index 0 corresponds to 9筋 and file index 8 corresponds to 1筋. Therefore:
+- Upper/White row 1: index 1 is ROOK; index 7 is BISHOP.
+- Lower/Black row 7: index 1 is BISHOP; index 7 is ROOK.
+
+This is also consistent with the standard SFEN start-position ranks `1r5b1` and `1B5R1`.
+
+### Files changed
+
+- `src/position.c`
+- `tests/test.c`
+
+### Exact correction
+
+Swapped the rook/bishop values in the separate `white_hand_rank` and `black_hand_rank` arrays. Updated the exact-square assertions in `test_start_position` to reflect the official arrangement. The outermost second-rank squares remain empty.
+
+### Impact on previous claims
+
+The immediately preceding initial-position CI run passed its tests, but those tests asserted the same reversed arrangement and therefore did not independently establish that the placement matched standard Shogi. That prior claim is superseded by this correction. The expected initial pseudo-legal move count remains 30 because the rook and bishop exchange symmetric second-rank files without changing the count.
+
+### Verification status
+
+This correction has not yet run in CI. The next hosted workflow must pass before the official initial setup is treated as verified.
