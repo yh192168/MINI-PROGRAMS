@@ -245,3 +245,83 @@ int position_apply_legal_move(Position *p, Move move)
     *p = next;
     return 1;
 }
+
+static int drop_is_pseudo_legal(const Position *p, int side,
+                                int kind, int square)
+{
+    int rank = square / 9;
+    int file = square % 9;
+
+    if (kind < PAWN || kind > ROOK)
+        return 0;
+    if (p->hand[side][kind - PAWN] == 0 || p->board[square] != EMPTY)
+        return 0;
+
+    if ((kind == PAWN || kind == LANCE) &&
+        ((side == 0 && rank == 0) || (side == 1 && rank == 8)))
+        return 0;
+    if (kind == KNIGHT &&
+        ((side == 0 && rank <= 1) || (side == 1 && rank >= 7)))
+        return 0;
+
+    if (kind == PAWN) {
+        for (int r = 0; r < 9; ++r) {
+            uint8_t piece = p->board[r * 9 + file];
+            if (piece != EMPTY &&
+                PIECE_SIDE(piece) == side &&
+                PIECE_KIND(piece) == PAWN)
+                return 0;
+        }
+    }
+    return 1;
+}
+
+int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity)
+{
+    int count = 0;
+
+    if (p == NULL || p->side_to_move > 1)
+        return -1;
+    if (capacity < 0 || out == NULL)
+        capacity = 0;
+
+    for (int kind = PAWN; kind <= ROOK; ++kind) {
+        if (p->hand[p->side_to_move][kind - PAWN] == 0)
+            continue;
+        for (int square = 0; square < SHOGI_SQUARES; ++square) {
+            if (!drop_is_pseudo_legal(p, p->side_to_move, kind, square))
+                continue;
+            if (count < capacity) {
+                out[count].to = (uint8_t)square;
+                out[count].kind = (uint8_t)kind;
+            }
+            ++count;
+        }
+    }
+    return count;
+}
+
+int position_apply_drop_if_king_safe(Position *p, Drop drop)
+{
+    Position next;
+    int side;
+
+    if (p == NULL || p->side_to_move > 1)
+        return 0;
+
+    side = p->side_to_move;
+    if (drop.to >= SHOGI_SQUARES ||
+        !drop_is_pseudo_legal(p, side, drop.kind, drop.to))
+        return 0;
+
+    next = *p;
+    --next.hand[side][drop.kind - PAWN];
+    next.board[drop.to] = MAKE_PIECE(side, drop.kind);
+    next.side_to_move = (uint8_t)(1 - side);
+
+    if (position_in_check(&next, side) != 0)
+        return 0;
+
+    *p = next;
+    return 1;
+}
