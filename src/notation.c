@@ -272,9 +272,14 @@ int position_apply_usi_move(Position *p, const char *token)
 
     {
         Move move;
-        if (!parse_usi_square(token[0], token[1], &move.from) ||
-            !parse_usi_square(token[2], token[3], &move.to))
+        uint8_t from;
+        uint8_t to;
+
+        if (!parse_usi_square(token[0], token[1], &from) ||
+            !parse_usi_square(token[2], token[3], &to))
             return 0;
+        move.from = from;
+        move.to = to;
         move.promote = (uint8_t)(length == 5);
         return position_apply_legal_move(p, move);
     }
