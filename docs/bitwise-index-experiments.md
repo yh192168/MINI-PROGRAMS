@@ -34,3 +34,10 @@ The atomic I/O candidate assumes every two-byte input frame is supplied in a sin
 ## ELF format caveat
 
 The overlapped ELF32 candidate places one PT_LOAD program header at file offset 32, overlapping normal section-table metadata. It runs on the tested Linux i386 loader but is intentionally non-canonical and not a portable ELF file. Preserve a conventional one-PT_LOAD ELF32 candidate separately.
+
+
+## Latest result — Fixed drop-buffer bound
+
+`MINI_SHOGI_FIXED_DROP_CAPACITY` omits the per-candidate capacity check only in the tiny standard-start build, whose drop generator always receives a non-null 523-element array. The proof is `4*79 + 2*72 + 63 = 523`; see `tests/fixed_drop_capacity_test.c`, which constructs the maximum candidate position and checks a canary after the array.
+
+CI run #493 passed all 20 jobs and the exact 523-candidate/no-overflow test. The overlapped ELF32 atomic-frame profile fell from 3,075 to **3,067 bytes**. Explicit drop prevalidation plus trusted-generated-drop application was 3,085 bytes and is rejected. The 3,067-byte artifact SHA-256 is `574f3c308b539537c7dc089005494b84fb9bf109e781d60c3d30af0bb4595ab2`.
