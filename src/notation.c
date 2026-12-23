@@ -1,9 +1,11 @@
 #include "shogi.h"
 
-#include <ctype.h>
 #include <limits.h>
 #include <stddef.h>
+#ifndef MINI_SHOGI_FREESTANDING
+#include <ctype.h>
 #include <string.h>
+#endif
 
 #ifndef MINI_SHOGI_STARTPOS_ONLY
 static int read_token(const char **cursor, char *out, size_t capacity)
@@ -39,7 +41,12 @@ static int no_more_tokens(const char *cursor)
 
 static int base_piece_kind(char c)
 {
-    switch (toupper((unsigned char)c)) {
+#ifdef MINI_SHOGI_FREESTANDING
+    /* USI drops use uppercase piece letters in the start-position profile. */
+#else
+    c = (char)toupper((unsigned char)c);
+#endif
+    switch (c) {
     case 'P': return PAWN;
     case 'L': return LANCE;
     case 'N': return KNIGHT;
@@ -249,7 +256,9 @@ int position_apply_usi_move(Position *p, const char *token)
 
     if (p == NULL || token == NULL)
         return 0;
-    length = strlen(token);
+    length = 0;
+    while (token[length] != '\0')
+        ++length;
 
     if (length == 4 && token[1] == '*') {
         Drop drop;
