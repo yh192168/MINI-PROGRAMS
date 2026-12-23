@@ -145,6 +145,87 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     return 1;
 }
 
+#ifdef MINI_SHOGI_DIRECT_ATTACK
+static int attack_ray_clear(const Position *p, int from, int target,
+                            int step_rank, int step_file)
+{
+    int rank = from / 9;
+    int file = from % 9;
+    int target_rank = target / 9;
+    int target_file = target % 9;
+
+    for (;;) {
+        rank += step_rank;
+        file += step_file;
+        if (rank == target_rank && file == target_file)
+            return 1;
+        if (p->board[rank * 9 + file] != EMPTY)
+            return 0;
+    }
+}
+
+static int piece_attacks_square(const Position *p, int from, int target,
+                                int side, int kind)
+{
+    int dr = target / 9 - from / 9;
+    int df = target % 9 - from % 9;
+    int ar = dr < 0 ? -dr : dr;
+    int af = df < 0 ? -df : df;
+    int forward = side ? 1 : -1;
+    int gold = kind == GOLD ||
+               (kind >= PRO_PAWN && kind <= PRO_SILVER);
+
+    if (kind == PAWN)
+        return dr == forward && df == 0;
+    if (kind == LANCE)
+        return df == 0 && dr * forward > 0 &&
+               attack_ray_clear(p, from, target, forward, 0);
+    if (kind == KNIGHT)
+        return dr == 2 * forward && af == 1;
+    if (kind == SILVER)
+        return (dr == forward && af <= 1) ||
+               (dr == -forward && af == 1);
+    if (gold)
+        return (dr == forward && af <= 1) ||
+               (dr == 0 && af == 1) ||
+               (dr == -forward && df == 0);
+    if (kind == KING)
+        return ar <= 1 && af <= 1 && (ar != 0 || af != 0);
+    if (kind == BISHOP || kind == HORSE) {
+        if (ar != 0 && ar == af &&
+            attack_ray_clear(p, from, target,
+                             dr < 0 ? -1 : 1, df < 0 ? -1 : 1))
+            return 1;
+        return kind == HORSE && ((ar == 1 && df == 0) ||
+                                 (af == 1 && dr == 0));
+    }
+    if (kind == ROOK || kind == DRAGON) {
+        if (((dr == 0 && af != 0) || (df == 0 && ar != 0)) &&
+            attack_ray_clear(p, from, target,
+                             (dr > 0) - (dr < 0),
+                             (df > 0) - (df < 0)))
+            return 1;
+        return kind == DRAGON && ar == 1 && af == 1;
+    }
+    return 0;
+}
+
+int position_is_square_attacked(const Position *p, int square, int by_side)
+{
+    if (p == NULL || square < 0 || square >= SHOGI_SQUARES ||
+        (by_side != 0 && by_side != 1))
+        return -1;
+
+    for (int from = 0; from < SHOGI_SQUARES; ++from) {
+        uint8_t piece = p->board[from];
+        if (piece != EMPTY && PIECE_SIDE(piece) == by_side &&
+            piece_attacks_square(p, from, square, by_side,
+                                 PIECE_KIND(piece)))
+            return 1;
+    }
+    return 0;
+}
+#else
 int position_is_square_attacked(const Position *p, int square, int by_side)
 {
     Position probe;
@@ -173,6 +254,8 @@ int position_is_square_attacked(const Position *p, int square, int by_side)
             return 1;
     return 0;
 }
+
+#endif
 
 int position_in_check(const Position *p, int side)
 {
