@@ -313,7 +313,9 @@ static int promotion_is_mandatory(int side, int kind, int to)
 
 int position_apply_legal_move(Position *p, Move move)
 {
+#ifndef MINI_SHOGI_INPLACE_LEGAL_MOVE
     Position next;
+#endif
     Move plain_move;
     int moving_side;
     int moving_kind;
@@ -351,6 +353,35 @@ int position_apply_legal_move(Position *p, Move move)
         return 0;
     }
 
+#ifdef MINI_SHOGI_INPLACE_LEGAL_MOVE
+    {
+        uint8_t captured_piece = p->board[move.to];
+        int captured_index = captured_piece == EMPTY
+            ? -1 : captured_hand_index(captured_piece);
+
+        plain_move = move;
+        plain_move.promote = 0;
+        if (!position_apply_pseudo_legal_move(p, plain_move))
+            return 0;
+
+        if (move.promote)
+            p->board[move.to] = MAKE_PIECE(moving_side, promoted_kind);
+
+        /* Roll back only the fields touched by a rejected board move. */
+        if (position_in_check(p, moving_side) != 0) {
+            p->board[move.from] = moving_piece;
+            p->board[move.to] = captured_piece;
+            p->side_to_move = (uint8_t)moving_side;
+            if (captured_index >= 0)
+                --p->hand[moving_side][captured_index];
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+            --p->move_number;
+#endif
+            return 0;
+        }
+        return 1;
+    }
+#else
     next = *p;
     plain_move = move;
     plain_move.promote = 0;
@@ -366,6 +397,7 @@ int position_apply_legal_move(Position *p, Move move)
 
     *p = next;
     return 1;
+#endif
 }
 
 static int drop_is_pseudo_legal(const Position *p, int side,
