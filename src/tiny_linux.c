@@ -259,7 +259,6 @@ static void process_line(char *line)
 
     if (text_equal(command, "usi")) {
         write_line("id name MINI-SHOGI");
-        write_line("id author YH192-Studio");
         write_line("usiok");
     } else if (text_equal(command, "isready")) {
         write_line("readyok");
