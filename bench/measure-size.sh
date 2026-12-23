@@ -62,11 +62,6 @@ build_startpos_play_profile()
 {
     profile=$1
     shift
-    sectionless=0
-    if [ "${1:-}" = "--sectionless" ]; then
-        sectionless=1
-        shift
-    fi
     binary="$OUT_DIR/mini-shogi-$profile"
     build_log="$OUT_DIR/$profile.build.log"
     play_sources="src/main.c src/position.c src/movegen.c src/notation.c"
@@ -130,6 +125,11 @@ build_freestanding_linux_profile()
 
     profile=$1
     shift
+    sectionless=0
+    if [ "${1:-}" = "--sectionless" ]; then
+        sectionless=1
+        shift
+    fi
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
