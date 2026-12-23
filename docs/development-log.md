@@ -1912,3 +1912,17 @@ The first CI compile after changing `slide_moves` to use a flat `const int *` fo
 Updated those four calls to pass the address of the first scalar direction element, matching the revised helper signature. No movement direction values or piece rules changed.
 
 The failed compile is retained in the CI history. This follow-up has not yet passed CI.
+
+### C11 direction-array cleanup passes hosted CI
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51245125618)
+
+- Tested commit: `022edf0584050f7b8af4ad23ed898d4a4b7896a9`
+- Overall conclusion: `success`
+- macOS build/test: success
+- Ubuntu build/test: success
+- Linux AddressSanitizer + UndefinedBehaviorSanitizer: success
+
+For all three jobs, the C unit test executable printed `All tests passed.` and the USI integration script printed `USI protocol tests passed.`. The logs contained no compiler warning, compiler error, AddressSanitizer diagnostic, or UndefinedBehaviorSanitizer diagnostic.
+
+This verifies the C11 flat direction-pointer refactor, including the corrected horse and dragon call sites, together with the existing engine and protocol tests. The workflow run completed against the commit listed above. A later documentation-only commit may have advanced `main`; the tested source tree is identified by this commit SHA.
