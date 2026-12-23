@@ -1434,3 +1434,53 @@ The earlier initial-position expected move count of 22 was based on the incorrec
 ### Remaining work
 
 Drops and their restrictions (including nifu and dead-rank rules), uchifuzume, checkmate, repetition, adjudication/game-ending rules, complete game protocol, and an executable that actually accepts moves and plays a game remain unimplemented.
+
+## 2026-12-23 — Add drop candidate generation and king-safe drop application
+
+### Objective
+
+Introduce a distinct drop representation and implement the basic hand-drop rules without mixing drops into the board-move `Move` structure.
+
+### Files changed
+
+- `src/shogi.h`
+- `src/position.c`
+- `tests/test.c`
+
+### APIs
+
+Added `Drop` with destination square and unpromoted piece kind.
+
+Added:
+- `generate_pseudo_legal_drops`
+- `position_apply_drop_if_king_safe`
+
+### Rules implemented
+
+- A drop requires the corresponding piece to be present in the mover's hand.
+- Only unpromoted hand-piece kinds from pawn through rook can be dropped.
+- The destination must be empty.
+- Nifu is enforced for an unpromoted pawn already on the same file; a promoted pawn does not count.
+- Pawn and lance cannot be dropped on the final rank.
+- Knight cannot be dropped on either of the final two ranks.
+- The hand count is decremented, the dropped piece is placed, and the side to move switches.
+- Drop application is rejected if it leaves the mover's king in check. A drop that interposes on a checking rook line is accepted.
+
+The candidate generator returns drops satisfying hand, nifu, dead-rank, and empty-square conditions; it does not filter self-check.
+
+### Explicit remaining rule
+
+**Uchifuzume is not implemented yet.** The current application function is deliberately named `position_apply_drop_if_king_safe` rather than claiming complete legal-drop support. It can still accept a pawn drop that gives immediate checkmate. This must be fixed before the engine can claim complete legal Shogi rules.
+
+### Tests added
+
+- Hand consumption and side-to-move update.
+- Nifu and the promoted-pawn exception.
+- Pawn/lance/knight dead-rank restrictions for both sides.
+- Rejection of missing hand material, occupied destinations, and promoted drop kinds.
+- Rejection of drops that fail to resolve check.
+- Acceptance of a drop that blocks a checking rook line.
+
+### Verification status
+
+These drop tests have not yet run in CI. The immediately preceding full suite, including promotion and the corrected standard initial position, passed on macOS, Ubuntu, and Linux sanitizers. That result does not verify the new drop functionality.
