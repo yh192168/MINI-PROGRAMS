@@ -1467,6 +1467,23 @@ build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualPieceTests \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-TableCaptureMap \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_TABLE_CAPTURE_MAP
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-TablePromotionMap \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_TABLE_PROMOTION_MAP
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-BothTables \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_TABLE_CAPTURE_MAP \
+    -DMINI_SHOGI_TABLE_PROMOTION_MAP
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
+    -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-TableCaptureMap \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_TABLE_CAPTURE_MAP
