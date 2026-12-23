@@ -74,6 +74,12 @@ static long platform_write(const void *buffer, unsigned long length)
 
 static int read_pair(uint8_t pair[2])
 {
+#ifdef MINI_SHOGI_BINARY_ATOMIC_PAIR_IO
+    long count = platform_read(pair, 2);
+    if (count == 0)
+        return 0;
+    return count == 2 ? 1 : -1;
+#else
     unsigned long received = 0;
 
     while (received < 2) {
@@ -85,10 +91,14 @@ static int read_pair(uint8_t pair[2])
         received += (unsigned long)count;
     }
     return 1;
+#endif
 }
 
 static int write_pair(const uint8_t pair[2])
 {
+#ifdef MINI_SHOGI_BINARY_ATOMIC_PAIR_IO
+    return platform_write(pair, 2) == 2;
+#else
     unsigned long sent = 0;
 
     while (sent < 2) {
@@ -98,6 +108,7 @@ static int write_pair(const uint8_t pair[2])
         sent += (unsigned long)count;
     }
     return 1;
+#endif
 }
 
 /*
