@@ -304,15 +304,12 @@ jobs:
         run: |
           set -euxo pipefail
           ia16-elf-gcc --version
-          ia16-elf-gcc -std=gnu11 -Os -march=i8086 -mcmodel=tiny \
+          ia16-elf-gcc -std=gnu11 -O0 -march=i8086 -mcmodel=tiny \
             -fno-builtin -fno-stack-protector -fno-jump-tables \
             -fomit-frame-pointer -fdata-sections -ffunction-sections \
             -DMINI_SHOGI_DOS -DMINI_SHOGI_TINY \
             -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
             -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
-            -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
-            -DMINI_SHOGI_INPLACE_LEGAL_DROP \
-            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
             -DSHOGI_MAX_MOVES=523 \
             src/tiny_binary.c src/position.c src/movegen.c \
             -o mini-shogi-dos.com
