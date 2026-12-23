@@ -110,3 +110,55 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     return 1;
 }
 
+int position_is_square_attacked(const Position *p, int square, int by_side)
+{
+    Position probe;
+    Move moves[SHOGI_MAX_MOVES];
+    int count;
+
+    if (p == NULL || square < 0 || square >= SHOGI_SQUARES ||
+        (by_side != 0 && by_side != 1))
+        return -1;
+
+    /*
+     * Clear the target occupant so the attack generator can include the
+     * target square even when it currently contains a friendly piece.
+     * This does not change any intervening blocker.
+     */
+    probe = *p;
+    probe.board[square] = EMPTY;
+    probe.side_to_move = (uint8_t)by_side;
+
+    count = generate_pseudo_legal(&probe, moves, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return -1;
+
+    for (int i = 0; i < count; ++i)
+        if (moves[i].to == square)
+            return 1;
+    return 0;
+}
+
+int position_in_check(const Position *p, int side)
+{
+    int king_square = -1;
+
+    if (p == NULL || (side != 0 && side != 1))
+        return -1;
+
+    for (int square = 0; square < SHOGI_SQUARES; ++square) {
+        uint8_t piece = p->board[square];
+        if (piece != EMPTY &&
+            PIECE_SIDE(piece) == side &&
+            PIECE_KIND(piece) == KING) {
+            if (king_square >= 0)
+                return -1;
+            king_square = square;
+        }
+    }
+
+    if (king_square < 0)
+        return -1;
+
+    return position_is_square_attacked(p, king_square, 1 - side);
+}
