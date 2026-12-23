@@ -1039,6 +1039,10 @@ build_freestanding_i386_lzss_profile()
                  preprocessor=bench/x86_rel16_filter.py ;;
     esac
     case "$profile" in
+        *LZSS10*) stub_source=src/freestanding/i386_lzss10_start.S
+                  compressor=bench/compress_lzss10_optimal.py ;;
+    esac
+    case "$profile" in
         *FastGenerated*)
             generated_flags="-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE"
             ;;
