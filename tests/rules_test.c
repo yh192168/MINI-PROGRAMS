@@ -184,7 +184,10 @@ static void test_promoted_major_piece_is_five_points(void)
     assert(position_entering_king_declaration(&p) == DECLARATION_WINS);
 }
 
-static void test_maximal_hand_drop_candidate_count_fits_1024(void)
+/* With two kings occupying the board, seven hand-piece kinds can each
+   target at most 79 empty squares: 553 is a conservative drop bound.
+   This concrete position produces 520 candidates after dead-rank filtering. */
+static void test_maximal_hand_drop_candidate_count_fits_576(void)
 {
     Position p = {0};
     Drop drops[SHOGI_MAX_MOVES];
