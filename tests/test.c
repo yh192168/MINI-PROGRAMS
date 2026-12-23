@@ -132,6 +132,32 @@ static void test_silver_and_gold_both_sides(void)
     assert(has_move(moves, n, 40, 31));
 }
 
+
+static void test_promoted_minors_both_sides(void)
+{
+    static const int black_gold_destinations[6] = {30, 31, 32, 39, 41, 49};
+    static const int white_gold_destinations[6] = {48, 49, 50, 39, 41, 31};
+    static const int promoted_kinds[4] = {
+        PRO_PAWN, PRO_LANCE, PRO_KNIGHT, PRO_SILVER
+    };
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+
+    for (int side = 0; side < 2; ++side) {
+        const int *destinations =
+            side == 0 ? black_gold_destinations : white_gold_destinations;
+
+        for (int i = 0; i < 4; ++i) {
+            empty_position(&p, side);
+            p.board[40] = MAKE_PIECE(side, promoted_kinds[i]);
+            int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+            assert(n == 6);
+            for (int j = 0; j < 6; ++j)
+                assert(has_move(moves, n, 40, destinations[j]));
+        }
+    }
+}
+
 static void test_sliding_and_blockers(void)
 {
     Position p;
@@ -214,6 +240,7 @@ int main(void)
     test_pawn_and_orientation();
     test_knight_and_silver();
     test_silver_and_gold_both_sides();
+    test_promoted_minors_both_sides();
     test_sliding_and_blockers();
     test_promoted_gold_movement_and_king();
     test_lance_gold_horse_dragon();
