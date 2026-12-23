@@ -410,11 +410,20 @@ static void test_capacity(void)
 {
     Position p;
     Move one[1] = {{77, 77, 0}};
+    uint8_t saved_from;
+    uint8_t saved_to;
+
     empty_position(&p, 0);
     p.board[4 * 9 + 4] = MAKE_PIECE(0, KING);
     assert(generate_pseudo_legal(&p, one, 1) == 8);
+    saved_from = one[0].from;
+    saved_to = one[0].to;
+
     assert(generate_pseudo_legal(&p, one, 0) == 8);
-    assert(one[0].from == 77 && one[0].to == 77);
+    assert(one[0].from == saved_from && one[0].to == saved_to);
+
+    one[0].from = 77;
+    one[0].to = 77;
     assert(generate_pseudo_legal(&p, NULL, 8) == 8);
     assert(generate_pseudo_legal(&p, one, -1) == 8);
     assert(one[0].from == 77 && one[0].to == 77);
