@@ -577,7 +577,7 @@ build_freestanding_i386_usi_profile()
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-m,elf_i386 \
-        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
         src/tiny_linux.c src/tiny_linux_i386_start.S \
         src/position.c src/movegen.c \
         -o "$binary" >"$build_log" 2>&1; then
