@@ -409,11 +409,29 @@ static void test_king_corner_boundary(void)
 static void test_capacity(void)
 {
     Position p;
-    Move one[1];
+    Move one[1] = {{77, 77, 0}};
     empty_position(&p, 0);
     p.board[4 * 9 + 4] = MAKE_PIECE(0, KING);
     assert(generate_pseudo_legal(&p, one, 1) == 8);
     assert(generate_pseudo_legal(&p, one, 0) == 8);
+    assert(one[0].from == 77 && one[0].to == 77);
+    assert(generate_pseudo_legal(&p, NULL, 8) == 8);
+    assert(generate_pseudo_legal(&p, one, -1) == 8);
+    assert(one[0].from == 77 && one[0].to == 77);
+}
+
+static void test_move_generator_rejects_invalid_inputs(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, KING);
+    assert(generate_pseudo_legal(NULL, moves, SHOGI_MAX_MOVES) == -1);
+
+    p.side_to_move = 2;
+    assert(generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES) == -1);
+    assert(generate_pseudo_legal(&p, NULL, 0) == -1);
 }
 
 static void test_apply_simple_move(void)
@@ -1207,6 +1225,7 @@ int main(void)
     test_promoted_gold_movement_and_king();
     test_lance_gold_horse_dragon();
     test_capacity();
+    test_move_generator_rejects_invalid_inputs();
     test_apply_simple_move();
     test_capture_demotes_into_mover_hand();
     test_apply_rejects_invalid_moves_without_mutation();
