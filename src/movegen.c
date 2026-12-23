@@ -14,18 +14,25 @@
 
 /* Only mailbox_add_for_side calls this helper; it has already
    checked the target sentinel and friendly-occupied case. */
-static int mailbox_add(Move *out, int capacity, int count, int from, int target)
+static int mailbox_add(Move *out, int capacity, int count, int from,
+                       int target
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+                       , int square
+#endif
+                       )
 {
     if (count < capacity) {
         out[count].from = (uint8_t)from;
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+        out[count].to = (uint8_t)square;
+#else
 #ifdef MINI_SHOGI_MAILBOX_FAST_INDEX
-        /* target = (rank + 2) * 11 + file + 1.
-           Remove the two sentinel columns without a second division. */
         out[count].to = (uint8_t)(target - 2 * (target / MAILBOX_WIDTH) - 19);
 #else
         int row = target / MAILBOX_WIDTH - 2;
         int file = target % MAILBOX_WIDTH - 1;
         out[count].to = (uint8_t)(row * 9 + file);
+#endif
 #endif
         out[count].promote = 0;
     }
@@ -33,7 +40,11 @@ static int mailbox_add(Move *out, int capacity, int count, int from, int target)
 }
 
 static int mailbox_add_for_side(const uint8_t *board, Move *out, int capacity,
-                                int count, int from, int target, int side)
+                                int count, int from, int target, int side
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+                                , int square
+#endif
+                                )
 {
     uint8_t piece = board[target];
 
@@ -41,7 +52,11 @@ static int mailbox_add_for_side(const uint8_t *board, Move *out, int capacity,
         return -1;
     if (piece != EMPTY && PIECE_SIDE(piece) == side)
         return -1;
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+    return mailbox_add(out, capacity, count, from, target, square);
+#else
     return mailbox_add(out, capacity, count, from, target);
+#endif
 }
 
 static int mailbox_step(const uint8_t *board, Move *out, int capacity,
@@ -60,8 +75,19 @@ static int mailbox_step(const uint8_t *board, Move *out, int capacity,
         }
 #endif
         int target = source + direction;
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+        int board_direction = direction;
+        if (board_direction < -1)
+            board_direction += 2;
+        else if (board_direction > 1)
+            board_direction -= 2;
+        int next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, target, side,
+                                        from + board_direction);
+#else
         int next = mailbox_add_for_side(board, out, capacity, count,
                                         from, target, side);
+#endif
         if (next >= 0)
             count = next;
     }
@@ -74,26 +100,49 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
 {
     for (int i = 0; i < direction_count; ++i) {
         int target = source + directions[i];
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+        int board_direction = directions[i];
+        if (board_direction < -1)
+            board_direction += 2;
+        else if (board_direction > 1)
+            board_direction -= 2;
+        int square = from + board_direction;
+#endif
 #ifdef MINI_SHOGI_MAILBOX_SLIDE_INBOUNDS
         while (board[target] != MAILBOX_OFFBOARD) {
             uint8_t piece = board[target];
             if (piece != EMPTY && PIECE_SIDE(piece) == side)
                 break;
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+            count = mailbox_add(out, capacity, count, from, target, square);
+#else
             count = mailbox_add(out, capacity, count, from, target);
+#endif
             if (piece != EMPTY)
                 break;
             target += directions[i];
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+            square += board_direction;
+#endif
         }
 #else
         while (board[target] != MAILBOX_OFFBOARD) {
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+            int next = mailbox_add_for_side(board, out, capacity, count,
+                                            from, target, side, square);
+#else
             int next = mailbox_add_for_side(board, out, capacity, count,
                                             from, target, side);
+#endif
             if (next < 0)
                 break;
             count = next;
             if (board[target] != EMPTY)
                 break;
             target += directions[i];
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+            square += board_direction;
+#endif
         }
 #endif
     }
@@ -175,8 +224,14 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 
         switch (kind) {
         case PAWN:
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, source + forward, side,
+                                        from + (side ? 9 : -9));
+#else
             next = mailbox_add_for_side(board, out, capacity, count,
                                         from, source + forward, side);
+#endif
             if (next >= 0) count = next;
             break;
         case LANCE: {
@@ -186,24 +241,49 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                                   &lance_direction, 1, side);
 #else
             int target = source + forward;
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+            int square = from + (side ? 9 : -9);
+            int board_forward = side ? 9 : -9;
+#endif
             while (board[target] != MAILBOX_OFFBOARD) {
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+                next = mailbox_add_for_side(board, out, capacity, count,
+                                             from, target, side, square);
+#else
                 next = mailbox_add_for_side(board, out, capacity, count,
                                              from, target, side);
+#endif
                 if (next < 0) break;
                 count = next;
                 if (board[target] != EMPTY) break;
                 target += forward;
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+                square += board_forward;
+#endif
             }
 #endif
             break;
         }
         case KNIGHT: {
             int target = source + 2 * forward;
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+            int target_square = from + 2 * (side ? 9 : -9);
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, target - 1, side,
+                                        target_square - 1);
+#else
             next = mailbox_add_for_side(board, out, capacity, count,
                                         from, target - 1, side);
+#endif
             if (next >= 0) count = next;
+#ifdef MINI_SHOGI_MAILBOX_TRACK_DEST
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, target + 1, side,
+                                        target_square + 1);
+#else
             next = mailbox_add_for_side(board, out, capacity, count,
                                         from, target + 1, side);
+#endif
             if (next >= 0) count = next;
             break;
         }
