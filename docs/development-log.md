@@ -376,3 +376,58 @@ make
 ```
 
 Record the result only after the user reports the actual output.
+
+
+## 2026-12-23 — Correct side-relative movement for silver and gold
+
+### User-reported failure
+
+After pulling commit `9845b96`, the user ran:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+The test executable compiled, then failed at the starting-position move-count assertion:
+
+```text
+Assertion failed: (generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES) == 22), function test_start_position, file test.c, line 41.
+```
+
+The subsequent `make` compiled the main executable, but the test suite did not pass.
+
+### Root cause found by source inspection
+
+The previous correction to the expected count of 22 was mathematically correct for the standard starting position, but the move generator itself contained a direction-sign error for silver and gold pieces.
+
+The direction tables `silver_black` and `gold_black` were already written from Black's perspective. The implementation then multiplied their rank offsets by `forward`, where Black's `forward` is -1. This reversed the intended Black directions a second time. As a result, Black's silver and gold movement was wrong in the initial position and in other positions. This was an implementation defect, not a reason to lower the expected count.
+
+### Code correction
+
+File changed: `src/movegen.c`
+
+Introduced a separate `black_relative` direction multiplier:
+- Black uses +1, preserving the rank offsets already expressed from Black's perspective.
+- White uses -1, mirroring those offsets for the opposite side.
+
+Applied this multiplier to the rank component of both silver and gold movement tables. Pawn, lance, and knight continue to use the existing `forward` value because their movement is defined directly relative to the moving side.
+
+Commit: `513fbfd6e62d282229f25c992bed106b0dfe9720`
+
+### Verification status
+
+The correction was committed to GitHub after source inspection. It has **not** yet been compiled or tested in the user's environment, and no passing result is claimed.
+
+Requested next commands:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+The expected starting-position count remains 22, but that expectation must be confirmed by an actual test run. The suite also needs to confirm that silver and gold movement is mirrored correctly for White, not only that the initial Black position has the expected count.
