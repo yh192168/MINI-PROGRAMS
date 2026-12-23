@@ -120,7 +120,7 @@ static int apply_opponent_move(const uint8_t pair[2])
 
     if (first & 0x80u) {
         Drop drop;
-        if (first > 0x85u || second > 80u)
+        if (first > 0x86u || second > 80u)
             return 0;
         drop.kind = (uint8_t)(first - 0x80u + PAWN);
         drop.to = (uint8_t)second;
