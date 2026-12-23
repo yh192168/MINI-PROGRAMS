@@ -325,3 +325,15 @@ The source changes were committed to GitHub. No local compiler or test execution
 ### Next work
 
 After verifying this milestone, add focused tests and implementation for lance, gold, horse, and dragon, then implement promotion variants and legal-move filtering. Do not describe this generator as a complete Shogi engine.
+
+
+### Pre-verification test review correction
+
+A static review of the newly added test expectations found two arithmetic mistakes before the user ran the new test suite:
+
+- The initial position has **19**, not 21, pseudo-legal board moves: 9 pawn moves, 4 silver moves, and 6 gold moves. The initial knights are blocked by their own pawns, and the other pieces are blocked in the starting position.
+- The rook blocker test has **11**, not 10, destinations: one square before the friendly blocker, two squares including the enemy capture, and four squares in each horizontal direction.
+
+The test file was corrected accordingly. Additional direct movement-count tests were added for lance (4), gold (6), horse (20), and dragon (20) from an otherwise empty central-square position. These are expected values encoded in tests, not yet observed passing results.
+
+This correction was made before local execution. The full suite still requires the user to run `make clean && make test && make`.
