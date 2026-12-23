@@ -127,9 +127,14 @@ build_startpos_only_profile()
         return 1
     fi
 
-    if ! sh tests/release_test.sh "$binary" >>"$REPORT" 2>&1 ||
-       ! sh tests/startpos_only_test.sh "$binary" >>"$REPORT" 2>&1; then
-        say "STARTPOS_PROFILE_TEST_FAILED: $profile"
+    if ! sh tests/release_test.sh "$binary" >"$OUT_DIR/$profile.release-test.log" 2>&1; then
+        say "STARTPOS_RELEASE_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.release-test.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! sh tests/startpos_only_test.sh "$binary" >"$OUT_DIR/$profile.startpos-test.log" 2>&1; then
+        say "STARTPOS_MOVE_REPLAY_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.startpos-test.log" | tee -a "$REPORT"
         return 1
     fi
 
@@ -142,9 +147,14 @@ build_startpos_only_profile()
         strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
     fi
 
-    if ! sh tests/release_test.sh "$stripped" >>"$REPORT" 2>&1 ||
-       ! sh tests/startpos_only_test.sh "$stripped" >>"$REPORT" 2>&1; then
-        say "STARTPOS_STRIPPED_TEST_FAILED: $profile"
+    if ! sh tests/release_test.sh "$stripped" >"$OUT_DIR/$profile-stripped.release-test.log" 2>&1; then
+        say "STARTPOS_STRIPPED_RELEASE_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.release-test.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! sh tests/startpos_only_test.sh "$stripped" >"$OUT_DIR/$profile-stripped.startpos-test.log" 2>&1; then
+        say "STARTPOS_STRIPPED_MOVE_REPLAY_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.startpos-test.log" | tee -a "$REPORT"
         return 1
     fi
 
