@@ -9,10 +9,10 @@ void position_start(Position *p)
     };
     /* Files are indexed left-to-right as 9, 8, ..., 1. */
     static const uint8_t white_hand_rank[9] = {
-        0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
+        0, ROOK, 0, 0, 0, 0, 0, BISHOP, 0
     };
     static const uint8_t black_hand_rank[9] = {
-        0, ROOK, 0, 0, 0, 0, 0, BISHOP, 0
+        0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
     };
 
     for (int i = 0; i < SHOGI_SQUARES; ++i)
