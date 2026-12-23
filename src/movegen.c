@@ -24,11 +24,11 @@ static int add_move(const Position *p, Move *out, int capacity,
 
 static int step_moves(const Position *p, Move *out, int capacity, int count,
                       int from, int rank, int file,
-                      const int directions[][2], int direction_count)
+                      const int *directions, int direction_count)
 {
     for (int i = 0; i < direction_count; ++i) {
-        int r = rank + directions[i][0];
-        int f = file + directions[i][1];
+        int r = rank + directions[2 * i];
+        int f = file + directions[2 * i + 1];
         if (!inside(r, f))
             continue;
         int next = add_move(p, out, capacity, count, from, r, f);
@@ -132,7 +132,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 dirs[i][1] = silver_black[i][1];
             }
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, dirs, 5);
+                               rank, file, &dirs[0][0], 5);
             break;
         }
 
@@ -147,23 +147,23 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 dirs[i][1] = gold_black[i][1];
             }
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, dirs, 6);
+                               rank, file, &dirs[0][0], 6);
             break;
         }
 
         case BISHOP:
             count = slide_moves(p, out, capacity, count, from,
-                                rank, file, bishop_dirs, 4);
+                                rank, file, &bishop_dirs[0][0], 4);
             break;
 
         case ROOK:
             count = slide_moves(p, out, capacity, count, from,
-                                rank, file, rook_dirs, 4);
+                                rank, file, &rook_dirs[0][0], 4);
             break;
 
         case KING:
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, king_dirs, 8);
+                               rank, file, &king_dirs[0][0], 8);
             break;
 
         case HORSE:
