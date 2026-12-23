@@ -1562,3 +1562,39 @@ The first CI run after adding uchifuzume failed in `test_drop_consumes_hand_and_
 Updated the fixture to include a White king on square 0, far from the dropped Black pawn on square 40. The test continues to verify that a normal pawn drop consumes one pawn, places it on the board, and changes the side to move. This is a test-fixture correction, not a relaxation of the two-king requirement for pawn-drop mate validation.
 
 The corrected test has not yet passed CI.
+
+## 2026-12-23 — Uchifuzume implementation passes hosted CI
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51243126178)
+
+- Tested commit: `bbe9b527700c6139d23357784fd21b3aea2a4a05`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+### Job results
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+The macOS and Ubuntu jobs completed clean, test, and executable-build steps. The Linux sanitizer job completed the test suite and executable build with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
+
+### Verified uchifuzume behavior
+
+The test suite verifies:
+- a pawn drop that gives immediate checkmate is rejected;
+- the original position remains unchanged after rejection;
+- a checking pawn drop is accepted when the defending king has a legal escape;
+- the defender can then make that king escape legally.
+
+### CI-discovered test fixture correction
+
+The first uchifuzume CI attempt exposed an older pawn-drop test position with no opposing king. Since a pawn-drop application must determine whether the opposing king is checked, that fixture was incomplete. The test now includes both kings, with the defending king outside the dropped pawn's attack. The corrected suite passed on all three CI jobs.
+
+### Scope
+
+This verifies the new pawn-drop mate prohibition test cases and the existing move, capture, promotion, check, and drop tests on hosted runners. It does not yet implement checkmate reporting, repetition, sennichite/perpetual-check handling, impasse, declaration wins, or a complete game protocol. The user has not yet reported running this newest full suite locally.
