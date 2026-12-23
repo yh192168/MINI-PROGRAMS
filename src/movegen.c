@@ -18,9 +18,6 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
 
     if (piece == MAILBOX_OFFBOARD)
         return -1;
-    if (piece != EMPTY && PIECE_SIDE(piece) == (from < 81 ? 0 : 0)) {
-        /* The side test is performed by the caller-specific wrapper below. */
-    }
     row = target / MAILBOX_WIDTH - 2;
     file = target % MAILBOX_WIDTH - 1;
     if (count < capacity) {
