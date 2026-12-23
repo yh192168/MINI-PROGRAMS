@@ -117,7 +117,7 @@ The Linux reduced-feature build has the same measured file length as the full-SF
 ### Compact move/drop buffers
 
 The standard-start reduced-feature build sets `SHOGI_MAX_MOVES=576` instead of the default 2,048. This is based on conservative per-side bounds for positions reached from the standard start:
-- board candidates: at most 154, using the standard 20-piece inventory and each piece's maximum movement count;
+- board candidates: at most 189 by a conservative piece-by-piece bound: 9 pawns × 1, 2 lances × 8, 2 knights × 2, 2 silvers × 5, 17 gold-moving pieces (2 golds plus 15 promoted minors) × 6, one bishop/horse × 20, one rook/dragon × 20, and one king × 8;
 - drop candidates: at most 553, because there are at most seven hand-piece kinds and no more than 79 empty squares while both kings occupy the board.
 
 A stress test creates a two-king position with all seven hand types available and verifies 520 generated drop candidates. The full unit, history, rule, and USI protocol suites also pass with `SHOGI_MAX_MOVES=576` on both Ubuntu and macOS.
