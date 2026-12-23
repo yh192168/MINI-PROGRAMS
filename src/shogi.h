@@ -128,11 +128,6 @@ int position_impasse_due(const Position *p);
 int position_from_sfen(Position *p, const char *sfen);
 #endif
 
-#ifndef MINI_SHOGI_STARTPOS_ONLY
-/* Parse a four-field SFEN string, validate one king per side, and replace p. */
-int position_from_sfen(Position *p, const char *sfen);
-#endif
-
 /* Parse and apply one USI board move or drop. */
 int position_apply_usi_move(Position *p, const char *token);
 
