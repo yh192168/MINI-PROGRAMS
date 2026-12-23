@@ -518,6 +518,12 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min -Oz -flto \
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-RelativeDirs -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_RELATIVE_DIRECTIONS
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-RelativeDirs -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_RELATIVE_DIRECTIONS
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
