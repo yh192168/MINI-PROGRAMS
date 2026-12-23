@@ -1345,6 +1345,16 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
     -DMINI_SHOGI_I386_TINY_START
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-ZeroBSS \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-ZeroBSS-TinyStart \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInline \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
