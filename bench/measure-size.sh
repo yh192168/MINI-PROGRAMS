@@ -1021,14 +1021,14 @@ build_freestanding_i386_lzss_profile()
                   compressor=bench/compress_lzss12.py ;;
     esac
     case "$profile" in
-        *RepMovsb*) stub_source=src/freestanding/i386_lzss_bcj_repmovsb_start.S ;;
-    esac
-    case "$profile" in
         *Optimal*) compressor=bench/compress_lzss11_optimal.py ;;
     esac
     case "$profile" in
         *BCJ*) stub_source=src/freestanding/i386_lzss_bcj_start.S
                preprocessor=bench/x86_bcj32.py ;;
+    esac
+    case "$profile" in
+        *RepMovsb*) stub_source=src/freestanding/i386_lzss_bcj_repmovsb_start.S ;;
     esac
     case "$profile" in
         *Rel16*) stub_source=src/freestanding/i386_lzss_rel16_start.S
