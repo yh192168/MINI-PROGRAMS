@@ -205,3 +205,46 @@ Ask GWR to determine in writing:
 5. Which architecture, OS/emulator, input/output interface, opponent test suite, independent witnesses and evidence files are required.
 
 A separate 16-bit DOS COM experiment is being added because COM is a headerless single-segment executable format used by historical tiny-game projects. It must be independently built and run under a DOS emulator before any COM size is reported. Its count, if successful, will be a separate format-specific benchmark and will not be compared to the Linux ELF number as though they were identical measurement conditions.
+
+## Updated candidate and proposed claim boundaries (2026-12-23)
+
+The current measured candidates are:
+
+| Candidate | Bytes | What the referee must do |
+|---|---:|---|
+| Strict Linux i386 ELF32 player | **3,457** | May manage clocks, history and tournament adjudication, but the player independently validates incoming board moves and drops. |
+| Referee-assisted Linux i386 ELF32 player | **3,105** | Must validate every incoming opponent board move and drop before sending it to the engine; must manage the game history and tournament rules outside the engine. |
+| Stateless snapshot helper | 3,048 | Must supply a complete 96-byte valid position on each request; not a standalone player. |
+
+The strict 3,457-byte player is the safer baseline for a proposal that expects the counted program itself to reject illegal opponent moves. The 3,105-byte profile is a separate, explicitly narrower referee-assisted candidate. It is only suitable if GWR's written guidelines allow the legality checker to be external to the counted artifact. The 3,048-byte snapshot helper is not a standalone player and is not the proposed record attempt.
+
+All three are experimental engineering benchmarks. The current 3,457/3,105 byte player interface begins as Black, uses a custom binary move protocol, and outsources clocks, repetition/perpetual-check history and tournament adjudication to an external referee. Neither profile should be described as a complete tournament arbiter. The full reference engine remains the place to preserve and test the full rules.
+
+### Proposed title text
+
+**"Smallest standalone computer program capable of playing standard Japanese Shogi"**
+
+This is a proposal, not an approved title. A stronger definition might require the counted artifact to accept an opponent's move, maintain its own position, and return a legal move for the other side. Before implementation is frozen, ask GWR whether its title requires all incoming-move validation and all game-ending rules to live inside the measured file, or whether a separate referee is allowed.
+
+### Chess precedent and title distinctness
+
+The public GWR chess listing records a 354-byte program by Alejandro García on 23 September 2022. Its public page does not reveal the complete technical measurement conditions, so the number is precedent—not a direct byte target for MINI-SHOGI.
+
+The proposal's distinction should be standard Shogi's actual rules: 9×9 board, captured pieces entering the capturer's hand, drops, mandatory/optional promotion conditions, nifu, dead-rank restrictions and uchifuzume. A Shogi title is plausibly a distinct game-specific record, but GWR may decide it is too similar to its chess title. The applicant must not assume approval merely because Shogi is a different game.
+
+### Evidence and repeatability plan
+
+After GWR provides title-specific Record Guidelines, prepare:
+
+1. The exact final executable with SHA-256 hash, raw byte count, build script and compiler/linker versions.
+2. Source code and a clean, reproducible build environment; a third party should be able to rebuild and verify the same byte count.
+3. A published test protocol covering the initial position, legal and illegal board moves, promotion, every drop piece, hand counts, captures, nifu, dead-rank drops, uchifuzume, self-check, checkmate/stalemate, repetition/perpetual check and any other rules GWR requires.
+4. Full input/output transcripts and unedited video showing the exact program being launched and completing prescribed games/tests.
+5. Independent witnesses and whatever application-specific forms GWR requires.
+
+The current tests do not yet establish all of those points for the 3,105-byte referee-assisted candidate; in particular, its external referee contract must itself be independently verified. This is why the exact title guidelines must come before a final record attempt. A parent/guardian should help with formal application administration and the witness arrangements.
+
+Official GWR Japanese guidance:
+- Title criteria: https://www.guinnessworldrecords.jp/records/what-makes-a-guinness-world-records-record-title
+- FAQ and proposal process: https://www.guinnessworldrecords.jp/records/faqs
+- Application process: https://www.guinnessworldrecords.jp/records/the-application-process
