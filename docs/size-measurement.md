@@ -59,6 +59,19 @@ Other tested sizes in that run:
 
 These are separate OS/compiler/ABI results and must not be treated as directly comparable cross-platform measurements. They are also not a universal minimum: they describe only the tested compilers, options, source revision, and runner environments. New profiles are being evaluated; later reports supersede this baseline.
 
+## Follow-up measurement with additional compiler profiles
+
+GitHub Actions run #177 completed successfully on 2026-12-23. The benchmark script also recorded executable format, SHA-256, and dynamic dependencies, and tested additional hidden-visibility/constant-merging profiles.
+
+| Target | Compiler | Smallest tested profile | Stripped executable | SHA-256 |
+|---|---|---|---:|---|
+| Linux x86-64, Ubuntu 26.04.1 LTS | GCC 15.2.0 | `-Os` + function/data sections + linker GC | 22,648 bytes | `4e024308850c9a4f08be203d47cd27d6f94d7918aca02130d6b04a9efcb1f332` |
+| macOS arm64 | Apple Clang 21.0.0 | `-Os` + function/data sections + `-fno-ident` + hidden visibility + constant merging + dead strip | 34,384 bytes | `8f7f2646cc92e823615d228994a4bdf55a373c289a59a8c889d5da79b58fb641` |
+
+The additional macOS profile reduced the earlier macOS result by 24 bytes (34,408 to 34,384). The Linux profiles did not improve on 22,648 bytes; several profiles tied at that size. The first-run tables above are retained as historical results, while this follow-up table is the newer baseline.
+
+The candidates are dynamically linked to the platform's standard runtime: Linux reports `libc.so.6`; macOS reports `/usr/lib/libSystem.B.dylib`. The byte counts do not include those OS-provided libraries. This dependency must remain explicit in any eventual record submission and measurement definition.
+
 ## Important limitations
 
 - The smallest candidate is still a legal-move baseline, not a strong Shogi engine.
