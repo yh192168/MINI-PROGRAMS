@@ -74,8 +74,8 @@ static void test_knight_and_silver(void)
     assert(has_move(moves, n, 40, 30));
     assert(has_move(moves, n, 40, 31));
     assert(has_move(moves, n, 40, 32));
-    assert(has_move(moves, n, 40, 39));
-    assert(has_move(moves, n, 40, 41));
+    assert(has_move(moves, n, 40, 48));
+    assert(has_move(moves, n, 40, 50));
 }
 
 static void test_sliding_and_blockers(void)
