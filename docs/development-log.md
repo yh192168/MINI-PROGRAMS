@@ -1241,3 +1241,38 @@ This legal-move function handles board moves only. Promotion is not represented 
 ### Verification status
 
 The preceding geometric attack implementation passed the three-job GitHub Actions workflow on macOS, Ubuntu, and Linux sanitizers. The self-check filtering tests added here have not yet run. Await the next workflow result before claiming this stage is verified.
+
+## 2026-12-23 — Self-check filtering passes hosted CI
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test #9](https://github.com/yh192168/MINI-SHOGI/actions/runs/51241818657)
+
+- Tested commit: `dd1cce44149a600d7ac835d64d0a05d1930bcd89`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+### Job results
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+The macOS and Ubuntu jobs completed clean, test, and executable-build steps. The Linux sanitizer job completed the test and executable build with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
+
+### Verified behavior
+
+The new self-check tests passed, including:
+- rejecting a move that exposes the moving side's king to a rook line;
+- accepting a move that blocks a checking rook line;
+- rejecting a king move onto a square attacked by a pawn;
+- preserving the original position when a self-checking move is rejected;
+- accepting an ordinary safe opening move.
+
+The implementation's behavior for this set of test positions is verified on the hosted CI runners. The user has not yet reported running these latest self-check tests on the local Mac.
+
+### Scope
+
+`position_apply_legal_move` currently filters pseudo-legal board moves by checking the moving side's king after the move. It does not yet include promotion choices, drops, mandatory promotion, nifu, dead-rank drop rules, uchifuzume, checkmate detection, repetition, or all game-ending rules. It is not yet a complete Shogi engine.
