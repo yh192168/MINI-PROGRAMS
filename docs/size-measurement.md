@@ -219,3 +219,47 @@ GWR's public measurement guidance states that an accepted proposal receives its 
 - The full tournament adjudication scope is not complete.
 - Dynamic runtime libraries are dependencies and are listed by the report; the executable byte count alone does not describe the complete installed footprint.
 - A Guinness title must be accepted and its evidence/measurement guidelines issued before a result can be represented as an official record attempt. The proposed Shogi title remains unapproved.
+
+## i386 freestanding players and minimal ELF experiments (2026-12-23)
+
+The following are additional Linux x86-64-hosted CI measurements using GCC 15.2.0. The i386 programs are actual ELF32/i386 executables that run on the x86-64 Ubuntu CI host's i386 compatibility mode. They are statically linked, have no dynamic dependencies, and report no undefined symbols.
+
+### Like-for-like two-byte player protocol comparison
+
+The binary-protocol player starts from the standard Shogi position, generates and applies legal moves, accepts the opponent's two-byte move/drop encoding, and returns a legal reply. One process represents one game. The GUI/referee manages clocks, repetition, resignation/agreement and tournament adjudication; this is not a full tournament arbiter. The program currently starts as Black. It retains standard move generation and legality checks, including promotions, drops, king safety, nifu, dead-rank drops, and uchifuzume.
+
+| Target | Executable format | Profile | Unstripped | Stripped | Final no-section-header image | SHA-256 of final image |
+|---|---|---|---:|---:|---:|---|
+| Linux x86-64 | ELF64 | BinaryProtocol-x86_64-MinELF-Oz | 5,360 | 4,016 | 3,665 bytes | 00c3703445f9bad7ae092c077178098dd4a198d9315486239dd3a9b9395bb681 |
+| Linux i386 | ELF32 | BinaryProtocol-i386-MinELF-Oz | 4,760 | 3,692 | 3,461 bytes | 0803983b5697305bef1871539a68bd5ab4d0f6689b0d3c3689dc6181443236f5 |
+| Linux i386 | ELF32 | BinaryProtocol-i386-MinELF-RegABI | 4,756 | 3,688 | **3,457 bytes** | aa4e92ffb546fbdfe23076e246c4236e35137e7d26a6997c82ab120ec253fd83 |
+
+The RegABI profile adds -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 and one-byte function/jump/label/loop alignment. Its 3,457-byte output is four bytes smaller than the first i386 minimal ELF profile. The internal C calling convention is changed consistently for the whole program; no external C runtime is linked. The custom i386 linker script creates one PT_LOAD segment. objcopy --strip-section-headers removes the section-header table after stripping, and the resulting file is executed by tests/binary_protocol_test.py.
+
+The same protocol/profile family therefore measures 208 bytes (about 5.7%) smaller on i386 than the x86-64 build after both use one-segment linker layouts and no section-header table. This is a compiler/ABI-specific comparison, not a universal property of 32-bit code.
+
+### Separate USI and snapshot profiles
+
+| Target | Scope | Stripped bytes | SHA-256 |
+|---|---|---:|---|
+| Linux x86-64 | Freestanding USI player, standard start only, no SFEN/history/move counter | 5,272 | Existing x86-64 benchmark baseline |
+| Linux i386 | Freestanding USI player, standard start only, no SFEN/history/move counter | **4,856** | f0c4fcc7dbcc031935c2e021a1ea6cd7a9c43e55b5c6f0f41c2794621a5971a9 |
+| Linux x86-64 | Stateless service receiving 96-byte valid Position snapshots; trusted input; caller owns game history | 3,280 | Existing x86-64 snapshot baseline |
+| Linux i386 | Same stateless 96-byte trusted-snapshot service | **3,048** | 9cfbb608677cc7bc2fb5541943c83091c5db52064d7f70dfd886652cf4d22a04 |
+
+Do not compare the 3,048-byte snapshot service with either standalone player. It receives the complete position from its caller for each request, trusts the supplied snapshot and generated-move contract, and returns one action. It is a useful lower-bound/architecture experiment, not the proposed standalone Shogi player.
+
+The 4,856-byte i386 USI player is a more conventional text-protocol candidate than the custom two-byte 3,457-byte player, but its feature scope remains reduced: no arbitrary SFEN input, no in-process repetition history, and no move-counter tracking. The GUI/referee must manage those omitted responsibilities.
+
+### Build and verification details
+
+- i386 system calls use Linux int $0x80; x86-64 uses syscall.
+- The 96-byte snapshot-copy routine selects rep movsl for i386 and rep movsq for x86-64.
+- src/freestanding/i386-minimal.ld and src/freestanding/x86_64-minimal.ld define one-load-segment ELF layouts for the player comparison.
+- The i386 no-section-header image is accepted and executed by the Linux kernel; the protocol test runs against the ordinary stripped binary and again against the no-section-header image.
+- The i386 USI, binary-player, and snapshot-player profiles are built with -ffreestanding -nostdlib -static, have no dynamic dependencies, and are checked with nm -u.
+- GitHub Actions run #388 (51294957308) completed successfully and verified the i386 no-section-header profile at 3,461 bytes.
+- Run #390 (51295331020) completed successfully and verified the x86-64 one-segment/no-section-header counterpart at 3,665 bytes.
+- Run #391 (51295562138) completed successfully with all 19 jobs passing, including Ubuntu/macOS build and test, mailbox, compact-buffer, packed-move, relative-direction, in-place move, direct-attack, snapshot and binary-protocol tests, both size reports, and Linux ASan/UBSan. It verified the 3,457-byte i386 RegABI image.
+
+These are reproducible CI engineering measurements, not Guinness-approved measurements. The final 3,457-byte image is a custom ELF32 executable with no section-header table; GWR must explicitly decide whether this is an eligible artifact and what its measurement rules require.
