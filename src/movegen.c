@@ -78,11 +78,16 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         {-1,0}, {1,0}, {0,-1}, {0,1}
     };
     int count = 0;
-    int forward = p->side_to_move ? 1 : -1;
-    int black_relative = p->side_to_move ? -1 : 1;
+    int forward;
+    int black_relative;
 
-    if (capacity < 0)
+    if (p == NULL || p->side_to_move > 1)
+        return -1;
+    if (capacity < 0 || out == NULL)
         capacity = 0;
+
+    forward = p->side_to_move ? 1 : -1;
+    black_relative = p->side_to_move ? -1 : 1;
 
     for (int from = 0; from < SHOGI_SQUARES; ++from) {
         uint8_t piece = p->board[from];
