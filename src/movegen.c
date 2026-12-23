@@ -2,6 +2,194 @@
 
 #include <stddef.h>
 
+#ifdef MINI_SHOGI_MAILBOX
+
+#define MAILBOX_WIDTH 11
+#define MAILBOX_ROWS 13
+#define MAILBOX_SIZE (MAILBOX_WIDTH * MAILBOX_ROWS)
+#define MAILBOX_OFFBOARD UINT8_MAX
+
+static int mailbox_add(const uint8_t *board, Move *out, int capacity,
+                       int count, int from, int target)
+{
+    uint8_t piece = board[target];
+    int row;
+    int file;
+
+    if (piece == MAILBOX_OFFBOARD)
+        return -1;
+    if (piece != EMPTY && PIECE_SIDE(piece) == (from < 81 ? 0 : 0)) {
+        /* The side test is performed by the caller-specific wrapper below. */
+    }
+    row = target / MAILBOX_WIDTH - 2;
+    file = target % MAILBOX_WIDTH - 1;
+    if (count < capacity) {
+        out[count].from = (uint8_t)from;
+        out[count].to = (uint8_t)(row * 9 + file);
+        out[count].promote = 0;
+    }
+    return count + 1;
+}
+
+static int mailbox_add_for_side(const uint8_t *board, Move *out, int capacity,
+                                int count, int from, int target, int side)
+{
+    uint8_t piece = board[target];
+
+    if (piece == MAILBOX_OFFBOARD)
+        return -1;
+    if (piece != EMPTY && PIECE_SIDE(piece) == side)
+        return -1;
+    return mailbox_add(board, out, capacity, count, from, target);
+}
+
+static int mailbox_step(const uint8_t *board, Move *out, int capacity,
+                        int count, int from, int source,
+                        const int8_t *directions, int direction_count, int side)
+{
+    for (int i = 0; i < direction_count; ++i) {
+        int target = source + directions[i];
+        int next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, target, side);
+        if (next >= 0)
+            count = next;
+    }
+    return count;
+}
+
+static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
+                         int count, int from, int source,
+                         const int8_t *directions, int direction_count, int side)
+{
+    for (int i = 0; i < direction_count; ++i) {
+        int target = source + directions[i];
+        while (board[target] != MAILBOX_OFFBOARD) {
+            int next = mailbox_add_for_side(board, out, capacity, count,
+                                            from, target, side);
+            if (next < 0)
+                break;
+            count = next;
+            if (board[target] != EMPTY)
+                break;
+            target += directions[i];
+        }
+    }
+    return count;
+}
+
+int generate_pseudo_legal(const Position *p, Move *out, int capacity)
+{
+    static const int8_t silver_black[5] = {-12, -11, -10, 10, 12};
+    static const int8_t silver_white[5] = {10, 11, 12, -12, -10};
+    static const int8_t gold_black[6] = {-12, -11, -10, -1, 1, 11};
+    static const int8_t gold_white[6] = {10, 11, 12, -1, 1, -11};
+    static const int8_t king_dirs[8] = {-12, -11, -10, -1, 1, 10, 11, 12};
+    static const int8_t bishop_dirs[4] = {-12, -10, 10, 12};
+    static const int8_t rook_dirs[4] = {-11, 11, -1, 1};
+    uint8_t board[MAILBOX_SIZE];
+    int count = 0;
+    int forward;
+    int side;
+
+    if (p == NULL || p->side_to_move > 1)
+        return -1;
+    if (capacity < 0 || out == NULL)
+        capacity = 0;
+
+    for (int i = 0; i < MAILBOX_SIZE; ++i)
+        board[i] = MAILBOX_OFFBOARD;
+    for (int row = 0; row < 9; ++row)
+        for (int file = 0; file < 9; ++file)
+            board[(row + 2) * MAILBOX_WIDTH + file + 1] =
+                p->board[row * 9 + file];
+
+    side = p->side_to_move;
+    forward = side ? MAILBOX_WIDTH : -MAILBOX_WIDTH;
+
+    for (int from = 0; from < 81; ++from) {
+        uint8_t piece = p->board[from];
+        int kind;
+        int source;
+        int next;
+
+        if (piece == EMPTY || PIECE_SIDE(piece) != side)
+            continue;
+        kind = PIECE_KIND(piece);
+        source = (from / 9 + 2) * MAILBOX_WIDTH + (from % 9 + 1);
+
+        switch (kind) {
+        case PAWN:
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, source + forward, side);
+            if (next >= 0) count = next;
+            break;
+        case LANCE: {
+            int target = source + forward;
+            while (board[target] != MAILBOX_OFFBOARD) {
+                next = mailbox_add_for_side(board, out, capacity, count,
+                                             from, target, side);
+                if (next < 0) break;
+                count = next;
+                if (board[target] != EMPTY) break;
+                target += forward;
+            }
+            break;
+        }
+        case KNIGHT: {
+            int target = source + 2 * forward;
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, target - 1, side);
+            if (next >= 0) count = next;
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, target + 1, side);
+            if (next >= 0) count = next;
+            break;
+        }
+        case SILVER:
+            count = mailbox_step(board, out, capacity, count, from, source,
+                                 side ? silver_white : silver_black, 5, side);
+            break;
+        case GOLD:
+        case PRO_PAWN:
+        case PRO_LANCE:
+        case PRO_KNIGHT:
+        case PRO_SILVER:
+            count = mailbox_step(board, out, capacity, count, from, source,
+                                 side ? gold_white : gold_black, 6, side);
+            break;
+        case BISHOP:
+            count = mailbox_slide(board, out, capacity, count, from, source,
+                                  bishop_dirs, 4, side);
+            break;
+        case ROOK:
+            count = mailbox_slide(board, out, capacity, count, from, source,
+                                  rook_dirs, 4, side);
+            break;
+        case KING:
+            count = mailbox_step(board, out, capacity, count, from, source,
+                                 king_dirs, 8, side);
+            break;
+        case HORSE:
+            count = mailbox_slide(board, out, capacity, count, from, source,
+                                  bishop_dirs, 4, side);
+            count = mailbox_step(board, out, capacity, count, from, source,
+                                 rook_dirs, 4, side);
+            break;
+        case DRAGON:
+            count = mailbox_slide(board, out, capacity, count, from, source,
+                                  rook_dirs, 4, side);
+            count = mailbox_step(board, out, capacity, count, from, source,
+                                 bishop_dirs, 4, side);
+            break;
+        default:
+            break;
+        }
+    }
+    return count;
+}
+
+#else
+
 static int inside(int rank, int file)
 {
     return rank >= 0 && rank < 9 && file >= 0 && file < 9;
@@ -217,3 +405,5 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     }
     return count;
 }
+
+#endif /* MINI_SHOGI_MAILBOX */
