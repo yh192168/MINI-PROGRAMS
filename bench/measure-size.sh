@@ -62,10 +62,6 @@ build_startpos_play_profile()
 {
     profile=$1
     shift
-    linker_script=src/freestanding/i386-minimal.ld
-    case "$profile" in
-        *TightSections*) linker_script=src/freestanding/i386-minimal-tight.ld ;;
-    esac
     binary="$OUT_DIR/mini-shogi-$profile"
     build_log="$OUT_DIR/$profile.build.log"
     play_sources="src/main.c src/position.c src/movegen.c src/notation.c"
@@ -708,6 +704,10 @@ build_freestanding_i386_binary_minelf_profile()
 
     profile=$1
     shift
+    linker_script=src/freestanding/i386-minimal.ld
+    case "$profile" in
+        *TightSections*) linker_script=src/freestanding/i386-minimal-tight.ld ;;
+    esac
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     no_sections="$OUT_DIR/mini-shogi-$profile-no-sections"
@@ -792,6 +792,105 @@ build_freestanding_i386_binary_minelf_profile()
     nm -S --size-sort "$binary" 2>/dev/null | tail -n 25 | tee -a "$REPORT" || true
     say "  program_headers:"
     readelf -lW "$no_sections" 2>&1 | tee -a "$REPORT"
+    say ""
+}
+
+build_freestanding_i386_overlapped_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=$1
+    shift
+    stage="$OUT_DIR/mini-shogi-$profile-stage"
+    raw="$OUT_DIR/mini-shogi-$profile.raw"
+    binary="$OUT_DIR/mini-shogi-$profile"
+    build_log="$OUT_DIR/$profile.build.log"
+    test_log="$OUT_DIR/$profile.test.log"
+    test_script=tests/binary_protocol_test.py
+    case "$profile" in
+        *FullStream*) test_script=tests/binary_protocol_fragmented_test.py ;;
+    esac
+
+    if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
+        -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+        -DMINI_SHOGI_INPLACE_LEGAL_DROP \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DSHOGI_MAX_MOVES=523 \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+        -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+        -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
+        -DMINI_SHOGI_STARTPOS_COMPACT_TABLES \
+        -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX \
+        "$@" \
+        -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-T,src/freestanding/i386-overlapped-stage.ld \
+        src/tiny_binary.c src/tiny_binary_i386_start.S \
+        src/position.c src/movegen.c \
+        -o "$stage" >"$build_log" 2>&1; then
+        say "I386_OVERLAPPED_STAGE_BUILD_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$stage" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "I386_OVERLAPPED_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! objcopy -O binary --gap-fill=0 "$stage" "$raw" \
+        >"$OUT_DIR/$profile-objcopy.log" 2>&1; then
+        say "I386_OVERLAPPED_RAW_IMAGE_FAILED: $profile"
+        cat "$OUT_DIR/$profile-objcopy.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    entry=$(nm -n "$stage" | awk '$3 == "_start" { print "0x" $1; exit }')
+    bss_end=$(nm -n "$stage" | awk '$3 == "__bss_end" { print "0x" $1; exit }')
+    if [ -z "$entry" ] || [ -z "$bss_end" ]; then
+        say "I386_OVERLAPPED_SYMBOL_MISSING: $profile"
+        nm -n "$stage" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 bench/pack_overlapped_elf32.py "$raw" "$entry" \
+        "$bss_end" "$binary" >"$OUT_DIR/$profile.pack.log" 2>&1; then
+        say "I386_OVERLAPPED_PACK_FAILED: $profile"
+        cat "$OUT_DIR/$profile.pack.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 "$test_script" "$binary" \
+        >"$test_log" 2>&1; then
+        say "I386_OVERLAPPED_EXECUTION_TEST_FAILED: $profile"
+        cat "$test_log" | tee -a "$REPORT"
+        file "$binary" 2>&1 | tee -a "$REPORT"
+        readelf -lW "$binary" 2>&1 | tee -a "$REPORT" || true
+        return 1
+    fi
+
+    say "I386_OVERLAPPED_PROFILE: $profile"
+    say "  scope: Linux-specific ELF32/i386; e_phoff=32; PT_LOAD header overlaps section-table fields; no usable section-header table"
+    say "  bytes: $(bytes "$binary")"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    cat "$OUT_DIR/$profile.pack.log" | tee -a "$REPORT"
+    say "  test: $(cat "$test_log")"
+    say "  program_headers:"
+    readelf -lW "$binary" 2>&1 | tee -a "$REPORT" || true
     say ""
 }
 
@@ -1335,6 +1434,18 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-
     -DMINI_SHOGI_TRUSTED_COPY_REP -Wl,-N
 build_freestanding_i386_snapshot_profile
 build_freestanding_i386_usi_profile
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-FullStream
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-SingleDropRollback \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_DROP_SINGLE_ROLLBACK
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-DirectAttack \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_DIRECT_ATTACK
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-SingleDropRollback \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_DROP_SINGLE_ROLLBACK
 build_freestanding_i386_binary_profile
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-Oz
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI \

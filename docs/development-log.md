@@ -3282,3 +3282,43 @@ The benchmark conclusion is currently stable: keep GCC `-Oz`, i386 RegABI, one-s
 The PR-event run #430 failed in the DOSBox test on the second emulator launch: DOSBox reported that it could not initialize SDL because no X11 display was available. The same two-stage test had passed in push run #426, so this was an intermittent test-harness issue rather than a reproducible engine failure. The harness was changed to start DOSBox once and execute both the legal-move transcript and illegal-pawn-drop case in a single batch session. The revised harness is in `tests/dos_binary_protocol_test.py`; push run #433 and PR run #434 are the verification runs for this change.
 
 Additional chess prior-art review found a public ChesSkelet JavaScript port whose README attributes a 268-byte Z80 assembly source to Alex García and highlights its piece encoding, plus a 2024 Computer Chess Club post describing the original as 269 bytes. The same port describes known 1.5-ply behaviour quirks, including positions where the engine can leave its king in check. The Guinness official listing separately says 354 bytes. These numbers refer to different public descriptions/measurement contexts, so the 268/269-byte claim is recorded as secondary-source context, not substituted for the official GWR 354-byte result. Links and caveats are in `docs/prior-art-and-techniques.md`.
+
+
+## 2026-12-23 — Strict-input i386 fast path, arithmetic reduction, and overlapped ELF32
+
+All new variants are experimental on `research/elf32-header-overlap` / PR #7; none has been merged into `main`.
+
+### Code-size reductions
+
+The latest PR #2 reference measurement is 3,469 bytes for `BinaryProtocol-i386-MinELF-RegABI` (CI run #435). The earlier 3,457-byte value is historical and is not the current comparison baseline.
+
+The strict-input fast path checks externally received board moves once against the pseudo-legal move generator. Internally generated candidate moves use the trusted-generated-move path and are not regenerated/revalidated. The strict protocol tests still reject an impossible two-rank pawn move and an illegal pawn drop. This reduced the initial strict-input profile to 3,293 bytes.
+
+Further variants:
+- BSS zero initialization for the statically allocated start position and shared symmetric start-position tables reduced the image further.
+- The tiny i386 entry sequence uses `xchg` plus push/pop to prepare `exit(2)`.
+- Flat square-number thresholds replace division-by-9 for promotion-zone and dead-rank checks (32-byte saving).
+- Simplified 11-wide mailbox to 9x9 index conversion saves another 12 bytes.
+- Combining those changes with two-byte atomic frame I/O reached a normal one-segment ELF32 image of 3,133 bytes after section-header stripping (run #461).
+- The bitwise promoted-piece mapping experiment increased sizes: 3,177 to 3,181 bytes alone, and 3,133 to 3,141 bytes combined with the index arithmetic. It is not enabled in the best candidate.
+
+### Header-overlap experiment
+
+The experimental packer places the sole ELF32 `PT_LOAD` program header at file offset 32, overlapping fields normally used for section-table metadata. The segment uses `p_offset=52`, `p_vaddr=0x00200034`, `p_align=1`, and the executable entry is `0x00200040`. The file contains no usable section-header table. Linux loads it successfully, but generic file-identification tools report a corrupted section-header size. This is intentionally non-canonical and Linux/i386-specific; it is not a portable ELF candidate.
+
+CI run #472 tested the exact final artifact and reported:
+| Transport contract | Bytes | SHA-256 |
+|---|---:|---|
+| Fragmentable two-byte stream frames | 3,167 | `26619585dc8f140572839b0b33d9d5497a733ca6f6e76389507182026854711b` |
+| One atomic two-byte read/write per frame | **3,113** | `4d2f0a9351668357c74c3e489ae46422ec31f906f03393a6f3e113304437678c` |
+
+The stream candidate was tested with a deliberately fragmented frame: one byte was written and flushed, the second byte was written later, and the engine returned a valid move. Both candidates ran the full binary-protocol checks, including strict rejection of invalid input. The atomic 3,113-byte profile has a narrower pipe contract and must not be described as supporting arbitrary fragmented byte streams.
+
+### Build and test evidence
+
+- CI run #472 (push, commit `53a5926`) completed successfully: 20/20 jobs.
+- CI run #475 (push, commit `b60c3f0`) completed the Linux size report successfully, including the fragmented-frame test; its full workflow was still finishing the DOSBox job when this entry was drafted.
+- CI run #476 (pull request event for the same tree) completed successfully.
+- The subsequent mailbox/lance and drop-rollback experiments are still under CI and may change the best size.
+
+The 3,113-byte candidate is a legal-move generator from the standard start position using a private two-byte protocol. It is not a USI engine, does not load arbitrary SFEN, does not maintain game history/repetition, and selects the first legal action rather than performing strategic search. These scope limits must accompany any size comparison or record proposal.
