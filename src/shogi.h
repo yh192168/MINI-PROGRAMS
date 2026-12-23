@@ -39,6 +39,12 @@ void position_start(Position *p);
    This does not handle promotion, drops, or self-check legality. */
 int position_apply_pseudo_legal_move(Position *p, Move move);
 
+/* Return 1 if square is attacked by by_side, 0 if not, or -1 on invalid input. */
+int position_is_square_attacked(const Position *p, int square, int by_side);
+
+/* Return 1 if side's sole king is in check, 0 if safe, or -1 if invalid. */
+int position_in_check(const Position *p, int side);
+
 /* Generate pseudo-legal board moves for side_to_move.
    Friendly occupied squares cannot be destinations. Enemy pieces may be
    captured. This function does not test self-check or promotion choices.
