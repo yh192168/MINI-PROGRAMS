@@ -20,6 +20,7 @@ def run_dosbox(directory: Path, command: str) -> None:
             "xvfb-run", "-a", "dosbox",
             "-c", f"mount c {directory}",
             "-c", "c:",
+            "-c", "echo DOSBOX_READY > ready.txt",
             "-c", command,
             "-c", "exit",
         ],
@@ -30,10 +31,17 @@ def run_dosbox(directory: Path, command: str) -> None:
         timeout=45,
         check=False,
     )
-    if completed.returncode != 0:
+    stdout = completed.stdout.decode("utf-8", errors="replace")
+    stderr = completed.stderr.decode("utf-8", errors="replace")
+    if completed.returncode != 0 or not (directory / "ready.txt").exists():
         raise SystemExit(
-            "DOSBox failed: "
-            + completed.stderr.decode("utf-8", errors="replace")
+            f"DOSBox failed (code={completed.returncode}).\\n"
+            f"stdout:\\n{stdout}\\nstderr:\\n{stderr}"
+        )
+    if not (directory / "output.bin").exists() and command.startswith("mini.com"):
+        raise SystemExit(
+            f"DOSBox did not create the redirected output file.\\n"
+            f"stdout:\\n{stdout}\\nstderr:\\n{stderr}"
         )
 
 
