@@ -1392,3 +1392,45 @@ For the corrected standard setup, the pseudo-legal board-move count is 30:
 - the bishop remains blocked by the opening formation.
 
 Updated the assertion in `tests/test.c` from 22 to 30. This is a correction to the test's expected result; no move-generation code change was needed. The corrected expectation has not yet passed CI.
+
+## 2026-12-23 — Promotion rules and corrected initial setup pass hosted CI
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51242445835)
+
+- Tested commit: `0f6cabe0e19ae36d81f1205264f1dcf51306b4c8`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+### Job results
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+The macOS and Ubuntu jobs completed clean, test, and executable-build steps. The Linux job completed the tests and executable build with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
+
+### Verified scope
+
+This run includes:
+- exact standard initial rook/bishop positions;
+- updated initial pseudo-legal board-move count of 30 for the correctly arranged start position;
+- pseudo-legal board-move application and capture demotion into hand;
+- geometric attack and king-in-check queries;
+- self-check filtering and tested check evasions;
+- optional promotion for pawn, lance, knight, silver, bishop, and rook for both sides;
+- mandatory pawn/lance promotion on the last rank and knight promotion on the last two ranks, for both sides;
+- rejection of out-of-zone promotion, Gold promotion, and invalid promotion flag values.
+
+All three hosted jobs pass for this combined implementation. The user has not yet reported running the updated full suite locally on their Mac.
+
+### Important correction to historical baseline
+
+The earlier initial-position expected move count of 22 was based on the incorrectly placed rook and bishop in the old setup. After correcting the standard opening placement, the expected pseudo-legal board-move count is 30. Historical entries above preserve the sequence of discoveries; the latest test and this CI run supersede the earlier baseline expectation.
+
+### Remaining work
+
+Drops and their restrictions (including nifu and dead-rank rules), uchifuzume, checkmate, repetition, adjudication/game-ending rules, complete game protocol, and an executable that actually accepts moves and plays a game remain unimplemented.
