@@ -433,7 +433,7 @@ int position_apply_legal_move(Position *p, Move move)
 #endif
 }
 
-static int drop_is_pseudo_legal(const Position *p, int side,
+int position_drop_is_pseudo_legal(const Position *p, int side,
                                 int kind, int square)
 {
 #ifndef MINI_SHOGI_FLAT_RANK_TESTS
@@ -487,7 +487,7 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity)
         if (p->hand[p->side_to_move][kind - PAWN] == 0)
             continue;
         for (int square = 0; square < SHOGI_SQUARES; ++square) {
-            if (!drop_is_pseudo_legal(p, p->side_to_move, kind, square))
+            if (!position_drop_is_pseudo_legal(p, p->side_to_move, kind, square))
                 continue;
             if (count < capacity) {
                 out[count].to = (uint8_t)square;
@@ -550,7 +550,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
         return 0;
 #else
     if (drop.to >= SHOGI_SQUARES ||
-        !drop_is_pseudo_legal(p, side, drop.kind, drop.to))
+        !position_drop_is_pseudo_legal(p, side, drop.kind, drop.to))
         return 0;
 #endif
 
