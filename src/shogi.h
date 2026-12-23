@@ -30,6 +30,7 @@ typedef struct {
 typedef struct {
     uint8_t from;
     uint8_t to;
+    uint8_t promote; /* 0 = do not promote, 1 = promote */
 } Move;
 
 void position_start(Position *p);
@@ -51,8 +52,9 @@ int position_in_check(const Position *p, int side);
 int position_apply_legal_move(Position *p, Move move);
 
 /* Generate pseudo-legal board moves for side_to_move.
-   Friendly occupied squares cannot be destinations. Enemy pieces may be
-   captured. This function does not test self-check or promotion choices.
+   Generated moves have promote = 0; promotion choice is supplied separately
+   to position_apply_legal_move. Friendly pieces block destinations; enemy
+   pieces may be captured. Self-check is not tested here.
    Returns the total number found; writes at most capacity entries. */
 int generate_pseudo_legal(const Position *p, Move *out, int capacity);
 
