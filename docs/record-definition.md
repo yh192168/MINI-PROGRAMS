@@ -49,7 +49,7 @@ Required core rules:
 - dead-rank drop restrictions;
 - uchifuzume (pawn-drop mate prohibition).
 
-Game-ending and adjudication rules need a separately documented decision before the final claim. In particular, the project must specify how it handles sennichite (fourfold repetition), perpetual check, impasse/jishogi, resignation, and declaration wins. A candidate must not claim full tournament-rule completeness until these are implemented and tested.
+Game-ending coverage is now partially implemented and specified separately. Fourfold repetition and single-side perpetual-check classification are reconstructed during USI position replay. The engine also evaluates entering-king declaration outcomes and detects the 500-move impasse point after check has ended. The both-sides-perpetual-check edge case, agreement-based earlier impasse, 27-point event variants, resignation handling, and complete tournament adjudication remain open. See [docs/game-ending-rules.md](game-ending-rules.md) and [docs/repetition.md](repetition.md). A candidate must not claim complete tournament-rule coverage until the remaining rules are resolved and independently tested.
 
 ## 5. Primary size metric
 
@@ -92,7 +92,7 @@ A dynamic history module detects fourfold repetition and identifies a single sid
 The following decisions must still be resolved before implementation is considered specification-complete:
 
 1. Target platform and architecture for the primary record attempt.
-2. Exact treatment of the both-sides-perpetual-check edge case, impasse, and declaration wins. Fourfold repetition and single-side perpetual-check detection are implemented and reconstructed during USI move replay.
+2. Exact treatment of both-sides-perpetual-check, agreement-based earlier impasse, event-specific 27-point variants, resignation, and complete tournament adjudication. Fourfold repetition, single-side perpetual-check detection, entering-king declaration evaluation, and 500-move impasse detection are implemented and tested.
 3. Whether the official title measures only executable bytes or includes required runtime assets.
 4. Whether Guinness World Records accepts a deterministic legal-move player as a qualifying Shogi-playing program.
 
@@ -106,7 +106,8 @@ The test suite should include:
 - hand and drop tests, including nifu and dead-rank restrictions;
 - check, check evasion, self-check rejection, and checkmate;
 - uchifuzume and legal pawn-drop non-mate cases;
-- game-ending and repetition cases once their rules are specified;
+- fourfold repetition, single-side perpetual-check, entering-king declaration thresholds, and the 500-move impasse/check-delay boundary;
+- agreement-based impasse and tournament-specific variants when their target rules are fixed;
 - full-game transcripts checked by an independent Shogi rules implementation.
 
 A small executable is not a valid record candidate unless its behavior can be independently verified.
