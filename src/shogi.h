@@ -33,6 +33,9 @@ typedef struct {
 #endif
     uint8_t hand[2][SHOGI_HAND_TYPES];
     uint8_t side_to_move; /* 0 = Black, 1 = White */
+#ifdef MINI_SHOGI_CACHED_KINGS
+    uint8_t king_square[2];
+#endif
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
     uint32_t move_number; /* SFEN move number; the initial position is 1 */
 #endif
