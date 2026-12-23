@@ -185,14 +185,59 @@ static void print_game_result(const Position *position, int valid,
         break;
     }
 
-    if (position_is_checkmate(position) == 1)
-        puts(position->side_to_move == 0
-             ? "game result black-checkmated"
-             : "game result white-checkmated");
-    else if (position_has_legal_move(position) == 0)
+    {
+        int checkmate = position_is_checkmate(position);
+        int impasse;
+
+        if (checkmate < 0) {
+            puts("game result invalid");
+            return;
+        }
+        if (checkmate == 1) {
+            puts(position->side_to_move == 0
+                 ? "game result black-checkmated"
+                 : "game result white-checkmated");
+            return;
+        }
+
+        impasse = position_impasse_due(position);
+        if (impasse < 0) {
+            puts("game result invalid");
+            return;
+        }
+        if (impasse == 1) {
+            puts("game result impasse-replay");
+            return;
+        }
+    }
+
+    if (position_has_legal_move(position) == 0)
         puts("game result no-legal-move");
     else
         puts("game result ongoing");
+}
+
+static void print_declaration_result(const Position *position, int valid)
+{
+    if (!valid) {
+        puts("game declaration invalid");
+        return;
+    }
+
+    switch (position_entering_king_declaration(position)) {
+    case DECLARATION_WINS:
+        puts("game declaration win");
+        break;
+    case DECLARATION_REPLAY:
+        puts("game declaration replay");
+        break;
+    case DECLARATION_LOSES:
+        puts("game declaration loses");
+        break;
+    default:
+        puts("game declaration invalid");
+        break;
+    }
 }
 
 static void make_bestmove(const Position *position, int valid, char out[8])
@@ -298,6 +343,9 @@ int main(void)
             fflush(stdout);
         } else if (strcmp(command, "result") == 0) {
             print_game_result(&position, position_valid, history_result);
+            fflush(stdout);
+        } else if (strcmp(command, "declare") == 0) {
+            print_declaration_result(&position, position_valid);
             fflush(stdout);
         } else if (strcmp(command, "quit") == 0) {
             break;
