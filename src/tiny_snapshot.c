@@ -131,8 +131,19 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
 #ifdef MINI_SHOGI_TRUST_VALID_SNAPSHOT
     /* Caller guarantees a valid 96-byte Position snapshot. */
     uint8_t *destination = (uint8_t *)position;
+#ifdef MINI_SHOGI_TRUSTED_COPY_REP
+    const uint8_t *source = input;
+    unsigned long words = sizeof(*position) / 8u;
+    __asm__ volatile (
+        "rep movsq"
+        : "+D"(destination), "+S"(source), "+c"(words)
+        :
+        : "memory"
+    );
+#else
     for (int i = 0; i < SNAPSHOT_BYTES; ++i)
         destination[i] = input[i];
+#endif
 #else
     for (int square = 0; square < SHOGI_SQUARES; ++square)
         position->board[square] = input[square];
