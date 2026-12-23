@@ -19,7 +19,7 @@ The executable uses the Universal Shogi Interface (USI) command style so that a 
 | `gameover` | Clears any held response. |
 | `quit` | Exits the process. |
 
-The debug-only `board` command prints the current position for terminal inspection. The debug-only `result` command reports `ongoing`, `repetition-draw`, a single-side perpetual-check loss, checkmate, or an unresolved both-sides-perpetual-check result. The protocol test replays a fourfold king cycle from SFEN and checks `repetition-draw`, then replays a legal four-ply rook-check/king-escape cycle three times to verify `black-loses-perpetual-check`.
+The debug-only `board` command prints the current position for terminal inspection. The debug-only `result` command reports `ongoing`, repetition/perpetual-check results, checkmate, or the 500-move impasse replay result. The debug-only `declare` command reports the result if the side to move attempts an entering-king declaration. These are local diagnostic extensions, not standard USI commands. Protocol tests cover a fourfold king cycle, a legal repeated rook-check/king-escape cycle, a qualifying 31-point declaration, and the 500-move impasse threshold.
 
 ## Move notation
 
@@ -37,7 +37,8 @@ This is a deterministic legal-action baseline. It performs no evaluation, minima
 - `go mate` returns `checkmate notimplemented`.
 - No options are advertised; `setoption` and unknown commands are ignored.
 - No time management or real pondering/search is implemented.
-- The `position ... moves` replay reconstructs fourfold-repetition and perpetual-check history. The GUI remains responsible for game adjudication and should stop the game and send `gameover` when a repetition result is reached; `result` is a local diagnostic extension, not a standard USI command.
-- Impasse/jishogi, entering-king declaration, resignation negotiation, and tournament adjudication are not implemented.
+- The `position ... moves` replay reconstructs fourfold-repetition and perpetual-check history. The GUI remains responsible for game adjudication and should stop the game and send `gameover` when a repetition result is reached.
+- The engine evaluates entering-king declaration and detects the 500-move impasse point through debug diagnostics, but does not implement player agreement, event-specific 27-point rules, clocks, resignation negotiation, or complete tournament adjudication.
+- The move-selection policy still returns the first legal action and does not search for wins, declarations, or strategic play.
 
 The program should therefore be described as a **minimal USI-core Shogi engine under development**, not as a fully USI-compliant engine or a complete tournament-rules implementation.
