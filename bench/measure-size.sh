@@ -125,10 +125,14 @@ build_freestanding_linux_profile()
 
     profile=$1
     shift
+    test_script=tests/snapshot_protocol_test.py
+    if [ "${1:-}" = "--trusted-input-test" ]; then
+        test_script=tests/snapshot_trusted_input_test.py
+        shift
+    fi
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
-    test_script=${SNAPSHOT_TEST_SCRIPT:-tests/snapshot_protocol_test.py}
 
     if ! "$CC" -Isrc -std=c11 "$@" -Wall -Wextra -Wpedantic \
         -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
@@ -699,8 +703,7 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedGen-NoInline-Linux-O
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -fno-inline-functions -fno-inline-small-functions -fno-inline-functions-called-once \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -Wl,-N
-SNAPSHOT_TEST_SCRIPT=tests/snapshot_trusted_input_test.py \
-    build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-TrustedGen-Linux-Oz-OMagic -Oz -flto \
+build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-TrustedGen-Linux-Oz-OMagic --trusted-input-test -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -Wl,-N
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoSeparate -Oz -flto \
