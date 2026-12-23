@@ -289,7 +289,7 @@ int main(void)
     test_entering_king_declaration_conditions();
     test_white_entering_king_orientation();
     test_promoted_major_piece_is_five_points();
-    test_maximal_hand_drop_candidate_count_fits_1024();
+    test_maximal_hand_drop_candidate_count_fits_576();
     test_500_move_impasse_waits_for_check_to_end();
     puts("Rule tests passed.");
     return 0;
