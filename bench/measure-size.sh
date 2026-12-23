@@ -332,6 +332,10 @@ if printf '%s' "$CC_VERSION" | grep -qi clang; then
         build_startpos_play_profile StartposPlayOnly-Oz-NoStack -Oz -Wall -Wextra -Wpedantic \
             -fno-stack-protector -ffunction-sections -fdata-sections \
             -fno-ident -fvisibility=hidden -fmerge-all-constants "$LD_GC_FLAG"
+        build_startpos_play_profile StartposPlayNoCount-Oz-NoStack -Oz -Wall -Wextra -Wpedantic \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -fno-stack-protector \
+            -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+            -fmerge-all-constants "$LD_GC_FLAG"
 
         build_startpos_only_profile StartposOnly-Oz -Oz -Wall -Wextra -Wpedantic \
             -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
@@ -356,6 +360,11 @@ else
         -fno-stack-protector -fno-plt -ffunction-sections -fdata-sections \
         -fno-ident -fvisibility=hidden -fmerge-all-constants \
         "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
+    build_startpos_play_profile StartposPlayNoCount-ELF-Min -Os -flto -Wall -Wextra -Wpedantic \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -fno-stack-protector -fno-plt \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG" \
+        -Wl,--hash-style=gnu -no-pie
 fi
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
