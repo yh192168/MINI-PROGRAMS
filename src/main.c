@@ -6,6 +6,7 @@
 #define INPUT_SIZE 8192
 #define TOKEN_SEPARATORS " \t\r\n"
 
+#ifndef MINI_SHOGI_TINY
 static char piece_char(uint8_t piece)
 {
     unsigned kind = PIECE_KIND(piece);
@@ -42,6 +43,7 @@ static void show_board(const Position *p)
     }
     printf("side to move: %s\n", p->side_to_move ? "White" : "Black");
 }
+#endif
 
 static int read_position_command(Position *position,
                                  GameHistory *history,
@@ -160,6 +162,7 @@ static int first_legal_action(const Position *p, char out[8])
     return 0;
 }
 
+#ifndef MINI_SHOGI_TINY
 static void print_game_result(const Position *position, int valid,
                               int history_result)
 {
@@ -239,6 +242,8 @@ static void print_declaration_result(const Position *position, int valid)
         break;
     }
 }
+
+#endif
 
 static void make_bestmove(const Position *position, int valid, char out[8])
 {
@@ -337,6 +342,7 @@ int main(void)
             }
         } else if (strcmp(command, "gameover") == 0) {
             pending = 0;
+#ifndef MINI_SHOGI_TINY
         } else if (strcmp(command, "board") == 0) {
             if (position_valid)
                 show_board(&position);
@@ -347,6 +353,7 @@ int main(void)
         } else if (strcmp(command, "declare") == 0) {
             print_declaration_result(&position, position_valid);
             fflush(stdout);
+#endif
         } else if (strcmp(command, "quit") == 0) {
             break;
         }
