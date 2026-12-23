@@ -74,6 +74,17 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
 {
     for (int i = 0; i < direction_count; ++i) {
         int target = source + directions[i];
+#ifdef MINI_SHOGI_MAILBOX_SLIDE_INBOUNDS
+        while (board[target] != MAILBOX_OFFBOARD) {
+            uint8_t piece = board[target];
+            if (piece != EMPTY && PIECE_SIDE(piece) == side)
+                break;
+            count = mailbox_add(out, capacity, count, from, target);
+            if (piece != EMPTY)
+                break;
+            target += directions[i];
+        }
+#else
         while (board[target] != MAILBOX_OFFBOARD) {
             int next = mailbox_add_for_side(board, out, capacity, count,
                                             from, target, side);
@@ -84,6 +95,7 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
                 break;
             target += directions[i];
         }
+#endif
     }
     return count;
 }
