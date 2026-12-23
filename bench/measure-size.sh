@@ -1,0 +1,129 @@
+#!/bin/sh
+set -eu
+
+CC=${CC:-cc}
+OS=$(uname -s)
+ARCH=$(uname -m)
+CC_VERSION=$("$CC" --version 2>/dev/null | sed -n '1p' || true)
+LD_GC_FLAG=-Wl,--gc-sections
+if [ "$OS" = Darwin ]; then
+    LD_GC_FLAG=-Wl,-dead_strip
+fi
+
+if [ -n "${OUT_DIR:-}" ]; then
+    mkdir -p "$OUT_DIR"
+    CLEAN_OUT=0
+else
+    OUT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/mini-shogi-size.XXXXXX")
+    CLEAN_OUT=1
+fi
+REPORT="$OUT_DIR/size-report.txt"
+: > "$REPORT"
+
+say()
+{
+    printf '%s\n' "$*" | tee -a "$REPORT"
+}
+
+bytes()
+{
+    wc -c < "$1" | tr -d '[:space:]'
+}
+
+say "MINI-SHOGI executable size report"
+say "OS: $OS"
+say "Architecture: $ARCH"
+say "Compiler: $CC"
+say "Compiler version: $CC_VERSION"
+say "Source profile: standard rules engine; debug-only board/result/declaration commands disabled"
+say "Metric: executable file length in bytes (unstripped and stripped)"
+say ""
+
+SOURCES="src/main.c src/position.c src/movegen.c src/notation.c src/history.c"
+SMALLEST=0
+SMALLEST_PROFILE=
+SMALLEST_FILE=
+
+build_profile()
+{
+    profile=$1
+    shift
+    binary="$OUT_DIR/mini-shogi-$profile"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY "$@" $SOURCES -o "$binary" >"$build_log" 2>&1; then
+        say "PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! sh tests/release_test.sh "$binary" >>"$REPORT" 2>&1; then
+        say "PROFILE_TEST_FAILED: $profile"
+        return 1
+    fi
+
+    unstripped=$(bytes "$binary")
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    cp "$binary" "$stripped"
+
+    if [ "$OS" = Darwin ]; then
+        if command -v strip >/dev/null 2>&1; then
+            strip -S -x "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+        fi
+    else
+        if command -v strip >/dev/null 2>&1; then
+            strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+        fi
+    fi
+
+    if ! sh tests/release_test.sh "$stripped" >>"$REPORT" 2>&1; then
+        say "STRIPPED_PROFILE_TEST_FAILED: $profile"
+        return 1
+    fi
+
+    stripped_bytes=$(bytes "$stripped")
+    say "PROFILE: $profile"
+    say "  unstripped_bytes: $unstripped"
+    say "  stripped_bytes:   $stripped_bytes"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+
+    if [ "$SMALLEST" -eq 0 ] || [ "$stripped_bytes" -lt "$SMALLEST" ]; then
+        SMALLEST=$stripped_bytes
+        SMALLEST_PROFILE=$profile
+        SMALLEST_FILE=$stripped
+    fi
+    say ""
+}
+
+build_profile O2 -O2 -Wall -Wextra -Wpedantic
+
+build_profile Os -Os -Wall -Wextra -Wpedantic \
+    -ffunction-sections -fdata-sections "$LD_GC_FLAG"
+
+if printf '%s' "$CC_VERSION" | grep -qi clang; then
+    build_profile Oz -Oz -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections "$LD_GC_FLAG"
+    if build_profile Oz-LTO -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections "$LD_GC_FLAG"; then
+        :
+    else
+        say "LTO profile unavailable or did not pass its protocol smoke test."
+    fi
+else
+    if build_profile Os-LTO -Os -flto -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections "$LD_GC_FLAG"; then
+        :
+    else
+        say "LTO profile unavailable or did not pass its protocol smoke test."
+    fi
+fi
+
+say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
+say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
+say "SMALLEST_BINARY: $SMALLEST_FILE"
+say "Note: this is a reproducible engineering measurement, not a Guinness-certified result."
+say "Note: each candidate was checked with tests/release_test.sh; full rule suites run separately in CI."
+
+if [ "$CLEAN_OUT" -eq 1 ]; then
+    rm -rf "$OUT_DIR"
+fi
