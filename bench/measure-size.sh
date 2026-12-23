@@ -123,14 +123,14 @@ build_freestanding_linux_profile()
         -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
-        -DMINI_SHOGI_TINY -DMINI_SHOGI_FREESTANDING \
+        -DMINI_SHOGI_TINY \
         -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie \
         -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
         src/tiny_linux.c src/tiny_linux_start.S \
-        src/position.c src/movegen.c src/notation.c \
+        src/position.c src/movegen.c \
         -o "$binary" >"$build_log" 2>&1; then
         say "FREESTANDING_PROFILE_FAILED: $profile"
         cat "$build_log" | tee -a "$REPORT"
