@@ -7,6 +7,11 @@ void position_start(Position *p)
     static const uint8_t back_rank[9] = {
         LANCE, KNIGHT, SILVER, GOLD, KING, GOLD, SILVER, KNIGHT, LANCE
     };
+#ifdef MINI_SHOGI_STARTPOS_COMPACT_TABLES
+    static const uint8_t hand_rank[9] = {
+        0, ROOK, 0, 0, 0, 0, 0, BISHOP, 0
+    };
+#else
     /* Files are indexed left-to-right as 9, 8, ..., 1. */
     static const uint8_t white_hand_rank[9] = {
         0, ROOK, 0, 0, 0, 0, 0, BISHOP, 0
@@ -14,23 +19,41 @@ void position_start(Position *p)
     static const uint8_t black_hand_rank[9] = {
         0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
     };
+#endif
 
+#ifndef MINI_SHOGI_STARTPOS_ZERO_BSS
+    /* General-purpose callers may pass an uninitialized Position. */
     for (int i = 0; i < SHOGI_SQUARES; ++i)
         p->board[i] = EMPTY;
 
     for (int side = 0; side < 2; ++side)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             p->hand[side][i] = 0;
+#else
+    /* The tiny standalone binary passes its zero-initialized .bss object. */
+#endif
 
     /* Board index = rank * 9 + file. Black starts at the bottom. */
     for (int file = 0; file < 9; ++file) {
-        p->board[file] = MAKE_PIECE(1, back_rank[8 - file]);
+        /* back_rank is palindromic, so both camps use the same index. */
+        p->board[file] = MAKE_PIECE(1, back_rank[file]);
+#ifdef MINI_SHOGI_STARTPOS_COMPACT_TABLES
+        {
+            uint8_t white_hand = hand_rank[file];
+            uint8_t black_hand = hand_rank[8 - file];
+            p->board[9 + file] = white_hand
+                ? MAKE_PIECE(1, white_hand) : EMPTY;
+            p->board[7 * 9 + file] = black_hand
+                ? MAKE_PIECE(0, black_hand) : EMPTY;
+        }
+#else
         p->board[9 + file] = white_hand_rank[file]
             ? MAKE_PIECE(1, white_hand_rank[file]) : EMPTY;
-        p->board[2 * 9 + file] = MAKE_PIECE(1, PAWN);
-        p->board[6 * 9 + file] = MAKE_PIECE(0, PAWN);
         p->board[7 * 9 + file] = black_hand_rank[file]
             ? MAKE_PIECE(0, black_hand_rank[file]) : EMPTY;
+#endif
+        p->board[2 * 9 + file] = MAKE_PIECE(1, PAWN);
+        p->board[6 * 9 + file] = MAKE_PIECE(0, PAWN);
         p->board[8 * 9 + file] = MAKE_PIECE(0, back_rank[file]);
     }
 
@@ -45,6 +68,11 @@ static int captured_hand_index(uint8_t piece)
 {
     int kind = PIECE_KIND(piece);
 
+#ifdef MINI_SHOGI_BIT_PIECE_MAP
+    /* Promoted minor pieces are base | 8; Horse/Dragon are base + 7. */
+    if (kind >= PRO_PAWN && kind <= DRAGON)
+        kind -= kind <= PRO_SILVER ? 8 : 7;
+#else
     switch (kind) {
     case PRO_PAWN: kind = PAWN; break;
     case PRO_LANCE: kind = LANCE; break;
@@ -54,6 +82,7 @@ static int captured_hand_index(uint8_t piece)
     case DRAGON: kind = ROOK; break;
     default: break;
     }
+#endif
 
     if (kind >= PAWN && kind <= ROOK)
         return kind - PAWN;
@@ -283,6 +312,13 @@ int position_in_check(const Position *p, int side)
 
 static int promoted_kind_for(int kind)
 {
+#ifdef MINI_SHOGI_BIT_PIECE_MAP
+    if (kind >= PAWN && kind <= SILVER)
+        return kind | 8;
+    if (kind == BISHOP || kind == ROOK)
+        return kind + 7;
+    return 0;
+#else
     switch (kind) {
     case PAWN: return PRO_PAWN;
     case LANCE: return PRO_LANCE;
@@ -292,22 +328,33 @@ static int promoted_kind_for(int kind)
     case ROOK: return DRAGON;
     default: return 0;
     }
+#endif
 }
 
 static int in_promotion_zone(int side, int square)
 {
+#ifdef MINI_SHOGI_FLAT_RANK_TESTS
+    return side == 0 ? square < 27 : square >= 54;
+#else
     int rank = square / 9;
     return side == 0 ? rank <= 2 : rank >= 6;
+#endif
 }
 
 static int promotion_is_mandatory(int side, int kind, int to)
 {
+#ifdef MINI_SHOGI_FLAT_RANK_TESTS
+    if (kind == PAWN || kind == LANCE)
+        return side == 0 ? to < 9 : to >= 72;
+    if (kind == KNIGHT)
+        return side == 0 ? to < 18 : to >= 63;
+#else
     int rank = to / 9;
-
     if (kind == PAWN || kind == LANCE)
         return side == 0 ? rank == 0 : rank == 8;
     if (kind == KNIGHT)
         return side == 0 ? rank <= 1 : rank >= 7;
+#endif
     return 0;
 }
 
@@ -403,7 +450,9 @@ int position_apply_legal_move(Position *p, Move move)
 static int drop_is_pseudo_legal(const Position *p, int side,
                                 int kind, int square)
 {
+#ifndef MINI_SHOGI_FLAT_RANK_TESTS
     int rank = square / 9;
+#endif
     int file = square % 9;
 
     if (kind < PAWN || kind > ROOK)
@@ -411,12 +460,21 @@ static int drop_is_pseudo_legal(const Position *p, int side,
     if (p->hand[side][kind - PAWN] == 0 || p->board[square] != EMPTY)
         return 0;
 
+#ifdef MINI_SHOGI_FLAT_RANK_TESTS
+    if ((kind == PAWN || kind == LANCE) &&
+        ((side == 0 && square < 9) || (side == 1 && square >= 72)))
+        return 0;
+    if (kind == KNIGHT &&
+        ((side == 0 && square < 18) || (side == 1 && square >= 63)))
+        return 0;
+#else
     if ((kind == PAWN || kind == LANCE) &&
         ((side == 0 && rank == 0) || (side == 1 && rank == 8)))
         return 0;
     if (kind == KNIGHT &&
         ((side == 0 && rank <= 1) || (side == 1 && rank >= 7)))
         return 0;
+#endif
 
     if (kind == PAWN) {
         for (int r = 0; r < 9; ++r) {

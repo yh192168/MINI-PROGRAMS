@@ -16,16 +16,19 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
                        int count, int from, int target)
 {
     uint8_t piece = board[target];
-    int row;
-    int file;
-
     if (piece == MAILBOX_OFFBOARD)
         return -1;
-    row = target / MAILBOX_WIDTH - 2;
-    file = target % MAILBOX_WIDTH - 1;
     if (count < capacity) {
         out[count].from = (uint8_t)from;
+#ifdef MINI_SHOGI_MAILBOX_FAST_INDEX
+        /* target = (rank + 2) * 11 + file + 1.
+           Remove the two sentinel columns without a second division. */
+        out[count].to = (uint8_t)(target - 2 * (target / MAILBOX_WIDTH) - 19);
+#else
+        int row = target / MAILBOX_WIDTH - 2;
+        int file = target % MAILBOX_WIDTH - 1;
         out[count].to = (uint8_t)(row * 9 + file);
+#endif
         out[count].promote = 0;
     }
     return count + 1;
@@ -130,7 +133,11 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         if (piece == EMPTY || PIECE_SIDE(piece) != side)
             continue;
         kind = PIECE_KIND(piece);
+#ifdef MINI_SHOGI_MAILBOX_FAST_INDEX
+        source = from + 2 * (from / 9) + 23;
+#else
         source = (from / 9 + 2) * MAILBOX_WIDTH + (from % 9 + 1);
+#endif
 
         switch (kind) {
         case PAWN:
