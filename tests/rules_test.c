@@ -187,7 +187,7 @@ static void test_promoted_major_piece_is_five_points(void)
 static void test_maximal_hand_drop_candidate_count_fits_1024(void)
 {
     Position p = {0};
-    Drop drops[1024];
+    Drop drops[SHOGI_MAX_MOVES];
     int count;
 
     p.board[4] = MAKE_PIECE(1, KING);
@@ -196,9 +196,9 @@ static void test_maximal_hand_drop_candidate_count_fits_1024(void)
     for (int kind = PAWN; kind <= ROOK; ++kind)
         p.hand[0][kind - PAWN] = 1;
 
-    count = generate_pseudo_legal_drops(&p, drops, 1024);
+    count = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
     assert(count == 520);
-    assert(count <= 1024);
+    assert(count <= SHOGI_MAX_MOVES);
 }
 
 static void test_500_move_impasse_waits_for_check_to_end(void)
