@@ -80,6 +80,21 @@ jobs:
           make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
 
+  relative-direction-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Test mirrored Gold and Silver direction tables
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_RELATIVE_DIRECTIONS -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_RELATIVE_DIRECTIONS -DSHOGI_MAX_MOVES=523"
+
   linux-sanitizers:
     runs-on: ubuntu-latest
     steps:
