@@ -385,6 +385,111 @@ static void test_capacity(void)
     assert(generate_pseudo_legal(&p, one, 0) == 8);
 }
 
+static void test_apply_simple_move(void)
+{
+    Position p;
+    Move move = {58, 49};
+
+    position_start(&p);
+    assert(position_apply_pseudo_legal_move(&p, move) == 1);
+    assert(p.board[58] == EMPTY);
+    assert(p.board[49] == MAKE_PIECE(0, PAWN));
+    assert(p.side_to_move == 1);
+    for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
+        assert(p.hand[0][i] == 0);
+}
+
+static void test_capture_demotes_into_mover_hand(void)
+{
+    static const uint8_t captured_kinds[] = {
+        PAWN, LANCE, KNIGHT, SILVER, GOLD, BISHOP, ROOK,
+        PRO_PAWN, PRO_LANCE, PRO_KNIGHT, PRO_SILVER, HORSE, DRAGON
+    };
+    static const uint8_t hand_kinds[] = {
+        PAWN, LANCE, KNIGHT, SILVER, GOLD, BISHOP, ROOK,
+        PAWN, LANCE, KNIGHT, SILVER, BISHOP, ROOK
+    };
+
+    for (int side = 0; side < 2; ++side) {
+        for (size_t i = 0;
+             i < sizeof(captured_kinds) / sizeof(captured_kinds[0]); ++i) {
+            Position p;
+            Move move = {40, (uint8_t)(side == 0 ? 41 : 39)};
+            int hand_index = hand_kinds[i] - PAWN;
+
+            empty_position(&p, side);
+            p.board[40] = MAKE_PIECE(side, ROOK);
+            p.board[move.to] = MAKE_PIECE(1 - side, captured_kinds[i]);
+
+            assert(position_apply_pseudo_legal_move(&p, move) == 1);
+            assert(p.board[40] == EMPTY);
+            assert(p.board[move.to] == MAKE_PIECE(side, ROOK));
+            assert(p.hand[side][hand_index] == 1);
+            assert(p.side_to_move == (uint8_t)(1 - side));
+            for (int h = 0; h < SHOGI_HAND_TYPES; ++h) {
+                if (h != hand_index)
+                    assert(p.hand[side][h] == 0);
+            }
+        }
+    }
+}
+
+static void test_apply_rejects_invalid_moves_without_mutation(void)
+{
+    static const Move invalid_moves[] = {
+        {40, 41}, /* friendly occupied destination */
+        {40, 49}, /* pawn cannot move two ranks */
+        {42, 33}, /* empty source */
+        {81, 72}, /* source outside the board */
+        {40, 40}  /* zero-length move */
+    };
+    Position p;
+    Position before;
+
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, PAWN);
+    p.board[41] = MAKE_PIECE(0, GOLD);
+
+    for (size_t i = 0;
+         i < sizeof(invalid_moves) / sizeof(invalid_moves[0]); ++i) {
+        before = p;
+        assert(position_apply_pseudo_legal_move(&p, invalid_moves[i]) == 0);
+        assert(memcmp(&p, &before, sizeof(p)) == 0);
+    }
+
+    p.side_to_move = 2;
+    before = p;
+    {
+        Move move = {40, 31};
+        assert(position_apply_pseudo_legal_move(&p, move) == 0);
+        assert(memcmp(&p, &before, sizeof(p)) == 0);
+    }
+
+    assert(position_apply_pseudo_legal_move(NULL, invalid_moves[0]) == 0);
+}
+
+static void test_apply_rejects_king_capture_and_hand_overflow(void)
+{
+    Position p;
+    Position before;
+    Move move = {40, 41};
+
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, ROOK);
+    p.board[41] = MAKE_PIECE(1, KING);
+    before = p;
+    assert(position_apply_pseudo_legal_move(&p, move) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, ROOK);
+    p.board[41] = MAKE_PIECE(1, PAWN);
+    p.hand[0][PAWN - PAWN] = UINT8_MAX;
+    before = p;
+    assert(position_apply_pseudo_legal_move(&p, move) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+}
+
 int main(void)
 {
     test_start_position();
@@ -401,6 +506,10 @@ int main(void)
     test_promoted_gold_movement_and_king();
     test_lance_gold_horse_dragon();
     test_capacity();
+    test_apply_simple_move();
+    test_capture_demotes_into_mover_hand();
+    test_apply_rejects_invalid_moves_without_mutation();
+    test_apply_rejects_king_capture_and_hand_overflow();
     puts("All tests passed.");
     return 0;
 }
