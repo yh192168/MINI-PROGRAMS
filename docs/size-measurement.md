@@ -292,6 +292,11 @@ The dedicated trusted-referee protocol test is deliberately supplied only refere
 | i386 short-enum / constant-merge profile | 3,457 bytes | No change. |
 | Clang 21.1.8 i386 `-Oz` | 4,288 bytes | Larger than GCC. |
 | Clang 21.1.8 i386 `-Oz -flto` | 3,696 bytes | Still 239 bytes larger than GCC RegABI. |
+| GCC i386 RegABI `-O1` | 5,157 bytes | Larger. |
+| GCC i386 RegABI `-O2` | 4,269 bytes | Larger. |
+| GCC i386 RegABI `-Os` | 3,577 bytes | 120 bytes larger. |
+| GCC i386 RegABI with switch conversion disabled | 3,565 bytes | 108 bytes larger. |
+| GCC i386 RegABI with IPA constant propagation/SRA/partial inlining disabled | 3,601 bytes | 144 bytes larger. |
 
 The no-mailbox/no-shared/no-in-place profiles were rerun after fixing the benchmark's command-line macro override ordering. The override options now occur after the default feature defines, so those comparison rows represent the intended configurations. The results support retaining the mailbox, shared direction tables, and in-place legal-move/drop paths in the GCC RegABI baseline.
 
