@@ -333,3 +333,16 @@ The 3,113-byte candidate uses a single PT_LOAD header at file offset 32, overlap
 The full-stream version is separately tested with a frame split across two writes. The atomic version assumes each two-byte frame is available in a single read and uses one write for each two-byte reply. These are distinct input/output contracts and must be reported separately. The 3,113-byte version is 356 bytes (about 10.3%) smaller than the 3,469-byte reference.
 
 The program accepts only standard-start games through a custom two-byte binary protocol. It validates opponent board moves, generates legal replies, but does not implement arbitrary SFEN, USI, repetition/history adjudication, or strategic search. This is a constrained engineering candidate, not yet an approved Guinness record attempt. It must not be compared as though it were a full USI tournament engine.
+
+
+## 2026-12-23 — Fixed drop-buffer bound and current smallest candidate
+
+The fixed-drop-capacity candidate uses a 523-entry buffer and removes the per-candidate capacity comparison only in the tiny standard-start profile. A dedicated worst-case test creates two kings on the side-to-move's dead-rank row, enables all seven hand-piece types, verifies exactly 523 generated drops, and checks the following canary element for overwrite. The size-report job compiles and runs this test for both fixed-capacity variants.
+
+| Strict-input profile | File size | SHA-256 |
+|---|---:|---|
+| Linux-specific overlapped ELF32; atomic two-byte frames; shared lance sliding; checked drop capacity | 3,075 | `48d3e2b4831338e4854a4329b682baa8ea02092333e6e08341ebc855faa9f34d` |
+| Linux-specific overlapped ELF32; atomic frames; shared lance sliding; fixed 523-entry drop capacity | **3,067** | `574f3c308b539537c7dc089005494b84fb9bf109e781d60c3d30af0bb4595ab2` |
+| Same plus trusted generated drops with explicit input prevalidation | 3,085 | `674347fabb69c7393dd71b03e09c95352ba79685f80e24ec25d45512fada0551` |
+
+The explicit drop prevalidation/trusted-generated-drop change is larger and is not used in the best build. The best 3,067-byte candidate is 402 bytes (11.59%) smaller than the 3,469-byte strict-input i386 minimal-ELF reference from run #435. CI run #493 passed all 20 jobs. This remains a Linux-specific non-canonical ELF32 experiment with a single atomic two-byte read/write frame contract, not a generic stream-compatible or portable ELF executable.
