@@ -2038,3 +2038,11 @@ This test is a multi-ply state-integrity exercise. It does not constitute verifi
 ### Playout coverage instrumentation
 
 Added one test-output line reporting the actual deterministic playout length, captures, promotions, and drops. This makes it possible to distinguish merely having the corresponding code paths from the fixed-seed test actually traversing them. The next CI logs will establish the counts; no particular count is claimed yet.
+
+### Follow-up: ensure the seeded playout really exercises drops
+
+The first instrumented playout completed 256 plies with 27 captures and 7 promotions, but made 0 drops. The previous policy tried drops only after exhausting all board moves, so the path did not exercise drop application during an ordinary position.
+
+Changed the test-only action chooser to prioritize a legal drop on a deterministic one-in-four selection when drops are available, then fall back to board moves. It still tries drops at the end if no board move succeeds. Added explicit assertions that the playout performs at least one capture, at least one promotion, and at least one drop, in addition to the 24-ply minimum.
+
+This changes only the test action-selection policy, not the engine's move-selection policy or rules. The updated seed/path must pass hosted CI before coverage is claimed.
