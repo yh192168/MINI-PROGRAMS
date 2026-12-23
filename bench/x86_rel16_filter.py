@@ -15,6 +15,7 @@ import struct
 import sys
 
 OPCODES = (0xE8, 0xE9)
+MARKER = 0x5AA5
 
 
 def forward(data: bytes) -> tuple[bytes, int]:
@@ -24,12 +25,14 @@ def forward(data: bytes) -> tuple[bytes, int]:
     while i + 5 <= len(output):
         if output[i] in OPCODES:
             relative = struct.unpack_from("<i", output, i + 1)[0]
-            if not -32768 <= relative <= 32767:
+            upper = struct.unpack_from("<H", output, i + 3)[0]
+            if upper == MARKER:
                 raise ValueError(
-                    f"rel32 at offset {i} does not fit int16: {relative}"
+                    f"rel32 at offset {i} collides with the rel16 marker"
                 )
-            struct.pack_into("<hH", output, i + 1, relative, 0)
-            count += 1
+            if -32768 <= relative <= 32767:
+                struct.pack_into("<hH", output, i + 1, relative, MARKER)
+                count += 1
             i += 5
         else:
             i += 1
@@ -41,8 +44,10 @@ def inverse(data: bytes) -> bytes:
     i = 0
     while i + 5 <= len(output):
         if output[i] in OPCODES:
-            relative = struct.unpack_from("<h", output, i + 1)[0]
-            struct.pack_into("<i", output, i + 1, relative)
+            marker = struct.unpack_from("<H", output, i + 3)[0]
+            if marker == MARKER:
+                relative = struct.unpack_from("<h", output, i + 1)[0]
+                struct.pack_into("<i", output, i + 1, relative)
             i += 5
         else:
             i += 1
