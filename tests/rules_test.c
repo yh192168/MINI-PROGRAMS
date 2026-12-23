@@ -153,6 +153,37 @@ static void test_entering_king_declaration_conditions(void)
     assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
 }
 
+
+static void test_white_entering_king_orientation(void)
+{
+    static const int camp_squares[10] = {
+        72, 73, 74, 75, 77, 78, 79, 80, 63, 64
+    };
+    Position p = {0};
+
+    p.board[58] = MAKE_PIECE(1, KING);
+    p.board[4] = MAKE_PIECE(0, KING);
+    for (int i = 0; i < 10; ++i)
+        p.board[camp_squares[i]] = MAKE_PIECE(1, GOLD);
+    p.hand[1][ROOK - PAWN] = 1;
+    p.hand[1][BISHOP - PAWN] = 1;
+    p.hand[1][PAWN - PAWN] = 11;
+    p.side_to_move = 1;
+    p.move_number = 1;
+
+    assert(position_entering_king_declaration(&p) == DECLARATION_WINS);
+}
+
+static void test_promoted_major_piece_is_five_points(void)
+{
+    Position p = declaration_position();
+
+    p.board[0] = MAKE_PIECE(0, HORSE);
+    p.hand[0][BISHOP - PAWN] = 0;
+    p.hand[0][PAWN - PAWN] = 12;
+    assert(position_entering_king_declaration(&p) == DECLARATION_WINS);
+}
+
 static void test_500_move_impasse_waits_for_check_to_end(void)
 {
     Position p = declaration_position();
@@ -179,6 +210,8 @@ int main(void)
     test_entering_king_declaration_points();
     test_entering_king_declaration_for_white();
     test_entering_king_declaration_conditions();
+    test_white_entering_king_orientation();
+    test_promoted_major_piece_is_five_points();
     test_500_move_impasse_waits_for_check_to_end();
     puts("Rule tests passed.");
     return 0;
