@@ -62,10 +62,12 @@ static int captured_hand_index(uint8_t piece)
 
 int position_apply_pseudo_legal_move(Position *p, Move move)
 {
+#ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
     Move generated[SHOGI_MAX_MOVES];
-    Position next;
     int move_count;
     int found = 0;
+#endif
+    Position next;
     int hand_index = 0;
     uint8_t moving_piece;
     uint8_t captured_piece;
@@ -85,6 +87,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
         PIECE_SIDE(moving_piece) != p->side_to_move)
         return 0;
 
+#ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
     /* Require the exact move to be present in the pseudo-legal generator. */
     move_count = generate_pseudo_legal(p, generated, SHOGI_MAX_MOVES);
     if (move_count < 0 || move_count > SHOGI_MAX_MOVES)
@@ -98,6 +101,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     }
     if (!found)
         return 0;
+#endif
 
     captured_piece = p->board[move.to];
     if (captured_piece != EMPTY) {
