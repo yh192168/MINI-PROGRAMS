@@ -187,3 +187,21 @@ References:
 - GWR title criteria and FAQ: https://www.guinnessworldrecords.com/records/what-makes-a-guinness-world-records-record-title and https://www.guinnessworldrecords.com/records/faqs
 - GWR measurement guidance: https://www.guinnessworldrecords.com/records/how-are-records-measured
 - GWR evidence guide: https://www.guinnessworldrecords.com/records/how-to-collect-and-submit-evidence
+
+## Current engineering candidate snapshot (2026-12-23)
+
+The smallest currently verified standalone player artifact in this branch is 3,457 bytes: a statically linked Linux i386 ELF32 executable with one PT_LOAD segment and no section-header table. It runs a custom two-byte move/drop protocol, stores the current position in-process, and returns legal replies. SHA-256: aa4e92ffb546fbdfe23076e246c4236e35137e7d26a6997c82ab120ec253fd83. Its Ubuntu CI test launches the exact no-section-header file and passes the protocol test.
+
+This is an engineering candidate, not a claim that the title requirements are already met. It currently starts as Black only, uses a custom protocol rather than USI, and delegates clocks, repetition, resignation/agreement and tournament adjudication to an external GUI/referee. A separate 4,856-byte reduced-scope i386 USI executable is available. The 3,048-byte snapshot service is stateless and is not a standalone player. A record attempt should not be submitted as a complete standard-Shogi implementation until the exact required scope is confirmed and every required feature is covered.
+
+### Proposed clarification to GWR
+
+Ask GWR to determine in writing:
+
+1. Whether a Shogi-specific title is sufficiently distinct from the existing smallest-chess-program title.
+2. Whether the measured artifact must be a complete stand-alone application, or whether a documented player protocol plus a separate display/referee is acceptable.
+3. Whether all standard Shogi rules and game-end adjudication must be implemented inside the counted file, including repetition and perpetual-check adjudication, entering-king declarations and impasse.
+4. Whether the byte count includes the complete runnable file in its native executable format, the startup/runtime code, any external files, and any dependencies. The 3,457-byte current artifact is a Linux ELF executable, not a DOS COM file or source-code listing.
+5. Which architecture, OS/emulator, input/output interface, opponent test suite, independent witnesses and evidence files are required.
+
+A separate 16-bit DOS COM experiment is being added because COM is a headerless single-segment executable format used by historical tiny-game projects. It must be independently built and run under a DOS emulator before any COM size is reported. Its count, if successful, will be a separate format-specific benchmark and will not be compared to the Linux ELF number as though they were identical measurement conditions.
