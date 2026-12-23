@@ -16,18 +16,17 @@ def run_dosbox(directory: Path, command: str) -> None:
     env = os.environ.copy()
     env.setdefault("SDL_AUDIODRIVER", "dummy")
     command = (
-        command.replace("mini.com", r"c:\\mini.com")
-        .replace("input.bin", r"c:\\input.bin")
-        .replace("output.bin", r"c:\\output.bin")
-        .replace("invalid.bin", r"c:\\invalid.bin")
+        command.replace("mini.com", r"c:\mini.com")
+        .replace("input.bin", r"c:\input.bin")
+        .replace("output.bin", r"c:\output.bin")
+        .replace("invalid.bin", r"c:\invalid.bin")
     )
     completed = subprocess.run(
         [
             "xvfb-run", "-a", "dosbox",
             "-c", f"mount c {directory}",
             "-c", "c:",
-            "-c", r"echo DOSBOX_READY > c:\\ready.txt",
-            "-c", r"dir c:\\",
+            "-c", r"echo DOSBOX_READY > c:\ready.txt",
             "-c", command,
             "-c", "exit",
         ],
@@ -42,13 +41,13 @@ def run_dosbox(directory: Path, command: str) -> None:
     stderr = completed.stderr.decode("utf-8", errors="replace")
     if completed.returncode != 0 or not (directory / "ready.txt").exists():
         raise SystemExit(
-            f"DOSBox failed (code={completed.returncode}).\\n"
-            f"stdout:\\n{stdout}\\nstderr:\\n{stderr}"
+            f"DOSBox failed (code={completed.returncode}).\n"
+            f"stdout:\n{stdout}\nstderr:\n{stderr}"
         )
-    if not (directory / "output.bin").exists() and command.startswith("mini.com"):
+    if not (directory / "output.bin").exists() and command.startswith(r"c:\mini.com"):
         raise SystemExit(
-            f"DOSBox did not create the redirected output file.\\n"
-            f"stdout:\\n{stdout}\\nstderr:\\n{stderr}"
+            f"DOSBox did not create the redirected output file.\n"
+            f"stdout:\n{stdout}\nstderr:\n{stderr}"
         )
 
 
@@ -75,7 +74,7 @@ def main() -> None:
             )
         for offset in range(0, len(output), 2):
             reply = output[offset : offset + 2]
-            if not valid_reply(reply) or reply == b"\\xff\\xff":
+            if not valid_reply(reply) or reply == b"\xff\xff":
                 raise SystemExit(f"invalid DOS COM reply at {offset}: {reply!r}")
 
         # A pawn drop is illegal when Black has no pawn in hand. The program
