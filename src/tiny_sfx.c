@@ -50,6 +50,66 @@ static long syscall5(long number, long a1, long a2, long a3, long a4, long a5)
     return result;
 }
 
+#ifdef MINI_SHOGI_LZ4
+static int decompress_payload(const uint8_t *input, size_t input_size,
+                              uint8_t *output, size_t output_size)
+{
+    size_t source = 0;
+    size_t destination = 0;
+
+    while (source < input_size) {
+        unsigned int token = input[source++];
+        size_t literal_length = token >> 4;
+
+        if (literal_length == 15) {
+            unsigned int part;
+            do {
+                if (source >= input_size)
+                    return 0;
+                part = input[source++];
+                literal_length += part;
+            } while (part == 255);
+        }
+        if (source + literal_length > input_size ||
+            destination + literal_length > output_size)
+            return 0;
+
+        for (size_t i = 0; i < literal_length; ++i)
+            output[destination++] = input[source++];
+
+        if (source == input_size)
+            break;
+        if (source + 2 > input_size)
+            return 0;
+
+        {
+            unsigned int offset = input[source] |
+                                  ((unsigned int)input[source + 1] << 8);
+            unsigned int match_length = (token & 15u) + 4u;
+            source += 2;
+
+            if ((token & 15u) == 15u) {
+                unsigned int part;
+                do {
+                    if (source >= input_size)
+                        return 0;
+                    part = input[source++];
+                    match_length += part;
+                } while (part == 255);
+            }
+
+            if (offset == 0 || offset > destination ||
+                destination + match_length > output_size)
+                return 0;
+            for (unsigned int i = 0; i < match_length; ++i) {
+                output[destination] = output[destination - offset];
+                ++destination;
+            }
+        }
+    }
+    return destination == output_size && source == input_size;
+}
+#else
 static int decompress_payload(const uint8_t *input, size_t input_size,
                               uint8_t *output, size_t output_size)
 {
@@ -90,6 +150,8 @@ static int decompress_payload(const uint8_t *input, size_t input_size,
     }
     return destination == output_size && source == input_size;
 }
+
+#endif
 
 static int write_all(int fd, const uint8_t *data, size_t length)
 {
