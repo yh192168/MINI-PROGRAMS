@@ -122,21 +122,31 @@ static int choose_move(uint8_t pair[2])
         return 0;
 
     for (int i = 0; i < count; ++i) {
-        Position next = current_position;
         Move move = moves[i];
 
         move.promote = 0;
-        if (position_apply_legal_move(&next, move)) {
-            current_position = next;
+#ifdef MINI_SHOGI_BINARY_INPLACE
+        if (position_apply_legal_move(&current_position, move)) {
+#else
+        {
+            Position next = current_position;
+            if (position_apply_legal_move(&next, move)) {
+                current_position = next;
+#endif
             pair[0] = move.from;
             pair[1] = move.to;
             return 1;
         }
 
-        next = current_position;
         move.promote = 1;
-        if (position_apply_legal_move(&next, move)) {
-            current_position = next;
+#ifdef MINI_SHOGI_BINARY_INPLACE
+        if (position_apply_legal_move(&current_position, move)) {
+#else
+        {
+            Position next = current_position;
+            if (position_apply_legal_move(&next, move)) {
+                current_position = next;
+#endif
             pair[0] = move.from;
             pair[1] = (uint8_t)(move.to | 0x80u);
             return 1;
@@ -149,9 +159,14 @@ static int choose_move(uint8_t pair[2])
         return 0;
 
     for (int i = 0; i < count; ++i) {
-        Position next = current_position;
-        if (position_apply_drop_if_king_safe(&next, drops[i])) {
-            current_position = next;
+#ifdef MINI_SHOGI_BINARY_INPLACE
+        if (position_apply_drop_if_king_safe(&current_position, drops[i])) {
+#else
+        {
+            Position next = current_position;
+            if (position_apply_drop_if_king_safe(&next, drops[i])) {
+                current_position = next;
+#endif
             pair[0] = (uint8_t)(0x80u + drops[i].kind - PAWN);
             pair[1] = drops[i].to;
             return 1;
