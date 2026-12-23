@@ -1171,3 +1171,33 @@ This is geometric pseudo-legal attack detection. It deliberately does not yet pe
 ### Verification status
 
 The preceding move-application implementation passed GitHub Actions on macOS and Ubuntu, plus the Linux sanitizer job. The newly added attack-detection tests have not yet run in CI at the time of this entry. No result is claimed until the next workflow run completes.
+
+## 2026-12-23 — Attack detection passes hosted CI
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test #5](https://github.com/yh192168/MINI-SHOGI/actions/runs/51241661200)
+
+- Tested commit: `2aef98a410181d9e6636b6e273062db8613d827a`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+### Job results
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+Each build-and-test job completed the clean, test, and executable-build steps. The sanitizer job completed the test suite and executable build with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
+
+### Verified scope
+
+The hosted suite now passes with the new attack/check tests for pawn direction, rook and bishop blockers, knight jumps, lance direction, invalid query arguments, and missing/duplicate kings. This result verifies the current geometric attack-query implementation on the tested CI runners; it does not establish full legal play.
+
+The test result is from GitHub Actions. The user has not yet reported running these latest tests locally.
+
+### Remaining rule-engine limitations
+
+Attack detection currently reuses the pseudo-legal movement generator. It is a geometric attack query, not a complete legal-move validator. Promotion, drops, nifu, dead-rank drop rules, uchifuzume, self-check filtering, checkmate, repetition, and game-ending rules remain incomplete.
