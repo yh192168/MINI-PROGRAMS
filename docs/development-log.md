@@ -2130,3 +2130,48 @@ The macOS job output confirms:
 - `USI protocol tests passed.`.
 
 The sanitizer job completed both its test and build steps successfully. This verifies the dynamic history module's unit tests and its C11 compilation under the configured CI matrix. It does not yet verify integration with USI replay or actual game termination.
+
+## 2026-12-23 — Integrate fourfold repetition history into USI position replay
+
+### Objective
+
+Connect the dynamic history module to the executable so a complete `position startpos moves ...` or `position sfen ... moves ...` transcript reconstructs repetition and perpetual-check results.
+
+### Files changed
+
+- `src/main.c`
+- `tests/protocol_test.sh`
+- `docs/usi-protocol.md`
+- `docs/repetition.md`
+
+### Implementation
+
+`read_position_command` now builds a temporary `GameHistory` alongside the temporary `Position`:
+1. It pushes the initial startpos/SFEN position with the initial check flag ignored.
+2. It applies each USI move using the existing legal move/drop functions.
+3. After each move, it checks whether the new side to move is in check. This value records whether the move just played gave check.
+4. It appends the resulting position and check flag to the history.
+5. It queries `game_history_result` after each append.
+6. It commits the new position and history only when the entire command is valid.
+
+If a repetition result is reached, any further move token in the same position transcript is rejected. If parsing fails, the active history is cleared and the active position is marked invalid; the engine does not retain a stale, apparently valid game record. Dynamic history memory is destroyed on `usinewgame` and process exit.
+
+### Debug result command
+
+Added the local diagnostic extension `result`:
+- `game result ongoing`;
+- `game result repetition-draw`;
+- `game result black-loses-perpetual-check`;
+- `game result white-loses-perpetual-check`;
+- `game result unresolved-both-perpetual-check`;
+- checkmate/no-legal-move/invalid diagnostics.
+
+This command is explicitly documented as a debug extension, not a standard USI command. The engine does not emit a non-standard `bestmove draw`. A USI GUI is expected to maintain/adjudicate the game record and notify the engine with `gameover` when a terminal game result is reached.
+
+### Protocol tests
+
+Extended the shell-level USI integration test with a legal two-king SFEN transcript that repeats its exact position four times. The script queries `result` after a normal two-ply opening (expected `ongoing`) and after the repeated king cycle (expected `repetition-draw`).
+
+### Verification status
+
+These changes have not yet run in CI. The standalone history unit tests passed in the previous successful run, but that did not verify the new integration to `main.c`.
