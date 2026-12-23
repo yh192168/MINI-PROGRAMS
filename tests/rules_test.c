@@ -184,23 +184,22 @@ static void test_promoted_major_piece_is_five_points(void)
     assert(position_entering_king_declaration(&p) == DECLARATION_WINS);
 }
 
-/* With two kings occupying the board, seven hand-piece kinds can each
-   target at most 79 empty squares: 553 is a conservative drop bound.
-   This concrete position produces 520 candidates after dead-rank filtering. */
-static void test_maximal_hand_drop_candidate_count_fits_576(void)
+/* Both kings on Black's dead-rank row maximize empty squares available
+   for pawn/lance/knight drops: 72 + 72 + 63 + 4 * 79 = 523. */
+static void test_maximal_hand_drop_candidate_count_fits_523(void)
 {
     Position p = {0};
     Drop drops[SHOGI_MAX_MOVES];
     int count;
 
-    p.board[4] = MAKE_PIECE(1, KING);
-    p.board[76] = MAKE_PIECE(0, KING);
+    p.board[0] = MAKE_PIECE(1, KING);
+    p.board[8] = MAKE_PIECE(0, KING);
     p.side_to_move = 0;
     for (int kind = PAWN; kind <= ROOK; ++kind)
         p.hand[0][kind - PAWN] = 1;
 
     count = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
-    assert(count == 520);
+    assert(count == 523);
     assert(count <= SHOGI_MAX_MOVES);
 }
 
@@ -289,7 +288,7 @@ int main(void)
     test_entering_king_declaration_conditions();
     test_white_entering_king_orientation();
     test_promoted_major_piece_is_five_points();
-    test_maximal_hand_drop_candidate_count_fits_576();
+    test_maximal_hand_drop_candidate_count_fits_523();
     test_500_move_impasse_waits_for_check_to_end();
     puts("Rule tests passed.");
     return 0;
