@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the 16-bit DOS COM player under DOSBox using redirected standard handles."""
+"""Run the 16-bit DOS COM player under DOSBox using a batch-controlled test."""
 from __future__ import annotations
 
 import os
@@ -12,23 +12,23 @@ from pathlib import Path
 from binary_protocol_test import encode_move, valid_reply
 
 
-def run_dosbox(directory: Path, command: str) -> None:
+def run_dosbox(directory: Path, command: str, output_name: str) -> bytes:
     env = os.environ.copy()
     env.setdefault("SDL_AUDIODRIVER", "dummy")
-    command = (
-        command.replace("mini.com", r"c:\mini.com")
-        .replace("input.bin", r"c:\input.bin")
-        .replace("output.bin", r"c:\output.bin")
-        .replace("invalid.bin", r"c:\invalid.bin")
+    batch = directory / "run.bat"
+    batch.write_text(
+        "@echo off\r\n"
+        "echo DOSBOX_READY > C:\\READY.TXT\r\n"
+        + command + "\r\n"
+        + "exit\r\n",
+        encoding="ascii",
     )
     completed = subprocess.run(
         [
             "xvfb-run", "-a", "dosbox",
             "-c", f"mount c {directory}",
             "-c", "c:",
-            "-c", r"echo DOSBOX_READY > c:\ready.txt",
-            "-c", command,
-            "-c", "exit",
+            "-c", "c:\\run.bat",
         ],
         cwd=directory,
         env=env,
@@ -39,16 +39,18 @@ def run_dosbox(directory: Path, command: str) -> None:
     )
     stdout = completed.stdout.decode("utf-8", errors="replace")
     stderr = completed.stderr.decode("utf-8", errors="replace")
-    if completed.returncode != 0 or not (directory / "ready.txt").exists():
+    if completed.returncode != 0 or not (directory / "READY.TXT").exists():
         raise SystemExit(
-            f"DOSBox failed (code={completed.returncode}).\n"
+            f"DOSBox batch failed (code={completed.returncode}).\n"
             f"stdout:\n{stdout}\nstderr:\n{stderr}"
         )
-    if not (directory / "output.bin").exists() and command.startswith(r"c:\mini.com"):
+    output_path = directory / output_name
+    if not output_path.exists():
         raise SystemExit(
-            f"DOSBox did not create the redirected output file.\n"
+            f"DOSBox did not create {output_name}.\n"
             f"stdout:\n{stdout}\nstderr:\n{stderr}"
         )
+    return output_path.read_bytes()
 
 
 def main() -> None:
@@ -59,15 +61,18 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory(prefix="mini-shogi-dos-") as temporary:
         directory = Path(temporary)
-        shutil.copy2(binary, directory / "mini.com")
+        shutil.copy2(binary, directory / "MINI.COM")
 
         # Two legal White moves from the initial position. The COM program
         # must produce its first move and two replies, then exit on EOF.
-        (directory / "input.bin").write_bytes(
+        (directory / "INPUT.BIN").write_bytes(
             encode_move(24, 33) + encode_move(19, 28)
         )
-        run_dosbox(directory, "mini.com < input.bin > output.bin")
-        output = (directory / "output.bin").read_bytes()
+        output = run_dosbox(
+            directory,
+            r"C:\MINI.COM < C:\INPUT.BIN > C:\OUTPUT.BIN",
+            "OUTPUT.BIN",
+        )
         if len(output) != 6:
             raise SystemExit(
                 f"expected 3 two-byte replies (6 bytes), got {len(output)}: {output!r}"
@@ -79,9 +84,12 @@ def main() -> None:
 
         # A pawn drop is illegal when Black has no pawn in hand. The program
         # should stop after its initial move rather than emit a second reply.
-        (directory / "input.bin").write_bytes(bytes((0x80, 0)))
-        run_dosbox(directory, "mini.com < input.bin > invalid.bin")
-        invalid_output = (directory / "invalid.bin").read_bytes()
+        (directory / "INPUT.BIN").write_bytes(bytes((0x80, 0)))
+        invalid_output = run_dosbox(
+            directory,
+            r"C:\MINI.COM < C:\INPUT.BIN > C:\INVALID.BIN",
+            "INVALID.BIN",
+        )
         if len(invalid_output) != 2:
             raise SystemExit(
                 "the COM player did not reject an illegal pawn drop; "
