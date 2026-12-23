@@ -16,16 +16,15 @@ void position_start(Position *p)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             p->hand[side][i] = 0;
 
-    /* Board index = rank * 9 + file. Black moves toward lower ranks. */
+    /* Board index = rank * 9 + file. Black starts at the bottom. */
     for (int file = 0; file < 9; ++file) {
         p->board[file] = MAKE_PIECE(1, back_rank[8 - file]);
         p->board[9 + file] = MAKE_PIECE(1, PAWN);
+        p->board[2 * 9 + file] = EMPTY;
         p->board[6 * 9 + file] = MAKE_PIECE(0, PAWN);
+        p->board[7 * 9 + file] = hand_rank[file]
+            ? MAKE_PIECE(0, hand_rank[file]) : EMPTY;
         p->board[8 * 9 + file] = MAKE_PIECE(0, back_rank[file]);
-        if (hand_rank[file]) {
-            p->board[2 * 9 + file] = MAKE_PIECE(1, hand_rank[file]);
-            p->board[6 * 9 + file] = MAKE_PIECE(0, hand_rank[file]);
-        }
     }
 
     p->side_to_move = 0;
