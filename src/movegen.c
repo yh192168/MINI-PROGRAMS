@@ -17,6 +17,7 @@ static int add_move(const Position *p, Move *out, int capacity,
     if (count < capacity) {
         out[count].from = (uint8_t)from;
         out[count].to = (uint8_t)to;
+        out[count].promote = 0;
     }
     return count + 1;
 }
