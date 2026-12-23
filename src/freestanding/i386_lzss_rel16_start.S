@@ -67,8 +67,11 @@ __output_end_patch:
     jmp .Lrel16_scan
 
 .Lrel16_fix:
+    cmpw $0x5aa5, 2(%esi)
+    jne .Lrel16_skip
     movswl (%esi), %eax
     movl %eax, (%esi)
+.Lrel16_skip:
     leal 4(%esi), %esi
     jmp .Lrel16_scan
 
