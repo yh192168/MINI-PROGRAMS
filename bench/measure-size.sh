@@ -1017,6 +1017,10 @@ build_freestanding_i386_lzss_profile()
                   compressor=bench/compress_lzss16_optimal.py ;;
     esac
     case "$profile" in
+        *LZSS10*) stub_source=src/freestanding/i386_lzss10_start.S
+                  compressor=bench/compress_lzss10_optimal.py ;;
+    esac
+    case "$profile" in
         *LZSS12*) stub_source=src/freestanding/i386_lzss12_start.S
                   compressor=bench/compress_lzss12.py ;;
     esac
@@ -1840,6 +1844,7 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Optimal-FastGenera
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RegABI-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RepStos-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RepStos-RepMovsb-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS10-BCJ-Optimal-FastGenerated-RepStos-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Rel16-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS16-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
