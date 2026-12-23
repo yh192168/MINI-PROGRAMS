@@ -70,6 +70,16 @@ int position_has_legal_move(const Position *p);
 /* Return 1 for checkmate, 0 otherwise, or -1 for an invalid position. */
 int position_is_checkmate(const Position *p);
 
+/* Parse a four-field SFEN string, validate one king per side, and replace p. */
+int position_from_sfen(Position *p, const char *sfen);
+
+/* Parse and apply one USI board move or drop. */
+int position_apply_usi_move(Position *p, const char *token);
+
+/* Format one USI board move (out must hold 6 bytes) or drop (5 bytes). */
+int format_usi_move(Move move, char out[6]);
+int format_usi_drop(Drop drop, char out[5]);
+
 /* Generate pseudo-legal board moves for side_to_move.
    Generated moves have promote = 0; promotion choice is supplied separately
    to position_apply_legal_move. Friendly pieces block destinations; enemy
