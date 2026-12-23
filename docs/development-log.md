@@ -3078,20 +3078,33 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
 
 
-## 2026-12-24 — Compiler alignment-size experiment added
+## 2026-12-24 — Compiler alignment-size experiment measured
 
 ### Objective
 
-Test whether reducing compiler-inserted alignment padding makes the existing 13,000-byte freestanding Linux x86-64 mailbox candidate smaller, without changing its source code or supported Shogi behavior.
+Test whether reducing compiler-inserted alignment padding makes the freestanding Linux x86-64 mailbox candidate smaller, without changing its source code or supported Shogi behavior.
 
 ### Files changed
 
-- `bench/measure-size.sh`: added a separate `Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoAlign` profile using GCC/Clang-compatible `-falign-functions=1`, `-falign-jumps=1`, `-falign-labels=1`, and `-falign-loops=1` flags. It uses the existing freestanding build function, so the executable is tested before and after stripping with the same protocol test and undefined-symbol check.
+- `bench/measure-size.sh`: temporarily added `Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoAlign` with `-falign-functions=1`, `-falign-jumps=1`, `-falign-labels=1`, and `-falign-loops=1`. After measurement, removed this profile because it produced an identical binary to the existing shared-direction mailbox profile.
 
-### Status
+### GitHub Actions verification — Run #526
 
-This is a benchmark experiment only. No size reduction or test pass is claimed yet. GitHub Actions must build the profile and report its stripped byte count. The existing default candidate and source implementation are unchanged.
+Run #526 (`C11 build and test`), commit `5092e9d47dd29fe8c9145b45fbd8e37599d2a247`, completed successfully. All 19 jobs passed, including Ubuntu/macOS build and test, both size reports, mailbox and direction tests, compact-buffer and packed-Move tests, snapshot/binary protocol tests, and Linux ASan/UBSan.
 
-### Next step
+The candidate `Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoAlign` passed its freestanding protocol tests before and after stripping. However, it was byte-for-byte identical to `Freestanding-Linux-Oz-Min-Mailbox-SharedDirs`:
 
-Compare the new candidate against the 13,000-byte baseline. Retain the flags only if the candidate is smaller and all existing test gates pass; otherwise remove the experiment from the benchmark script.
+- stripped size: 12,984 bytes for both;
+- SHA-256: `0d77e34581c19dfa26ef3d42f2c4c8c3db52be35642c054da94c6c874be9f646`.
+
+Conclusion: the four explicit alignment flags produced no measurable change with this compiler/build configuration. The redundant benchmark profile was removed; no source behavior or default build was changed.
+
+### Link-layout observation for a separate experiment
+
+The same run measured `Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OMagic` at 5,272 stripped bytes, versus 5,328 bytes for the `-Wl,-z,noseparate-code` profile. The `-Wl,-N` candidate passed the same pre-strip and post-strip protocol tests and had no undefined symbols or dynamic dependencies. Its ELF has a single RWE LOAD segment, however, so this is a distinct linker-layout trade-off, not an automatically preferred production executable. Keep its byte count separate from safer RX/RW layouts and document the writable-executable segment whenever reporting it.
+
+The 5,272-byte result has the same documented restricted scope: Linux x86-64 syscalls, standard starting position only, no libc, no arbitrary SFEN, no repetition history, and no move counter. It is an engineering measurement, not a Guinness-certified result.
+
+### Outcome
+
+The alignment-flag experiment is rejected as a size optimization because it saved zero bytes. The existing mailbox/shared-direction implementation and independently measured linker profiles remain available for further controlled experiments.
