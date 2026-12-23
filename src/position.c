@@ -63,6 +63,10 @@ void position_start(Position *p)
     }
 
     p->side_to_move = 0;
+#ifdef MINI_SHOGI_CACHED_KINGS
+    p->king_square[0] = 76; /* Black king: 9i */
+    p->king_square[1] = 4;  /* White king: 5a */
+#endif
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
     p->move_number = 1;
 #endif
@@ -164,6 +168,10 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
         ++p->hand[p->side_to_move][hand_index];
     BOARD_SET(p, move.to, moving_piece);
     BOARD_SET(p, move.from, EMPTY);
+#ifdef MINI_SHOGI_CACHED_KINGS
+    if (PIECE_KIND(moving_piece) == KING)
+        p->king_square[p->side_to_move] = move.to;
+#endif
     p->side_to_move = (uint8_t)(1 - p->side_to_move);
 #else
     /* Commit only after every validation has succeeded. */
@@ -172,6 +180,10 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
         ++next.hand[next.side_to_move][hand_index];
     BOARD_SET(&next, move.to, moving_piece);
     BOARD_SET(&next, move.from, EMPTY);
+#ifdef MINI_SHOGI_CACHED_KINGS
+    if (PIECE_KIND(moving_piece) == KING)
+        next.king_square[next.side_to_move] = move.to;
+#endif
     next.side_to_move = (uint8_t)(1 - next.side_to_move);
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
     ++next.move_number;
@@ -295,11 +307,20 @@ int position_is_square_attacked(const Position *p, int square, int by_side)
 
 int position_in_check(const Position *p, int side)
 {
+#ifdef MINI_SHOGI_CACHED_KINGS
+    int king_square;
+#else
     int king_square = -1;
+#endif
 
     if (p == NULL || (side != 0 && side != 1))
         return -1;
 
+#ifdef MINI_SHOGI_CACHED_KINGS
+    king_square = p->king_square[side];
+    if (king_square >= SHOGI_SQUARES)
+        return -1;
+#else
     for (int square = 0; square < SHOGI_SQUARES; ++square) {
         uint8_t piece = BOARD_GET(p, square);
 #ifdef MINI_SHOGI_EQUAL_PIECE_TESTS
@@ -317,6 +338,7 @@ int position_in_check(const Position *p, int side)
 
     if (king_square < 0)
         return -1;
+#endif
 
     return position_is_square_attacked(p, king_square, 1 - side);
 }
@@ -430,6 +452,10 @@ int position_apply_legal_move(Position *p, Move move)
         if (position_in_check(p, moving_side) != 0) {
             BOARD_SET(p, move.from, moving_piece);
             BOARD_SET(p, move.to, captured_piece);
+#ifdef MINI_SHOGI_CACHED_KINGS
+            if (moving_kind == KING)
+                p->king_square[moving_side] = move.from;
+#endif
             p->side_to_move = (uint8_t)moving_side;
             if (captured_index >= 0)
                 --p->hand[moving_side][captured_index];
