@@ -316,8 +316,18 @@ build_freestanding_sfx_profile()
     fi
 
     profile=$1
+    shift
+    packer=bench/pack_lzss.py
+    sfx_flags=
+    algorithm=LZSS
+    if [ "${1:-}" = "--lz4" ]; then
+        packer=bench/pack_lz4.py
+        sfx_flags=-DMINI_SHOGI_LZ4
+        algorithm=LZ4
+        shift
+    fi
     payload="$OUT_DIR/mini-shogi-SnapshotProtocol-TrustedInput-RepMovs-Linux-Oz-OMagic-stripped"
-    compressed="$OUT_DIR/$profile.lzss"
+    compressed="$OUT_DIR/$profile.$(printf '%s' "$algorithm" | tr '[:upper:]' '[:lower:]')"
     payload_asm="$OUT_DIR/$profile-payload.S"
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
@@ -328,7 +338,7 @@ build_freestanding_sfx_profile()
         return 1
     fi
 
-    if ! python3 bench/pack_lzss.py "$payload" "$compressed" "$payload_asm" \
+    if ! python3 "$packer" "$payload" "$compressed" "$payload_asm" \
         >"$OUT_DIR/$profile.pack.log" 2>&1; then
         say "SFX_PACK_FAILED: $profile"
         cat "$OUT_DIR/$profile.pack.log" | tee -a "$REPORT"
@@ -337,7 +347,7 @@ build_freestanding_sfx_profile()
 
     if ! "$CC" -Isrc -std=c11 -Oz -flto -fno-jump-tables \
         -fomit-frame-pointer -fno-ident -fvisibility=hidden \
-        -Wall -Wextra -Wpedantic -ffreestanding -fno-builtin \
+        -Wall -Wextra -Wpedantic -ffreestanding -fno-builtin $sfx_flags \
         -fno-pie -fno-stack-protector -fno-unwind-tables \
         -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections \
         -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections \
@@ -375,7 +385,7 @@ build_freestanding_sfx_profile()
     fi
 
     say "SELF_EXTRACTING_PROFILE: $profile"
-    say "  scope: Linux x86-64; freestanding LZSS stub; embedded stripped snapshot ELF; memfd_create + execveat"
+    say "  scope: Linux x86-64; freestanding $algorithm decompressor; embedded stripped snapshot ELF; memfd_create + execveat"
     cat "$OUT_DIR/$profile.pack.log" | tee -a "$REPORT"
     say "  unstripped_bytes: $(bytes "$binary")"
     say "  stripped_bytes:   $(bytes "$stripped")"
@@ -835,6 +845,7 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
     -DMINI_SHOGI_TRUSTED_COPY_REP -Wl,-N
 build_freestanding_sfx_profile SnapshotSFX-LZSS-Linux-Oz-OMagic
+build_freestanding_sfx_profile SnapshotSFX-LZ4-Linux-Oz-OMagic --lz4
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Inplace-Linux-Oz-OMagic --trusted-input-test -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
