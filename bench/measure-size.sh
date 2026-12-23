@@ -125,6 +125,11 @@ build_freestanding_linux_profile()
 
     profile=$1
     shift
+    sectionless=0
+    if [ "${1:-}" = "--sectionless" ]; then
+        sectionless=1
+        shift
+    fi
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
@@ -164,6 +169,13 @@ build_freestanding_linux_profile()
 
     cp "$binary" "$stripped"
     strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if [ "$sectionless" -eq 1 ]; then
+        if ! python3 tools/elf-strip-sections.py "$stripped" >"$OUT_DIR/$profile-sectionless.log" 2>&1; then
+            say "FREESTANDING_SECTIONLESS_TRANSFORM_FAILED: $profile"
+            cat "$OUT_DIR/$profile-sectionless.log" | tee -a "$REPORT"
+            return 1
+        fi
+    fi
     if ! sh tests/freestanding_test.sh "$stripped" >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
         say "FREESTANDING_STRIPPED_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
@@ -189,8 +201,12 @@ build_freestanding_linux_profile()
         FREESTANDING_SMALLEST_FILE=$stripped
     fi
 
-    say "  section_breakdown:"
-    size -A "$stripped" 2>&1 | tee -a "$REPORT"
+    if [ "$sectionless" -eq 1 ]; then
+        say "  section_breakdown: omitted (section headers removed)"
+    else
+        say "  section_breakdown:"
+        size -A "$stripped" 2>&1 | tee -a "$REPORT"
+    fi
     say "  elf_program_headers:"
     readelf -lW "$binary" 2>&1 | tee -a "$REPORT"
     say "  largest_symbols:"
@@ -821,6 +837,12 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs -O
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OMagic-Sectionless --sectionless -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoSeparate-Sectionless --sectionless -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-z,noseparate-code
 build_freestanding_binary_profile BinaryProtocol-Linux-Oz-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wl,-N
 build_freestanding_snapshot_profile SnapshotProtocol-Linux-Oz-OMagic -Oz -flto \
