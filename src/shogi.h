@@ -121,7 +121,9 @@ int position_entering_king_declaration(const Position *p);
    -1 for an invalid position. The caller must separately establish the
    JSA Article 9 condition that neither side has a mating prospect. */
 int position_impasse_due(const Position *p);
+#endif
 
+#ifndef MINI_SHOGI_STARTPOS_ONLY
 /* Parse a four-field SFEN string, validate one king per side, and replace p. */
 int position_from_sfen(Position *p, const char *sfen);
 #endif
