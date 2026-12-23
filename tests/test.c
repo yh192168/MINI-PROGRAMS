@@ -1051,6 +1051,146 @@ static void test_checkmate_query_invalid_positions(void)
     assert(position_is_checkmate(&p) == -1);
 }
 
+static void test_sfen_start_position_matches_initializer(void)
+{
+    static const char sfen[] =
+        "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/"
+        "PPPPPPPPP/1B5R1/LNSGKGSNL b - 1";
+    Position expected;
+    Position actual;
+
+    position_start(&expected);
+    assert(position_from_sfen(&actual, sfen) == 1);
+    assert(memcmp(&actual, &expected, sizeof(actual)) == 0);
+}
+
+static void test_sfen_promotions_hands_and_side(void)
+{
+    Position p;
+    static const char sfen[] =
+        "4k4/9/9/9/4+P4/9/9/9/4K4 b P2r 42";
+
+    assert(position_from_sfen(&p, sfen) == 1);
+    assert(p.board[40] == MAKE_PIECE(0, PRO_PAWN));
+    assert(p.hand[0][PAWN - PAWN] == 1);
+    assert(p.hand[1][ROOK - PAWN] == 2);
+    assert(p.side_to_move == 0);
+
+    assert(position_from_sfen(&p,
+        "4k4/9/9/9/9/9/9/9/4K4 w - 1") == 1);
+    assert(p.side_to_move == 1);
+}
+
+static void test_sfen_rejects_malformed_input_without_mutation(void)
+{
+    static const char *invalid[] = {
+        "4k4/9/9/9/9/9/9/9/9 b - 1",              /* missing Black king */
+        "4k4/9/9/9/9/9/9/9/4KK3 b - 1",           /* duplicate Black king */
+        "4k4/9/9/9/9/9/9/9/4K+G3 b - 1",          /* Gold cannot promote */
+        "4k4/9/9/9/9/9/9/9/4K4 x - 1",            /* bad side */
+        "4k4/9/9/9/9/9/9/9/4K4 b K 1",            /* king in hand */
+        "4k4/9/9/9/9/9/9/9/4K4 b 0P 1",           /* zero hand count */
+        "4k4/9/9/9/9/9/9/9/4K4 b 256P 1",         /* hand overflow */
+        "4k4/9/9/9/9/9/9/9/4K4 b - 0",            /* zero move number */
+        "4k4/9/9/9/9/9/9/8/4K4 b - 1",            /* short rank */
+        "4k4/9/9/9/9/9/9/9/4K4 b - 1 extra"       /* extra field */
+    };
+    Position p;
+    Position before;
+
+    position_start(&p);
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        before = p;
+        assert(position_from_sfen(&p, invalid[i]) == 0);
+        assert(memcmp(&p, &before, sizeof(p)) == 0);
+    }
+    assert(position_from_sfen(NULL, invalid[0]) == 0);
+    assert(position_from_sfen(&p, NULL) == 0);
+}
+
+static void test_usi_board_move_and_promotion_notation(void)
+{
+    Position p;
+    Move move = {56, 47, 0};
+    Move promoted = {22, 13, 1};
+    char text[6];
+
+    assert(format_usi_move(move, text) == 1);
+    assert(strcmp(text, "7g7f") == 0);
+    assert(format_usi_move(promoted, text) == 1);
+    assert(strcmp(text, "5c5b+") == 0);
+
+    position_start(&p);
+    assert(position_apply_usi_move(&p, "7g7f") == 1);
+    assert(p.board[56] == EMPTY);
+    assert(p.board[47] == MAKE_PIECE(0, PAWN));
+    assert(p.side_to_move == 1);
+
+    assert(position_apply_usi_move(&p, "3c3d") == 1);
+    assert(p.board[24] == EMPTY);
+    assert(p.board[33] == MAKE_PIECE(1, PAWN));
+    assert(p.side_to_move == 0);
+
+    assert(position_from_sfen(&p,
+        "4k4/9/4P4/9/9/9/9/9/4K4 b - 1") == 1);
+    assert(position_apply_usi_move(&p, "5c5b+") == 1);
+    assert(p.board[22] == EMPTY);
+    assert(p.board[13] == MAKE_PIECE(0, PRO_PAWN));
+}
+
+static void test_usi_drop_notation(void)
+{
+    Position p;
+    Drop drop = {40, PAWN};
+    char text[5];
+
+    assert(format_usi_drop(drop, text) == 1);
+    assert(strcmp(text, "P*5e") == 0);
+
+    assert(position_from_sfen(&p,
+        "4k4/9/9/9/9/9/9/9/4K4 b P 1") == 1);
+    assert(position_apply_usi_move(&p, "P*5e") == 1);
+    assert(p.board[40] == MAKE_PIECE(0, PAWN));
+    assert(p.hand[0][PAWN - PAWN] == 0);
+    assert(p.side_to_move == 1);
+}
+
+static void test_usi_invalid_moves_preserve_position(void)
+{
+    Position p;
+    Position before;
+
+    position_start(&p);
+    {
+        static const char *invalid[] = {
+            "5a5a", "7g7g", "7g7f++", "P*5e", "xgxf"
+        };
+        for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+            before = p;
+            assert(position_apply_usi_move(&p, invalid[i]) == 0);
+            assert(memcmp(&p, &before, sizeof(p)) == 0);
+        }
+    }
+
+    assert(position_from_sfen(&p,
+        "4k4/9/9/9/9/9/9/9/4K4 b P 1") == 1);
+    before = p;
+    assert(position_apply_usi_move(&p, "P*5a") == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+
+    {
+        char text[6];
+        assert(format_usi_move((Move){81, 1, 0}, text) == 0);
+        assert(format_usi_move((Move){1, 1, 0}, text) == 0);
+        assert(format_usi_move((Move){1, 2, 2}, text) == 0);
+    }
+    {
+        char text[5];
+        assert(format_usi_drop((Drop){81, PAWN}, text) == 0);
+        assert(format_usi_drop((Drop){1, KING}, text) == 0);
+    }
+}
+
 int main(void)
 {
     test_start_position();
@@ -1093,6 +1233,12 @@ int main(void)
     test_checked_position_with_legal_king_escape_is_not_mate();
     test_checked_position_with_only_drop_evasion();
     test_checkmate_query_invalid_positions();
+    test_sfen_start_position_matches_initializer();
+    test_sfen_promotions_hands_and_side();
+    test_sfen_rejects_malformed_input_without_mutation();
+    test_usi_board_move_and_promotion_notation();
+    test_usi_drop_notation();
+    test_usi_invalid_moves_preserve_position();
     puts("All tests passed.");
     return 0;
 }
