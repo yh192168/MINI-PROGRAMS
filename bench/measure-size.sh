@@ -49,6 +49,64 @@ SMALLEST=0
 SMALLEST_PROFILE=
 SMALLEST_FILE=
 
+build_startpos_play_profile()
+{
+    profile=$1
+    shift
+    binary="$OUT_DIR/mini-shogi-$profile"
+    build_log="$OUT_DIR/$profile.build.log"
+    play_sources="src/main.c src/position.c src/movegen.c src/notation.c"
+
+    if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        "$@" $play_sources -o "$binary" >"$build_log" 2>&1; then
+        say "STARTPOS_PLAY_PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! sh tests/release_test.sh "$binary" >"$OUT_DIR/$profile.release-test.log" 2>&1; then
+        say "STARTPOS_PLAY_RELEASE_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.release-test.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! sh tests/startpos_only_test.sh "$binary" >"$OUT_DIR/$profile.startpos-test.log" 2>&1; then
+        say "STARTPOS_PLAY_REPLAY_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.startpos-test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    cp "$binary" "$stripped"
+    if [ "$OS" = Darwin ]; then
+        strip -S -x "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    else
+        strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    fi
+    if ! sh tests/release_test.sh "$stripped" >"$OUT_DIR/$profile-stripped.release-test.log" 2>&1; then
+        say "STARTPOS_PLAY_STRIPPED_RELEASE_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.release-test.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! sh tests/startpos_only_test.sh "$stripped" >"$OUT_DIR/$profile-stripped.startpos-test.log" 2>&1; then
+        say "STARTPOS_PLAY_STRIPPED_REPLAY_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.startpos-test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "REDUCED_FEATURE_PROFILE: $profile"
+    say "  scope: standard start position + legal move replay; no in-process repetition history; GUI adjudicates game end"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    if command -v sha256sum >/dev/null 2>&1; then
+        say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    elif command -v shasum >/dev/null 2>&1; then
+        say "  sha256: $(shasum -a 256 "$stripped" | awk '{print $1}')"
+    fi
+    say ""
+}
+
 build_profile()
 {
     profile=$1
@@ -271,6 +329,10 @@ fi
 
 if printf '%s' "$CC_VERSION" | grep -qi clang; then
     if [ "$OS" = Darwin ]; then
+        build_startpos_play_profile StartposPlayOnly-Oz-NoStack -Oz -Wall -Wextra -Wpedantic \
+            -fno-stack-protector -ffunction-sections -fdata-sections \
+            -fno-ident -fvisibility=hidden -fmerge-all-constants "$LD_GC_FLAG"
+
         build_startpos_only_profile StartposOnly-Oz -Oz -Wall -Wextra -Wpedantic \
             -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
             -fmerge-all-constants "$LD_GC_FLAG"
@@ -287,6 +349,10 @@ else
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
         -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG"
     build_startpos_only_profile StartposOnly-ELF-Min -Os -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fno-plt -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
+    build_startpos_play_profile StartposPlayOnly-ELF-Min -Os -flto -Wall -Wextra -Wpedantic \
         -fno-stack-protector -fno-plt -ffunction-sections -fdata-sections \
         -fno-ident -fvisibility=hidden -fmerge-all-constants \
         "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
