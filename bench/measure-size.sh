@@ -883,6 +883,28 @@ build_freestanding_i386_overlapped_profile()
     fi
 
     case "$profile" in
+        *CachedKings)
+            if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
+                -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_CACHED_KINGS \
+                tests/cached_king_test.c src/position.c src/movegen.c \
+                src/notation.c src/history.c \
+                -o "$OUT_DIR/$profile-king-test" \
+                >"$OUT_DIR/$profile-king-build.log" 2>&1; then
+                say "I386_CACHED_KING_TEST_BUILD_FAILED: $profile"
+                cat "$OUT_DIR/$profile-king-build.log" | tee -a "$REPORT"
+                return 1
+            fi
+            if ! "$OUT_DIR/$profile-king-test" \
+                >"$OUT_DIR/$profile-king-test.log" 2>&1; then
+                say "I386_CACHED_KING_TEST_FAILED: $profile"
+                cat "$OUT_DIR/$profile-king-test.log" | tee -a "$REPORT"
+                return 1
+            fi
+            cat "$OUT_DIR/$profile-king-test.log" | tee -a "$REPORT"
+            ;;
+    esac
+
+    case "$profile" in
         *EqualAndTables)
             if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
                 -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_EQUAL_PIECE_TESTS \
@@ -1762,6 +1784,11 @@ build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
     -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables-CachedKings \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
+    -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
+    -DMINI_SHOGI_CACHED_KINGS
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables-PackedBoard5 \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
