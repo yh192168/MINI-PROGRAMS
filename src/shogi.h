@@ -25,7 +25,9 @@ typedef struct {
     uint8_t board[SHOGI_SQUARES];
     uint8_t hand[2][SHOGI_HAND_TYPES];
     uint8_t side_to_move; /* 0 = Black, 1 = White */
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
     uint32_t move_number; /* SFEN move number; the initial position is 1 */
+#endif
 } Position;
 
 
@@ -108,6 +110,7 @@ int position_has_legal_move(const Position *p);
 /* Return 1 for checkmate, 0 otherwise, or -1 for an invalid position. */
 int position_is_checkmate(const Position *p);
 
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
 /* Outcome if side_to_move attempts an entering-king declaration. */
 int position_entering_king_declaration(const Position *p);
 /* Return 1 when the 500-move impasse is due and check has ended,
@@ -121,6 +124,12 @@ int position_impasse_due(const Position *p);
 
 /* Parse a four-field SFEN string, validate one king per side, and replace p. */
 int position_from_sfen(Position *p, const char *sfen);
+#endif
+
+#ifndef MINI_SHOGI_STARTPOS_ONLY
+/* Parse a four-field SFEN string, validate one king per side, and replace p. */
+int position_from_sfen(Position *p, const char *sfen);
+#endif
 
 /* Parse and apply one USI board move or drop. */
 int position_apply_usi_move(Position *p, const char *token);
