@@ -209,7 +209,7 @@ static void print_game_result(const Position *position, int valid,
             return;
         }
         if (impasse == 1) {
-            puts("game result impasse-replay");
+            puts("game result impasse-candidate");
             return;
         }
     }
