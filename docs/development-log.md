@@ -337,3 +337,42 @@ A static review of the newly added test expectations found two arithmetic mistak
 The test file was corrected accordingly. Additional direct movement-count tests were added for lance (4), gold (6), horse (20), and dragon (20) from an otherwise empty central-square position. These are expected values encoded in tests, not yet observed passing results.
 
 This correction was made before local execution. The full suite still requires the user to run `make clean && make test && make`.
+
+
+## 2026-12-23 — Correct initial-position pseudo-legal move count
+
+### User-reported verification attempt
+
+The user pulled commit `16f71ab` and ran:
+
+```sh
+make clean
+make test
+make
+```
+
+The clean test build included `src/movegen.c`, confirming that the new source was now part of the test target. The test executable then aborted at the initial-position assertion expecting 19 moves. The subsequent `make` command compiled the main executable successfully, but this does not establish that the test suite passed.
+
+### Root cause and correction
+
+The expected initial-position move count was miscalculated in the previous change. Recounting the Black pseudo-legal board moves under the implemented rules gives:
+
+- 9 pawn moves;
+- 4 silver moves (each silver has one forward diagonal blocked by its own bishop);
+- 6 gold moves;
+- 3 king moves.
+
+Total: **22**.
+
+The knights cannot move because their target squares are occupied by their own pawns. The lances, rook, and bishop are blocked by their own pieces. The test expectation was therefore changed from 19 to 22.
+
+This is a correction to the test expectation, not a change to the move-generation algorithm. The corrected test has not yet been run by the user. The next verification command is:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+Record the result only after the user reports the actual output.
