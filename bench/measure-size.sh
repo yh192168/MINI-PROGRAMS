@@ -1025,6 +1025,10 @@ build_freestanding_i386_lzss_profile()
                preprocessor=bench/x86_bcj32.py ;;
     esac
     case "$profile" in
+        *Rel16*) stub_source=src/freestanding/i386_lzss_rel16_start.S
+                 preprocessor=bench/x86_rel16_filter.py ;;
+    esac
+    case "$profile" in
         *FastGenerated*)
             generated_flags="-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE"
             ;;
@@ -1784,6 +1788,7 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-FastGenerated-Stri
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Rel16-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS16-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
