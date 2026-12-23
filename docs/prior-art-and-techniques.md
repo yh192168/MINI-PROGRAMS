@@ -16,7 +16,7 @@ Research snapshot: 2026-12-23. This document compares published size claims and 
 | Super Micro Chess, full FIDE | 760 characters | C source text | Full FIDE rules |
 | Super Micro Chess assembler editions | 455 / 583 bytes | DOS executable | Simplified / full FIDE versions |
 | H. G. Muller Micro-Max | Under 1,200 characters | C source text | Engine, interface, and legal-move checking in one compact source |
-| MINI-SHOGI freestanding profile | 13,056 bytes | Stripped ELF executable | Linux x86-64 only; standard starting position only; no libc, arbitrary SFEN, history, or move-number adjudication |
+| MINI-SHOGI freestanding mailbox profile | 13,000 bytes | Stripped ELF executable | Linux x86-64 only; 9×9 sentinel mailbox; standard starting position only; no libc, arbitrary SFEN, history, or move-number adjudication |
 
 These figures are not directly interchangeable. They mix source characters, DOS COM files, BIOS boot images, and Linux ELF executable length. Their instruction sets, calling conventions, platform services, user interfaces, and rule coverage differ.
 
@@ -28,7 +28,7 @@ The Guinness World Records page currently displays 354 bytes for its “Smallest
 
 Toledo Atomchess uses an 0x88-style padded board and a FRONTIER marker. LeanChess also places border cells around its board. A generated move that reaches a border marker is rejected; a sliding move stops when it reaches one. This avoids repeating coordinate-range logic for every individual step.
 
-The exact 0x88 layout is specific to an 8×8 board and must not be copied verbatim for 9×9 Shogi. A Shogi adaptation needs a stride and enough top/bottom guard rows for the two-rank knight jump. An 11-column mailbox with guard rows is a candidate design. It must be benchmarked against the current 81-square representation because padding reduces bounds-check code but increases board storage and address arithmetic.
+The exact 0x88 layout is specific to an 8×8 board and must not be copied verbatim for 9×9 Shogi. A Shogi adaptation needs a stride and enough top/bottom guard rows for the two-rank knight jump. MINI-SHOGI now has an 11-column mailbox with two guard rows above and below the nine playable rows (143 cells total). The existing 81-square Position remains unchanged; the padded board is built locally inside the pseudo-legal generator, and generated moves are converted back to the standard 0–80 square indices. On Linux x86-64, this version measured 13,000 stripped bytes compared with 13,024 bytes for the relative-direction 81-square generator. Both were tested against the same move, history, rule, and protocol suites. The mailbox is 24 bytes smaller in the freestanding candidate; the original representation remains the default reference path.
 
 ### 2. Piece-type movement tables
 
@@ -65,11 +65,11 @@ MINI-SHOGI should borrow the validation principle, not its large search/evaluati
 
 ## Current MINI-SHOGI size baseline
 
-The latest verified freestanding measurement is 13,024 bytes on Linux x86-64 (GCC 15.2.0), after sharing the mirrored Gold/Silver direction tables. The pre-optimization baseline was 13,056 bytes. It is a statically linked ELF executable with no libc dependency. It supports only standard-start move replay and legal move selection; it omits arbitrary SFEN input, in-process repetition history, move-number tracking, and entering-king/impasse adjudication.
+The latest verified freestanding measurement is 13,000 bytes on Linux x86-64 (GCC 15.2.0), using the 9×9 mailbox/sentinel move generator. The previous relative-direction-table version was 13,024 bytes and the original 81-square version was 13,056 bytes. It is a statically linked ELF executable with no libc dependency. It supports only standard-start move replay and legal move selection; it omits arbitrary SFEN input, in-process repetition history, move-number tracking, and entering-king/impasse adjudication.
 
 The dynamically linked full-SFEN reference build is 18,192 bytes on Linux x86-64 and 34,272 bytes on macOS arm64 in the same recent measurement family. These platforms are reported separately because their executable formats and ABIs differ.
 
-The 13,024-byte candidate was checked in GitHub Actions Run #282. Both the baseline and relative-direction variants passed the freestanding protocol tests before and after stripping. The optimization removes 32 bytes from the stripped file and 120 bytes from the unstripped file without removing a supported move rule.
+GitHub Actions Run #282 verified the relative-direction table optimization at 13,024 bytes. Run #294 verified the mailbox/sentinel version at 13,000 bytes. The mailbox version passed the freestanding protocol test before and after stripping, and the full move/history/rule/USI suites passed with the mailbox macro enabled on both Ubuntu and macOS. The mailbox path removes 56 bytes from the original 13,056-byte freestanding candidate without removing a supported move rule in its stated standard-start-only scope.
 
 ## References
 
