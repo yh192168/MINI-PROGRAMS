@@ -45,7 +45,16 @@ static int mailbox_step(const uint8_t *board, Move *out, int capacity,
                         const int8_t *directions, int direction_count, int side)
 {
     for (int i = 0; i < direction_count; ++i) {
-        int target = source + directions[i];
+        int direction = directions[i];
+#ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
+        if (side) {
+            if (direction < -1)
+                direction += 22;
+            else if (direction > 1)
+                direction -= 22;
+        }
+#endif
+        int target = source + direction;
         int next = mailbox_add_for_side(board, out, capacity, count,
                                         from, target, side);
         if (next >= 0)
@@ -76,10 +85,15 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
 
 int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 {
+#ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
+    static const int8_t silver_dirs[5] = {-12, -11, -10, 10, 12};
+    static const int8_t gold_dirs[6] = {-12, -11, -10, -1, 1, 11};
+#else
     static const int8_t silver_black[5] = {-12, -11, -10, 10, 12};
     static const int8_t silver_white[5] = {10, 11, 12, -12, -10};
     static const int8_t gold_black[6] = {-12, -11, -10, -1, 1, 11};
     static const int8_t gold_white[6] = {10, 11, 12, -1, 1, -11};
+#endif
     static const int8_t king_dirs[8] = {-12, -11, -10, -1, 1, 10, 11, 12};
     static const int8_t bishop_dirs[4] = {-12, -10, 10, 12};
     static const int8_t rook_dirs[4] = {-11, 11, -1, 1};
@@ -143,16 +157,26 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             break;
         }
         case SILVER:
+#ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
+            count = mailbox_step(board, out, capacity, count, from, source,
+                                 silver_dirs, 5, side);
+#else
             count = mailbox_step(board, out, capacity, count, from, source,
                                  side ? silver_white : silver_black, 5, side);
+#endif
             break;
         case GOLD:
         case PRO_PAWN:
         case PRO_LANCE:
         case PRO_KNIGHT:
         case PRO_SILVER:
+#ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
+            count = mailbox_step(board, out, capacity, count, from, source,
+                                 gold_dirs, 6, side);
+#else
             count = mailbox_step(board, out, capacity, count, from, source,
                                  side ? gold_white : gold_black, 6, side);
+#endif
             break;
         case BISHOP:
             count = mailbox_slide(board, out, capacity, count, from, source,
