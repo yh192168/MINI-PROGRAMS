@@ -134,6 +134,13 @@ if printf '%s' "$CC_VERSION" | grep -qi clang; then
     else
         say "Oz-MetaTrim profile unavailable or did not pass its protocol smoke test."
     fi
+    if build_profile Oz-NoUUID-LTO -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG"; then
+        :
+    else
+        say "Oz-NoUUID-LTO profile unavailable or did not pass its protocol smoke test."
+    fi
     if build_profile Oz-LTO -Oz -flto -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections "$LD_GC_FLAG"; then
         :
@@ -160,6 +167,21 @@ else
         :
     else
         say "Os-Hidden-LTO profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Os-NoUnwind -Os -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants -fno-unwind-tables \
+        -fno-asynchronous-unwind-tables "$LD_GC_FLAG"; then
+        :
+    else
+        say "Os-NoUnwind profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Os-LinkMeta -Os -flto -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG"; then
+        :
+    else
+        say "Os-LinkMeta profile unavailable or did not pass its protocol smoke test."
     fi
     if build_profile Os-MetaTrim -Os -flto -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
