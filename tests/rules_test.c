@@ -24,6 +24,34 @@ static Position declaration_position(void)
     return p;
 }
 
+static Position white_declaration_position(void)
+{
+    static const int camp_squares[10] = {
+        54, 55, 56, 57, 59, 60, 61, 62, 63, 64
+    };
+    Position p = {0};
+
+    p.board[58] = MAKE_PIECE(1, KING);
+    p.board[4] = MAKE_PIECE(0, KING);
+    for (int i = 0; i < 10; ++i)
+        p.board[camp_squares[i]] = MAKE_PIECE(1, GOLD);
+
+    p.hand[1][ROOK - PAWN] = 1;
+    p.hand[1][BISHOP - PAWN] = 1;
+    p.hand[1][PAWN - PAWN] = 11;
+    p.side_to_move = 1;
+    p.move_number = 1;
+    return p;
+}
+
+static int positions_equal(const Position *a, const Position *b)
+{
+    return memcmp(a->board, b->board, sizeof(a->board)) == 0 &&
+           memcmp(a->hand, b->hand, sizeof(a->hand)) == 0 &&
+           a->side_to_move == b->side_to_move &&
+           a->move_number == b->move_number;
+}
+
 static void test_sfen_move_number(void)
 {
     Position p;
@@ -76,7 +104,7 @@ static void test_move_number_overflow_is_rejected_atomically(void)
     p.move_number = UINT32_MAX;
     before = p;
     assert(position_apply_usi_move(&p, "7g7f") == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 
     memset(&p, 0, sizeof(p));
     p.board[4] = MAKE_PIECE(1, KING);
@@ -85,7 +113,7 @@ static void test_move_number_overflow_is_rejected_atomically(void)
     p.move_number = UINT32_MAX;
     before = p;
     assert(position_apply_usi_move(&p, "P*5e") == 0);
-    assert(memcmp(&p, &before, sizeof(p)) == 0);
+    assert(positions_equal(&p, &before));
 }
 
 static void test_entering_king_declaration_points(void)
@@ -149,6 +177,7 @@ int main(void)
     test_move_number_increments_for_drop();
     test_move_number_overflow_is_rejected_atomically();
     test_entering_king_declaration_points();
+    test_entering_king_declaration_for_white();
     test_entering_king_declaration_conditions();
     test_500_move_impasse_waits_for_check_to_end();
     puts("Rule tests passed.");
