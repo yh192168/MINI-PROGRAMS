@@ -482,3 +482,68 @@ make
 ```
 
 If the suite passes, the next improvement should add explicit White-side silver and gold orientation tests so the corrected side-relative logic is checked in both directions.
+
+
+## 2026-12-23 — Correct total move count in rook blocker test
+
+### User-reported test result
+
+After pulling commit `e8ea824`, the user ran `make clean`, `make test`, and `make`. Compilation of the test executable succeeded, but execution stopped at:
+
+```text
+Assertion failed: (n == 11), function test_sliding_and_blockers, file test.c, line 90.
+```
+
+The test suite therefore did not pass. The later main-program build completed, but that does not change the failed test result.
+
+### Diagnosis
+
+The test position contains:
+- a Black rook at square 40;
+- a Black pawn at square 22, placed as a friendly blocker on the rook's upward ray;
+- a White pawn at square 58, placed as an enemy capture target on the rook's downward ray.
+
+The rook itself has 11 pseudo-legal destinations:
+- one empty square before the friendly blocker;
+- two squares downward, including the enemy pawn capture;
+- four horizontal squares to the left;
+- four horizontal squares to the right.
+
+However, `generate_pseudo_legal` generates moves for **every** piece belonging to the side to move, not only the rook. The friendly Black pawn at square 22 is also scanned and contributes one legal-by-movement pawn destination (square 13). The enemy pawn at square 58 contributes no move because it is not the side to move.
+
+Therefore the total returned move count for this test position is 12, while the rook-specific move count remains 11. The previous assertion counted only the rook's moves and overlooked the blocker pawn's own move.
+
+### Correction
+
+File changed: `tests/test.c`
+
+Changed the total-count assertion in `test_sliding_and_blockers` from:
+
+```c
+assert(n == 11);
+```
+
+to:
+
+```c
+assert(n == 12);
+```
+
+The existing assertions that check the rook's blocked ray and capture destination remain unchanged. No move-generation implementation code was changed.
+
+Commit: 9186516f09082246276aa6f7bddb04a8ad2ba591
+
+### Verification status
+
+This correction follows from inspection of the test position and the generator's behavior of scanning all moving-side pieces. The revised test has **not** yet been run by the user. No passing result is claimed.
+
+Next local verification:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+If another assertion fails, diagnose that exact position and assertion before changing either the implementation or expected value.
