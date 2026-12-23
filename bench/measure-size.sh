@@ -252,6 +252,14 @@ if printf '%s' "$CC_VERSION" | grep -qi clang; then
     else
         say "Oz-NoStack profile unavailable or did not pass its protocol smoke test."
     fi
+    if build_profile Oz-NoStack-Packed -Oz -flto -Wall -Wextra -Wpedantic \
+        -DMINI_SHOGI_PACKED_MOVE -fno-stack-protector \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG"; then
+        :
+    else
+        say "Oz-NoStack-Packed profile unavailable or did not pass its protocol smoke test."
+    fi
     if build_profile Oz-NoJump -Oz -flto -Wall -Wextra -Wpedantic \
         -fno-stack-protector -fno-jump-tables -ffunction-sections -fdata-sections \
         -fno-ident -fvisibility=hidden -fmerge-all-constants \
@@ -318,6 +326,15 @@ else
         :
     else
         say "Os-ELF-Min profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Os-ELF-Min-Packed -Os -flto -Wall -Wextra -Wpedantic \
+        -DMINI_SHOGI_PACKED_MOVE -fno-stack-protector -fno-plt \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG" \
+        -Wl,--hash-style=gnu -no-pie; then
+        :
+    else
+        say "Os-ELF-Min-Packed profile unavailable or did not pass its protocol smoke test."
     fi
     if build_profile Os-ELF-Min-NoJump -Os -flto -Wall -Wextra -Wpedantic \
         -fno-stack-protector -fno-plt -fno-jump-tables \
