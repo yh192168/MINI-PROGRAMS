@@ -12,12 +12,10 @@
 #define MAILBOX_OFFBOARD UINT8_MAX
 #define MAILBOX_MIRROR_DELTA (2 * MAILBOX_WIDTH)
 
-static int mailbox_add(const uint8_t *board, Move *out, int capacity,
-                       int count, int from, int target)
+/* Only mailbox_add_for_side calls this helper; it has already
+   checked the target sentinel and friendly-occupied case. */
+static int mailbox_add(Move *out, int capacity, int count, int from, int target)
 {
-    uint8_t piece = board[target];
-    if (piece == MAILBOX_OFFBOARD)
-        return -1;
     if (count < capacity) {
         out[count].from = (uint8_t)from;
 #ifdef MINI_SHOGI_MAILBOX_FAST_INDEX
@@ -43,7 +41,7 @@ static int mailbox_add_for_side(const uint8_t *board, Move *out, int capacity,
         return -1;
     if (piece != EMPTY && PIECE_SIDE(piece) == side)
         return -1;
-    return mailbox_add(board, out, capacity, count, from, target);
+    return mailbox_add(out, capacity, count, from, target);
 }
 
 static int mailbox_step(const uint8_t *board, Move *out, int capacity,
@@ -146,6 +144,11 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             if (next >= 0) count = next;
             break;
         case LANCE: {
+#ifdef MINI_SHOGI_LANCE_GENERIC_SLIDE
+            int8_t lance_direction = (int8_t)forward;
+            count = mailbox_slide(board, out, capacity, count, from, source,
+                                  &lance_direction, 1, side);
+#else
             int target = source + forward;
             while (board[target] != MAILBOX_OFFBOARD) {
                 next = mailbox_add_for_side(board, out, capacity, count,
@@ -155,6 +158,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 if (board[target] != EMPTY) break;
                 target += forward;
             }
+#endif
             break;
         }
         case KNIGHT: {
