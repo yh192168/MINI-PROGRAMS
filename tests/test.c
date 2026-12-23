@@ -821,6 +821,7 @@ static void test_drop_consumes_hand_and_changes_turn(void)
 
     empty_position(&p, 0);
     p.board[80] = MAKE_PIECE(0, KING);
+    p.board[0] = MAKE_PIECE(1, KING);
     p.hand[0][PAWN - PAWN] = 1;
     {
         int n = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
