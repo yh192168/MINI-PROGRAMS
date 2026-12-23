@@ -960,6 +960,198 @@ build_freestanding_i386_overlapped_profile()
     say ""
 }
 
+build_freestanding_i386_lzss_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=$1
+    shift
+    body_stage="$OUT_DIR/mini-shogi-$profile-body-stage"
+    body_raw="$OUT_DIR/mini-shogi-$profile-body.raw"
+    compressed="$OUT_DIR/mini-shogi-$profile.lzss"
+    stub_obj="$OUT_DIR/mini-shogi-$profile-stub.o"
+    stub_stage="$OUT_DIR/mini-shogi-$profile-stub-stage"
+    stub_raw="$OUT_DIR/mini-shogi-$profile-stub.raw"
+    binary="$OUT_DIR/mini-shogi-$profile"
+    build_log="$OUT_DIR/$profile.build.log"
+    test_log="$OUT_DIR/$profile.test.log"
+
+    common_flags="
+        -m32 -march=i386 -Isrc/freestanding/include -Isrc
+        -std=c11 -Oz -flto -Wall -Wextra -Wpedantic
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector
+        -fno-unwind-tables -fno-asynchronous-unwind-tables
+        -fno-jump-tables -fomit-frame-pointer
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE
+        -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+        -DMINI_SHOGI_INPLACE_LEGAL_DROP
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS
+        -DSHOGI_MAX_MOVES=523
+        -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START
+        -DMINI_SHOGI_STARTPOS_COMPACT_TABLES
+        -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX
+        -DMINI_SHOGI_LANCE_GENERIC_SLIDE
+        -DMINI_SHOGI_FIXED_DROP_CAPACITY
+        -DMINI_SHOGI_EQUAL_PIECE_TESTS
+        -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP
+        -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO
+    "
+
+    # Build the complete game body at the address where the unpacker writes it.
+    if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
+        -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+        -DMINI_SHOGI_INPLACE_LEGAL_DROP \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DSHOGI_MAX_MOVES=523 \
+        -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
+        -DMINI_SHOGI_STARTPOS_COMPACT_TABLES \
+        -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX \
+        -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+        -DMINI_SHOGI_FIXED_DROP_CAPACITY \
+        -DMINI_SHOGI_EQUAL_PIECE_TESTS \
+        -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
+        -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO \
+        "$@" \
+        -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-T,src/freestanding/i386-unpacked-body.ld \
+        src/tiny_binary.c src/tiny_binary_i386_start.S \
+        src/position.c src/movegen.c \
+        -o "$body_stage" >"$build_log" 2>&1; then
+        say "I386_LZSS_BODY_BUILD_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$body_stage" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "I386_LZSS_BODY_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    body_start=$(nm -n "$body_stage" | awk '$3 == "__image_start" { print "0x" $1; exit }')
+    body_bss_start=$(nm -n "$body_stage" | awk '$3 == "__bss_start" { print "0x" $1; exit }')
+    body_bss_end=$(nm -n "$body_stage" | awk '$3 == "__bss_end" { print "0x" $1; exit }')
+    if [ "$body_start" != "0x00204000" ] || [ -z "$body_bss_start" ] || [ -z "$body_bss_end" ]; then
+        say "I386_LZSS_BODY_LAYOUT_INVALID: $profile"
+        nm -n "$body_stage" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! objcopy -O binary --gap-fill=0 "$body_stage" "$body_raw" \
+        >"$OUT_DIR/$profile-body-objcopy.log" 2>&1; then
+        say "I386_LZSS_BODY_RAW_FAILED: $profile"
+        cat "$OUT_DIR/$profile-body-objcopy.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    body_expected=$((body_bss_start - body_start))
+    body_actual=$(bytes "$body_raw")
+    if [ "$body_actual" -ne "$body_expected" ]; then
+        say "I386_LZSS_BODY_RAW_SIZE_MISMATCH: $profile expected=$body_expected actual=$body_actual"
+        return 1
+    fi
+
+    # Assemble and link the independent unpacker stub.
+    if ! "$CC" -m32 -march=i386 -c src/freestanding/i386_lzss_start.S \
+        -o "$stub_obj" >"$OUT_DIR/$profile-stub-asm.log" 2>&1; then
+        say "I386_LZSS_STUB_ASSEMBLY_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stub-asm.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! "$CC" -m32 -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+        -Wl,-e,_start -Wl,--build-id=none \
+        -Wl,-T,src/freestanding/i386-lzss-outer.ld \
+        "$stub_obj" -o "$stub_stage" >"$OUT_DIR/$profile-stub-link.log" 2>&1; then
+        say "I386_LZSS_STUB_LINK_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stub-link.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! objcopy -O binary --gap-fill=0 "$stub_stage" "$stub_raw" \
+        >"$OUT_DIR/$profile-stub-objcopy.log" 2>&1; then
+        say "I386_LZSS_STUB_RAW_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stub-objcopy.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    payload_return=$(nm -n "$stub_stage" | awk '$3 == "__payload_return" { print "0x" $1; exit }')
+    delta_patch=$(nm -n "$stub_stage" | awk '$3 == "__payload_delta_patch" { print "0x" $1; exit }')
+    output_end_patch=$(nm -n "$stub_stage" | awk '$3 == "__output_end_patch" { print "0x" $1; exit }')
+    if [ -z "$payload_return" ] || [ -z "$delta_patch" ] || [ -z "$output_end_patch" ]; then
+        say "I386_LZSS_STUB_SYMBOL_MISSING: $profile"
+        nm -n "$stub_stage" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 bench/compress_lzss11.py "$body_raw" "$compressed" \
+        >"$OUT_DIR/$profile-compress.log" 2>&1; then
+        say "I386_LZSS_COMPRESS_FAILED: $profile"
+        cat "$OUT_DIR/$profile-compress.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 bench/pack_lzss_elf32.py "$stub_raw" "$compressed" "$body_raw" \
+        "$body_bss_end" "$payload_return" "$delta_patch" "$output_end_patch" \
+        "$binary" >"$OUT_DIR/$profile-pack.log" 2>&1; then
+        say "I386_LZSS_PACK_FAILED: $profile"
+        cat "$OUT_DIR/$profile-pack.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 tests/binary_protocol_test.py "$binary" \
+        >"$test_log" 2>&1; then
+        say "I386_LZSS_EXECUTION_TEST_FAILED: $profile"
+        cat "$test_log" | tee -a "$REPORT"
+        file "$binary" 2>&1 | tee -a "$REPORT"
+        readelf -lW "$binary" 2>&1 | tee -a "$REPORT" || true
+        return 1
+    fi
+
+    if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
+        -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_EQUAL_PIECE_TESTS \
+        -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
+        tests/rules_test.c src/position.c src/movegen.c \
+        src/notation.c src/history.c \
+        -o "$OUT_DIR/$profile-rules-test" \
+        >"$OUT_DIR/$profile-rules-build.log" 2>&1; then
+        say "I386_LZSS_RULES_TEST_BUILD_FAILED: $profile"
+        cat "$OUT_DIR/$profile-rules-build.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! "$OUT_DIR/$profile-rules-test" \
+        >"$OUT_DIR/$profile-rules-test.log" 2>&1; then
+        say "I386_LZSS_RULES_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-rules-test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "I386_LZSS_PROFILE: $profile"
+    say "  bytes: $(bytes "$binary")"
+    say "  compressed_payload_bytes: $(bytes "$compressed")"
+    say "  stub_bytes: $(bytes "$stub_raw")"
+    say "  uncompressed_game_body_bytes: $(bytes "$body_raw")"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    cat "$OUT_DIR/$profile-pack.log" | tee -a "$REPORT"
+    say "  test: $(cat "$test_log")"
+    cat "$OUT_DIR/$profile-rules-test.log" | tee -a "$REPORT"
+    say ""
+}
+
 build_freestanding_x86_64_binary_minelf_profile()
 {
     if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
@@ -1523,6 +1715,7 @@ build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_TABLE_CAPTURE_MAP \
     -DMINI_SHOGI_TABLE_PROMOTION_MAP
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
