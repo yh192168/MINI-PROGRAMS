@@ -297,9 +297,13 @@ int position_in_check(const Position *p, int side)
 
     for (int square = 0; square < SHOGI_SQUARES; ++square) {
         uint8_t piece = p->board[square];
+#ifdef MINI_SHOGI_EQUAL_PIECE_TESTS
+        if (piece == MAKE_PIECE(side, KING)) {
+#else
         if (piece != EMPTY &&
             PIECE_SIDE(piece) == side &&
             PIECE_KIND(piece) == KING) {
+#endif
             if (king_square >= 0)
                 return -1;
             king_square = square;
@@ -482,9 +486,13 @@ int position_drop_is_pseudo_legal(const Position *p, int side,
     if (kind == PAWN) {
         for (int r = 0; r < 9; ++r) {
             uint8_t piece = p->board[r * 9 + file];
+#ifdef MINI_SHOGI_EQUAL_PIECE_TESTS
+            if (piece == MAKE_PIECE(side, PAWN))
+#else
             if (piece != EMPTY &&
                 PIECE_SIDE(piece) == side &&
                 PIECE_KIND(piece) == PAWN)
+#endif
                 return 0;
         }
     }
