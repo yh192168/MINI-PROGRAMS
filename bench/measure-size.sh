@@ -702,7 +702,8 @@ build_freestanding_i386_binary_minelf_profile()
         return 0
     fi
 
-    profile=BinaryProtocol-i386-MinELF-Oz
+    profile=$1
+    shift
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     no_sections="$OUT_DIR/mini-shogi-$profile-no-sections"
@@ -713,7 +714,7 @@ build_freestanding_i386_binary_minelf_profile()
         -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -fno-jump-tables -fomit-frame-pointer \
-        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden "$@" \
         -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
         -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
@@ -1235,7 +1236,10 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-
 build_freestanding_i386_snapshot_profile
 build_freestanding_i386_usi_profile
 build_freestanding_i386_binary_profile
-build_freestanding_i386_binary_minelf_profile
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-Oz
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic --trusted-input-test --plain-move -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
