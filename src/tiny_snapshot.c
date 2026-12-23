@@ -1,9 +1,13 @@
 #include "shogi.h"
 
+#ifdef MINI_SHOGI_PACKED_SNAPSHOT
+#define SNAPSHOT_BYTES 60
+#else
 #define SNAPSHOT_BYTES 96
+#endif
 
-_Static_assert(sizeof(Position) == SNAPSHOT_BYTES,
-               "snapshot Position layout must be exactly 96 bytes");
+_Static_assert(sizeof(Position) == 96,
+               "internal Position layout must be exactly 96 bytes");
 
 static long linux_read(void *buffer, unsigned long length)
 {
@@ -91,12 +95,54 @@ static int base_piece_kind(int kind)
 
 static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTES])
 {
+#ifdef MINI_SHOGI_PACKED_SNAPSHOT
+    /* 476-bit little-endian layout: 81 x 5-bit board pieces, 14 x 5-bit
+       hand counts, and one side-to-move bit. Total: 60 bytes. */
+    uint32_t bits = 0;
+    unsigned int available = 0;
+    unsigned int offset = 0;
+
+    for (int square = 0; square < SHOGI_SQUARES; ++square) {
+        while (available < 5) {
+            bits |= (uint32_t)input[offset++] << available;
+            available += 8;
+        }
+        position->board[square] = (uint8_t)(bits & 31u);
+        bits >>= 5;
+        available -= 5;
+    }
+    for (int side = 0; side < 2; ++side) {
+        for (int kind = 0; kind < SHOGI_HAND_TYPES; ++kind) {
+            while (available < 5) {
+                bits |= (uint32_t)input[offset++] << available;
+                available += 8;
+            }
+            position->hand[side][kind] = (uint8_t)(bits & 31u);
+            bits >>= 5;
+            available -= 5;
+        }
+    }
+    if (available == 0) {
+        bits |= (uint32_t)input[offset++] << available;
+        available += 8;
+    }
+    position->side_to_move = (uint8_t)(bits & 1u);
 #ifdef MINI_SHOGI_TRUST_VALID_SNAPSHOT
+    return 1;
+#else
+    /* This decoder profile uses the same legality checks as the 96-byte
+       format after decoding its compact fields. */
+#endif
+#endif
+
+#ifdef MINI_SHOGI_TRUST_VALID_SNAPSHOT
+#ifndef MINI_SHOGI_PACKED_SNAPSHOT
     /* Caller guarantees a valid 96-byte Position snapshot. */
     uint8_t *destination = (uint8_t *)position;
     for (int i = 0; i < SNAPSHOT_BYTES; ++i)
         destination[i] = input[i];
     return 1;
+#endif
 #else
     static const uint8_t material[SHOGI_HAND_TYPES] = {
         18, 4, 4, 4, 4, 2, 2
