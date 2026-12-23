@@ -2175,3 +2175,11 @@ Extended the shell-level USI integration test with a legal two-king SFEN transcr
 ### Verification status
 
 These changes have not yet run in CI. The standalone history unit tests passed in the previous successful run, but that did not verify the new integration to `main.c`.
+
+### Integration review: correct history ownership cleanup
+
+A post-edit review found an incorrect cleanup call in the new `read_position_command` failure path: it attempted to destroy `&history` (the address of the history pointer parameter) instead of only destroying the temporary `next_history`. This would pass an incompatible pointer to `game_history_destroy` and could corrupt memory.
+
+Removed that invalid call. The active history is owned by `main`; it is cleared by the caller when a position command fails. Added `game_history_destroy(&history)` at the actual end of `main` so the active history allocation is released on process exit.
+
+This was found by source review before CI verification. The corrected integration has not yet passed CI.
