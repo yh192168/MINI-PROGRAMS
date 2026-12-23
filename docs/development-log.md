@@ -3183,3 +3183,77 @@ The current technical candidate is a 3,457-byte Linux i386 binary-protocol Shogi
 - Consider whether a single small startup handshake can let the player choose Black or White without a disproportionate size penalty; record both the byte cost and test coverage before adopting it.
 - Expand independent Shogi reference tests for full games and all special cases; confirm the required record scope with GWR before removing any feature.
 - Keep the full USI implementation and reduced binary-protocol player as separate profiles. Never report the stateless snapshot helper as a standalone engine.
+
+## 2026-12-23 — Referee-assisted input profiles, compiler controls, and DOS COM verification
+
+### Referee-assisted incoming move experiments
+
+The 3,457-byte i386 RegABI profile validates incoming board moves and drops itself. Two explicit, opt-in trust profiles were measured to determine the byte cost of duplicating checks already performed by an external referee:
+
+- `MINI_SHOGI_TRUST_GENERATED_MOVES`: incoming board moves are assumed to have passed the referee's legality checks. The engine still checks coordinate bounds, promotion restrictions, applies the move, and tests its own king safety.
+- `MINI_SHOGI_TRUST_GENERATED_DROPS`: incoming drops are also assumed to have passed referee legality checks. The engine still bounds-checks the piece code and square, applies the drop, and checks king safety and pawn-drop mate. Its own candidate-drop generator continues to apply the full drop legality rules.
+
+A dedicated `tests/binary_protocol_trusted_referee_test.py` was added for the profile whose contract trusts both kinds of incoming opponent move. It tests the request/reply protocol on a referee-approved transcript and is run against the unstripped, stripped, and no-section-header executable. It does not replace the separate standard rule/unit tests or independently validate an external referee implementation.
+
+Verified results from Ubuntu CI:
+
+| Profile | Final executable bytes | SHA-256 |
+|---|---:|---|
+| Strict incoming board-move and drop validation | 3,457 | `aa4e92ffb546fbdfe23076e246c4236e35137e7d26a6997c82ab120ec253fd83` |
+| Referee-validated incoming board moves; engine validates drops | 3,145 | `77c15afa3fa23ffc66ad26ef9244b77c5209919d826cc570d961b7723f46a03e` |
+| Referee-validated incoming board moves and drops | **3,105** | `c8aa3b574a1f0227603447eccf3d23f738b6dc1da8ea9eedf9d61ea985d5e4f3` |
+
+All are Linux ELF32/i386, statically linked, one `PT_LOAD` segment, no section-header table, no dynamic dependencies/undefined symbols, and the final file was executed by its matching protocol test. The 3,105-byte profile is 352 bytes (about 10.2%) smaller than the 3,457-byte strict-input profile, but has a narrower contract. It must always be labelled referee-assisted and must not be advertised as the same self-validating engine.
+
+### Additional architecture and compiler experiments
+
+The benchmark override-order bug was corrected by placing each profile's extra `-U`/feature options after the script's standard feature defines. The rerun on run #417 measured:
+
+- 3,497 bytes without shared direction tables.
+- 3,489 bytes without the mailbox board.
+- 3,545 bytes without the in-place move/drop update paths.
+- The 3,457-byte baseline with all three optimizations retained.
+
+This confirms that the mailbox, shared direction tables and in-place transactional updates reduce the executable under the tested GCC/i386 profile. Earlier measurements before the override-order fix had accidentally retained the default macros; those earlier results are superseded and must not be used.
+
+Compiler/code-generation comparisons:
+
+- GCC no-inline-functions: 3,621 bytes; larger by 164 bytes.
+- GCC short-enum / merge-constant profile: 3,457 bytes; no difference.
+- Clang 21.1.8 `-Oz`: 4,288 bytes.
+- Clang 21.1.8 `-Oz -flto`: 3,696 bytes.
+- GCC i386 RegABI at 3,457 bytes remains smaller than these tested alternatives.
+
+A symbol-size report was added to the size job. In the strict i386 baseline, `generate_pseudo_legal` is the largest individual code function in the measured output (727 bytes in the recorded symbol report), followed by `position_apply_legal_move` (426 bytes). This identifies move generation and legal-move application as the next source-level optimization targets. Avoid changing their semantics merely to shorten code; all move rules must continue to pass.
+
+### DOS COM experiment: working execution and failed optimizations
+
+Added an IA-16 GCC 6.3.0 build and DOSBox integration test:
+
+- `src/tiny_binary.c` contains an optional DOS `INT 21h` read/write backend.
+- `tests/dos_binary_protocol_test.py` runs the COM program through a DOS batch file in DOSBox and checks legal move replies and rejection of an illegal pawn drop.
+- A debug `-O0` COM file measured 9,672 bytes and passed the DOSBox test.
+- An IA-16 GCC `-O1` standard-board COM file measured 6,498 bytes, SHA-256 `84e3ada51d700ea5eba43c9e090b8164f10f12106c1457241f3bb066a48650d1`, and passed the same DOSBox protocol tests.
+- An `-Os` mailbox COM file measured 5,188 bytes but failed the DOSBox test: it emitted only two zero bytes where three two-byte replies were expected. It is a failed candidate and is not counted as a valid size result.
+- Earlier `-Os` and in-place/mailbox combinations also failed. The mandatory CI job has therefore been simplified to keep the proven `-O1` COM profile and remove the failing optional `-Os` experiment. The failed result remains recorded here rather than hidden.
+
+The COM experiment has not beaten the i386 ELF candidates. It shows that DOS COM is a viable runtime target for this protocol in the tested `-O1` configuration, but the 6,498-byte image is not the leading size candidate.
+
+### Guinness and competitive context
+
+The Guinness World Records public listing for “Smallest chess computer program” shows 354 bytes by Alejandro García, achieved 23 September 2022. The page does not disclose sufficient technical detail to compare its measured artifact directly with MINI-SHOGI's Linux ELF or DOS COM sizes. LeanChess, Atomchess and other micro-chess projects show that executable format and excluded rules strongly influence headline sizes; their author-published variants are useful prior art, not Guinness-verified interchangeable measurements.
+
+A separate Shogi competition was also reviewed: the TinyAI Shogi arena documents a WebAssembly environment, 4 MiB binary ceiling, 32 MiB memory ceiling, a per-move instruction budget and standardized Shogi game rules. This is not a Guinness record; it is a possible secondary strength/size benchmark. The competition evaluates playing engines rather than only the smallest executable, so size and playing strength should be measured separately.
+
+### CI and current branch status
+
+- Run #417 (ID `51300026510`) completed the Ubuntu size-report job successfully and verified the 3,105-byte referee-assisted file. The DOS job passed the 6,498-byte `-O1` COM smoke test and recorded the 5,188-byte `-Os` mailbox failure.
+- The DOS CI job was subsequently simplified to use only the verified `-O1` COM profile. One intermediate YAML edit temporarily duplicated the job header; that was corrected in commit `8a137663182cc23101b60c5b0aa5977509a65303`. The CI result for the corrected workflow must be checked before the PR is considered ready.
+- No changes have been merged into `main`; all experiments remain on `research/i386-size-optimization`.
+
+### Remaining work
+
+1. Confirm the latest post-cleanup CI is fully green on Ubuntu and macOS, including the DOSBox `-O1` test and Linux sanitizers.
+2. Validate the trusted-referee contract against a reference referee and additional transcripts, especially incoming drops, promotions, captures and hand bookkeeping.
+3. Continue source-level reductions around `generate_pseudo_legal` and `position_apply_legal_move`, with per-rule regression coverage.
+4. Ask GWR whether the proposed Shogi-specific title is sufficiently distinct from its chess title and whether referee-assisted input is eligible. Do not claim a Guinness record until the application is accepted and the title-specific Record Guidelines are followed.
