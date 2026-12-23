@@ -112,6 +112,11 @@ int position_is_checkmate(const Position *p);
 int position_entering_king_declaration(const Position *p);
 /* Return 1 when the 500-move impasse is due and check has ended,
    0 when not yet due or check is still active, or -1 on invalid input. */
+/* Mechanical 500-move impasse boundary detector.
+   Returns 1 after move 500 when at least one king is in the opponent's camp
+   and the side to move is no longer in check; 0 if the boundary is not met;
+   -1 for an invalid position. The caller must separately establish the
+   JSA Article 9 condition that neither side has a mating prospect. */
 int position_impasse_due(const Position *p);
 
 /* Parse a four-field SFEN string, validate one king per side, and replace p. */
