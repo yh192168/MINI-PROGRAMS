@@ -2802,3 +2802,60 @@ A review of the first compact-buffer note found that its preliminary 154-board-m
 The conservative total is 189 board candidates. The drop-candidate bound remains 553 (seven hand-piece types × at most 79 empty squares while both kings occupy the board). Both are below the 576-entry buffer used by the reduced standard-start profile. Updated `docs/size-measurement.md` to replace the incomplete 154 estimate with the corrected 189 bound.
 
 The CI evidence remains Run #234, which passed the compact-buffer test matrix on both macOS and Ubuntu, along with the full build/test matrix and Linux ASan/UBSan. The 520-drop stress fixture passed. The smaller buffer reduced local stack-array storage but did not change the measured executable file length.
+
+
+## 2026-12-23 — Tighten reduced-player candidate buffers from 576 to 523
+
+### Why the bound was recalculated
+
+The earlier 189 board-move estimate counted only one side's original 20-piece inventory. That is not a sufficient bound for a Shogi game after captures: a side may capture the opponent's non-king pieces, hold them in hand, and later drop them onto the board. The reduced player therefore needs a bound that accounts for all 38 non-king pieces potentially being owned by the side to move.
+
+The revised conservative board-move bound is 292:
+- 30 minor pieces across both sides (18 pawns, 4 lances, 4 knights, 4 silvers), each counted at the maximum six gold-like destinations when promoted: 180;
+- 4 golds × 6: 24;
+- 2 bishops/horses × 20: 40;
+- 2 rooks/dragons × 20: 40;
+- the moving side's king × 8: 8.
+
+Total: 180 + 24 + 40 + 40 + 8 = 292 board candidates. This deliberately ignores blockers and assumes the moving side owns all 38 non-king pieces.
+
+### Exact drop-candidate bound
+
+For Black to move, put both kings on rank 0, which is Black's dead rank for pawn/lance drops and one of the two dead ranks for knight drops. The generator can then produce:
+- 72 pawn-drop destinations;
+- 72 lance-drop destinations;
+- 63 knight-drop destinations;
+- 79 each for silver, gold, bishop, and rook.
+
+Total: 72 + 72 + 63 + (4 × 79) = 523. The position uses only two occupied board squares, leaving 79 empty squares. The test constructs this exact pseudo-legal stress case and requires a count of 523.
+
+The 523 bound covers both the 292 upper bound for board moves and the exact drop candidate bound. It is therefore safe for the standard-start-only build, which preserves the full 40-piece inventory through legal move/capture/drop transitions. The general SFEN build retains the default 2,048 capacity because it accepts arbitrary SFEN compositions.
+
+### Files changed
+
+- `tests/rules_test.c`: changed the drop stress fixture to place the two kings on Black's dead-rank row, renamed it to `test_maximal_hand_drop_candidate_count_fits_523`, and asserted exactly 523 candidates.
+- `bench/measure-size.sh`: changed the reduced-feature build define from `SHOGI_MAX_MOVES=576` to `SHOGI_MAX_MOVES=523`.
+- `.github/workflows/ci.yml`: changed the macOS and Ubuntu compact-buffer jobs to run all suites with `SHOGI_MAX_MOVES=523`.
+- `docs/size-measurement.md`: records the corrected 292 board-move bound, exact 523 drop bound, and resulting stack-storage calculation.
+- `README.md`: updates the reduced-player buffer size to 523.
+
+### Verification
+
+GitHub Actions Run #244, commit `817076522c4643298c90fe330f194f51ded678de`, passed all seven jobs:
+- `build-and-test (ubuntu-latest)`;
+- `build-and-test (macos-latest)`;
+- `compact-buffer-test (ubuntu-latest)`;
+- `compact-buffer-test (macos-latest)`;
+- `size-report (ubuntu-latest)`;
+- `size-report (macos-latest)`;
+- `linux-sanitizers`.
+
+Both compact-buffer jobs compiled with `-DSHOGI_MAX_MOVES=523` and reported:
+- `All tests passed.`;
+- `History tests passed.`;
+- `Rule tests passed.`;
+- `USI protocol tests passed.`
+
+The sanitizer job and both ordinary platform builds also succeeded. The stripped executable file sizes did not change from the 523-buffer setting; the optimization saves stack storage only. With `Move` at 3 bytes and `Drop` at 2 bytes on the tested ABI, the two arrays in `first_legal_action` use 2,615 bytes instead of 10,240 bytes at the default capacity, a 7,625-byte reduction.
+
+The compact 523-entry build remains an explicitly reduced standard-start profile. Arbitrary SFEN loading, in-process repetition history, and move-number bookkeeping are omitted in that executable; the GUI is responsible for repetition and adjudication.
