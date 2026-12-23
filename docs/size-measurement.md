@@ -219,3 +219,32 @@ GWR's public measurement guidance states that an accepted proposal receives its 
 - The full tournament adjudication scope is not complete.
 - Dynamic runtime libraries are dependencies and are listed by the report; the executable byte count alone does not describe the complete installed footprint.
 - A Guinness title must be accepted and its evidence/measurement guidelines issued before a result can be represented as an official record attempt. The proposed Shogi title remains unapproved.
+
+
+## Stateless binary and snapshot protocol experiments (CI run 51276775775)
+
+GitHub Actions run 51276775775 completed successfully for commit `affb7485ec5a45085d5b1452ba6b9af20e1bd12a`. The Ubuntu size-report job built and tested additional Linux x86-64 freestanding profiles using the same compiler/linker family and `-Oz -flto -Wl,-N` baseline. These profiles have different input contracts, so their byte counts are separate categories rather than replacements for the USI player measurement.
+
+| Profile | Input/output contract | Stripped bytes | Result |
+|---|---|---:|---|
+| `Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OMagic` | USI text protocol; standard start position and move replay | 5,272 | Smallest tested freestanding USI player in this run |
+| `BinaryProtocol-Linux-Oz-OMagic` | Compact binary request/response protocol | 4,072 | Smaller interface than USI |
+| `SnapshotProtocol-Linux-Oz-OMagic` | 96-byte complete-position snapshot; 2-byte move response; snapshot validated | 3,984 | Stateless snapshot interface |
+| `SnapshotProtocol-TrustedGen-Linux-Oz-OMagic` | Snapshot input with generated-move trust contract | 3,648 | Omits repeated generated-move validation |
+| `SnapshotProtocol-TrustedInput-TrustedGen-Linux-Oz-OMagic` | Caller guarantees a valid standard-material snapshot and generated move contract | 3,288 | Restricted trusted-input profile |
+| `SnapshotProtocol-TrustedInput-RepMovs-Linux-Oz-OMagic` | Same trusted snapshot contract; x86-64 `rep movsq` copy | **3,280** | Smallest tested snapshot profile in this run |
+| `SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic` | Same contract, ordinary 3-byte Move structure | 3,464 | 184 bytes larger than the packed-Move variant |
+| `SnapshotProtocol-TrustedInput-RepMovs-Inplace-Linux-Oz-OMagic` | In-place transition experiment | 3,368 | Larger than the 3,280-byte baseline |
+| `SnapshotProtocol-TrustedInput-RepMovs-DirectAttack-Linux-Oz-OMagic` | Direct-attack detection experiment | 3,912 | Larger than the baseline |
+| `SnapshotPacked-Trusted-TrustedGen-Linux-Oz-OMagic` | 60-byte packed snapshot; trusted-input mode | 3,432 | Smaller wire request, but 152 bytes larger executable |
+| `SnapshotPacked-Strict-TrustedGen-Linux-Oz-OMagic` | 60-byte packed snapshot with validation | 3,704 | Larger than the 96-byte validated snapshot |
+| `SnapshotSFX-LZSS-Linux-Oz-OMagic` | LZSS self-extractor containing the 3,280-byte snapshot engine | 3,744 | Decoder/stub overhead exceeds compression savings |
+| `SnapshotSFX-LZ4-Linux-Oz-OMagic` | LZ4 self-extractor containing the same engine | 3,960 | Larger than both LZSS and the raw snapshot engine |
+
+The 3,280-byte result is **not** a general-purpose Shogi engine binary. It is a Linux x86-64 stateless move service. The caller sends a complete 96-byte position for each request, manages the game history and adjudication, and guarantees that the snapshot satisfies the documented validity contract. The engine returns a two-byte action. In particular, the trusted-input profile deliberately omits input validation; it must not be described as accepting arbitrary untrusted snapshots.
+
+The packed 60-byte snapshot demonstrates a useful distinction: reducing protocol payload size does not necessarily reduce executable size. The unpacking logic costs more code than the 36-byte input saving. Likewise, compression reduced the embedded engine payload to 2,686 bytes with LZSS and 2,817 bytes with LZ4, but the decompressor and self-extractor raised total executable sizes to 3,744 and 3,960 bytes. Neither compression format beats the 3,280-byte direct snapshot profile.
+
+The two-byte Move layout is beneficial in this exact snapshot build: 3,280 bytes versus 3,464 bytes for the otherwise corresponding plain-Move profile. This differs from earlier full-SFEN measurements, where packed Move did not reduce the executable file length. Optimization results are profile-specific and must be measured in the actual target binary.
+
+The run's workflow completed successfully, including the snapshot protocol tests, strict/trusted packed-snapshot tests, binary protocol test, ordinary macOS/Ubuntu builds, mailbox/relative-direction/compact-buffer/packed-Move tests, and Linux sanitizers. The measurements above are taken from the Ubuntu size-report job log. The benchmark artifacts are retained by GitHub Actions according to the workflow's artifact-retention policy.
