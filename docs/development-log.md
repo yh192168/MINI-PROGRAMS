@@ -2046,3 +2046,52 @@ The first instrumented playout completed 256 plies with 27 captures and 7 promot
 Changed the test-only action chooser to prioritize a legal drop on a deterministic one-in-four selection when drops are available, then fall back to board moves. It still tries drops at the end if no board move succeeds. Added explicit assertions that the playout performs at least one capture, at least one promotion, and at least one drop, in addition to the 24-ply minimum.
 
 This changes only the test action-selection policy, not the engine's move-selection policy or rules. The updated seed/path must pass hosted CI before coverage is claimed.
+
+
+## 2026-12-23 — Add a dynamic fourfold-repetition history module
+
+### Objective
+
+Begin implementing the remaining game-history rules required for complete Shogi play. A position must be considered identical only when its board, both players' hands, and side to move all match. The history must also distinguish an ordinary fourfold repetition from a perpetual-check repetition.
+
+### Rule reference and design
+
+The rule basis is the Japan Shogi Association's Match Rules, Article 8:
+- an identical position consists of board arrangement, both hands, and side to move;
+- four occurrences establish repetition;
+- if one side gave check on every one of its moves in the repetition sequence, that side loses.
+
+Reference: https://www.shogi.or.jp/match/taikyoku_rules/
+
+Added a dynamic history structure. Each entry stores a complete `Position` and a flag indicating whether the move leading to that position gave check. The initial entry's check flag is ignored. Position identity compares all board squares, all hand counts, and side to move; it does not compare the SFEN move number.
+
+The detector examines the four most recent occurrences of the current position and evaluates every move in the interval between the oldest of those four occurrences and the current entry.
+
+### Files changed
+
+- `src/shogi.h`: added `HistoryEntry`, `GameHistory`, result constants, and lifecycle/append/query declarations.
+- `src/history.c`: implemented dynamic allocation, position equality, append validation, fourfold repetition detection, and perpetual-check classification.
+- `tests/history_test.c`: added dedicated history tests.
+- `Makefile`: compiles the history module and runs the new test executable as part of `make test).
+- `docs/repetition.md`: documented the rule basis, API data model, result codes, and integration boundary.
+- `docs/record-definition.md`: corrected the stale protocol paragraph to state that the project has selected the documented USI core subset, and recorded the repetition module's current status.
+
+### Test cases added
+
+- ordinary fourfold repetition returns `HISTORY_DRAW`;
+- continuous checking by Black returns `HISTORY_BLACK_LOSES`;
+- continuous checking by White returns `HISTORY_WHITE_LOSES`;
+- an intermittent checking sequence remains an ordinary repetition draw;
+- both sides continuously checking is returned as a distinct unresolved result rather than assigning a winner without a rule interpretation;
+- board, hand, and side-to-move are all part of position identity;
+- dynamic storage grows beyond its initial capacity;
+- null inputs and invalid check flags are rejected;
+- destruction releases the allocated history and resets its fields.
+
+### Important integration boundary
+
+This commit adds a detection primitive only. It is not yet connected to USI move replay or game termination. The caller must append the initial position and every resulting position, calculate whether each move gave check, and stop the game when a result is reached. The USI response for a repetition draw and a perpetual-check loss still needs a protocol-level decision. The unusual case in which both players give check on every move is surfaced as `HISTORY_BOTH_PERPETUAL_CHECK` and is intentionally not adjudicated automatically.
+
+### Verification status
+
+The GitHub Actions workflow has not yet been confirmed for this new module. A local clone/test attempt in the assistant's execution container could not reach GitHub because DNS/network access was unavailable; therefore no local compile or test result is claimed. The next verification step is to inspect the hosted workflow result and fix any compiler or test failures before integrating the history API into `main.c`.
