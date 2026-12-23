@@ -2322,3 +2322,68 @@ The script now requires the debug output:
 ### Verification status
 
 This new real-move-sequence integration test has not yet run in CI. The prior CI run verified ordinary repetition-draw replay and the standalone history tests, but did not exercise a legal perpetual-check transcript through USI.
+
+## 2026-12-23 — Legal perpetual-check replay test passes hosted CI
+
+### Workflow result
+
+GitHub Actions run: [C11 build and test #119](https://github.com/yh192168/MINI-SHOGI/actions/runs/51247248145)
+
+- Tested source/test commit: `36e13055603349192893a70a81f73255c0922b04`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+All three job logs reported:
+- `All tests passed.`
+- `History tests passed.`
+- `USI protocol tests passed.`
+
+The Linux sanitizer job ran with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
+
+### New real-move perpetual-check test
+
+The protocol shell test now begins from SFEN:
+
+```text
+4k4/5R3/9/9/9/9/9/9/K8 b - 1
+```
+
+It replays the legal four-ply cycle three times:
+
+```text
+4b5b 5a4a 5b4b 4a5a
+```
+
+Black's rook gives check on every Black turn. White's king moves between safe adjacent squares. After three repetitions, the same board, both hands, and side to move have occurred four times. The USI history reconstruction reports:
+
+```text
+game result black-loses-perpetual-check
+```
+
+This verifies the check flag recorded after actual legal moves, not only the history module's standalone synthetic unit-test data.
+
+### Combined deterministic playout result
+
+All three CI runners reported:
+
+```text
+Seeded playout: 227 plies, 24 captures, 4 promotions, 19 drops.
+```
+
+All three also passed the normal fourfold-repetition draw transcript and the perpetual-check loss transcript.
+
+### Scope and remaining limitations
+
+The USI replay layer now has integration tests for both an ordinary fourfold-repetition draw and a legal single-side perpetual-check loss. The standalone history suite also tests the White-perpetual-check and both-sides-perpetual-check result codes.
+
+The both-sides-perpetual-check rule outcome remains intentionally unresolved rather than assigning an unsupported winner. The debug `result` command is not a standard USI command; the GUI remains responsible for official game adjudication and should send `gameover` when a terminal game result is reached. Impasse/jishogi, entering-king declaration, full tournament adjudication, full USI feature compatibility, and move-search/playing strength remain incomplete.
+
+### Verification distinction
+
+This was a hosted GitHub Actions result. It is separate from the user-reported local Mac test entry already present above. No claim is made that the assistant's local container cloned and built the repository.
