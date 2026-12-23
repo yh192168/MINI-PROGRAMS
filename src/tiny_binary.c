@@ -156,6 +156,12 @@ static int apply_opponent_move(const uint8_t pair[2])
             return 0;
         drop.kind = (uint8_t)(first - 0x80u + PAWN);
         drop.to = (uint8_t)second;
+#ifdef MINI_SHOGI_BINARY_INPUT_PREVALIDATE_DROPS
+        if (!position_drop_is_pseudo_legal(&current_position,
+                                           current_position.side_to_move,
+                                           drop.kind, drop.to))
+            return 0;
+#endif
         return position_apply_drop_if_king_safe(&current_position, drop);
     }
 
