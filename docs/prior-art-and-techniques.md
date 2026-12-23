@@ -22,6 +22,28 @@ These figures are not directly interchangeable. They mix source characters, DOS 
 
 The Guinness World Records page currently displays 354 bytes for its “Smallest chess computer program” title, achieved on 23 September 2022. The public page does not explain the full byte-counting procedure. MINI-SHOGI must not claim equivalence with that measurement until Guinness supplies applicable guidelines.
 
+## Published Shogi projects and comparison limits
+
+The search for existing Shogi implementations found several useful reference projects, but no public executable-size result measured on the same basis as this repository's ELF files.
+
+| Project | Shogi scope | Public size evidence |
+|---|---|---|
+| Petit Shogi / `ssp.exe` | 5×5 Petit Shogi, not standard 9×9 | The MSCA archive describes the program and its game variant, but does not publish an executable byte count. |
+| GNU Shogi 1.1E, Classic Macintosh 68K | Full 9×9 board, drops, promotions, opening book, clocks | A preserved Info-Mac archive is listed as 331,193 bytes. That is the BinHex archive size, not the executable size. |
+| `lighttransport/tinyshogi` | Clean-room C11 standard 9×9 engine; promotion, drops, nifu, dead-rank drops, uchifuzume, mate, repetition, perpetual-check and an entering-king profile | The public repository describes its rule scope and build process but does not publish a stripped executable-size measurement. |
+| GPSFish Minimal | C++11 Shogi engine implementation for 64-bit Windows with SSE/SSE2 requirements | The public project page describes the build requirements but does not publish a comparable executable-size figure. |
+
+The Petit Shogi program is a 5×5 variant and therefore is not a directly comparable standard-Shogi engine. GNU Shogi's 331,193-byte figure is an archive container, not the program image. The other two projects are useful implementation/rules references, but their public pages do not provide a byte count that can be compared to MINI-SHOGI's stripped ELF measurement.
+
+No public Shogi-specific Guinness size title surfaced in this search. That is not proof that GWR has no unpublished or non-indexed related title: its FAQ says the full catalogue contains over 50,000 titles and is searchable during the application process. A proposed Shogi title must be assessed by GWR for distinctness from the existing chess-program title.
+
+References:
+- MSCA, Petit Shogi: https://www.shogi.net/mcsc/mini.html
+- Systemless, GNU Shogi 1.1E archive record: https://systemless.org/gnu-shogi-11e/
+- lighttransport/tinyshogi: https://github.com/lighttransport/tinyshogi
+- GPSFish Minimal: https://github.com/2n0x/GPSFish-minimal
+- Guinness FAQ: https://www.guinnessworldrecords.com/records/faqs
+
 ## Techniques found in the predecessor projects
 
 ### 1. Sentinel or mailbox board
