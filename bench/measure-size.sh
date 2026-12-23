@@ -711,6 +711,7 @@ build_freestanding_i386_binary_minelf_profile()
     test_script=tests/binary_protocol_test.py
     case "$profile" in
         *TrustedOpponentAndDrop*) test_script=tests/binary_protocol_trusted_referee_test.py ;;
+        *TrustedOpponent*) test_script=tests/binary_protocol_trusted_board_test.py ;;
     esac
 
     if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
@@ -1339,6 +1340,11 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-TinyStart \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_I386_TINY_START
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInline \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
