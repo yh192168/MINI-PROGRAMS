@@ -501,9 +501,14 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 #endif
 
     side = p->side_to_move;
+#ifdef MINI_SHOGI_TRUST_GENERATED_DROPS
+    if (drop.to >= SHOGI_SQUARES)
+        return 0;
+#else
     if (drop.to >= SHOGI_SQUARES ||
         !drop_is_pseudo_legal(p, side, drop.kind, drop.to))
         return 0;
+#endif
 
 #ifdef MINI_SHOGI_INPLACE_LEGAL_DROP
     --p->hand[side][drop.kind - PAWN];
