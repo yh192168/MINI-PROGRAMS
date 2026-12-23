@@ -26,7 +26,7 @@ typedef struct {
     uint8_t side_to_move; /* 0 = Black, 1 = White */
 } Position;
 
-/* A board move only. Promotion choice and drops are separate future work. */
+/* A board move; promote selects optional or mandatory promotion. Drops use Drop. */
 typedef struct {
     uint8_t from;
     uint8_t to;
@@ -51,9 +51,8 @@ int position_is_square_attacked(const Position *p, int square, int by_side);
 /* Return 1 if side's sole king is in check, 0 if safe, or -1 if invalid. */
 int position_in_check(const Position *p, int side);
 
-/* Apply a pseudo-legal board move only if it leaves the mover's king safe.
-   Returns 1 on success and 0 without changing the position on failure.
-   Promotion and drops are not supported by this function. */
+/* Apply a board move with promotion validation and mover king-safety checks.
+   Drops use position_apply_drop_if_king_safe. Returns 1 on success. */
 int position_apply_legal_move(Position *p, Move move);
 
 /* Generate hand-drop candidates obeying hand, nifu, and dead-rank rules.
