@@ -547,3 +547,51 @@ make
 ```
 
 If another assertion fails, diagnose that exact position and assertion before changing either the implementation or expected value.
+
+
+## 2026-12-23 — User confirms pseudo-legal movement test suite passes
+
+### User-reported commands
+
+The user pulled the latest repository state and ran the following commands on the MacBook Air M4:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+Git updated the local branch from `e8ea824` to `754fc21`. The pull reported changes to `docs/development-log.md` and `tests/test.c`.
+
+### Exact test/build output
+
+```text
+rm -f mini-shogi test-mini-shogi
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic tests/test.c src/position.c src/movegen.c -o test-mini-shogi
+./test-mini-shogi
+All tests passed.
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic src/main.c src/position.c src/movegen.c -o mini-shogi
+```
+
+### Verified result
+
+The user-reported test suite completed successfully and printed `All tests passed.`. The main executable also compiled successfully with the configured C11 warning flags. No compiler warnings or errors appeared in the supplied output.
+
+This confirms the currently implemented test cases for:
+- standard starting-position setup and its 22 pseudo-legal board moves;
+- pawn direction for Black and White;
+- knight and Black silver movement;
+- rook and bishop sliding;
+- blocker and capture behavior;
+- promoted pawn movement as a gold;
+- king, lance, gold, horse, and dragon movement;
+- move-output capacity behavior.
+
+### Scope and limitations
+
+This is a successful test milestone for the current pseudo-legal generator only. It does not establish full Shogi legality or a playable engine. In particular, explicit White-side silver and gold direction tests are still missing. Self-check filtering, promotion choices, drops, drop restrictions, checkmate, uchifuzume, repetition, and game-ending rules remain unimplemented.
+
+### Next planned work
+
+Add explicit mirrored-orientation tests for White silver and gold, and Black/White promoted minor pieces as appropriate. Then begin the next rules layer only after these orientation tests pass. Keep pseudo-legal move generation clearly distinguished from fully legal move generation.
