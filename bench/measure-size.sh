@@ -1009,6 +1009,7 @@ build_freestanding_i386_lzss_profile()
     preprocessor=
     compression_input="$body_raw"
     generated_flags=
+    cached_flags=
     case "$profile" in
         *LZSS16*) stub_source=src/freestanding/i386_lzss16_start.S
                   compressor=bench/compress_lzss16_optimal.py ;;
@@ -1031,6 +1032,11 @@ build_freestanding_i386_lzss_profile()
     case "$profile" in
         *FastGenerated*)
             generated_flags="-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE"
+            ;;
+    esac
+    case "$profile" in
+        *CachedKings*)
+            cached_flags="-DMINI_SHOGI_CACHED_KINGS"
             ;;
     esac
 
@@ -1072,7 +1078,7 @@ build_freestanding_i386_lzss_profile()
         -DMINI_SHOGI_INPLACE_LEGAL_DROP \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DSHOGI_MAX_MOVES=523 \
-        $generated_flags \
+        $generated_flags $cached_flags \
         -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
         -DMINI_SHOGI_STARTPOS_COMPACT_TABLES \
         -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX \
@@ -1205,6 +1211,32 @@ build_freestanding_i386_lzss_profile()
         cat "$OUT_DIR/$profile-rules-test.log" | tee -a "$REPORT"
         return 1
     fi
+
+    case "$profile" in
+        *CachedKings*)
+            if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
+                -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_CACHED_KINGS \
+                -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+                -DMINI_SHOGI_INPLACE_LEGAL_DROP -DMINI_SHOGI_MAILBOX \
+                -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_STARTPOS_ZERO_BSS \
+                -DMINI_SHOGI_STARTPOS_COMPACT_TABLES -DMINI_SHOGI_FLAT_RANK_TESTS \
+                -DMINI_SHOGI_MAILBOX_FAST_INDEX -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+                tests/cached_king_test.c src/position.c src/movegen.c \
+                src/notation.c src/history.c -o "$OUT_DIR/$profile-king-test" \
+                >"$OUT_DIR/$profile-king-build.log" 2>&1; then
+                say "I386_LZSS_CACHED_KING_TEST_BUILD_FAILED: $profile"
+                cat "$OUT_DIR/$profile-king-build.log" | tee -a "$REPORT"
+                return 1
+            fi
+            if ! "$OUT_DIR/$profile-king-test" \
+                >"$OUT_DIR/$profile-king-test.log" 2>&1; then
+                say "I386_LZSS_CACHED_KING_TEST_FAILED: $profile"
+                cat "$OUT_DIR/$profile-king-test.log" | tee -a "$REPORT"
+                return 1
+            fi
+            cat "$OUT_DIR/$profile-king-test.log" | tee -a "$REPORT"
+            ;;
+    esac
 
     say "I386_LZSS_PROFILE: $profile"
     say "  bytes: $(bytes "$binary")"
@@ -1788,6 +1820,7 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-FastGenerated-Stri
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-CachedKings-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Rel16-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS16-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
