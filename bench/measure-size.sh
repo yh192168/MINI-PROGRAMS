@@ -112,6 +112,55 @@ build_profile()
     say ""
 }
 
+build_startpos_only_profile()
+{
+    profile=$1
+    shift
+    binary="$OUT_DIR/mini-shogi-$profile"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY "$@" $SOURCES -o "$binary" \
+        >"$build_log" 2>&1; then
+        say "STARTPOS_PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! sh tests/release_test.sh "$binary" >>"$REPORT" 2>&1 ||
+       ! sh tests/startpos_only_test.sh "$binary" >>"$REPORT" 2>&1; then
+        say "STARTPOS_PROFILE_TEST_FAILED: $profile"
+        return 1
+    fi
+
+    unstripped=$(bytes "$binary")
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    cp "$binary" "$stripped"
+    if [ "$OS" = Darwin ]; then
+        strip -S -x "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    else
+        strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    fi
+
+    if ! sh tests/release_test.sh "$stripped" >>"$REPORT" 2>&1 ||
+       ! sh tests/startpos_only_test.sh "$stripped" >>"$REPORT" 2>&1; then
+        say "STARTPOS_STRIPPED_TEST_FAILED: $profile"
+        return 1
+    fi
+
+    say "REDUCED_SCOPE_PROFILE: $profile"
+    say "  scope: standard start position plus legal USI move replay; arbitrary SFEN loading disabled"
+    say "  unstripped_bytes: $unstripped"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    if command -v sha256sum >/dev/null 2>&1; then
+        say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    elif command -v shasum >/dev/null 2>&1; then
+        say "  sha256: $(shasum -a 256 "$stripped" | awk '{print $1}')"
+    fi
+    say ""
+}
+
 build_profile O2 -O2 -Wall -Wextra -Wpedantic
 
 build_profile Os -Os -Wall -Wextra -Wpedantic \
@@ -191,6 +240,16 @@ else
     else
         say "Os-MetaTrim profile unavailable or did not pass its protocol smoke test."
     fi
+fi
+
+if printf '%s' "$CC_VERSION" | grep -qi clang; then
+    build_startpos_only_profile StartposOnly-Oz -Oz -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG"
+else
+    build_startpos_only_profile StartposOnly-Os -Os -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG"
 fi
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
