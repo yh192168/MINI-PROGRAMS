@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#ifndef MINI_SHOGI_STARTPOS_ONLY
 static int read_token(const char **cursor, char *out, size_t capacity)
 {
     const char *start;
@@ -34,6 +35,8 @@ static int no_more_tokens(const char *cursor)
     return *cursor == '\0';
 }
 
+#endif
+
 static int base_piece_kind(char c)
 {
     switch (toupper((unsigned char)c)) {
@@ -49,6 +52,7 @@ static int base_piece_kind(char c)
     }
 }
 
+#ifndef MINI_SHOGI_STARTPOS_ONLY
 static int promoted_piece_kind(int kind)
 {
     switch (kind) {
@@ -222,6 +226,8 @@ int position_from_sfen(Position *p, const char *sfen)
     *p = next;
     return 1;
 }
+
+#endif
 
 static int parse_usi_square(char file_char, char rank_char, uint8_t *square)
 {
