@@ -150,6 +150,17 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
     /* Caller guarantees a valid 96-byte Position snapshot. */
     uint8_t *destination = (uint8_t *)position;
 #ifdef MINI_SHOGI_TRUSTED_COPY_REP
+#ifdef MINI_SHOGI_I386_SYSCALL
+    uint32_t *destination_words = (uint32_t *)destination;
+    const uint32_t *source_words = (const uint32_t *)input;
+    unsigned long words = sizeof(*position) / sizeof(uint32_t);
+    __asm__ volatile (
+        "rep movsl"
+        : "+D"(destination_words), "+S"(source_words), "+c"(words)
+        :
+        : "memory"
+    );
+#else
     const uint8_t *source = input;
     unsigned long words = sizeof(*position) / 8u;
     __asm__ volatile (
@@ -158,6 +169,7 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
         :
         : "memory"
     );
+#endif
 #else
     for (int i = 0; i < SNAPSHOT_BYTES; ++i)
         destination[i] = input[i];
