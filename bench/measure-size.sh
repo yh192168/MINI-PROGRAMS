@@ -108,6 +108,71 @@ build_startpos_play_profile()
     say ""
 }
 
+build_freestanding_linux_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=Freestanding-Linux-Os
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -Isrc -std=c11 -Os -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -ffunction-sections -fdata-sections \
+        -DMINI_SHOGI_TINY -DMINI_SHOGI_FREESTANDING \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -no-pie \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+        src/tiny_linux.c src/tiny_linux_start.S \
+        src/position.c src/movegen.c src/notation.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "FREESTANDING_PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! sh tests/freestanding_test.sh "$binary" >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "FREESTANDING_PROFILE_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if command -v nm >/dev/null 2>&1; then
+        undefined=$(nm -u "$binary" 2>/dev/null || true)
+        if [ -n "$undefined" ]; then
+            say "FREESTANDING_UNDEFINED_SYMBOLS: $profile"
+            printf '%s\n' "$undefined" | tee -a "$REPORT"
+            return 1
+        fi
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! sh tests/freestanding_test.sh "$stripped" >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "FREESTANDING_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "FREESTANDING_PROFILE: $profile"
+    say "  scope: Linux x86-64 syscalls; standard-start only; no libc; no SFEN, history, or move counter"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    say "  dynamic_dependencies: none (statically linked, -nostdlib)"
+    if command -v sha256sum >/dev/null 2>&1; then
+        say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    fi
+    say "  undefined_symbols: none"
+    say ""
+}
+
 build_profile()
 {
     profile=$1
@@ -428,6 +493,8 @@ else
         -fno-ident -fvisibility=hidden -fmerge-all-constants \
         "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
 fi
+
+build_freestanding_linux_profile
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
