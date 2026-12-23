@@ -35,8 +35,11 @@ say "OS: $OS"
 say "Architecture: $ARCH"
 say "Compiler: $CC"
 say "Compiler version: $CC_VERSION"
+say "Platform: $(if [ "$OS" = Darwin ]; then sw_vers -productVersion 2>/dev/null || printf 'unknown'; else sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d '\\"' || printf 'unknown'; fi)"
 say "Source profile: standard rules engine; debug-only board/result/declaration commands disabled"
+say "Common flags: -std=c11 -DNDEBUG -DMINI_SHOGI_TINY"
 say "Metric: executable file length in bytes (unstripped and stripped)"
+say "Dependency report: dynamic system libraries are listed per candidate; their bytes are not added to executable size."
 say ""
 
 SOURCES="src/main.c src/position.c src/movegen.c src/notation.c src/history.c"
@@ -86,6 +89,18 @@ build_profile()
     say "  unstripped_bytes: $unstripped"
     say "  stripped_bytes:   $stripped_bytes"
     say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    if command -v sha256sum >/dev/null 2>&1; then
+        say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    elif command -v shasum >/dev/null 2>&1; then
+        say "  sha256: $(shasum -a 256 "$stripped" | awk '{print $1}')"
+    fi
+    if [ "$OS" = Darwin ] && command -v otool >/dev/null 2>&1; then
+        say "  dynamic_dependencies:"
+        otool -L "$binary" | sed 's/^/    /' | tee -a "$REPORT"
+    elif command -v ldd >/dev/null 2>&1; then
+        say "  dynamic_dependencies:"
+        ldd "$binary" | sed 's/^/    /' | tee -a "$REPORT"
+    fi
 
     if [ "$SMALLEST" -eq 0 ] || [ "$stripped_bytes" -lt "$SMALLEST" ]; then
         SMALLEST=$stripped_bytes
@@ -99,22 +114,42 @@ build_profile O2 -O2 -Wall -Wextra -Wpedantic
 
 build_profile Os -Os -Wall -Wextra -Wpedantic \
     -ffunction-sections -fdata-sections "$LD_GC_FLAG"
+build_profile Os-Hidden -Os -Wall -Wextra -Wpedantic \
+    -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+    -fmerge-all-constants "$LD_GC_FLAG"
 
 if printf '%s' "$CC_VERSION" | grep -qi clang; then
     build_profile Oz -Oz -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections "$LD_GC_FLAG"
+    build_profile Oz-Hidden -Oz -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG"
     if build_profile Oz-LTO -Oz -flto -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections "$LD_GC_FLAG"; then
         :
     else
-        say "LTO profile unavailable or did not pass its protocol smoke test."
+        say "Oz-LTO profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Oz-Hidden-LTO -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG"; then
+        :
+    else
+        say "Oz-Hidden-LTO profile unavailable or did not pass its protocol smoke test."
     fi
 else
     if build_profile Os-LTO -Os -flto -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections "$LD_GC_FLAG"; then
         :
     else
-        say "LTO profile unavailable or did not pass its protocol smoke test."
+        say "Os-LTO profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Os-Hidden-LTO -Os -flto -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG"; then
+        :
+    else
+        say "Os-Hidden-LTO profile unavailable or did not pass its protocol smoke test."
     fi
 fi
 
