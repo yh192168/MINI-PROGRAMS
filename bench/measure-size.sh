@@ -185,6 +185,14 @@ if printf '%s' "$CC_VERSION" | grep -qi clang; then
     build_profile Oz-Hidden -Oz -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
         -fmerge-all-constants "$LD_GC_FLAG"
+    if build_profile Oz-NoStack -Oz -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        "$LD_GC_FLAG"; then
+        :
+    else
+        say "Oz-NoStack profile unavailable or did not pass its protocol smoke test."
+    fi
     if build_profile Oz-MetaTrim -Oz -flto -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
         -fmerge-all-constants -fno-unwind-tables \
@@ -219,6 +227,22 @@ else
         :
     else
         say "Os-Hidden-LTO profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Os-NoStack -Os -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        "$LD_GC_FLAG" "$LD_META_FLAG"; then
+        :
+    else
+        say "Os-NoStack profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Os-ELF-Min -Os -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fno-plt -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie; then
+        :
+    else
+        say "Os-ELF-Min profile unavailable or did not pass its protocol smoke test."
     fi
     if build_profile Os-NoUnwind -Os -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
