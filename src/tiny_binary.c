@@ -5,24 +5,42 @@ static Position current_position;
 static long linux_read(void *buffer, unsigned long length)
 {
     long result;
+#ifdef MINI_SHOGI_I386_SYSCALL
+    __asm__ volatile (
+        "int $0x80"
+        : "=a"(result)
+        : "0"(3L), "b"(0L), "c"(buffer), "d"(length)
+        : "memory"
+    );
+#else
     __asm__ volatile (
         "syscall"
         : "=a"(result)
         : "0"(0L), "D"(0L), "S"(buffer), "d"(length)
         : "rcx", "r11", "memory"
     );
+#endif
     return result;
 }
 
 static long linux_write(const void *buffer, unsigned long length)
 {
     long result;
+#ifdef MINI_SHOGI_I386_SYSCALL
+    __asm__ volatile (
+        "int $0x80"
+        : "=a"(result)
+        : "0"(4L), "b"(1L), "c"(buffer), "d"(length)
+        : "memory"
+    );
+#else
     __asm__ volatile (
         "syscall"
         : "=a"(result)
         : "0"(1L), "D"(1L), "S"(buffer), "d"(length)
         : "rcx", "r11", "memory"
     );
+#endif
     return result;
 }
 
