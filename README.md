@@ -46,16 +46,24 @@ A record claim must specify exactly what is counted. Source size, compressed arc
 5. Create reproducible builds and independent verification materials.
 6. Research Guinness World Records application requirements and submit a proposed title for review before treating it as an official record category.
 
-## Repository layout (planned)
+## Repository layout
 
 - `src/` — implementation
 - `tests/` — correctness tests and test positions
-- `docs/` — rules, design decisions, and measurement protocol
+- `docs/` — rules, design decisions, development history, and measurement protocol
 - `bench/` — build scripts and size reports
 
-## Status
+## Development history
 
-Planning / repository initialization. No record has been established, and the rules-complete implementation has not yet been verified.
+The detailed chronological record of work, changed files, implementation decisions, user-reported build results, corrections, and outstanding tasks is maintained in [docs/development-log.md](docs/development-log.md).
+
+The provisional record scope is documented in [docs/record-definition.md](docs/record-definition.md).
+
+## Current status
+
+The first C11 baseline can initialize and display the standard starting position. Move generation and gameplay are not implemented yet. The user has confirmed that the program compiles and displays the board on macOS. An initial test failure was corrected in the repository; the corrected test still needs to be rerun and confirmed.
+
+No record has been established, and the rules-complete implementation has not yet been verified.
 
 ## License
 
