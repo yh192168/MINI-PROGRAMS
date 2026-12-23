@@ -2109,3 +2109,24 @@ The failure was in the test fixture, not the history detector. The fixture origi
 Corrected the fixture so that each side misses at least one check during the interval. This now represents a repetition in which neither side checked on every one of its moves. The correction is commit `8c7a21e3951d2991e240d5013ca4f8a883c376e0`.
 
 The corrected test has not yet been confirmed by a hosted workflow. Do not treat the history module as passing until the next CI run succeeds on macOS, Ubuntu, and Linux sanitizers.
+
+
+### Repetition history module passes hosted CI
+
+The corrected test fixture passed GitHub Actions run 113:
+https://github.com/yh192168/MINI-SHOGI/actions/runs/51246271396
+
+Tested commit: `8c7a21e3951d2991e240d5013ca4f8a883c376e0`
+
+All three jobs succeeded:
+- `build-and-test (macos-latest)`: success;
+- `build-and-test (ubuntu-latest)`: success;
+- `linux-sanitizers`: success.
+
+The macOS job output confirms:
+- seeded playout: 227 plies, 24 captures, 4 promotions, 19 drops;
+- `All tests passed.`;
+- `History tests passed.`;
+- `USI protocol tests passed.`.
+
+The sanitizer job completed both its test and build steps successfully. This verifies the dynamic history module's unit tests and its C11 compilation under the configured CI matrix. It does not yet verify integration with USI replay or actual game termination.
