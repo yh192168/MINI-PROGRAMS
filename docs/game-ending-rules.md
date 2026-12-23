@@ -18,17 +18,22 @@ A player may attempt a declaration only while it is that player's turn and befor
 
 For this engine, the SFEN move number starts at 1 and increments after each move. Therefore, a position with move number 500 has completed 499 plies and remains within the “fewer than 500 moves” declaration window. A move number greater than 500 is outside that window.
 
-## Impasse after 500 moves
+## 500-move impasse boundary: candidate detection only
 
-If the players have not agreed on an earlier impasse and 500 moves have been completed, the JSA baseline calls for a replay without applying the point count. If the position at that point has a king in check, the impasse is delayed until the checking sequence has ended.
+JSA Article 9 places the 500-move procedure in the context of entering-king or mutual-entering-king positions where neither side has a mating prospect. When the players have not agreed on an earlier impasse and 500 moves have been completed, the result is a replay without applying the point count. If a king is in check at the 500-move boundary, the procedure is delayed until the continuous-check sequence ends.
 
-The engine represents this condition with `position_impasse_due`:
-- returns 0 before the 500-move threshold;
-- after the threshold, returns 0 while the side to move is in check;
-- returns 1 after the threshold when the side to move is not in check;
-- returns -1 for invalid input or king state.
+The current engine cannot establish that neither player has a mating prospect. It does not search for mating chances and must not claim that the match is officially an impasse. Its function therefore detects only a **mechanical candidate boundary**:
+- both kings must exist exactly once and the position must pass basic check/turn consistency checks;
+- at least one king must be in the opponent's three-rank camp;
+- the SFEN move number must be greater than 500 (500 plies have been completed);
+- the side to move must no longer be in check.
 
-The debug-only `result` command reports `game result impasse-replay` when this condition is due.
+`position_impasse_due` returns:
+- `0` when one or more of those mechanical conditions is not met, including while the checking sequence is still active;
+- `1` when the mechanical boundary is met; this is only an impasse candidate, not an official adjudication;
+- `-1` for invalid input or an inconsistent position.
+
+The debug-only `result` command reports `game result impasse-candidate`. It does not declare a completed draw or replay. A full arbiter would still need to establish the Article 9 “neither side has a mating prospect” condition and account for match-specific rules.
 
 ## Implementation
 
