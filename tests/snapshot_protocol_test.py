@@ -49,19 +49,43 @@ def main(engine: str) -> None:
     black = start_snapshot(0)
     white = start_snapshot(1)
 
-    # Wrong side-to-move value and missing material must be rejected.
+    # Transfer one captured pawn into Black's hand without changing total
+    # material; promoted pieces still count as their original base piece.
+    hand_position = bytearray(black)
+    hand_position[18] = 0
+    hand_position[81] = 1
+
+    promoted_position = bytearray(black)
+    promoted_position[74] = 12  # Black promoted silver.
+
+    # Wrong side, missing material, and an invalid piece byte are rejected.
     bad_side = bytearray(black)
     bad_side[95] = 2
     bad_material = bytearray(black)
     bad_material[2 * 9] = 0
+    bad_piece = bytearray(black)
+    bad_piece[0] = 0xff
 
-    replies = request(engine, [black, white, bytes(bad_side), bytes(bad_material)])
-    if replies[0] != bytes((54, 45)):
-        fail(f"unexpected first Black move: {replies[0]!r}")
-    if replies[1] != bytes((0, 9)):
-        fail(f"unexpected first White move: {replies[1]!r}")
-    if replies[2] != b"\xfe\xff" or replies[3] != b"\xfe\xff":
-        fail(f"invalid snapshots were not rejected: {replies[2:]!r}")
+    snapshots = [
+        black,
+        white,
+        bytes(hand_position),
+        bytes(promoted_position),
+        bytes(bad_side),
+        bytes(bad_material),
+        bytes(bad_piece),
+    ]
+    replies = request(engine, snapshots)
+    expected_moves = [
+        bytes((54, 45)),
+        bytes((0, 9)),
+        bytes((54, 45)),
+        bytes((54, 45)),
+    ]
+    if replies[:4] != expected_moves:
+        fail(f"unexpected responses for valid snapshots: {replies[:4]!r}")
+    if replies[4:] != [b"\xfe\xff"] * 3:
+        fail(f"invalid snapshots were not rejected: {replies[4:]!r}")
 
     print("Freestanding snapshot protocol tests passed.")
 
