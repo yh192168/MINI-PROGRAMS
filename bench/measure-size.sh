@@ -644,6 +644,8 @@ build_freestanding_i386_binary_profile()
         -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
         -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+        -DMINI_SHOGI_INPLACE_LEGAL_DROP \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-m,elf_i386 \
@@ -1033,6 +1035,10 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OM
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
 build_freestanding_binary_profile BinaryProtocol-Linux-Oz-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wl,-N
+build_freestanding_binary_profile BinaryProtocol-Inplace-Linux-Oz-OMagic -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+    -DMINI_SHOGI_INPLACE_LEGAL_DROP -Wl,-N
 build_freestanding_snapshot_profile SnapshotProtocol-Linux-Oz-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wl,-N
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedGen-Linux-Oz-OMagic -Oz -flto \
