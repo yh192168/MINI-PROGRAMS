@@ -779,6 +779,8 @@ build_freestanding_i386_binary_minelf_profile()
     say "  dynamic_dependencies: none"
     say "  undefined_symbols: none"
     say "  no_section_headers_sha256: $(sha256sum "$no_sections" | awk '{print $1}')"
+    say "  largest_symbols_before_strip:"
+    nm -S --size-sort "$binary" 2>/dev/null | tail -n 25 | tee -a "$REPORT" || true
     say "  program_headers:"
     readelf -lW "$no_sections" 2>&1 | tee -a "$REPORT"
     say ""
