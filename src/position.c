@@ -1,5 +1,7 @@
 #include "shogi.h"
 
+#include <stddef.h>
+
 void position_start(Position *p)
 {
     static const uint8_t back_rank[9] = {
