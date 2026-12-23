@@ -24,6 +24,9 @@ REPORT="$OUT_DIR/size-report.txt"
 FREESTANDING_SMALLEST=0
 FREESTANDING_SMALLEST_PROFILE=
 FREESTANDING_SMALLEST_FILE=
+BINARY_PROTOCOL_SMALLEST=0
+BINARY_PROTOCOL_SMALLEST_PROFILE=
+BINARY_PROTOCOL_SMALLEST_FILE=
 
 say()
 {
@@ -190,6 +193,80 @@ build_freestanding_linux_profile()
     say "  largest_symbols:"
     nm -S --size-sort --radix=d "$binary" 2>/dev/null | tail -n 25 | tee -a "$REPORT"
     say ""
+}
+
+build_freestanding_binary_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=$1
+    shift
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -Isrc -std=c11 "$@" -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -ffunction-sections -fdata-sections \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -no-pie \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+        src/tiny_binary.c src/tiny_binary_start.S \
+        src/position.c src/movegen.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "BINARY_PROTOCOL_PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 tests/binary_protocol_test.py "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "BINARY_PROTOCOL_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if command -v nm >/dev/null 2>&1; then
+        undefined=$(nm -u "$binary" 2>/dev/null || true)
+        if [ -n "$undefined" ]; then
+            say "BINARY_PROTOCOL_UNDEFINED_SYMBOLS: $profile"
+            printf '%s\n' "$undefined" | tee -a "$REPORT"
+            return 1
+        fi
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! python3 tests/binary_protocol_test.py "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "BINARY_PROTOCOL_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    candidate_bytes=$(bytes "$stripped")
+    say "BINARY_PROTOCOL_PROFILE: $profile"
+    say "  scope: Linux x86-64, freestanding, 2-byte binary move protocol, standard start, no history or move counter"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $candidate_bytes"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    say "  program_headers:"
+    readelf -lW "$binary" | tee -a "$REPORT"
+    say ""
+
+    if [ "$BINARY_PROTOCOL_SMALLEST" -eq 0 ] ||
+       [ "$candidate_bytes" -lt "$BINARY_PROTOCOL_SMALLEST" ]; then
+        BINARY_PROTOCOL_SMALLEST=$candidate_bytes
+        BINARY_PROTOCOL_SMALLEST_PROFILE=$profile
+        BINARY_PROTOCOL_SMALLEST_FILE=$stripped
+    fi
 }
 
 build_profile()
@@ -529,6 +606,8 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs -O
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_binary_profile BinaryProtocol-Linux-Oz-OMagic -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wl,-N
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoSeparate -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
@@ -542,6 +621,11 @@ if [ "$FREESTANDING_SMALLEST" -gt 0 ]; then
     say "SMALLEST_FREESTANDING_BINARY: $FREESTANDING_SMALLEST_FILE"
 fi
 say "SMALLEST_BINARY: $SMALLEST_FILE"
+if [ "$BINARY_PROTOCOL_SMALLEST" -gt 0 ]; then
+    say "SMALLEST_BINARY_PROTOCOL_PROFILE: $BINARY_PROTOCOL_SMALLEST_PROFILE"
+    say "SMALLEST_BINARY_PROTOCOL_STRIPPED_BYTES: $BINARY_PROTOCOL_SMALLEST"
+    say "SMALLEST_BINARY_PROTOCOL_FILE: $BINARY_PROTOCOL_SMALLEST_FILE"
+fi
 UNSTRIPPED_SMALLEST="$OUT_DIR/mini-shogi-$SMALLEST_PROFILE"
 if [ "$OS" = Darwin ]; then
     if command -v size >/dev/null 2>&1; then
