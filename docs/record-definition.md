@@ -78,6 +78,8 @@ The measurement report must state:
 
 The executable must be measured in its final submitted form. The report must not substitute source-code size, compressed archive size, or an in-memory measurement for executable file size.
 
+The initial reproducible CI size baseline and measurement script are maintained in [docs/size-measurement.md](size-measurement.md). Results are reported separately for each OS, architecture, compiler, and executable format.
+
 Secondary measurements (reported separately):
 
 - source bytes and source line count;
