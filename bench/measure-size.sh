@@ -62,6 +62,10 @@ build_startpos_play_profile()
 {
     profile=$1
     shift
+    linker_script=src/freestanding/i386-minimal.ld
+    case "$profile" in
+        *TightSections*) linker_script=src/freestanding/i386-minimal-tight.ld ;;
+    esac
     binary="$OUT_DIR/mini-shogi-$profile"
     build_log="$OUT_DIR/$profile.build.log"
     play_sources="src/main.c src/position.c src/movegen.c src/notation.c"
@@ -711,6 +715,7 @@ build_freestanding_i386_binary_minelf_profile()
     test_script=tests/binary_protocol_test.py
     case "$profile" in
         *TrustedOpponentAndDrop*) test_script=tests/binary_protocol_trusted_referee_test.py ;;
+        *TrustedOpponent*) test_script=tests/binary_protocol_trusted_board_test.py ;;
     esac
 
     if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
@@ -728,7 +733,7 @@ build_freestanding_i386_binary_minelf_profile()
         -DSHOGI_MAX_MOVES=523 "$@" \
         -nostdlib -static -no-pie -Wl,-m,elf_i386 \
         -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
-        -Wl,-T,src/freestanding/i386-minimal.ld \
+        -Wl,-T,"$linker_script" \
         src/tiny_binary.c src/tiny_binary_i386_start.S \
         src/position.c src/movegen.c \
         -o "$binary" >"$build_log" 2>&1; then
@@ -1335,6 +1340,48 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-Oz
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-TinyStart \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_I386_TINY_START
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-ZeroBSS \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-ZeroBSS-TinyStart \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-CompactTables \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_COMPACT_TABLES
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-ZeroBSS-TinyStart-CompactTables \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
+    -DMINI_SHOGI_STARTPOS_COMPACT_TABLES
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-TightSections \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
+    -DMINI_SHOGI_STARTPOS_COMPACT_TABLES
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-StrictInputFastGenerated-TightSections-AtomicFrames \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE \
+    -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
+    -DMINI_SHOGI_STARTPOS_COMPACT_TABLES -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInline \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \

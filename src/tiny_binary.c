@@ -74,6 +74,12 @@ static long platform_write(const void *buffer, unsigned long length)
 
 static int read_pair(uint8_t pair[2])
 {
+#ifdef MINI_SHOGI_BINARY_ATOMIC_PAIR_IO
+    long count = platform_read(pair, 2);
+    if (count == 0)
+        return 0;
+    return count == 2 ? 1 : -1;
+#else
     unsigned long received = 0;
 
     while (received < 2) {
@@ -85,10 +91,14 @@ static int read_pair(uint8_t pair[2])
         received += (unsigned long)count;
     }
     return 1;
+#endif
 }
 
 static int write_pair(const uint8_t pair[2])
 {
+#ifdef MINI_SHOGI_BINARY_ATOMIC_PAIR_IO
+    return platform_write(pair, 2) == 2;
+#else
     unsigned long sent = 0;
 
     while (sent < 2) {
@@ -98,6 +108,7 @@ static int write_pair(const uint8_t pair[2])
         sent += (unsigned long)count;
     }
     return 1;
+#endif
 }
 
 /*
@@ -112,6 +123,27 @@ static int write_pair(const uint8_t pair[2])
  * emits one reply. One process represents one game. The GUI handles clocks,
  * repetition and tournament adjudication.
  */
+
+#ifdef MINI_SHOGI_BINARY_INPUT_PREVALIDATE
+/* The binary protocol accepts external moves, while internally generated
+   candidates use MINI_SHOGI_TRUST_GENERATED_MOVES to avoid regenerating the
+   same candidate list during each legality test. Validate protocol input
+   here before the shared move-application routine sees it. */
+static int binary_input_move_is_pseudo_legal(Move move)
+{
+    Move generated[SHOGI_MAX_MOVES];
+    int count = generate_pseudo_legal(&current_position, generated,
+                                      SHOGI_MAX_MOVES);
+
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return 0;
+    for (int i = 0; i < count; ++i)
+        if (generated[i].from == move.from &&
+            generated[i].to == move.to)
+            return 1;
+    return 0;
+}
+#endif
 
 static int apply_opponent_move(const uint8_t pair[2])
 {
@@ -135,6 +167,10 @@ static int apply_opponent_move(const uint8_t pair[2])
         move.from = (uint8_t)first;
         move.to = (uint8_t)(second & 0x7fu);
         move.promote = (uint8_t)(second >> 7);
+#ifdef MINI_SHOGI_BINARY_INPUT_PREVALIDATE
+        if (!binary_input_move_is_pseudo_legal(move))
+            return 0;
+#endif
         return position_apply_legal_move(&current_position, move);
     }
 }
