@@ -19,8 +19,9 @@ void position_start(Position *p)
     /* Board index = rank * 9 + file. Black starts at the bottom. */
     for (int file = 0; file < 9; ++file) {
         p->board[file] = MAKE_PIECE(1, back_rank[8 - file]);
-        p->board[9 + file] = MAKE_PIECE(1, PAWN);
-        p->board[2 * 9 + file] = EMPTY;
+        p->board[9 + file] = hand_rank[file]
+            ? MAKE_PIECE(1, hand_rank[file]) : EMPTY;
+        p->board[2 * 9 + file] = MAKE_PIECE(1, PAWN);
         p->board[6 * 9 + file] = MAKE_PIECE(0, PAWN);
         p->board[7 * 9 + file] = hand_rank[file]
             ? MAKE_PIECE(0, hand_rank[file]) : EMPTY;
