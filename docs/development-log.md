@@ -2211,3 +2211,26 @@ The reported macOS output confirms:
 - final `make`: `Nothing to be done for 'all'.`
 
 This is a successful user-reported local build and test run. The initial home-directory errors were unrelated to source code.
+
+
+## 2026-12-23 — Synchronize repetition documentation with USI integration
+
+### Review finding
+
+A source/documentation consistency review after the user's successful macOS run found that `docs/repetition.md` still described the history module as not connected to USI replay. That statement had become stale: `src/main.c` already constructs history while replaying `position startpos ... moves` and `position sfen ... moves`, detects check after each applied move, and exposes the result through the local diagnostic `result` command.
+
+### Change
+
+Rewrote `docs/repetition.md` to describe the current integration:
+- history begins with the loaded startpos/SFEN position;
+- each successfully applied move is followed by a check test and history append;
+- repetition is queried after each append;
+- the position and history are committed only after the full command is valid;
+- move tokens after a repetition result in the same transcript are rejected;
+- the GUI remains responsible for game adjudication and `gameover`.
+
+The documentation retains the explicit limitation that both-sides-perpetual-check is surfaced as unresolved and that impasse and entering-king declaration are not implemented.
+
+### Verification
+
+This was a documentation-only correction. No source or test behavior changed. The preceding user-reported macOS run passed the unit, history, and USI protocol tests. The documentation correction itself has not required a new compilation.
