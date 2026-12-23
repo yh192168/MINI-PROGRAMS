@@ -388,7 +388,7 @@ static void test_capacity(void)
 static void test_apply_simple_move(void)
 {
     Position p;
-    Move move = {58, 49};
+    Move move = {58, 49, 0};
 
     position_start(&p);
     assert(position_apply_pseudo_legal_move(&p, move) == 1);
@@ -414,7 +414,7 @@ static void test_capture_demotes_into_mover_hand(void)
         for (size_t i = 0;
              i < sizeof(captured_kinds) / sizeof(captured_kinds[0]); ++i) {
             Position p;
-            Move move = {40, (uint8_t)(side == 0 ? 41 : 39)};
+            Move move = {40, (uint8_t)(side == 0 ? 41 : 39), 0};
             int hand_index = hand_kinds[i] - PAWN;
 
             empty_position(&p, side);
@@ -437,11 +437,11 @@ static void test_capture_demotes_into_mover_hand(void)
 static void test_apply_rejects_invalid_moves_without_mutation(void)
 {
     static const Move invalid_moves[] = {
-        {40, 41}, /* friendly occupied destination */
-        {40, 49}, /* pawn cannot move two ranks */
-        {42, 33}, /* empty source */
-        {81, 72}, /* source outside the board */
-        {40, 40}  /* zero-length move */
+        {40, 41, 0}, /* friendly occupied destination */
+        {40, 49, 0}, /* pawn cannot move two ranks */
+        {42, 33, 0}, /* empty source */
+        {81, 72, 0}, /* source outside the board */
+        {40, 40, 0}  /* zero-length move */
     };
     Position p;
     Position before;
@@ -460,7 +460,7 @@ static void test_apply_rejects_invalid_moves_without_mutation(void)
     p.side_to_move = 2;
     before = p;
     {
-        Move move = {40, 31};
+        Move move = {40, 31, 0};
         assert(position_apply_pseudo_legal_move(&p, move) == 0);
         assert(memcmp(&p, &before, sizeof(p)) == 0);
     }
@@ -472,7 +472,7 @@ static void test_apply_rejects_king_capture_and_hand_overflow(void)
 {
     Position p;
     Position before;
-    Move move = {40, 41};
+    Move move = {40, 41, 0};
 
     empty_position(&p, 0);
     p.board[40] = MAKE_PIECE(0, ROOK);
@@ -603,7 +603,7 @@ static void test_legal_move_rejects_exposed_king(void)
 {
     Position p;
     Position before;
-    Move expose_file = {40, 39};
+    Move expose_file = {40, 39, 0};
 
     empty_position(&p, 0);
     p.board[76] = MAKE_PIECE(0, KING);
@@ -624,7 +624,7 @@ static void test_legal_move_rejects_exposed_king(void)
 static void test_legal_move_can_resolve_check_by_blocking(void)
 {
     Position p;
-    Move block_rook_file = {68, 67};
+    Move block_rook_file = {68, 67, 0};
 
     empty_position(&p, 0);
     p.board[76] = MAKE_PIECE(0, KING);
@@ -643,7 +643,7 @@ static void test_legal_move_rejects_king_entering_attack(void)
 {
     Position p;
     Position before;
-    Move king_steps_into_pawn = {40, 31};
+    Move king_steps_into_pawn = {40, 31, 0};
 
     empty_position(&p, 0);
     p.board[40] = MAKE_PIECE(0, KING);
@@ -655,6 +655,131 @@ static void test_legal_move_rejects_king_entering_attack(void)
     before = p;
     assert(position_apply_legal_move(&p, king_steps_into_pawn) == 0);
     assert(memcmp(&p, &before, sizeof(p)) == 0);
+}
+
+static void test_optional_promotions_for_both_sides(void)
+{
+    static const uint8_t kinds[2][6] = {
+        {PAWN, LANCE, KNIGHT, SILVER, BISHOP, ROOK},
+        {PAWN, LANCE, KNIGHT, SILVER, BISHOP, ROOK}
+    };
+    static const uint8_t promoted[6] = {
+        PRO_PAWN, PRO_LANCE, PRO_KNIGHT,
+        PRO_SILVER, HORSE, DRAGON
+    };
+    static const uint8_t from[2][6] = {
+        {22, 22, 31, 22, 22, 22},
+        {58, 58, 49, 58, 58, 58}
+    };
+    static const uint8_t to[2][6] = {
+        {13, 13, 12, 13, 12, 13},
+        {67, 67, 66, 67, 66, 67}
+    };
+    Position p;
+
+    for (int side = 0; side < 2; ++side) {
+        for (int i = 0; i < 6; ++i) {
+            Move move = {from[side][i], to[side][i], 1};
+            int king_square = side == 0 ? 80 : 0;
+
+            empty_position(&p, side);
+            p.board[king_square] = MAKE_PIECE(side, KING);
+            p.board[move.from] = MAKE_PIECE(side, kinds[side][i]);
+
+            assert(position_apply_legal_move(&p, move) == 1);
+            assert(p.board[move.from] == EMPTY);
+            assert(p.board[move.to] == MAKE_PIECE(side, promoted[i]));
+            assert(p.side_to_move == (uint8_t)(1 - side));
+        }
+    }
+
+    /* Promotion is optional while the piece still has a legal unpromoted move. */
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.board[22] = MAKE_PIECE(0, PAWN);
+    {
+        Move no_promotion = {22, 13, 0};
+        assert(position_apply_legal_move(&p, no_promotion) == 1);
+        assert(p.board[13] == MAKE_PIECE(0, PAWN));
+    }
+}
+
+static void test_mandatory_promotion_both_sides(void)
+{
+    static const uint8_t kinds[3] = {PAWN, LANCE, KNIGHT};
+    static const uint8_t promoted[3] = {PRO_PAWN, PRO_LANCE, PRO_KNIGHT};
+    static const uint8_t from[2][3] = {
+        {13, 13, 22},
+        {67, 67, 58}
+    };
+    static const uint8_t to[2][3] = {
+        {4, 4, 3},
+        {76, 76, 75}
+    };
+    Position p;
+
+    for (int side = 0; side < 2; ++side) {
+        for (int i = 0; i < 3; ++i) {
+            Move move = {from[side][i], to[side][i], 0};
+            int king_square = side == 0 ? 80 : 0;
+
+            empty_position(&p, side);
+            p.board[king_square] = MAKE_PIECE(side, KING);
+            p.board[move.from] = MAKE_PIECE(side, kinds[i]);
+
+            {
+                Position before = p;
+                assert(position_apply_legal_move(&p, move) == 0);
+                assert(memcmp(&p, &before, sizeof(p)) == 0);
+            }
+
+            move.promote = 1;
+            assert(position_apply_legal_move(&p, move) == 1);
+            assert(p.board[move.to] == MAKE_PIECE(side, promoted[i]));
+        }
+    }
+}
+
+static void test_invalid_promotion_choices(void)
+{
+    Position p;
+    Position before;
+
+    /* A pawn outside both promotion zones cannot promote. */
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.board[40] = MAKE_PIECE(0, PAWN);
+    {
+        Move move = {40, 31, 1};
+        before = p;
+        assert(position_apply_legal_move(&p, move) == 0);
+        assert(memcmp(&p, &before, sizeof(p)) == 0);
+    }
+
+    /* Gold cannot promote. */
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.board[22] = MAKE_PIECE(0, GOLD);
+    {
+        Move move = {22, 13, 1};
+        before = p;
+        assert(position_apply_legal_move(&p, move) == 0);
+        assert(memcmp(&p, &before, sizeof(p)) == 0);
+    }
+
+    /* The pseudo-legal state-transition API does not accept promotion flags. */
+    {
+        Move move = {22, 13, 1};
+        assert(position_apply_pseudo_legal_move(&p, move) == 0);
+        assert(memcmp(&p, &before, sizeof(p)) == 0);
+    }
+
+    /* Only the values 0 and 1 are valid promotion flags. */
+    {
+        Move move = {22, 13, 2};
+        assert(position_apply_legal_move(&p, move) == 0);
+        assert(memcmp(&p, &before, sizeof(p)) == 0);
+    }
 }
 
 int main(void)
@@ -685,6 +810,9 @@ int main(void)
     test_legal_move_rejects_exposed_king();
     test_legal_move_can_resolve_check_by_blocking();
     test_legal_move_rejects_king_entering_attack();
+    test_optional_promotions_for_both_sides();
+    test_mandatory_promotion_both_sides();
+    test_invalid_promotion_choices();
     puts("All tests passed.");
     return 0;
 }
