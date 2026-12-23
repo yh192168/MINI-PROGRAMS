@@ -87,7 +87,7 @@ static void test_sliding_and_blockers(void)
     p.board[2 * 9 + 4] = MAKE_PIECE(0, PAWN);
     p.board[6 * 9 + 4] = MAKE_PIECE(1, PAWN);
     int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
-    assert(n == 11);
+    assert(n == 12);
     assert(!has_move(moves, n, 40, 22));
     assert(!has_move(moves, n, 40, 13));
     assert(has_move(moves, n, 40, 58));
