@@ -687,6 +687,9 @@ build_freestanding_binary_profile BinaryProtocol-Linux-Oz-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wl,-N
 build_freestanding_snapshot_profile SnapshotProtocol-Linux-Oz-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wl,-N
+build_freestanding_snapshot_profile SnapshotProtocol-TrustedGen-Linux-Oz-OMagic -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -Wl,-N
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoSeparate -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
