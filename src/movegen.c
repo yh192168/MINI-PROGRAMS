@@ -40,11 +40,11 @@ static int step_moves(const Position *p, Move *out, int capacity, int count,
 
 static int slide_moves(const Position *p, Move *out, int capacity, int count,
                        int from, int rank, int file,
-                       const int directions[][2], int direction_count)
+                       const int *directions, int direction_count)
 {
     for (int i = 0; i < direction_count; ++i) {
-        int r = rank + directions[i][0];
-        int f = file + directions[i][1];
+        int r = rank + directions[2 * i];
+        int f = file + directions[2 * i + 1];
         while (inside(r, f)) {
             int next = add_move(p, out, capacity, count, from, r, f);
             if (next < 0)
@@ -52,8 +52,8 @@ static int slide_moves(const Position *p, Move *out, int capacity, int count,
             count = next;
             if (p->board[r * 9 + f] != EMPTY)
                 break;
-            r += directions[i][0];
-            f += directions[i][1];
+            r += directions[2 * i];
+            f += directions[2 * i + 1];
         }
     }
     return count;
