@@ -125,33 +125,6 @@ build_freestanding_linux_profile()
 
     profile=$1
     shift
-    move_flags=-DMINI_SHOGI_PACKED_MOVE
-    if [ "${1:-}" = "--plain-move" ]; then
-        move_flags=
-        shift
-    fi
-    snapshot_bytes=96
-    case "$profile" in
-        SnapshotPacked-*) snapshot_bytes=60 ;;
-    esac
-    input_contract="validated snapshot; standard material is checked"
-    test_script=tests/snapshot_protocol_test.py
-    test_mode=strict
-    if [ "${1:-}" = "--trusted-input-test" ]; then
-        test_script=tests/snapshot_trusted_input_test.py
-        test_mode=trusted
-        input_contract="caller guarantees a valid snapshot; input validation is omitted"
-        shift
-    elif [ "${1:-}" = "--packed-strict-test" ]; then
-        test_script=tests/snapshot_packed_protocol_test.py
-        test_mode=strict
-        shift
-    elif [ "${1:-}" = "--packed-trusted-test" ]; then
-        test_script=tests/snapshot_packed_protocol_test.py
-        test_mode=trusted
-        input_contract="caller guarantees a valid packed snapshot; input validation is omitted"
-        shift
-    fi
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
@@ -409,21 +382,42 @@ build_freestanding_snapshot_profile()
 
     profile=$1
     shift
+    move_flags=-DMINI_SHOGI_PACKED_MOVE
+    snapshot_bytes=96
+    case "$profile" in
+        SnapshotPacked-*) snapshot_bytes=60 ;;
+    esac
+    input_contract="validated snapshot; standard material is checked"
     test_script=tests/snapshot_protocol_test.py
     test_mode=strict
-    if [ "${1:-}" = "--trusted-input-test" ]; then
-        test_script=tests/snapshot_trusted_input_test.py
-        test_mode=trusted
-        shift
-    elif [ "${1:-}" = "--packed-strict-test" ]; then
-        test_script=tests/snapshot_packed_protocol_test.py
-        test_mode=strict
-        shift
-    elif [ "${1:-}" = "--packed-trusted-test" ]; then
-        test_script=tests/snapshot_packed_protocol_test.py
-        test_mode=trusted
-        shift
-    fi
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --plain-move)
+                move_flags=
+                shift
+                ;;
+            --trusted-input-test)
+                test_script=tests/snapshot_trusted_input_test.py
+                test_mode=trusted
+                input_contract="caller guarantees a valid snapshot; input validation is omitted"
+                shift
+                ;;
+            --packed-strict-test)
+                test_script=tests/snapshot_packed_protocol_test.py
+                test_mode=strict
+                shift
+                ;;
+            --packed-trusted-test)
+                test_script=tests/snapshot_packed_protocol_test.py
+                test_mode=trusted
+                input_contract="caller guarantees a valid packed snapshot; input validation is omitted"
+                shift
+                ;;
+            *)
+                break
+                ;;
+        esac
+    done
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
@@ -433,7 +427,7 @@ build_freestanding_snapshot_profile()
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_NO_MOVE_NUMBER $move_flags \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie \
         -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
