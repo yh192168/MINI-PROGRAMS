@@ -115,6 +115,32 @@ jobs:
           make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_RELATIVE_DIRECTIONS -DSHOGI_MAX_MOVES=523"
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_RELATIVE_DIRECTIONS -DSHOGI_MAX_MOVES=523"
 
+  binary-protocol-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build freestanding binary-protocol player
+        run: |
+          cc -Isrc -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
+            -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic \
+            -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+            -fno-unwind-tables -fno-asynchronous-unwind-tables \
+            -ffunction-sections -fdata-sections \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DSHOGI_MAX_MOVES=523 \
+            -nostdlib -static -no-pie -Wl,-e,_start \
+            -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
+            src/tiny_binary.c src/tiny_binary_start.S \
+            src/position.c src/movegen.c -o mini-shogi-binary
+      - name: Test binary protocol
+        run: |
+          python3 tests/binary_protocol_test.py ./mini-shogi-binary
+          strip --strip-all mini-shogi-binary
+          python3 tests/binary_protocol_test.py ./mini-shogi-binary
+          test -z "$(nm -u mini-shogi-binary)"
+
   linux-sanitizers:
     runs-on: ubuntu-latest
     steps:
