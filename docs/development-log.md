@@ -1295,3 +1295,51 @@ All three jobs passed:
 The self-check tests cover exposed-king rejection, check evasion by blocking a rook line, rejection of a king move into a pawn attack, and no mutation after an illegal move is rejected. This verifies the current implementation on hosted runners. The user has not yet reported running this latest stage locally.
 
 This remains a partial legal-move layer. Promotion, drops, mandatory promotion, nifu, dead-rank drops, uchifuzume, checkmate, repetition, and complete game-ending rules are not implemented.
+
+## 2026-12-23 — Add promotion choices and mandatory promotion
+
+### Objective
+
+Represent the promotion choice explicitly and enforce standard promotion-zone and mandatory-promotion conditions in the board legal-move application path.
+
+### Files changed
+
+- `src/shogi.h`
+- `src/movegen.c`
+- `src/position.c`
+- `tests/test.c`
+
+### Move representation
+
+Extended `Move` with a `promote` byte:
+- `0`: keep the piece unpromoted;
+- `1`: promote the moving piece.
+
+The pseudo-legal move generator initializes this field to 0. It continues to enumerate movement destinations, not separate promotion variants; the caller selects promotion explicitly when applying a legal move.
+
+### Rules implemented
+
+- Pawn, lance, knight, silver, bishop, and rook can promote.
+- Promotion is available when either the origin or destination square is in the opponent's promotion zone.
+- Promotion is optional when the piece retains an unpromoted move.
+- A pawn or lance must promote when its destination is the final rank.
+- A knight must promote when its destination is either of the final two ranks.
+- White's promotion zone and mandatory-promotion ranks are the vertical mirror of Black's.
+- Gold, king, and already promoted pieces cannot promote.
+- Promotion flags other than 0 and 1 are rejected.
+- The pseudo-legal state-transition API rejects promotion requests; promotion is handled only by `position_apply_legal_move`.
+
+Promotion is applied after the underlying movement/capture transition and before the moving side's king-safety test. Captured pieces still enter hand in demoted form.
+
+### Tests added
+
+- Optional promotion for all six promotable kinds, for both sides.
+- Optional non-promotion where an unpromoted move remains possible.
+- Mandatory pawn, lance, and knight promotion for both sides.
+- Rejection of promotion outside the zone.
+- Rejection of Gold promotion and invalid promotion flag values.
+- Rejection of promotion flags by the pseudo-legal-only state-transition API.
+
+### Verification status
+
+These promotion tests have not yet run in CI. The prior self-check stage passed on macOS, Ubuntu, and Linux sanitizer runners; that result does not verify the new promotion implementation.
