@@ -3340,3 +3340,24 @@ Measured on the overlapped Linux/i386 ELF32 profile:
 | Generic lance + fixed drop capacity + trusted generated drops / external prevalidation | 3,085 | `674347fabb69c7393dd71b03e09c95352ba79685f80e24ec25d45512fada0551` |
 
 The trusted-generated-drops/external-prevalidation arrangement increases the image by 18 bytes versus the 3,067-byte best; it is rejected. The 3,067-byte image is 402 bytes (11.59%) below the latest PR #2 reference of 3,469 bytes. CI run #493 (run ID `51314775557`) passed all 20 jobs. The standard ELF and fragmented-stream variants remain separate; the overlapped ELF32 is Linux-specific and non-canonical.
+
+
+## 2026-12-23 — Exact piece comparisons and lookup tables
+
+Added two compile-time alternatives:
+- `MINI_SHOGI_EQUAL_PIECE_TESTS` compares complete piece codes for king lookup and nifu, instead of separately extracting side and kind.
+- `MINI_SHOGI_TABLE_CAPTURE_MAP` maps a captured/promoted piece code to its hand slot using a 16-entry table.
+- `MINI_SHOGI_TABLE_PROMOTION_MAP` maps base piece kinds to promoted piece kinds using a 16-entry table.
+
+Run #500 on the overlapped Linux/i386 atomic-frame profile measured:
+| Variant | Bytes | Change from 3,067-byte base |
+|---|---:|---:|
+| Equal piece tests only | 3,043 | -24 |
+| Capture map table only | 3,043 | -24 |
+| Promotion map table only | 3,059 | -8 |
+| Both tables | 3,035 | -32 |
+| Equal tests + both tables | **3,011** | **-56** |
+
+Best candidate SHA-256: `57fa2d298f829ca6714b5dc3637eca794eaf7a9e05f6f1e1ab7edc3be62642b5`. The run's initial binary-protocol tests passed. A profile-specific `tests/rules_test.c` build has now been added to exercise promotion, capture demotion, drops, uchifuzume and randomized legal playout with these exact macros; its CI run is pending. Full CI run #500 was green (20/20 jobs) for the binary/protocol and normal test matrix. The new profile-specific rules test will provide additional coverage before this candidate is treated as stable.
+
+Compared with the PR #2 strict-input baseline of 3,469 bytes, the 3,011-byte profile is 458 bytes (13.2%) smaller. The transport/format constraints still apply: Linux/i386 only, deliberately non-canonical overlapped ELF32, atomic two-byte input/output frames, standard-start only, custom protocol rather than USI, and no repetition/history accounting or strategic search.
