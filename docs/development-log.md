@@ -3257,3 +3257,21 @@ A separate Shogi competition was also reviewed: the TinyAI Shogi arena documents
 2. Validate the trusted-referee contract against a reference referee and additional transcripts, especially incoming drops, promotions, captures and hand bookkeeping.
 3. Continue source-level reductions around `generate_pseudo_legal` and `position_apply_legal_move`, with per-rule regression coverage.
 4. Ask GWR whether the proposed Shogi-specific title is sufficiently distinct from its chess title and whether referee-assisted input is eligible. Do not claim a Guinness record until the application is accepted and the title-specific Record Guidelines are followed.
+
+
+## 2026-12-23 — Final GCC optimization-level comparison
+
+Added a final set of i386 RegABI benchmark variants to `bench/measure-size.sh`, each built with the same i386 minimal-ELF linker script and protocol tests:
+
+| GCC profile | Final bytes | Difference from 3,457-byte `-Oz` baseline |
+|---|---:|---:|
+| `-O1` | 5,157 | +1,700 |
+| `-O2` | 4,269 | +812 |
+| `-Os` | 3,577 | +120 |
+| `-Oz` | **3,457** | baseline |
+| `-Oz -fno-tree-switch-conversion` | 3,565 | +108 |
+| `-Oz -fno-ipa-cp -fno-ipa-sra -fno-partial-inlining` | 3,601 | +144 |
+
+The new run #425 (ID `51301370243`) completed successfully; all standard CI jobs passed and the Ubuntu size report verified the profiles. Run #426's size-report job also completed successfully and recorded the `-Os` result at 3,577 bytes; the remaining workflow job status is recorded separately from the successful size-report job. No tested optimization level or switch/IPA toggle has beaten the GCC 15.2 `-Oz` RegABI baseline.
+
+The benchmark conclusion is currently stable: keep GCC `-Oz`, i386 RegABI, one-segment minimal ELF, mailbox board, shared direction tables and in-place transactional move/drop application for the self-validating player. The 3,105-byte referee-assisted profile remains a distinct, narrower-input-contract alternative.
