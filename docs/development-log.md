@@ -2695,3 +2695,67 @@ The Linux reduced-input profile is 4,096 bytes smaller than the full-SFEN profil
 - Determine whether a standard-start-only input contract would be acceptable for any proposed GWR title; no such scope has been approved.
 - Keep dynamic runtime dependencies explicit: Linux reports `libc.so.6`; macOS reports `/usr/lib/libSystem.B.dylib`.
 - Keep the first-legal-action policy and incomplete tournament adjudication limits visible. A small binary is not proof of strong play or complete tournament-rule support.
+
+
+## 2026-12-23 — History-free and no-counter variants; 576-entry compact buffers
+
+### Purpose and source changes
+
+Continued the size investigation while keeping the full reference implementation separate from reduced-scope variants.
+
+- `src/main.c`: added `MINI_SHOGI_NO_HISTORY`. This path rebuilds a supplied position from `startpos` and its USI move list without allocating or retaining `GameHistory`. The normal build keeps history and repetition detection.
+- `src/shogi.h`: made `Position.move_number` conditional on `MINI_SHOGI_NO_MOVE_NUMBER`; made `SHOGI_MAX_MOVES` overrideable while retaining the normal default of 2048; guarded APIs that are omitted from the corresponding reduced build.
+- `src/position.c`: conditionally compiles move-number initialization, overflow checks, increments, and entering-king/impasse functions.
+- `src/notation.c`: conditionally compiles SFEN parsing helpers and the parser when `MINI_SHOGI_STARTPOS_ONLY` is enabled.
+- `bench/measure-size.sh`: measures separately labelled standard-start-only, no-history, and no-move-counter profiles. It tests both pre-strip and post-strip executables; reduced-feature candidates are excluded from the full-SFEN minimum.
+- `tests/rules_test.c`: added a stress case with both kings and one of each hand-piece kind, checking 520 generated drop candidates against the configured capacity.
+- `.github/workflows/ci.yml`: added `compact-buffer-test` jobs for Ubuntu and macOS, running all test suites and a normal executable build with `SHOGI_MAX_MOVES=576`.
+- `docs/size-measurement.md` and `README.md`: updated the verified size baselines, reduced-feature scope, runtime dependencies, and limitations.
+
+### Compiler-option experiments
+
+Run #225, commit `6934ae74cb07dd0925e9079fcc325fb1ee9e75a9`, passed all jobs. The `-fno-jump-tables` and `-fomit-frame-pointer` experiments did not reduce the full build size on either platform. The reduced-feature macOS LTO/no-counter profile measured 34,000 bytes, 16 bytes below the earlier 34,016-byte version.
+
+### Buffer-capacity analysis
+
+The normal default remains 2,048. The reduced standard-start build is tested at 576 entries. The conservative per-side board-move bound is 189:
+- 9 pawns × 1;
+- 2 lances × 8;
+- 2 knights × 2;
+- 2 silvers × 5;
+- 17 gold-moving pieces (2 golds plus 15 promoted minors) × 6;
+- one bishop/horse × 20;
+- one rook/dragon × 20;
+- one king × 8.
+
+The conservative drop-candidate bound is 553: at most seven hand-piece kinds × 79 empty squares, with both kings occupying squares. The two buffers are separate, so 576 exceeds both bounds. The test fixture generates 520 drops and asserts that the result fits the configured capacity.
+
+A first draft of the board-move estimate was 154. Reviewing the promoted minor pieces showed that this omitted their gold-like movement; the published conservative estimate was corrected to 189. The 576-entry capacity remains above the corrected bound.
+
+At the tested ABI, reducing the two arrays in `first_legal_action` from 2,048 entries to 576 reduces their combined stack storage from 10,240 to 2,880 bytes, a 7,360-byte reduction. This is a stack-memory improvement only: the measured executable file sizes did not change.
+
+### CI failures and corrections
+
+Run #230, commit `8d6e314ef9c67be78de267a666e011a2ba8971c3`, passed all seven jobs: macOS and Ubuntu full builds, macOS and Ubuntu size reports, macOS and Ubuntu 576-entry compact-buffer test suites, and Linux ASan/UBSan.
+
+Run #231, commit `7f2e5527032ea01b66c2c313c646cb0914523d06`, failed at compile time on every job. The test function definition had been renamed from `test_maximal_hand_drop_candidate_count_fits_1024` to `test_maximal_hand_drop_candidate_count_fits_576`, but the old name remained in `main()`. This was a test registration error; no engine execution or move-buffer operation occurred in that run.
+
+Commit `126c027e1f28130782587a66c88ce9a03a09eb7f` corrected the registration.
+
+Run #234, commit `126c027e1f28130782587a66c88ce9a03a09eb7f`, then passed all seven jobs:
+- Ubuntu and macOS full build/test;
+- Ubuntu and macOS compact-buffer test;
+- Ubuntu and macOS size report;
+- Linux ASan/UBSan.
+
+Both compact-buffer suites reported `All tests passed.`, `History tests passed.`, `Rule tests passed.`, and `USI protocol tests passed.`. The normal builds passed those same suites. The size-report jobs selected the same minima as Run #230.
+
+### Current measurements and limitations
+
+The verified Run #230/#234 stripped executable lengths remain:
+- full-SFEN reference scope: Linux x86-64 18,192 bytes; macOS arm64 34,272 bytes;
+- standard-start, no-history, no-move-counter profile: Linux x86-64 18,192 bytes; macOS arm64 34,000 bytes.
+
+The exact profile flags, SHA-256 values, and dynamic dependencies are in `docs/size-measurement.md`. Linux candidates depend on `libc.so.6` and the ELF interpreter; macOS candidates depend on `/usr/lib/libSystem.B.dylib`. Those runtime components are not included in the executable-file byte counts.
+
+The reduced-feature executable does not accept arbitrary SFEN, retain repetition history, or track the SFEN move number. Its GUI must manage repetition and game-end adjudication. The legal movement and drop-validation paths remain included. The engine still chooses the first legal action rather than searching, and complete tournament adjudication remains unfinished. These are engineering measurements, not an official Guinness measurement or an accepted record.
