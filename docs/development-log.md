@@ -1343,3 +1343,7 @@ Promotion is applied after the underlying movement/capture transition and before
 ### Verification status
 
 These promotion tests have not yet run in CI. The prior self-check stage passed on macOS, Ubuntu, and Linux sanitizer runners; that result does not verify the new promotion implementation.
+
+### Test-fixture audit
+
+After extending `Move` with the promotion flag, a source audit found one older test fixture still using a two-field aggregate initializer. It was updated to explicitly initialize `promote = 0` so all move fixtures have defined promotion state and compile without missing-field warnings.
