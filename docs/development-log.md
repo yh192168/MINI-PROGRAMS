@@ -2189,3 +2189,25 @@ This was found by source review before CI verification. The corrected integratio
 The first CI run for USI history integration failed to compile on all three jobs because `print_game_result` called `position_is_checkmate(position, position->side_to_move)`, while the established API accepts only the position pointer and reads its side-to-move internally.
 
 Corrected the call to `position_is_checkmate(position)`. No checkmate implementation or history semantics changed. The failed workflow logs are retained; the corrected integration has not yet passed CI.
+
+
+## 2026-12-23 — User macOS verification of current build
+
+The user first ran the build commands from the home directory, where Git and Make correctly reported that no repository or Makefile was present. The user then changed to `~/MINI-SHOGI`, pulled the latest changes, and ran:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+The reported macOS output confirms:
+- main executable compiled with `-std=c11 -O2 -Wall -Wextra -Wpedantic`;
+- seeded playout: 227 plies, 24 captures, 4 promotions, 19 drops;
+- `All tests passed.`;
+- `History tests passed.`;
+- `USI protocol tests passed.`;
+- final `make`: `Nothing to be done for 'all'.`
+
+This is a successful user-reported local build and test run. The initial home-directory errors were unrelated to source code.
