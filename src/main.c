@@ -43,15 +43,10 @@ static void show_board(const Position *p)
     printf("side to move: %s\n", p->side_to_move ? "White" : "Black");
 }
 
-static int read_position_command(Position *position, char *line)
+static int read_position_command(Position *position)
 {
     Position next;
-    char *token = strtok(line, TOKEN_SEPARATORS);
-
-    if (token == NULL || strcmp(token, "position") != 0)
-        return 0;
-
-    token = strtok(NULL, TOKEN_SEPARATORS);
+    char *token = strtok(NULL, TOKEN_SEPARATORS);
     if (token == NULL)
         return 0;
 
@@ -171,7 +166,7 @@ int main(void)
             position_valid = 1;
             pending = 0;
         } else if (strcmp(command, "position") == 0) {
-            position_valid = read_position_command(&position, line);
+            position_valid = read_position_command(&position);
             if (!position_valid)
                 puts("info string invalid position");
             if (pending)
