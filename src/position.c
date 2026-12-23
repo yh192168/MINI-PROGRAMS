@@ -35,7 +35,9 @@ void position_start(Position *p)
     }
 
     p->side_to_move = 0;
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
     p->move_number = 1;
+#endif
 }
 
 /* Return the hand-array index for a captured piece after demotion. */
@@ -68,9 +70,12 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     uint8_t moving_piece;
     uint8_t captured_piece;
 
-    if (p == NULL || p->side_to_move > 1 || move.promote != 0 ||
-        p->move_number == UINT32_MAX)
+    if (p == NULL || p->side_to_move > 1 || move.promote != 0)
         return 0;
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+    if (p->move_number == UINT32_MAX)
+        return 0;
+#endif
     if (move.from >= SHOGI_SQUARES || move.to >= SHOGI_SQUARES ||
         move.from == move.to)
         return 0;
@@ -112,7 +117,9 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     next.board[move.to] = moving_piece;
     next.board[move.from] = EMPTY;
     next.side_to_move = (uint8_t)(1 - next.side_to_move);
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
     ++next.move_number;
+#endif
     *p = next;
     return 1;
 }
@@ -340,9 +347,12 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
     Position next;
     int side;
 
-    if (p == NULL || p->side_to_move > 1 ||
-        p->move_number == UINT32_MAX)
+    if (p == NULL || p->side_to_move > 1)
         return 0;
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+    if (p->move_number == UINT32_MAX)
+        return 0;
+#endif
 
     side = p->side_to_move;
     if (drop.to >= SHOGI_SQUARES ||
@@ -353,7 +363,9 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
     --next.hand[side][drop.kind - PAWN];
     next.board[drop.to] = MAKE_PIECE(side, drop.kind);
     next.side_to_move = (uint8_t)(1 - side);
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
     ++next.move_number;
+#endif
 
     if (position_in_check(&next, side) != 0)
         return 0;
@@ -435,6 +447,7 @@ int position_is_checkmate(const Position *p)
 }
 
 
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
 int position_entering_king_declaration(const Position *p)
 {
     int side;
@@ -544,3 +557,5 @@ int position_impasse_due(const Position *p)
         : (white_check ? 0 : 1);
 }
 
+
+#endif
