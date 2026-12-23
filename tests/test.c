@@ -940,6 +940,47 @@ static void test_drop_must_preserve_king_safety_and_can_block_check(void)
     assert(position_in_check(&p, 0) == 0);
 }
 
+static void test_uchifuzume_rejects_pawn_drop_mate(void)
+{
+    Position p;
+    Position before;
+    Drop mate = {10, PAWN};
+
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.board[1] = MAKE_PIECE(1, KING);
+    p.board[18] = MAKE_PIECE(0, ROOK);
+    p.board[19] = MAKE_PIECE(0, GOLD);
+    p.board[20] = MAKE_PIECE(0, ROOK);
+    p.hand[0][PAWN - PAWN] = 1;
+
+    assert(position_in_check(&p, 1) == 0);
+    before = p;
+    assert(position_apply_drop_if_king_safe(&p, mate) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+}
+
+static void test_pawn_drop_check_with_king_escape_is_allowed(void)
+{
+    Position p;
+    Drop checking_pawn = {40, PAWN};
+    Move king_escape = {31, 30, 0};
+
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.board[31] = MAKE_PIECE(1, KING);
+    p.hand[0][PAWN - PAWN] = 1;
+
+    assert(position_apply_drop_if_king_safe(&p, checking_pawn) == 1);
+    assert(p.board[40] == MAKE_PIECE(0, PAWN));
+    assert(position_in_check(&p, 1) == 1);
+
+    /* The checking side must not classify every pawn check as mate. */
+    assert(position_apply_legal_move(&p, king_escape) == 1);
+    assert(p.board[30] == MAKE_PIECE(1, KING));
+    assert(position_in_check(&p, 1) == 0);
+}
+
 int main(void)
 {
     test_start_position();
@@ -976,6 +1017,8 @@ int main(void)
     test_drop_dead_rank_restrictions_both_sides();
     test_drop_rejects_missing_hand_and_occupied_square();
     test_drop_must_preserve_king_safety_and_can_block_check();
+    test_uchifuzume_rejects_pawn_drop_mate();
+    test_pawn_drop_check_with_king_escape_is_allowed();
     puts("All tests passed.");
     return 0;
 }
