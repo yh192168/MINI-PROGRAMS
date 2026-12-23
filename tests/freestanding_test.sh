@@ -29,7 +29,6 @@ require_line()
 }
 
 require_line 'id name MINI-SHOGI'
-require_line 'id author YH192-Studio'
 require_line 'usiok'
 require_line 'readyok'
 
