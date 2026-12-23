@@ -2095,3 +2095,17 @@ This commit adds a detection primitive only. It is not yet connected to USI move
 ### Verification status
 
 The GitHub Actions workflow has not yet been confirmed for this new module. A local clone/test attempt in the assistant's execution container could not reach GitHub because DNS/network access was unavailable; therefore no local compile or test result is claimed. The next verification step is to inspect the hosted workflow result and fix any compiler or test failures before integrating the history API into `main.c`.
+
+
+### First hosted run: correct the intermittent-check test fixture
+
+The first workflow run for the history module was run 109:
+https://github.com/yh192168/MINI-SHOGI/actions/runs/51246189346
+
+The C engine tests and executable compilation passed on both macOS and Ubuntu, and the existing seeded playout still reported 227 plies, 24 captures, 4 promotions, and 19 drops. The new history test then failed in `test_intermittent_check_is_draw` on all three jobs.
+
+The failure was in the test fixture, not the history detector. The fixture originally omitted one Black checking move but still marked every White move as check. Under the implemented rule, White therefore correctly qualified as the perpetual checker, so expecting an ordinary draw was wrong.
+
+Corrected the fixture so that each side misses at least one check during the interval. This now represents a repetition in which neither side checked on every one of its moves. The correction is commit `8c7a21e3951d2991e240d5013ca4f8a883c376e0`.
+
+The corrected test has not yet been confirmed by a hosted workflow. Do not treat the history module as passing until the next CI run succeeds on macOS, Ubuntu, and Linux sanitizers.
