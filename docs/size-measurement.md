@@ -85,6 +85,51 @@ The reduced-scope profile was tested both before and after stripping. Its test t
 
 The 18,472-byte Linux candidate is 4,096 bytes smaller than the 22,568-byte full-SFEN-scope candidate. On macOS, removing SFEN loading saves 160 bytes (34,384 to 34,224). These are separate ABI and compiler measurements; the Linux and macOS values are not directly comparable. The reduced-scope executable must always be described with the limitation that arbitrary SFEN input is unsupported.
 
+## Latest measurements and compact-buffer verification (run #230)
+
+GitHub Actions run #230 completed successfully on 2026-12-23 with seven passing jobs: macOS and Ubuntu build/tests, macOS and Ubuntu size reports, macOS and Ubuntu compact-buffer tests, and Linux AddressSanitizer/UndefinedBehaviorSanitizer.
+
+### Full-SFEN reference build
+
+| Target | Compiler | Smallest tested profile | Stripped executable | SHA-256 |
+|---|---|---|---:|---|
+| Linux x86-64, Ubuntu 26.04.1 LTS | GCC 15.2.0 | `-Os -flto`, no stack protector, no PLT, section GC, hidden symbols, merged constants, ELF Build ID disabled, GNU hash, non-PIE | 18,192 bytes | `5402be40c73fd29174ef52ac2b51edcc93fafa4783c42cf8bfacbca97dc16239` |
+| macOS arm64 | Apple Clang 21.0.0 | `-Oz -flto`, no stack protector, section GC, hidden symbols, merged constants, Mach-O dead strip | 34,272 bytes | `4ab3a2c1879ab2fe5a84a606eb1fb7ccc9c41bae84bb4313b987d11df8eb122d` |
+
+The full-SFEN build retains SFEN loading, move-number state, history replay, fourfold-repetition/perpetual-check classification, and the complete currently implemented legal-move checks. It is still a first-legal-action baseline rather than a search engine, and it is not a complete tournament arbiter.
+
+### Reduced-feature standard-start player
+
+This profile is explicitly separate from the full-SFEN build. It:
+- starts only from the standard initial position;
+- replays USI move lists to reconstruct the current board;
+- keeps the legal movement, promotion, capture, drop, self-check, nifu, dead-rank, and uchifuzume checks;
+- omits arbitrary SFEN input, stored repetition history, and the SFEN move counter;
+- expects the GUI to manage repetition and game-end adjudication.
+
+| Target | Compiler | Profile | Stripped executable | SHA-256 |
+|---|---|---|---:|---|
+| Linux x86-64 | GCC 15.2.0 | `StartposPlayNoCount-ELF-Min` | 18,192 bytes | `2c5aa54122f1bc1c8b70a65a0922977276b1c4cc28ab07aa7df20cf030b1db9e` |
+| macOS arm64 | Apple Clang 21.0.0 | `StartposPlayNoCount-Oz-LTO` | 34,000 bytes | `2ecae198db242c2f9bb23ed88c75b44fa581926632a64a4ed87b7d0082886f34` |
+
+The Linux reduced-feature build has the same measured file length as the full-SFEN build. The macOS reduced-feature build is 272 bytes smaller than the full-SFEN build. These values are platform-specific and are not directly comparable across Linux and macOS.
+
+### Compact move/drop buffers
+
+The standard-start reduced-feature build sets `SHOGI_MAX_MOVES=576` instead of the default 2,048. This is based on conservative per-side bounds for positions reached from the standard start:
+- board candidates: at most 154, using the standard 20-piece inventory and each piece's maximum movement count;
+- drop candidates: at most 553, because there are at most seven hand-piece kinds and no more than 79 empty squares while both kings occupy the board.
+
+A stress test creates a two-king position with all seven hand types available and verifies 520 generated drop candidates. The full unit, history, rule, and USI protocol suites also pass with `SHOGI_MAX_MOVES=576` on both Ubuntu and macOS.
+
+The smaller capacity reduces local candidate-array storage in `first_legal_action` from 10,240 bytes (2,048 entries of 3-byte `Move` plus 2-byte `Drop`) to 2,880 bytes (576 entries), a 7,360-byte reduction for those arrays. It did **not** reduce the measured executable file length in run #230; it is a stack-memory optimization, not a binary-size improvement. The default capacity remains 2,048 for the general build.
+
+### Additional compiler experiments
+
+Run #225 tested `-fno-jump-tables` and `-fomit-frame-pointer`. Neither changed the full-build stripped size on the tested runners. A reduced-feature macOS LTO profile measured 34,000 bytes, 16 bytes smaller than the earlier non-LTO no-stack-protector profile at 34,016 bytes. Linux remained at 18,192 bytes across those flag variations.
+
+All executable sizes are file lengths after the platform-specific strip operation. Dynamic runtime libraries are not included: Linux candidates depend on `libc.so.6` and the ELF interpreter; macOS candidates depend on `/usr/lib/libSystem.B.dylib`.
+
 ## Important limitations
 
 - The smallest candidate is still a legal-move baseline, not a strong Shogi engine.
