@@ -982,6 +982,75 @@ static void test_pawn_drop_check_with_king_escape_is_allowed(void)
     assert(position_in_check(&p, 1) == 0);
 }
 
+static void test_checkmate_with_no_legal_response(void)
+{
+    Position p;
+
+    empty_position(&p, 1);
+    p.board[1] = MAKE_PIECE(1, KING);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.board[10] = MAKE_PIECE(0, PAWN);
+    p.board[18] = MAKE_PIECE(0, ROOK);
+    p.board[19] = MAKE_PIECE(0, GOLD);
+    p.board[20] = MAKE_PIECE(0, ROOK);
+
+    assert(position_in_check(&p, 1) == 1);
+    assert(position_has_legal_move(&p) == 0);
+    assert(position_is_checkmate(&p) == 1);
+}
+
+static void test_checked_position_with_legal_king_escape_is_not_mate(void)
+{
+    Position p;
+
+    empty_position(&p, 1);
+    p.board[31] = MAKE_PIECE(1, KING);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.board[40] = MAKE_PIECE(0, PAWN);
+
+    assert(position_in_check(&p, 1) == 1);
+    assert(position_has_legal_move(&p) == 1);
+    assert(position_is_checkmate(&p) == 0);
+}
+
+static void test_checked_position_with_only_drop_evasion(void)
+{
+    Position p;
+
+    empty_position(&p, 1);
+    p.board[76] = MAKE_PIECE(1, KING);
+    p.board[0] = MAKE_PIECE(0, KING);
+    p.board[4] = MAKE_PIECE(0, ROOK);
+    p.board[66] = MAKE_PIECE(1, PAWN);
+    p.board[68] = MAKE_PIECE(1, PAWN);
+    p.board[75] = MAKE_PIECE(1, PAWN);
+    p.board[77] = MAKE_PIECE(1, PAWN);
+    p.hand[1][GOLD - PAWN] = 1;
+
+    assert(position_in_check(&p, 1) == 1);
+    assert(position_has_legal_move(&p) == 1);
+    assert(position_is_checkmate(&p) == 0);
+
+    assert(position_apply_drop_if_king_safe(&p, (Drop){67, GOLD}) == 1);
+    assert(position_in_check(&p, 1) == 0);
+}
+
+static void test_checkmate_query_invalid_positions(void)
+{
+    Position p;
+
+    empty_position(&p, 0);
+    assert(position_has_legal_move(NULL) == -1);
+    assert(position_is_checkmate(NULL) == -1);
+    assert(position_has_legal_move(&p) == -1);
+    assert(position_is_checkmate(&p) == -1);
+
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.side_to_move = 2;
+    assert(position_has_legal_move(&p) == -1);
+    assert(position_is_checkmate(&p) == -1);
+}
+
 int main(void)
 {
     test_start_position();
@@ -1020,6 +1089,10 @@ int main(void)
     test_drop_must_preserve_king_safety_and_can_block_check();
     test_uchifuzume_rejects_pawn_drop_mate();
     test_pawn_drop_check_with_king_escape_is_allowed();
+    test_checkmate_with_no_legal_response();
+    test_checked_position_with_legal_king_escape_is_not_mate();
+    test_checked_position_with_only_drop_evasion();
+    test_checkmate_query_invalid_positions();
     puts("All tests passed.");
     return 0;
 }
