@@ -61,7 +61,7 @@ The provisional record scope is documented in [docs/record-definition.md](docs/r
 
 ## Current status
 
-The C11 baseline initializes and displays the standard starting position. A pseudo-legal board move generator is implemented for all piece types, including promoted pieces. The current movement test suite has passed on the user's macOS environment, including both-side orientation and selected board-edge cases. The program does not yet handle promotion choices, drops, self-check, or complete legal play.
+The C11 baseline initializes and displays the standard starting position. A pseudo-legal board move generator is implemented for all piece types, including promoted pieces. A pseudo-legal board-move application function now updates the board, transfers captured pieces into the mover's hand after demotion, and switches the side to move. The movement and move-application test suite passes in GitHub Actions on macOS and Ubuntu; a Linux AddressSanitizer/UndefinedBehaviorSanitizer build and test job also passes. The user has separately confirmed the earlier movement-only suite on their Mac. The latest move-application tests have not yet been reported as run on the user's local Mac. Promotion choices, drops, self-check filtering, and complete legal play are not yet implemented.
 
 No record has been established, and the rules-complete implementation has not yet been verified.
 
