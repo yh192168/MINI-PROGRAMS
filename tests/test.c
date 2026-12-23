@@ -158,6 +158,83 @@ static void test_promoted_minors_both_sides(void)
     }
 }
 
+
+static void test_lance_and_knight_both_sides(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    int n;
+
+    /* Lance moves forward only; White's direction is mirrored. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, LANCE);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 4);
+    assert(has_move(moves, n, 40, 31));
+    assert(has_move(moves, n, 40, 22));
+    assert(has_move(moves, n, 40, 13));
+    assert(has_move(moves, n, 40, 4));
+
+    empty_position(&p, 1);
+    p.board[40] = MAKE_PIECE(1, LANCE);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 4);
+    assert(has_move(moves, n, 40, 49));
+    assert(has_move(moves, n, 40, 58));
+    assert(has_move(moves, n, 40, 67));
+    assert(has_move(moves, n, 40, 76));
+
+    /* Knight jumps two ranks forward and one file sideways. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, KNIGHT);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 2);
+    assert(has_move(moves, n, 40, 21));
+    assert(has_move(moves, n, 40, 23));
+
+    empty_position(&p, 1);
+    p.board[40] = MAKE_PIECE(1, KNIGHT);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 2);
+    assert(has_move(moves, n, 40, 57));
+    assert(has_move(moves, n, 40, 59));
+}
+
+static void test_dead_rank_movement_limits(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    int n;
+
+    /* Black pawn and lance have no forward destination from rank 0. */
+    empty_position(&p, 0);
+    p.board[0] = MAKE_PIECE(0, PAWN);
+    p.board[9] = MAKE_PIECE(0, LANCE);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 0);
+
+    /* Black knight cannot jump beyond rank 0 from ranks 0 or 1. */
+    empty_position(&p, 0);
+    p.board[0] = MAKE_PIECE(0, KNIGHT);
+    p.board[9] = MAKE_PIECE(0, KNIGHT);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 0);
+
+    /* White pawn and lance have no forward destination from rank 8. */
+    empty_position(&p, 1);
+    p.board[80] = MAKE_PIECE(1, PAWN);
+    p.board[71] = MAKE_PIECE(1, LANCE);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 0);
+
+    /* White knight cannot jump beyond rank 8 from ranks 7 or 8. */
+    empty_position(&p, 1);
+    p.board[71] = MAKE_PIECE(1, KNIGHT);
+    p.board[80] = MAKE_PIECE(1, KNIGHT);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 0);
+}
+
 static void test_sliding_and_blockers(void)
 {
     Position p;
@@ -241,6 +318,8 @@ int main(void)
     test_knight_and_silver();
     test_silver_and_gold_both_sides();
     test_promoted_minors_both_sides();
+    test_lance_and_knight_both_sides();
+    test_dead_rank_movement_limits();
     test_sliding_and_blockers();
     test_promoted_gold_movement_and_king();
     test_lance_gold_horse_dragon();
