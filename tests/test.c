@@ -1277,6 +1277,27 @@ static int apply_seeded_legal_action(Position *p, uint32_t *random_state,
     Move moves[SHOGI_MAX_MOVES];
     Drop drops[SHOGI_MAX_MOVES];
     int count;
+    int drop_count;
+    int drops_tried_first = 0;
+
+    drop_count = generate_pseudo_legal_drops(p, drops, SHOGI_MAX_MOVES);
+    if (drop_count < 0 || drop_count > SHOGI_MAX_MOVES)
+        return 0;
+
+    if (drop_count > 0 && (test_random_next(random_state) & 3U) == 0) {
+        int first_drop = (int)(test_random_next(random_state) %
+                               (uint32_t)drop_count);
+        drops_tried_first = 1;
+        for (int offset = 0; offset < drop_count; ++offset) {
+            Drop candidate = drops[(first_drop + offset) % drop_count];
+            Position next = *p;
+            if (position_apply_drop_if_king_safe(&next, candidate)) {
+                *p = next;
+                ++*drops_made;
+                return 1;
+            }
+        }
+    }
 
     count = generate_pseudo_legal(p, moves, SHOGI_MAX_MOVES);
     if (count < 0 || count > SHOGI_MAX_MOVES)
@@ -1305,13 +1326,11 @@ static int apply_seeded_legal_action(Position *p, uint32_t *random_state,
         }
     }
 
-    count = generate_pseudo_legal_drops(p, drops, SHOGI_MAX_MOVES);
-    if (count < 0 || count > SHOGI_MAX_MOVES)
-        return 0;
-    if (count > 0) {
-        int first = (int)(test_random_next(random_state) % (uint32_t)count);
-        for (int offset = 0; offset < count; ++offset) {
-            Drop candidate = drops[(first + offset) % count];
+    if (drop_count > 0 && !drops_tried_first) {
+        int first = (int)(test_random_next(random_state) %
+                          (uint32_t)drop_count);
+        for (int offset = 0; offset < drop_count; ++offset) {
+            Drop candidate = drops[(first + offset) % drop_count];
             Position next = *p;
             if (position_apply_drop_if_king_safe(&next, candidate)) {
                 *p = next;
@@ -1353,6 +1372,9 @@ static void test_seeded_multi_ply_state_integrity(void)
     printf("Seeded playout: %d plies, %d captures, %d promotions, %d drops.\\n",
            plies, captures, promotions, drops_made);
     assert(plies >= 24);
+    assert(captures > 0);
+    assert(promotions > 0);
+    assert(drops_made > 0);
 }
 
 int main(void)
