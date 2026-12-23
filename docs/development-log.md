@@ -1071,3 +1071,31 @@ The user has not yet run these new tests locally. The GitHub Actions workflow ha
 ### Known limitations and next work
 
 The move application routine validates pseudo-legal movement only; it can still apply a move that leaves the moving side's king in check. It does not apply promotion and cannot process drops. The next rules-engine layer is attack detection and check validation, followed by explicit promotion representation and drop handling.
+
+## 2026-12-23 — Fix missing standard definition exposed by hosted CI
+
+### Failure observed
+
+The first GitHub Actions run for the move-application implementation failed on all three jobs (macOS, Ubuntu, and Linux sanitizers). The compiler diagnostics identified the same source issue:
+
+```text
+src/position.c:64:14: error: use of undeclared identifier 'NULL'
+```
+
+The new function checks for a null `Position *`, but `position.c` had not included the standard header that defines `NULL`. The code had not yet been tested by the hosted runners before the previous implementation entry was written.
+
+### Correction
+
+File changed: `src/position.c`
+
+Added the explicit standard include:
+
+```c
+#include <stddef.h>
+```
+
+No behavior or API changed. This is a compile-time dependency correction.
+
+### Verification status
+
+The failed CI run is recorded as a failure, not a passing test. The include fix has been committed, but the rerun has not yet completed. Await the new macOS, Ubuntu, and sanitizer job results before treating the move-application implementation as verified.
