@@ -883,6 +883,26 @@ build_freestanding_i386_overlapped_profile()
     fi
 
     case "$profile" in
+        *PackedBoard5*)
+            if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
+                -DMINI_SHOGI_PACKED_BOARD tests/packed_board_test.c \
+                -o "$OUT_DIR/$profile-packed-test" \
+                >"$OUT_DIR/$profile-packed-build.log" 2>&1; then
+                say "I386_PACKED_BOARD_TEST_BUILD_FAILED: $profile"
+                cat "$OUT_DIR/$profile-packed-build.log" | tee -a "$REPORT"
+                return 1
+            fi
+            if ! "$OUT_DIR/$profile-packed-test" \
+                >"$OUT_DIR/$profile-packed-test.log" 2>&1; then
+                say "I386_PACKED_BOARD_TEST_FAILED: $profile"
+                cat "$OUT_DIR/$profile-packed-test.log" | tee -a "$REPORT"
+                return 1
+            fi
+            cat "$OUT_DIR/$profile-packed-test.log" | tee -a "$REPORT"
+            ;;
+    esac
+
+    case "$profile" in
         *FixedDropCapacity*)
             if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
                 -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_FIXED_DROP_CAPACITY \
