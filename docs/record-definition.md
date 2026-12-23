@@ -87,12 +87,12 @@ Secondary measurements (reported separately):
 
 The protocol choice is resolved: the project uses a documented USI core subset. The current implementation is not yet fully USI-feature-compatible; see `docs/usi-protocol.md`.
 
-A dynamic history module now detects fourfold repetition and identifies a single side that gave check on every move in the repetition interval. The detection module is not yet connected to USI replay/game termination; see `docs/repetition.md`.
+A dynamic history module detects fourfold repetition and identifies a single side that gave check on every move in the repetition interval. USI `position ... moves` replay reconstructs this history, and a debug-only `result` command reports the detected classification; the GUI remains responsible for standard game adjudication. See `docs/repetition.md` and `docs/usi-protocol.md`. The both-sides-perpetual-check edge case remains unresolved.
 
 The following decisions must still be resolved before implementation is considered specification-complete:
 
 1. Target platform and architecture for the primary record attempt.
-2. Exact treatment of repetition, perpetual check, impasse, and declaration wins.
+2. Exact treatment of the both-sides-perpetual-check edge case, impasse, and declaration wins. Fourfold repetition and single-side perpetual-check detection are implemented and reconstructed during USI move replay.
 3. Whether the official title measures only executable bytes or includes required runtime assets.
 4. Whether Guinness World Records accepts a deterministic legal-move player as a qualifying Shogi-playing program.
 
