@@ -111,6 +111,21 @@ static void test_position_identity_includes_hands_and_turn(void)
 }
 
 
+static Position position_at_ply(const Position *base, int ply)
+{
+    Position p = *base;
+
+    p.move_number = (uint32_t)(ply + 1);
+    if (ply == 0 || ply % 4 == 0) {
+        p.side_to_move = 0;
+        return p;
+    }
+
+    p.side_to_move = (uint8_t)(ply % 2);
+    p.board[10 + ply] = MAKE_PIECE(0, PAWN);
+    return p;
+}
+
 static void test_position_identity_ignores_move_number(void)
 {
     GameHistory history;
@@ -119,8 +134,9 @@ static void test_position_identity_ignores_move_number(void)
     game_history_init(&history);
     for (int ply = 0; ply <= 12; ++ply) {
         Position position = position_at_ply(&base, ply);
-        position.move_number = (uint32_t)(ply + 1);
         assert(game_history_push(&history, &position, 0) == 1);
+        if (ply < 12)
+            assert(game_history_result(&history) == HISTORY_NONE);
     }
     assert(game_history_result(&history) == HISTORY_DRAW);
     game_history_destroy(&history);
