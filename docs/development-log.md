@@ -2759,3 +2759,46 @@ The verified Run #230/#234 stripped executable lengths remain:
 The exact profile flags, SHA-256 values, and dynamic dependencies are in `docs/size-measurement.md`. Linux candidates depend on `libc.so.6` and the ELF interpreter; macOS candidates depend on `/usr/lib/libSystem.B.dylib`. Those runtime components are not included in the executable-file byte counts.
 
 The reduced-feature executable does not accept arbitrary SFEN, retain repetition history, or track the SFEN move number. Its GUI must manage repetition and game-end adjudication. The legal movement and drop-validation paths remain included. The engine still chooses the first legal action rather than searching, and complete tournament adjudication remains unfinished. These are engineering measurements, not an official Guinness measurement or an accepted record.
+
+
+## 2026-12-23 — Recheck the record target and qualify the byte-count methodology
+
+### Official record page reviewed
+
+Reviewed the current public Guinness World Records page for “Smallest chess computer program”:
+https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+
+The public page displays Alejandro García, 354 bytes, achieved on 23 September 2022. It also warns that records can change daily and are not immediately published online. The page does not explain what artifact the 354-byte number measures (for example, source text, assembled code/data image, or a standalone executable file).
+
+This means the repository's stripped ELF/Mach-O executable-file measurements cannot yet be treated as comparable to the displayed 354-byte value. The engineering benchmark is still useful and reproducible, but it is not an official replication of the chess-title measurement rule.
+
+### GWR policy pages reviewed
+
+- Title criteria: https://www.guinnessworldrecords.com/records/what-makes-a-guinness-world-records-record-title
+- FAQ: https://www.guinnessworldrecords.com/records/faqs
+- Measurement process: https://www.guinnessworldrecords.com/records/how-are-records-measured
+
+The public criteria describe titles as measurable, breakable, standardisable, verifiable, and based on one variable. The FAQ says a proposed title must be substantially different from an existing title; if a proposal is similar, GWR may direct the applicant to attempt the existing title. The measurement page says an accepted proposal receives title-specific guidelines defining the rules, measurement, and required evidence.
+
+### Documentation updates
+
+- `docs/record-definition.md`: clarified that the 354-byte value is the result displayed on the public chess-title page, not necessarily the current live target; recorded that its public page does not define the byte-count artifact; made title distinctness and metric compatibility explicit open questions.
+- `docs/size-measurement.md`: added a section stating that the current executable-file measurements are engineering measurements and must not be compared directly with the displayed chess-title number until GWR defines an equivalent method.
+
+The record proposal remains provisional. No Guinness title has been approved, no official guidelines have been issued, and no record attempt is claimed.
+
+## 2026-12-23 — Correct the compact-buffer theoretical board-move bound
+
+A review of the first compact-buffer note found that its preliminary 154-board-move estimate omitted the gold-like movement of promoted minor pieces. Recalculated a conservative per-side upper bound using the standard Shogi inventory:
+- 9 pawns × 1;
+- 2 lances × 8;
+- 2 knights × 2;
+- 2 silvers × 5;
+- 17 gold-moving pieces (2 golds plus 15 promoted minors) × 6;
+- one bishop/horse × 20;
+- one rook/dragon × 20;
+- one king × 8.
+
+The conservative total is 189 board candidates. The drop-candidate bound remains 553 (seven hand-piece types × at most 79 empty squares while both kings occupy the board). Both are below the 576-entry buffer used by the reduced standard-start profile. Updated `docs/size-measurement.md` to replace the incomplete 154 estimate with the corrected 189 bound.
+
+The CI evidence remains Run #234, which passed the compact-buffer test matrix on both macOS and Ubuntu, along with the full build/test matrix and Linux ASan/UBSan. The 520-drop stress fixture passed. The smaller buffer reduced local stack-array storage but did not change the measured executable file length.
