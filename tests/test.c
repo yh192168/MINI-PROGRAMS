@@ -1,30 +1,138 @@
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 #include "shogi.h"
 
-int main(void)
+static void empty_position(Position *p, int side)
+{
+    memset(p, 0, sizeof(*p));
+    p->side_to_move = (uint8_t)side;
+}
+
+static int has_move(const Move *moves, int count, int from, int to)
+{
+    for (int i = 0; i < count; ++i)
+        if (moves[i].from == from && moves[i].to == to)
+            return 1;
+    return 0;
+}
+
+static void test_start_position(void)
 {
     Position p;
+    Move moves[SHOGI_MAX_MOVES];
     position_start(&p);
-
     assert(p.side_to_move == 0);
     assert(PIECE_KIND(p.board[4]) == KING);
     assert(PIECE_SIDE(p.board[4]) == 1);
     assert(PIECE_KIND(p.board[8 * 9 + 4]) == KING);
     assert(PIECE_SIDE(p.board[8 * 9 + 4]) == 0);
 
-    /* Pawns belong on ranks c and g (zero-based ranks 2 and 6). */
     for (int file = 0; file < 9; ++file) {
         assert(PIECE_KIND(p.board[2 * 9 + file]) == PAWN);
         assert(PIECE_SIDE(p.board[2 * 9 + file]) == 1);
         assert(PIECE_KIND(p.board[6 * 9 + file]) == PAWN);
         assert(PIECE_SIDE(p.board[6 * 9 + file]) == 0);
     }
-
     for (int side = 0; side < 2; ++side)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             assert(p.hand[side][i] == 0);
 
+    assert(generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES) == 21);
+}
+
+static void test_pawn_and_orientation(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, PAWN);
+    int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 1 && has_move(moves, n, 40, 31));
+
+    empty_position(&p, 1);
+    p.board[4 * 9 + 4] = MAKE_PIECE(1, PAWN);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 1 && has_move(moves, n, 40, 49));
+}
+
+static void test_knight_and_silver(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, KNIGHT);
+    int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 2);
+    assert(has_move(moves, n, 40, 21));
+    assert(has_move(moves, n, 40, 23));
+
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, SILVER);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 5);
+    assert(has_move(moves, n, 40, 30));
+    assert(has_move(moves, n, 40, 31));
+    assert(has_move(moves, n, 40, 32));
+    assert(has_move(moves, n, 40, 39));
+    assert(has_move(moves, n, 40, 41));
+}
+
+static void test_sliding_and_blockers(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, ROOK);
+    p.board[2 * 9 + 4] = MAKE_PIECE(0, PAWN);
+    p.board[6 * 9 + 4] = MAKE_PIECE(1, PAWN);
+    int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 10);
+    assert(!has_move(moves, n, 40, 22));
+    assert(!has_move(moves, n, 40, 13));
+    assert(has_move(moves, n, 40, 58));
+
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, BISHOP);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 16);
+}
+
+static void test_promoted_gold_movement_and_king(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, PRO_PAWN);
+    int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 6);
+    assert(has_move(moves, n, 40, 31));
+    assert(has_move(moves, n, 40, 49));
+
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, KING);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 8);
+}
+
+static void test_capacity(void)
+{
+    Position p;
+    Move one[1];
+    empty_position(&p, 0);
+    p.board[4 * 9 + 4] = MAKE_PIECE(0, KING);
+    assert(generate_pseudo_legal(&p, one, 1) == 8);
+    assert(generate_pseudo_legal(&p, one, 0) == 8);
+}
+
+int main(void)
+{
+    test_start_position();
+    test_pawn_and_orientation();
+    test_knight_and_silver();
+    test_sliding_and_blockers();
+    test_promoted_gold_movement_and_king();
+    test_capacity();
     puts("All tests passed.");
     return 0;
 }
