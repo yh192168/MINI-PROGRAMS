@@ -274,6 +274,9 @@ if printf '%s' "$CC_VERSION" | grep -qi clang; then
         build_startpos_only_profile StartposOnly-Oz -Oz -Wall -Wextra -Wpedantic \
             -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
             -fmerge-all-constants "$LD_GC_FLAG"
+        build_startpos_only_profile StartposOnly-Oz-NoStack -Oz -Wall -Wextra -Wpedantic \
+            -fno-stack-protector -ffunction-sections -fdata-sections \
+            -fno-ident -fvisibility=hidden -fmerge-all-constants "$LD_GC_FLAG"
     else
         build_startpos_only_profile StartposOnly-Oz -Oz -Wall -Wextra -Wpedantic \
             -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
@@ -283,6 +286,10 @@ else
     build_startpos_only_profile StartposOnly-Os -Os -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
         -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG"
+    build_startpos_only_profile StartposOnly-ELF-Min -Os -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fno-plt -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
 fi
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
