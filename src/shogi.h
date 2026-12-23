@@ -34,6 +34,11 @@ typedef struct {
 
 void position_start(Position *p);
 
+/* Apply a generated pseudo-legal board move.
+   Returns 1 on success and 0 without changing the position on failure.
+   This does not handle promotion, drops, or self-check legality. */
+int position_apply_pseudo_legal_move(Position *p, Move move);
+
 /* Generate pseudo-legal board moves for side_to_move.
    Friendly occupied squares cannot be destinations. Enemy pieces may be
    captured. This function does not test self-check or promotion choices.
