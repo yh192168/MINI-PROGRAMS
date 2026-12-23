@@ -222,8 +222,18 @@ build_freestanding_binary_profile()
     profile=$1
     shift
     test_script=tests/snapshot_protocol_test.py
+    test_mode=strict
     if [ "${1:-}" = "--trusted-input-test" ]; then
         test_script=tests/snapshot_trusted_input_test.py
+        test_mode=trusted
+        shift
+    elif [ "${1:-}" = "--packed-strict-test" ]; then
+        test_script=tests/snapshot_packed_protocol_test.py
+        test_mode=strict
+        shift
+    elif [ "${1:-}" = "--packed-trusted-test" ]; then
+        test_script=tests/snapshot_packed_protocol_test.py
+        test_mode=trusted
         shift
     fi
     binary="$OUT_DIR/mini-shogi-$profile"
@@ -726,6 +736,13 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedGen-NoInline-Linux-O
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-TrustedGen-Linux-Oz-OMagic --trusted-input-test -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -Wl,-N
+build_freestanding_snapshot_profile SnapshotPacked-Strict-TrustedGen-Linux-Oz-OMagic --packed-strict-test -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_PACKED_SNAPSHOT -DMINI_SHOGI_TRUST_GENERATED_MOVES -Wl,-N
+build_freestanding_snapshot_profile SnapshotPacked-Trusted-TrustedGen-Linux-Oz-OMagic --packed-trusted-test -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_PACKED_SNAPSHOT -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+    -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -Wl,-N
 build_freestanding_snapshot_profile SnapshotPacked-Strict-TrustedGen-Linux-Oz-OMagic --packed-strict-test -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_PACKED_SNAPSHOT -DMINI_SHOGI_TRUST_GENERATED_MOVES -Wl,-N
