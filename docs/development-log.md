@@ -1276,3 +1276,22 @@ The implementation's behavior for this set of test positions is verified on the 
 ### Scope
 
 `position_apply_legal_move` currently filters pseudo-legal board moves by checking the moving side's king after the move. It does not yet include promotion choices, drops, mandatory promotion, nifu, dead-rank drop rules, uchifuzume, checkmate detection, repetition, or all game-ending rules. It is not yet a complete Shogi engine.
+
+## 2026-12-23 — Self-check filtering passes GitHub Actions
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test #9](https://github.com/yh192168/MINI-SHOGI/actions/runs/51241818657)
+
+- Tested commit: `dd1cce44149a600d7ac835d64d0a05d1930bcd89`
+- Status: `completed`
+- Conclusion: `success`
+
+All three jobs passed:
+- macOS build, test, and executable build;
+- Ubuntu build, test, and executable build;
+- Linux test and executable build with AddressSanitizer and UndefinedBehaviorSanitizer.
+
+The self-check tests cover exposed-king rejection, check evasion by blocking a rook line, rejection of a king move into a pawn attack, and no mutation after an illegal move is rejected. This verifies the current implementation on hosted runners. The user has not yet reported running this latest stage locally.
+
+This remains a partial legal-move layer. Promotion, drops, mandatory promotion, nifu, dead-rank drops, uchifuzume, checkmate, repetition, and complete game-ending rules are not implemented.
