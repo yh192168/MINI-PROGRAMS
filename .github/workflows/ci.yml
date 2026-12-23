@@ -112,8 +112,8 @@ jobs:
       - name: Verify rollback preserves failed positions
         run: |
           make clean
-          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
-          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_INPLACE_LEGAL_DROP -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_INPLACE_LEGAL_DROP -DSHOGI_MAX_MOVES=523"
 
   direct-attack-test:
     strategy:
