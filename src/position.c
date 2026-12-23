@@ -500,16 +500,47 @@ int position_entering_king_declaration(const Position *p)
 
 int position_impasse_due(const Position *p)
 {
-    int checked;
+    int black_check;
+    int white_check;
+    int black_king_square = -1;
+    int white_king_square = -1;
 
-    if (p == NULL || p->side_to_move > 1 || p->move_number == 0)
+    if (p == NULL || p->side_to_move > 1)
         return -1;
+
+    /* A valid Shogi position has exactly one king for each side. */
+    black_check = position_in_check(p, 0);
+    white_check = position_in_check(p, 1);
+    if (black_check < 0 || white_check < 0 || (black_check && white_check))
+        return -1;
+
+    if ((p->side_to_move == 0 && white_check) ||
+        (p->side_to_move == 1 && black_check))
+        return -1;
+
+    for (int square = 0; square < SHOGI_SQUARES; ++square) {
+        uint8_t piece = p->board[square];
+        if (piece == EMPTY || PIECE_KIND(piece) != KING)
+            continue;
+        if (PIECE_SIDE(piece) == 0)
+            black_king_square = square;
+        else
+            white_king_square = square;
+    }
+
+    /*
+     * JSA Article 9 addresses the 500-move boundary in an entering-king
+     * situation. At least one king must be in the opponent's three-rank camp.
+     */
+    if (black_king_square / 9 > 2 && white_king_square / 9 < 6)
+        return 0;
+
     if (p->move_number <= 500)
         return 0;
 
-    checked = position_in_check(p, p->side_to_move);
-    if (checked < 0)
-        return -1;
-    return checked == 0;
+    /* A check still active after move 500 postpones the boundary. */
+    return p->side_to_move == 0
+        ? (black_check ? 0 : 1)
+        : (white_check ? 0 : 1);
 }
 
