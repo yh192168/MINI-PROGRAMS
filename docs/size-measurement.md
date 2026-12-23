@@ -85,7 +85,7 @@ The reduced-scope profile was tested both before and after stripping. Its test t
 
 The 18,472-byte Linux candidate is 4,096 bytes smaller than the 22,568-byte full-SFEN-scope candidate. On macOS, removing SFEN loading saves 160 bytes (34,384 to 34,224). These are separate ABI and compiler measurements; the Linux and macOS values are not directly comparable. The reduced-scope executable must always be described with the limitation that arbitrary SFEN input is unsupported.
 
-## Latest measurements and compact-buffer verification (run #230)
+## Current measurements and packed-Move verification (run #250)
 
 GitHub Actions run #230 completed successfully on 2026-12-23 with seven passing jobs: macOS and Ubuntu build/tests, macOS and Ubuntu size reports, macOS and Ubuntu compact-buffer tests, and Linux AddressSanitizer/UndefinedBehaviorSanitizer.
 
@@ -109,8 +109,8 @@ This profile is explicitly separate from the full-SFEN build. It:
 
 | Target | Compiler | Profile | Stripped executable | SHA-256 |
 |---|---|---|---:|---|
-| Linux x86-64 | GCC 15.2.0 | `StartposPlayNoCount-ELF-Min` | 18,192 bytes | `2c5aa54122f1bc1c8b70a65a0922977276b1c4cc28ab07aa7df20cf030b1db9e` |
-| macOS arm64 | Apple Clang 21.0.0 | `StartposPlayNoCount-Oz-LTO` | 34,000 bytes | `2ecae198db242c2f9bb23ed88c75b44fa581926632a64a4ed87b7d0082886f34` |
+| Linux x86-64 | GCC 15.2.0 | `StartposPlayNoCount-ELF-Min` with two-byte `Move` | 18,192 bytes | `3d14e8d30337274c8ce2923cc0797ae1cd4fefd7a96035c0b03bb9670dd6f042` |
+| macOS arm64 | Apple Clang 21.0.0 | `StartposPlayNoCount-Oz-LTO` with two-byte `Move` | 34,000 bytes | `e01c4862f8f8138a274513628e38b78394ec60593e96f37d7ab47f6dbbcbe9ee` |
 
 The Linux reduced-feature build has the same measured file length as the full-SFEN build. The macOS reduced-feature build is 272 bytes smaller than the full-SFEN build. These values are platform-specific and are not directly comparable across Linux and macOS.
 
@@ -128,14 +128,14 @@ A separate `MINI_SHOGI_PACKED_MOVE` representation stores `Move` in exactly 2 by
 
 The compile-time option `MINI_SHOGI_PACKED_MOVE` replaces the default three-byte `Move` structure with a two-byte C bit-field structure: 7 bits for `from`, 7 bits for `to`, and 2 bits for `promote`. `_Static_assert(sizeof(Move) == 2)` prevents the profile from silently building with a larger representation. The fields are internal data, not a serialized file format; the build verifies the target compiler's layout.
 
-GitHub Actions Run #250 tested the packed representation on macOS and Ubuntu with the full unit, history, rule, and USI protocol suites, plus the 523-entry compact-buffer suite and Linux ASan/UBSan. All nine jobs passed.
+GitHub Actions Run #250 tested the packed representation on macOS and Ubuntu with the full unit, history, rule, and USI protocol suites, plus the 523-entry compact-buffer suite and Linux ASan/UBSan. All nine jobs passed. The packed executable hashes from that run are included below.
 
-| Scope | Target | Default Move layout | Packed Move layout | Result |
-|---|---|---:|---:|---|
-| Full SFEN | Linux x86-64 | 18,192 bytes | 18,192 bytes | no executable-size change |
-| Full SFEN | macOS arm64 | 34,272 bytes | 34,280 bytes | packed build is 8 bytes larger |
-| Startpos / no history / no move counter | Linux x86-64 | 18,192 bytes | 18,192 bytes | no executable-size change |
-| Startpos / no history / no move counter | macOS arm64 | 34,000 bytes | 34,000 bytes | no executable-size change |
+| Scope | Target | Default Move layout | Packed Move layout | Packed SHA-256 | Result |
+|---|---|---:|---:|---|---|
+| Full SFEN | Linux x86-64 | 18,192 bytes | 18,192 bytes | `4c8ecf9d6c742dc4c3124a441c97092994399c9362b620bb2c5890fe12434bbd` | no executable-size change |
+| Full SFEN | macOS arm64 | 34,272 bytes | 34,280 bytes | `56f2c1868493eedecb7299b79bea9fcd338995998fd95782a35300a990233771` | packed build is 8 bytes larger |
+| Startpos / no history / no move counter | Linux x86-64 | 18,192 bytes | 18,192 bytes | `3d14e8d30337274c8ce2923cc0797ae1cd4fefd7a96035c0b03bb9670dd6f042` | no executable-size change |
+| Startpos / no history / no move counter | macOS arm64 | 34,000 bytes | 34,000 bytes | `e01c4862f8f8138a274513628e38b78394ec60593e96f37d7ab47f6dbbcbe9ee` | no executable-size change |
 
 The packed representation is retained as a memory-layout experiment, not adopted as the smaller executable profile. It reduces the move/drop candidate arrays by 523 bytes in the 523-entry player profile (and by 2,048 bytes at the general 2,048-entry capacity), but it did not improve stripped executable length in this run.
 
