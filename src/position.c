@@ -23,8 +23,13 @@ void position_start(Position *p)
 
 #ifndef MINI_SHOGI_STARTPOS_ZERO_BSS
     /* General-purpose callers may pass an uninitialized Position. */
+#ifdef MINI_SHOGI_PACKED_BOARD
+    for (size_t i = 0; i < sizeof p->board; ++i)
+        p->board[i] = 0;
+#else
     for (int i = 0; i < SHOGI_SQUARES; ++i)
-        p->board[i] = EMPTY;
+        BOARD_SET(p, i, EMPTY);
+#endif
 
     for (int side = 0; side < 2; ++side)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
@@ -36,25 +41,25 @@ void position_start(Position *p)
     /* Board index = rank * 9 + file. Black starts at the bottom. */
     for (int file = 0; file < 9; ++file) {
         /* back_rank is palindromic, so both camps use the same index. */
-        p->board[file] = MAKE_PIECE(1, back_rank[file]);
+        BOARD_SET(p, file, MAKE_PIECE(1, back_rank[file]));
 #ifdef MINI_SHOGI_STARTPOS_COMPACT_TABLES
         {
             uint8_t white_hand = hand_rank[file];
             uint8_t black_hand = hand_rank[8 - file];
-            p->board[9 + file] = white_hand
-                ? MAKE_PIECE(1, white_hand) : EMPTY;
-            p->board[7 * 9 + file] = black_hand
-                ? MAKE_PIECE(0, black_hand) : EMPTY;
+            BOARD_SET(p, 9 + file, white_hand
+                ? MAKE_PIECE(1, white_hand) : EMPTY);
+            BOARD_SET(p, 7 * 9 + file, black_hand
+                ? MAKE_PIECE(0, black_hand) : EMPTY);
         }
 #else
-        p->board[9 + file] = white_hand_rank[file]
-            ? MAKE_PIECE(1, white_hand_rank[file]) : EMPTY;
-        p->board[7 * 9 + file] = black_hand_rank[file]
-            ? MAKE_PIECE(0, black_hand_rank[file]) : EMPTY;
+        BOARD_SET(p, 9 + file, white_hand_rank[file]
+            ? MAKE_PIECE(1, white_hand_rank[file]) : EMPTY);
+        BOARD_SET(p, 7 * 9 + file, black_hand_rank[file]
+            ? MAKE_PIECE(0, black_hand_rank[file]) : EMPTY);
 #endif
-        p->board[2 * 9 + file] = MAKE_PIECE(1, PAWN);
-        p->board[6 * 9 + file] = MAKE_PIECE(0, PAWN);
-        p->board[8 * 9 + file] = MAKE_PIECE(0, back_rank[file]);
+        BOARD_SET(p, 2 * 9 + file, MAKE_PIECE(1, PAWN));
+        BOARD_SET(p, 6 * 9 + file, MAKE_PIECE(0, PAWN));
+        BOARD_SET(p, 8 * 9 + file, MAKE_PIECE(0, back_rank[file]));
     }
 
     p->side_to_move = 0;
@@ -117,7 +122,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
         return 0;
 #endif
 
-    moving_piece = p->board[move.from];
+    moving_piece = BOARD_GET(p, move.from);
 #ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
     if (moving_piece == EMPTY ||
         PIECE_SIDE(moving_piece) != p->side_to_move)
@@ -140,7 +145,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
         return 0;
 #endif
 
-    captured_piece = p->board[move.to];
+    captured_piece = BOARD_GET(p, move.to);
     if (captured_piece != EMPTY) {
         /* In legal Shogi, a king is checked/mated, never captured as a move. */
         if (PIECE_KIND(captured_piece) == KING)
@@ -157,16 +162,16 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
        rollback copy. */
     if (captured_piece != EMPTY)
         ++p->hand[p->side_to_move][hand_index];
-    p->board[move.to] = moving_piece;
-    p->board[move.from] = EMPTY;
+    BOARD_SET(p, move.to, moving_piece);
+    BOARD_SET(p, move.from, EMPTY);
     p->side_to_move = (uint8_t)(1 - p->side_to_move);
 #else
     /* Commit only after every validation has succeeded. */
     next = *p;
     if (captured_piece != EMPTY)
         ++next.hand[next.side_to_move][hand_index];
-    next.board[move.to] = moving_piece;
-    next.board[move.from] = EMPTY;
+    BOARD_SET(&next, move.to, moving_piece);
+    BOARD_SET(&next, move.from, EMPTY);
     next.side_to_move = (uint8_t)(1 - next.side_to_move);
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
     ++next.move_number;
@@ -190,7 +195,7 @@ static int attack_ray_clear(const Position *p, int from, int target,
         file += step_file;
         if (rank == target_rank && file == target_file)
             return 1;
-        if (p->board[rank * 9 + file] != EMPTY)
+        if (BOARD_GET(p, rank * 9 + file) != EMPTY)
             return 0;
     }
 }
@@ -248,7 +253,7 @@ int position_is_square_attacked(const Position *p, int square, int by_side)
         return -1;
 
     for (int from = 0; from < SHOGI_SQUARES; ++from) {
-        uint8_t piece = p->board[from];
+        uint8_t piece = BOARD_GET(p, from);
         if (piece != EMPTY && PIECE_SIDE(piece) == by_side &&
             piece_attacks_square(p, from, square, by_side,
                                  PIECE_KIND(piece)))
@@ -273,7 +278,7 @@ int position_is_square_attacked(const Position *p, int square, int by_side)
      * This does not change any intervening blocker.
      */
     probe = *p;
-    probe.board[square] = EMPTY;
+    BOARD_SET(&probe, square, EMPTY);
     probe.side_to_move = (uint8_t)by_side;
 
     count = generate_pseudo_legal(&probe, moves, SHOGI_MAX_MOVES);
@@ -296,7 +301,7 @@ int position_in_check(const Position *p, int side)
         return -1;
 
     for (int square = 0; square < SHOGI_SQUARES; ++square) {
-        uint8_t piece = p->board[square];
+        uint8_t piece = BOARD_GET(p, square);
 #ifdef MINI_SHOGI_EQUAL_PIECE_TESTS
         if (piece == MAKE_PIECE(side, KING)) {
 #else
@@ -381,7 +386,7 @@ int position_apply_legal_move(Position *p, Move move)
     if (move.promote > 1)
         return 0;
     moving_side = p->side_to_move;
-    moving_piece = p->board[move.from];
+    moving_piece = BOARD_GET(p, move.from);
 #else
     if (p == NULL || p->side_to_move > 1 || move.promote > 1)
         return 0;
@@ -390,7 +395,7 @@ int position_apply_legal_move(Position *p, Move move)
         return 0;
 
     moving_side = p->side_to_move;
-    moving_piece = p->board[move.from];
+    moving_piece = BOARD_GET(p, move.from);
     if (moving_piece == EMPTY || PIECE_SIDE(moving_piece) != moving_side)
         return 0;
 #endif
@@ -409,7 +414,7 @@ int position_apply_legal_move(Position *p, Move move)
 
 #ifdef MINI_SHOGI_INPLACE_LEGAL_MOVE
     {
-        uint8_t captured_piece = p->board[move.to];
+        uint8_t captured_piece = BOARD_GET(p, move.to);
         int captured_index = captured_piece == EMPTY
             ? -1 : captured_hand_index(captured_piece);
 
@@ -419,12 +424,12 @@ int position_apply_legal_move(Position *p, Move move)
             return 0;
 
         if (move.promote)
-            p->board[move.to] = MAKE_PIECE(moving_side, promoted_kind);
+            BOARD_SET(p, move.to, MAKE_PIECE(moving_side, promoted_kind));
 
         /* Roll back only the fields touched by a rejected board move. */
         if (position_in_check(p, moving_side) != 0) {
-            p->board[move.from] = moving_piece;
-            p->board[move.to] = captured_piece;
+            BOARD_SET(p, move.from, moving_piece);
+            BOARD_SET(p, move.to, captured_piece);
             p->side_to_move = (uint8_t)moving_side;
             if (captured_index >= 0)
                 --p->hand[moving_side][captured_index];
@@ -443,7 +448,7 @@ int position_apply_legal_move(Position *p, Move move)
         return 0;
 
     if (move.promote)
-        next.board[move.to] = MAKE_PIECE(moving_side, promoted_kind);
+        BOARD_SET(&next, move.to, MAKE_PIECE(moving_side, promoted_kind));
 
     /* Reject both self-check and invalid king state. */
     if (position_in_check(&next, moving_side) != 0)
@@ -464,7 +469,7 @@ int position_drop_is_pseudo_legal(const Position *p, int side,
 
     if (kind < PAWN || kind > ROOK)
         return 0;
-    if (p->hand[side][kind - PAWN] == 0 || p->board[square] != EMPTY)
+    if (p->hand[side][kind - PAWN] == 0 || BOARD_GET(p, square) != EMPTY)
         return 0;
 
 #ifdef MINI_SHOGI_FLAT_RANK_TESTS
@@ -485,7 +490,7 @@ int position_drop_is_pseudo_legal(const Position *p, int side,
 
     if (kind == PAWN) {
         for (int r = 0; r < 9; ++r) {
-            uint8_t piece = p->board[r * 9 + file];
+            uint8_t piece = BOARD_GET(p, r * 9 + file);
 #ifdef MINI_SHOGI_EQUAL_PIECE_TESTS
             if (piece == MAKE_PIECE(side, PAWN))
 #else
@@ -592,7 +597,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 
 #ifdef MINI_SHOGI_INPLACE_LEGAL_DROP
     --p->hand[side][drop.kind - PAWN];
-    p->board[drop.to] = MAKE_PIECE(side, drop.kind);
+    BOARD_SET(p, drop.to, MAKE_PIECE(side, drop.kind));
     p->side_to_move = (uint8_t)(1 - side);
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
     ++p->move_number;
@@ -608,7 +613,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
         }
         if (reject) {
             ++p->hand[side][drop.kind - PAWN];
-            p->board[drop.to] = EMPTY;
+            BOARD_SET(p, drop.to, EMPTY);
             p->side_to_move = (uint8_t)side;
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
             --p->move_number;
@@ -619,7 +624,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 #else
     if (position_in_check(p, side) != 0) {
         ++p->hand[side][drop.kind - PAWN];
-        p->board[drop.to] = EMPTY;
+        BOARD_SET(p, drop.to, EMPTY);
         p->side_to_move = (uint8_t)side;
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
         --p->move_number;
@@ -632,7 +637,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
         if (defender_check < 0 ||
             (defender_check == 1 && !side_has_legal_board_reply(p))) {
             ++p->hand[side][drop.kind - PAWN];
-            p->board[drop.to] = EMPTY;
+            BOARD_SET(p, drop.to, EMPTY);
             p->side_to_move = (uint8_t)side;
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
             --p->move_number;
@@ -645,7 +650,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 #else
     next = *p;
     --next.hand[side][drop.kind - PAWN];
-    next.board[drop.to] = MAKE_PIECE(side, drop.kind);
+    BOARD_SET(&next, drop.to, MAKE_PIECE(side, drop.kind));
     next.side_to_move = (uint8_t)(1 - side);
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
     ++next.move_number;
@@ -757,7 +762,7 @@ int position_entering_king_declaration(const Position *p)
         return DECLARATION_LOSES;
 
     for (int square = 0; square < SHOGI_SQUARES; ++square) {
-        uint8_t piece = p->board[square];
+        uint8_t piece = BOARD_GET(p, square);
         int kind;
 
         if (piece == EMPTY)
@@ -817,7 +822,7 @@ int position_impasse_due(const Position *p)
         return -1;
 
     for (int square = 0; square < SHOGI_SQUARES; ++square) {
-        uint8_t piece = p->board[square];
+        uint8_t piece = BOARD_GET(p, square);
         if (piece == EMPTY || PIECE_KIND(piece) != KING)
             continue;
         if (PIECE_SIDE(piece) == 0)
