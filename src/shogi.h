@@ -64,6 +64,12 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity);
    uchifuzume rules. Returns 1 on success, 0 without mutation on failure. */
 int position_apply_drop_if_king_safe(Position *p, Drop drop);
 
+/* Return 1 if side to move has at least one legal move, 0 if none, -1 invalid. */
+int position_has_legal_move(const Position *p);
+
+/* Return 1 for checkmate, 0 otherwise, or -1 for an invalid position. */
+int position_is_checkmate(const Position *p);
+
 /* Generate pseudo-legal board moves for side_to_move.
    Generated moves have promote = 0; promotion choice is supplied separately
    to position_apply_legal_move. Friendly pieces block destinations; enemy
