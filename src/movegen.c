@@ -112,8 +112,19 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     if (capacity < 0 || out == NULL)
         capacity = 0;
 
+#ifdef MINI_SHOGI_MAILBOX_REP_STOS
+    {
+        uint8_t *destination = board;
+        unsigned int remaining = MAILBOX_SIZE;
+        __asm__ volatile ("rep stosb"
+                          : "+D"(destination), "+c"(remaining)
+                          : "a"(MAILBOX_OFFBOARD)
+                          : "memory");
+    }
+#else
     for (int i = 0; i < MAILBOX_SIZE; ++i)
         board[i] = MAILBOX_OFFBOARD;
+#endif
     for (int row = 0; row < 9; ++row)
         for (int file = 0; file < 9; ++file)
             board[(row + 2) * MAILBOX_WIDTH + file + 1] =
