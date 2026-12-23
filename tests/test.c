@@ -301,6 +301,80 @@ static void test_lance_gold_horse_dragon(void)
     assert(has_move(moves, n, 40, 30)); /* diagonal step */
 }
 
+
+static void test_rook_blockers_all_directions(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    int n;
+
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, ROOK);
+    p.board[22] = MAKE_PIECE(0, PAWN); /* friendly blocker north */
+    p.board[58] = MAKE_PIECE(1, PAWN); /* capturable blocker south */
+    p.board[38] = MAKE_PIECE(0, PAWN); /* friendly blocker west */
+    p.board[42] = MAKE_PIECE(1, PAWN); /* capturable blocker east */
+
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+
+    /* Rook destinations: 1 north, 2 south, 1 west, 2 east.
+       The two friendly blocker pawns each add one pawn move. */
+    assert(n == 8);
+    assert(has_move(moves, n, 40, 31));
+    assert(!has_move(moves, n, 40, 22));
+    assert(!has_move(moves, n, 40, 13));
+    assert(has_move(moves, n, 40, 49));
+    assert(has_move(moves, n, 40, 58));
+    assert(!has_move(moves, n, 40, 67));
+    assert(has_move(moves, n, 40, 39));
+    assert(!has_move(moves, n, 40, 38));
+    assert(has_move(moves, n, 40, 41));
+    assert(has_move(moves, n, 40, 42));
+    assert(!has_move(moves, n, 40, 43));
+}
+
+static void test_bishop_blockers_all_diagonals(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    int n;
+
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, BISHOP);
+    p.board[30] = MAKE_PIECE(0, PAWN); /* friendly north-west blocker */
+    p.board[50] = MAKE_PIECE(1, PAWN); /* capturable south-east blocker */
+
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+
+    /* Bishop: 1 NW, 2 SE, 4 NE, 4 SW; the friendly pawn adds one move. */
+    assert(n == 12);
+    assert(has_move(moves, n, 40, 30));
+    assert(!has_move(moves, n, 40, 20));
+    assert(has_move(moves, n, 40, 50));
+    assert(!has_move(moves, n, 40, 60));
+    assert(has_move(moves, n, 40, 32));
+    assert(has_move(moves, n, 40, 24));
+    assert(has_move(moves, n, 40, 16));
+    assert(has_move(moves, n, 40, 8));
+    assert(has_move(moves, n, 40, 48));
+    assert(has_move(moves, n, 40, 56));
+    assert(has_move(moves, n, 40, 64));
+    assert(has_move(moves, n, 40, 72));
+}
+
+static void test_king_corner_boundary(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    empty_position(&p, 0);
+    p.board[0] = MAKE_PIECE(0, KING);
+    int n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 3);
+    assert(has_move(moves, n, 0, 1));
+    assert(has_move(moves, n, 0, 9));
+    assert(has_move(moves, n, 0, 10));
+}
+
 static void test_capacity(void)
 {
     Position p;
@@ -321,6 +395,9 @@ int main(void)
     test_lance_and_knight_both_sides();
     test_dead_rank_movement_limits();
     test_sliding_and_blockers();
+    test_rook_blockers_all_directions();
+    test_bishop_blockers_all_diagonals();
+    test_king_corner_boundary();
     test_promoted_gold_movement_and_king();
     test_lance_gold_horse_dragon();
     test_capacity();
