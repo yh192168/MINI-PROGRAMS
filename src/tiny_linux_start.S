@@ -5,7 +5,7 @@ _start:
     xorq %rbp, %rbp
     andq $-16, %rsp
     call tiny_linux_main
-    movq %rax, %rdi
+    movl %eax, %edi
     movq $60, %rax
     syscall
     hlt
