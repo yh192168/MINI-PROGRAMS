@@ -1350,6 +1350,8 @@ static void test_seeded_multi_ply_state_integrity(void)
     }
 
     /* Confirm that this was a multi-ply exercise, not just the opening move. */
+    printf("Seeded playout: %d plies, %d captures, %d promotions, %d drops.\\n",
+           plies, captures, promotions, drops_made);
     assert(plies >= 24);
 }
 
