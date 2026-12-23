@@ -346,3 +346,21 @@ The fixed-drop-capacity candidate uses a 523-entry buffer and removes the per-ca
 | Same plus trusted generated drops with explicit input prevalidation | 3,085 | `674347fabb69c7393dd71b03e09c95352ba79685f80e24ec25d45512fada0551` |
 
 The explicit drop prevalidation/trusted-generated-drop change is larger and is not used in the best build. The best 3,067-byte candidate is 402 bytes (11.59%) smaller than the 3,469-byte strict-input i386 minimal-ELF reference from run #435. CI run #493 passed all 20 jobs. This remains a Linux-specific non-canonical ELF32 experiment with a single atomic two-byte read/write frame contract, not a generic stream-compatible or portable ELF executable.
+
+
+## 2026-12-23 — Piece-code comparison and lookup-table measurements
+
+The fixed-drop-capacity best was 3,067 bytes. A further lookup-table experiment produced a 3,011-byte candidate:
+
+| Optimization | Bytes |
+|---|---:|
+| Fixed drop capacity + generic lance | 3,067 |
+| Exact complete-piece comparisons | 3,043 |
+| Capture-to-hand lookup table | 3,043 |
+| Promotion-kind lookup table | 3,059 |
+| Both lookup tables | 3,035 |
+| Exact comparisons + both lookup tables | **3,011** |
+
+Candidate SHA-256: `57fa2d298f829ca6714b5dc3637eca794eaf7a9e05f6f1e1ab7edc3be62642b5`. The candidate is 458 bytes (13.2%) below the current 3,469-byte PR #2 reference. Initial binary protocol tests and the full run #500 workflow (20/20 jobs) passed. A profile-specific full rules test using the lookup-table macros is being added to explicitly cover promotion, capture demotion, drops, and uchifuzume.
+
+The 3,011-byte executable is still a constrained research artifact: Linux/i386-only non-canonical ELF32 with overlapping program-header fields, atomic two-byte frame I/O, fixed orthodox starting position, private protocol, and no repetition/history adjudication or strategic search. The 3,067-byte prior profile remains the fallback if the added rules test identifies any table mapping issue.
