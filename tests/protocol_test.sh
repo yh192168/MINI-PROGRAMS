@@ -26,7 +26,11 @@ output=$(
 
 require_line()
 {
-    printf '%s\n' "$output" | grep -F -x "$1" >/dev/null
+    if ! printf '%s\n' "$output" | grep -F -x "$1" >/dev/null; then
+        printf '%s\n' "Missing expected line: $1" >&2
+        printf '%s\n' "$output" >&2
+        exit 1
+    fi
 }
 
 require_line 'id name MINI-SHOGI'
@@ -38,7 +42,11 @@ require_line 'bestmove resign'
 require_line 'info string invalid position'
 
 bestmove_count=$(printf '%s\n' "$output" | grep -c '^bestmove ')
-[ "$bestmove_count" -eq 6 ]
+if [ "$bestmove_count" -ne 6 ]; then
+    printf '%s\n' "Expected 6 bestmove responses, got $bestmove_count" >&2
+    printf '%s\n' "$output" >&2
+    exit 1
+fi
 
 printf '%s\n' "$output" |
     grep -E '^bestmove [1-9][a-i][1-9][a-i]\+?$' >/dev/null
