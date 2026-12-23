@@ -2455,3 +2455,11 @@ The next CI run failed in `test_position_identity_ignores_move_number`. The test
 Restored a 13-entry synthetic cycle with alternating side-to-move values and distinct intermediate positions. The exact same board, hands, and side-to-move occur at plies 0, 4, 8, and 12, while the SFEN move number is different in every entry. This preserves the intended assertion (move number is excluded from position identity) while ensuring both players have moves in the repetition interval.
 
 The failed run is #128 (GitHub Actions run 51248268269). The corrected history test has not yet passed CI.
+
+### Follow-up: remove duplicate history-test helper definition
+
+The next CI compile exposed a test-source edit error: `position_at_ply` already existed near the top of `tests/history_test.c`, and the repair inserted a second definition instead of updating the original. The compiler correctly reported a redefinition in all three CI jobs.
+
+Updated the original helper to assign a distinct increasing `move_number` to each synthetic history entry and removed the duplicate helper. The 13-entry alternating-side cycle remains, with identical positions at plies 0, 4, 8, and 12. The test checks that no repetition is declared before the fourth occurrence and then expects an ordinary draw.
+
+This is a test-only source correction; `src/history.c` remains unchanged. The corrected suite has not yet passed CI.
