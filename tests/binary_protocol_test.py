@@ -88,8 +88,36 @@ def reject_illegal_input(engine: str) -> None:
         fail("engine accepted an illegal pawn drop with an empty hand")
 
 
+def reject_illegal_board_move(engine: str) -> None:
+    process = subprocess.Popen(
+        [engine],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    assert process.stdin is not None
+    assert process.stdout is not None
+
+    initial = process.stdout.read(2)
+    if not valid_reply(initial):
+        process.kill()
+        fail(f"invalid initial move before board-move rejection test: {initial!r}")
+
+    # A pawn cannot move two ranks in one move (White's pawn starts on 24).
+    process.stdin.write(encode_move(24, 42))
+    process.stdin.flush()
+    process.stdin.close()
+    code = process.wait(timeout=5)
+    stderr = process.stderr.read() if process.stderr is not None else b""
+    if code == 0:
+        fail("engine accepted an impossible two-rank pawn move")
+    if code < 0:
+        fail(f"engine terminated by signal during invalid-move test: {stderr!r}")
+
+
 if __name__ == "__main__":
     engine = sys.argv[1] if len(sys.argv) > 1 else "./mini-shogi-binary"
     run_game(engine)
     reject_illegal_input(engine)
+    reject_illegal_board_move(engine)
     print("Freestanding binary protocol tests passed.")
