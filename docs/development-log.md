@@ -920,3 +920,66 @@ make clean
 make test
 make
 ```
+
+
+## 2026-12-23 — Correct the bishop blocker test after rechecking friendly occupancy
+
+### User-reported result after the previous correction
+
+The user pulled commit `27dddb3` and reran:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+The test executable compiled, then failed at:
+
+```text
+Assertion failed: (n == 11), function test_bishop_blockers_all_diagonals, file test.c, line 350.
+make: *** [test] Abort trap: 6
+```
+
+The main executable compilation command subsequently ran. The test suite did not pass.
+
+### Correction to the previous diagnosis
+
+The previous log entry and test correction contained another counting error. They counted the friendly pawn on square 30 as a bishop destination. That is incorrect.
+
+Inspection of `add_move` in `src/movegen.c` confirms that a destination occupied by a friendly piece is rejected. Therefore, from the bishop on square 40:
+
+- north-west: 0 bishop destinations; square 30 is occupied by a friendly pawn;
+- south-east: 1 bishop destination; square 50 is an enemy piece and can be captured, but the bishop cannot continue to square 60;
+- north-east: 4 destinations (32, 24, 16, 8);
+- south-west: 4 destinations (48, 56, 64, 72).
+
+The bishop therefore contributes 9 moves. The friendly pawn on square 30 is scanned separately by the generator and contributes one pawn move (to square 21). The total returned count is **10**.
+
+The prior explanation that the bishop had 10 moves and the total was 11 was wrong because it treated the friendly blocker square as a capturable/destination square. The earlier correction also left an assertion claiming that the bishop could move to square 30. Both errors are corrected in this commit.
+
+### Files changed
+
+- `tests/test.c`
+  - changed the expected total from 11 to 10;
+  - changed the assertion for bishop move 40→30 from present to absent;
+  - retained checks that the bishop cannot pass through either blocker and can capture the enemy pawn on square 50;
+  - corrected the explanatory comment to 0 NW, 1 SE, 4 NE, and 4 SW bishop destinations, plus one move by the friendly pawn.
+
+No production source file was changed. The movement implementation was not modified.
+
+### Verification status
+
+This commit corrects the test expectations by tracing the actual friendly-occupancy behavior and counting every moving-side piece. It has **not** yet been run by the user. No passing test result is claimed.
+
+Run locally:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+Do not begin move application until the full test suite passes. If the assertion still fails, report the complete output so the exact position and generator behavior can be inspected again.
