@@ -595,3 +595,50 @@ This is a successful test milestone for the current pseudo-legal generator only.
 ### Next planned work
 
 Add explicit mirrored-orientation tests for White silver and gold, and Black/White promoted minor pieces as appropriate. Then begin the next rules layer only after these orientation tests pass. Keep pseudo-legal move generation clearly distinguished from fully legal move generation.
+
+
+## 2026-12-23 — Add mirrored silver and gold movement tests
+
+### Objective
+
+Expand movement-test coverage to verify that silver and gold movement is correct for both Black and White. This directly checks the side-orientation logic corrected earlier and reduces the risk that tests only validate Black's movement.
+
+### File changed
+
+- `tests/test.c`
+
+Added `test_silver_and_gold_both_sides` and registered it in `main`.
+
+### Test positions and expected movement
+
+Each test uses an otherwise empty board and places one piece on square 40 (the center square). This isolates the movement pattern from blockers and other pieces.
+
+- Black silver: destinations 30, 31, 32, 48, and 50.
+- White silver: destinations 48, 49, 50, 30, and 32.
+- Black gold: destinations 30, 31, 32, 39, 41, and 49.
+- White gold: destinations 48, 49, 50, 39, 41, and 31.
+
+The tests assert both the total number of generated moves and the presence of each expected destination. This checks the vertical mirroring of the two pieces, while retaining the existing tests for the initial position and other movement types.
+
+### Implementation impact
+
+No production source file was changed. The move generator in `src/movegen.c` is unchanged in this step. This commit adds test coverage only.
+
+### Verification status
+
+The test changes have been committed, but they have **not** yet been run in the user's local environment. No passing result is claimed for this new test.
+
+Run:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+If the test suite fails, retain the exact assertion output and diagnose the movement implementation or test expectation before making another change.
+
+### Next step
+
+After these orientation tests pass, continue with promoted minor-piece coverage for both sides, then move toward implementing promotion-aware legal move handling. The current generator remains pseudo-legal and must not be described as a complete Shogi engine.
