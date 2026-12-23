@@ -1,0 +1,186 @@
+# Development Log
+
+This file is the chronological project record for MINI-SHOGI.
+
+The log records implementation work, repository changes, design decisions, commands, observed results, failures, corrections, and outstanding verification. Entries describe what has actually happened; planned work is labelled as planned and is not presented as completed.
+
+## 2026-12-23 — Repository initialization and first C11 baseline
+
+### Project objective
+
+The project was started to investigate whether a very small executable that can play standard Japanese Shogi could become the subject of a Guinness World Records title proposal.
+
+Important distinction: this is a project objective, not an approved Guinness category or an established record. Guinness World Records must review and accept a proposed title and its evidence requirements before any attempt can be described as an official record attempt.
+
+### Initial repository state
+
+- Repository: `yh192168/MINI-SHOGI`
+- Default branch: `main`
+- Visibility: public
+- Description: `A minimal full-rule Shogi engine in C11`
+- The repository initially had no README implementation plan available to the project.
+
+### Files created before implementation
+
+#### `README.md`
+
+Created the project overview and initial policy. It records:
+
+- correctness before executable-size optimization;
+- reproducible size measurement;
+- independent verification;
+- documentation of runtime dependencies;
+- the proposed standard-Shogi scope;
+- the distinction between source size, executable size, and archive size;
+- the planned development milestones;
+- the fact that no Guinness title acceptance or record is being claimed.
+
+Initial commit: `78e5bb267d8a97196d3a0009327741ca65131dc6`
+
+#### `docs/record-definition.md`
+
+Created a provisional definition for a candidate record titled “Smallest executable computer program that can play standard Japanese Shogi”.
+
+The document proposes a standalone executable that can accept a position, produce a legal move, and implement standard Shogi movement and relevant legality rules. It also identifies unresolved rule and evidence questions, including repetition, perpetual check, impasse, declaration wins, protocol, target platform, and whether a deterministic legal-move player would qualify.
+
+This is a working proposal only. It is not a Guinness-approved definition.
+
+Initial commit: `7f854e8b31e85d3464f18cef421c54a55ae42b86`
+
+### First implementation files
+
+The first implementation milestone is a readable C11 baseline. It is not yet a playable engine and does not yet generate moves.
+
+#### `src/shogi.h`
+
+Added the initial data model:
+
+- 81 board squares;
+- seven hand-piece categories;
+- piece-kind identifiers for the standard pieces and promoted forms;
+- a side bit to distinguish Black and White;
+- a `Position` structure containing the board, both hands, and side to move;
+- the `position_start` function declaration.
+
+Current board representation uses one `uint8_t` per square. This is intentionally simple for the reference implementation; packing and other size reductions are deferred until correctness can be tested.
+
+#### `src/position.c`
+
+Implemented `position_start`, which clears the position, initializes empty hands, sets up the standard initial arrangement, and sets Black to move.
+
+The first version placed the rook/bishop and pawn ranks incorrectly. This was corrected after the user tested the displayed board. The current code puts the back ranks on ranks a and i, the rook/bishop rank on b and h, and the pawn rank on c and g.
+
+Relevant correction commits:
+- `ff9ae8e113e7ec6185740336218ec0ada8439b78`
+- `bc383a9607a64d370025d0585119a26853c8ab7e`
+
+#### `src/main.c`
+
+Added a minimal interactive command-line shell:
+
+- initializes the starting position;
+- accepts `board` to display the board;
+- accepts `quit` to exit;
+- displays the side to move.
+
+This is a diagnostic shell, not a Shogi-playing interface. It does not accept moves or choose moves.
+
+A small cleanup removed an unused character table and grouped promoted-piece display cases.
+
+Cleanup commit: `8416fbecf8328b27d1aa2fcc6c7334ce6cdd9dd0`
+
+#### `tests/test.c`
+
+Added assertions for:
+
+- Black to move in the initial position;
+- both kings' locations and sides;
+- pawn ranks and ownership;
+- empty hands at game start.
+
+The initial test incorrectly checked the pawn rank at board indices for rank b. The user ran the test and reported an assertion failure. The test was corrected to check ranks c and g and to verify the side bits as well.
+
+Correction commit: `854c7ed510173c8593b7d9b2da5c8eccb4c14fc7`
+
+#### `Makefile`
+
+Added these targets:
+
+- `make` / `make all`: build `mini-shogi`;
+- `make test`: build and run `test-mini-shogi`;
+- `make clean`: remove generated executables.
+
+Default compiler flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic`.
+
+### User-side build and test report
+
+The user cloned the repository on a MacBook Air M4 and ran:
+
+```sh
+git clone https://github.com/yh192168/MINI-SHOGI.git
+cd MINI-SHOGI
+make
+./mini-shogi
+```
+
+Observed result:
+
+- compilation succeeded with the system `cc`;
+- the executable started;
+- the `board` command displayed a standard-looking initial board;
+- the `quit` command exited.
+
+The user then ran:
+
+```sh
+make test
+```
+
+The first run failed because the test expected pawns on the wrong rank. The test was corrected in the repository. **The corrected test has not yet been confirmed by a subsequent user run in the conversation.** Do not mark the test suite as passing until that rerun is reported or independently executed.
+
+### Current implementation status
+
+Completed:
+
+- repository initialized;
+- project objective and provisional record scope documented;
+- initial C11 position data structure added;
+- standard initial board setup implemented;
+- board display command implemented;
+- initial-position assertions added;
+- Makefile build and test targets added;
+- user confirmed that the initial build and board display work.
+
+Not yet implemented:
+
+- move representation and move parser;
+- pseudo-legal move generation;
+- legal move filtering and self-check prevention;
+- promotion and promotion choice;
+- captures and hand updates;
+- drops and drop restrictions;
+- check and checkmate detection;
+- uchifuzume;
+- repetition and other game-ending rules;
+- actual computer move selection;
+- a complete playable game;
+- executable-size benchmark and reproducible size report;
+- Guinness title proposal review and evidence plan.
+
+No claim of a complete Shogi engine, rules-complete play, or Guinness record is justified at this stage.
+
+## Ongoing logging procedure
+
+For every subsequent development session, add a dated entry to this file. Each entry should include, as applicable:
+
+1. objective of the session;
+2. exact files created, changed, or removed;
+3. concrete implementation details;
+4. design decisions and reasons;
+5. commands or build settings used;
+6. tests run and their exact outcomes;
+7. bugs discovered and how they were corrected;
+8. commit hashes or links;
+9. remaining work and risks.
+
+Never record a test as passed unless it was actually run and the result is known. Separate completed work from proposed next steps. Keep this log updated in the same repository as the implementation.
