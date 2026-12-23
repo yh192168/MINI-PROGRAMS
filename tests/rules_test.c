@@ -224,6 +224,29 @@ static void test_entering_king_declaration_for_white(void)
     assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
 }
 
+
+static void test_impasse_requires_an_entered_king(void)
+{
+    Position p;
+
+    position_start(&p);
+    p.move_number = 501;
+    assert(position_impasse_due(&p) == 0);
+
+    p = declaration_position();
+    p.move_number = 501;
+    assert(position_impasse_due(&p) == 1);
+
+    p = white_declaration_position();
+    p.move_number = 501;
+    assert(position_impasse_due(&p) == 1);
+
+    p = declaration_position();
+    p.move_number = 501;
+    p.board[76] = EMPTY; /* missing White king */
+    assert(position_impasse_due(&p) == -1);
+}
+
 int main(void)
 {
     test_sfen_move_number();
@@ -232,6 +255,7 @@ int main(void)
     test_move_number_overflow_is_rejected_atomically();
     test_entering_king_declaration_points();
     test_entering_king_declaration_for_white();
+    test_impasse_requires_an_entered_king();
     test_entering_king_declaration_conditions();
     test_white_entering_king_orientation();
     test_promoted_major_piece_is_five_points();
