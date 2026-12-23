@@ -211,6 +211,11 @@ build_freestanding_binary_profile()
 
     profile=$1
     shift
+    test_script=tests/snapshot_protocol_test.py
+    if [ "${1:-}" = "--trusted-input-test" ]; then
+        test_script=tests/snapshot_trusted_input_test.py
+        shift
+    fi
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
