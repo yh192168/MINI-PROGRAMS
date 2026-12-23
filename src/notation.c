@@ -171,22 +171,25 @@ static int parse_sfen_hands(Position *position, const char *hands)
     return 1;
 }
 
-static int parse_positive_number(const char *text)
+static int parse_positive_number(const char *text, uint32_t *value_out)
 {
-    unsigned long value = 0;
+    uint32_t value = 0;
 
-    if (*text == '\0')
+    if (text == NULL || value_out == NULL || *text == '\0')
         return 0;
     for (const char *p = text; *p; ++p) {
         unsigned int digit;
         if (*p < '0' || *p > '9')
             return 0;
         digit = (unsigned int)(*p - '0');
-        if (value > (ULONG_MAX - digit) / 10UL)
+        if (value > (UINT32_MAX - digit) / 10U)
             return 0;
-        value = value * 10UL + digit;
+        value = value * 10U + digit;
     }
-    return value > 0;
+    if (value == 0)
+        return 0;
+    *value_out = value;
+    return 1;
 }
 
 int position_from_sfen(Position *p, const char *sfen)
@@ -196,7 +199,7 @@ int position_from_sfen(Position *p, const char *sfen)
     char hands[128];
     char move_number[32];
     const char *cursor = sfen;
-    Position next = {{0}, {{0}}, 0};
+    Position next = {0};
 
     if (p == NULL || sfen == NULL)
         return 0;
@@ -209,7 +212,7 @@ int position_from_sfen(Position *p, const char *sfen)
 
     if (strlen(turn) != 1 || (turn[0] != 'b' && turn[0] != 'w'))
         return 0;
-    if (!parse_positive_number(move_number))
+    if (!parse_positive_number(move_number, &next.move_number))
         return 0;
     if (!parse_sfen_board(&next, board) ||
         !parse_sfen_hands(&next, hands))
