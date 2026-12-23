@@ -2463,3 +2463,44 @@ The next CI compile exposed a test-source edit error: `position_at_ply` already 
 Updated the original helper to assign a distinct increasing `move_number` to each synthetic history entry and removed the duplicate helper. The 13-entry alternating-side cycle remains, with identical positions at plies 0, 4, 8, and 12. The test checks that no repetition is declared before the fourth occurrence and then expects an ordinary draw.
 
 This is a test-only source correction; `src/history.c` remains unchanged. The corrected suite has not yet passed CI.
+
+## 2026-12-23 — Move-number identity and mirrored declaration tests pass hosted CI
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51248658549)
+
+- Tested commit: `bd6f2f4947a509d87ac1e2c283be49274f6d58b6`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+All three jobs passed:
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+Each job log reported:
+- `All tests passed.`
+- `History tests passed.`
+- `Rule tests passed.`
+- `USI protocol tests passed.`
+
+The Linux job used AddressSanitizer and UndefinedBehaviorSanitizer. No warning, compiler error, or sanitizer diagnostic was found in the extracted test logs.
+
+### Test coverage added in this change
+
+- White-side entering-king declaration now has explicit win (31+ points), replay (24–30 points), loss (<24 points), king-outside-camp, and post-500-move cases.
+- The move-number identity test now uses a 13-entry alternating-side synthetic history. The exact same board, hands, and side to move occur at plies 0, 4, 8, and 12, while the SFEN move number differs. This avoids the invalid earlier fixture in which four consecutive entries all had Black to move.
+- The original `position_at_ply` helper is reused and assigns the move number; no duplicate helper remains.
+
+### Failure history and final correction
+
+The earlier attempts are preserved:
+1. The first mirrored declaration test edit registered the function without adding its body.
+2. The next attempt repaired the body but introduced a second definition of the pre-existing `position_at_ply` helper.
+3. The final edit updated the original helper and removed the duplicate definition.
+
+Run #129 above verifies the corrected source and tests on macOS, Ubuntu, and Linux sanitizers. This is hosted CI verification; it is not a claim that the assistant's local container cloned or built the repository.
