@@ -2859,3 +2859,76 @@ Both compact-buffer jobs compiled with `-DSHOGI_MAX_MOVES=523` and reported:
 The sanitizer job and both ordinary platform builds also succeeded. The stripped executable file sizes did not change from the 523-buffer setting; the optimization saves stack storage only. With `Move` at 3 bytes and `Drop` at 2 bytes on the tested ABI, the two arrays in `first_legal_action` use 2,615 bytes instead of 10,240 bytes at the default capacity, a 7,625-byte reduction.
 
 The compact 523-entry build remains an explicitly reduced standard-start profile. Arbitrary SFEN loading, in-process repetition history, and move-number bookkeeping are omitted in that executable; the GUI is responsible for repetition and adjudication.
+
+
+## 2026-12-23 — Validate a two-byte packed Move structure
+
+### Objective
+
+Reduce each generated board-move candidate from three bytes to two, without changing the legal-move API or on-board rules. The experimental layout allocates 7 bits each to the source and destination square (values 0–80) and 2 bits to the promotion flag.
+
+### Code and benchmark changes
+
+- `src/shogi.h`: added the opt-in `MINI_SHOGI_PACKED_MOVE` definition. In that configuration, `Move` consists of 7-bit `from`, 7-bit `to`, and 2-bit `promote` fields. Added `_Static_assert(sizeof(Move) == 2)`. The default configuration remains the original three-byte structure.
+- `src/notation.c`: parse USI source and destination squares into local `uint8_t` variables, then assign those values to the `Move` fields. This is required because the C language does not permit taking the address of a bit-field.
+- `bench/measure-size.sh`: added full-SFEN candidate profiles using `MINI_SHOGI_PACKED_MOVE` alongside the ordinary full-SFEN profiles. The reduced standard-start/no-history/no-counter profiles also use packed Move. Each benchmark profile is compiled, protocol-smoke-tested, stripped, and tested again.
+- `.github/workflows/ci.yml`: added a `packed-move-test` matrix job for Ubuntu and macOS. It runs the unit, history, rule, and USI protocol suites and builds the engine with both `MINI_SHOGI_PACKED_MOVE` and `SHOGI_MAX_MOVES=523`.
+
+The packed representation is internal to the program; it is not used in a file or network serialization format. Its bit-field layout is implementation-defined by C, so the static size assertion is an essential build-time guard. The tests verify that source/destination and promotion semantics remain correct on both selected compiler families.
+
+### CI failure and correction
+
+The first packed-profile CI attempt, Run #248 (commit `50a26bb713c5f2a081c3400f2bb7924131ee08a1`), failed in the size jobs and packed-move test jobs because `src/notation.c` attempted to pass `&move.from` and `&move.to` to `parse_usi_square`. C prohibits taking the address of a bit-field. The full/default tests that did not compile with the macro still passed, but this did not validate the packed variant.
+
+Changed `position_apply_usi_move` to parse each square into a local byte and then assign the result to the bit-fields. This was committed in `9d94c3ab95d84716894fe18e1dad5e3687e55b8e`.
+
+### Run #249 verification
+
+GitHub Actions Run #249, commit `9d94c3ab95d84716894fe18e1dad5e3687e55b8e`, passed all nine jobs:
+- Ubuntu and macOS build/test;
+- Ubuntu and macOS compact-buffer test at capacity 523;
+- Ubuntu and macOS packed-Move test;
+- Ubuntu and macOS size-report;
+- Linux ASan/UBSan.
+
+All suites reported the seeded playout, general tests, history tests, rule tests, and USI protocol tests passing where applicable.
+
+### Full-SFEN packed-size benchmark
+
+Added a direct packed-vs-default comparison to the benchmark script and ran it in GitHub Actions Run #250.
+
+| Target | Default Move | Packed Move | Packed SHA-256 |
+|---|---:|---:|---|
+| Linux x86-64, GCC 15.2.0 | 18,192 bytes | 18,192 bytes | `4c8ecf9d6c742dc4c3124a441c97092994399c9362b620bb2c5890fe12434bbd` |
+| macOS arm64, Apple Clang 21.0.0 | 34,272 bytes | 34,280 bytes | `56f2c1868493eedecb7299b79bea9fcd338995998fd95782a35300a990233771` |
+
+For the reduced standard-start/no-history/no-move-counter profile, the packed Move builds measured:
+- Linux x86-64: 18,192 bytes; SHA-256 `3d14e8d30337274c8ce2923cc0797ae1cd4fefd7a96035c0b03bb9670dd6f042`.
+- macOS arm64: 34,000 bytes; SHA-256 `e01c4862f8f8138a274513628e38b78394ec60593e96f37d7ab47f6dbbcbe9ee`.
+
+The packed structure does not reduce stripped executable size on Linux. On macOS, the full-SFEN packed binary is 8 bytes larger. The reduced-feature packed binary has the same stripped file length as its three-byte-Move predecessor on both platforms. Therefore, packed Move is retained as an optional memory-footprint experiment, not adopted as a smaller-file profile.
+
+### Memory effect
+
+With the 523-entry compact buffers:
+- three-byte Move + two-byte Drop: 523 × 5 = 2,615 bytes for the two candidate arrays;
+- two-byte packed Move + two-byte Drop: 523 × 4 = 2,092 bytes.
+
+This saves 523 bytes in those local arrays for the reduced profile. With the default 2,048-entry capacity, the per-call array saving is 2,048 bytes. This is stack-memory savings, not executable-file savings.
+
+The standard-start reduced profile continues to use the packed two-byte layout because it reduces its local candidate arrays without changing the tested move semantics or stripped file length. The general full-SFEN build's default layout remains three bytes unless explicitly built with `MINI_SHOGI_PACKED_MOVE`.
+
+### Run #250 overall verification
+
+GitHub Actions Run #250, commit `d1054357fcf373ad047e3368bb3f153878f6227c`, completed with all nine jobs successful:
+- `build-and-test (ubuntu-latest)`;
+- `build-and-test (macos-latest)`;
+- `compact-buffer-test (ubuntu-latest)`;
+- `compact-buffer-test (macos-latest)`;
+- `packed-move-test (ubuntu-latest)`;
+- `packed-move-test (macos-latest)`;
+- `size-report (ubuntu-latest)`;
+- `size-report (macos-latest)`;
+- `linux-sanitizers`.
+
+The exact size/hash table and measurement limitations are documented in `docs/size-measurement.md`. The Guinness title remains unapproved, and this benchmark remains an engineering measurement only.
