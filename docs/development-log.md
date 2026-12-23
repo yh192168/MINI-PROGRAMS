@@ -2411,3 +2411,31 @@ No engine behavior changes. This prevents compiler/platform padding differences 
 ### Verification status
 
 The current source tree including move-number support passed the newer CI run #122 on macOS, Ubuntu, and Linux sanitizers. The test portability cleanup has not yet run in CI.
+
+## 2026-12-23 — Harden rule tests for move-number padding and both-side declaration symmetry
+
+### Background
+
+The move-number and entering-king/impasse APIs were added in a concurrent repository update and are now included in the standard test target. The Japanese Shogi Association's published rules specify that entering-king declaration requires:
+- the declaring king in the opponent's three-rank camp;
+- at least ten other declaring-side pieces in that camp;
+- the declaring king not in check;
+- 31 or more points for a win, or 24–30 points for a replay; fewer than 24 points loses.
+
+The same official rules state that the 500th move leads to impasse; if check is still present at that moment, the game continues until the continuous check ends. Sources:
+- https://www.shogi.or.jp/match/taikyoku_rules/
+- https://www.shogi.or.jp/match/taikyoku_rules/taikyoku_rules.pdf
+
+### Files changed
+
+- `tests/rules_test.c`
+
+### Changes
+
+1. Added a mirrored White-side entering-king position and verified the same point thresholds (31 => win, 24–30 => replay, below 24 => loss).
+2. Added White-side rejection cases for a king outside the opponent camp and move number 501.
+3. Replaced whole-`Position` `memcmp` comparisons in the move-number overflow tests with a semantic field comparator. The 32-bit move number can introduce structure padding, so the comparison now checks board bytes, hand bytes, side-to-move, and move number individually.
+
+### Verification status
+
+The preceding run #124 passed all three CI jobs with the move-number, entering-king, and impasse tests. The mirrored White-side tests and padding-safe comparison have not yet run in CI.
