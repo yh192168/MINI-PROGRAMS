@@ -9,7 +9,7 @@ static int same_position(const Position *a, const Position *b)
         return 0;
 
     for (int square = 0; square < SHOGI_SQUARES; ++square)
-        if (a->board[square] != b->board[square])
+        if (BOARD_GET(a, square) != BOARD_GET(b, square))
             return 0;
 
     for (int side = 0; side < 2; ++side)
