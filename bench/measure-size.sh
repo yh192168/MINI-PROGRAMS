@@ -6,8 +6,10 @@ OS=$(uname -s)
 ARCH=$(uname -m)
 CC_VERSION=$("$CC" --version 2>/dev/null | sed -n '1p' || true)
 LD_GC_FLAG=-Wl,--gc-sections
+LD_META_FLAG=-Wl,--build-id=none
 if [ "$OS" = Darwin ]; then
     LD_GC_FLAG=-Wl,-dead_strip
+    LD_META_FLAG=-Wl,-no_uuid
 fi
 
 if [ -n "${OUT_DIR:-}" ]; then
@@ -124,6 +126,14 @@ if printf '%s' "$CC_VERSION" | grep -qi clang; then
     build_profile Oz-Hidden -Oz -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
         -fmerge-all-constants "$LD_GC_FLAG"
+    if build_profile Oz-MetaTrim -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants -fno-unwind-tables \
+        -fno-asynchronous-unwind-tables "$LD_GC_FLAG" "$LD_META_FLAG"; then
+        :
+    else
+        say "Oz-MetaTrim profile unavailable or did not pass its protocol smoke test."
+    fi
     if build_profile Oz-LTO -Oz -flto -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections "$LD_GC_FLAG"; then
         :
@@ -150,6 +160,14 @@ else
         :
     else
         say "Os-Hidden-LTO profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Os-MetaTrim -Os -flto -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants -fno-unwind-tables \
+        -fno-asynchronous-unwind-tables "$LD_GC_FLAG" "$LD_META_FLAG"; then
+        :
+    else
+        say "Os-MetaTrim profile unavailable or did not pass its protocol smoke test."
     fi
 fi
 
