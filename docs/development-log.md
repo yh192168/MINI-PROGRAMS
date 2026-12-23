@@ -1598,3 +1598,43 @@ The first uchifuzume CI attempt exposed an older pawn-drop test position with no
 ### Scope
 
 This verifies the new pawn-drop mate prohibition test cases and the existing move, capture, promotion, check, and drop tests on hosted runners. It does not yet implement checkmate reporting, repetition, sennichite/perpetual-check handling, impasse, declaration wins, or a complete game protocol. The user has not yet reported running this newest full suite locally.
+
+## 2026-12-23 — Add legal-move availability and checkmate queries
+
+### Objective
+
+Determine whether the side to move has any legal action, including board moves and drops, and expose a checkmate query based on check plus absence of legal replies.
+
+### Files changed
+
+- `src/shogi.h`
+- `src/position.c`
+- `tests/test.c`
+
+### APIs
+
+Added:
+- `position_has_legal_move(const Position *p)`: returns 1 if at least one legal board move or drop exists, 0 if none, and -1 for invalid input/king state.
+- `position_is_checkmate(const Position *p)`: returns 1 if the side to move is in check and has no legal response, 0 otherwise, and -1 for invalid input/king state.
+
+### Search procedure
+
+The legal-action query:
+1. Validates the position and confirms the side to move has exactly one king.
+2. Generates pseudo-legal board moves.
+3. For each board move, tries the non-promotion and promotion forms through `position_apply_legal_move`. This also enforces mandatory promotion.
+4. If no board move is legal, generates pseudo-legal drops and checks them using `position_apply_drop_if_king_safe`, which includes self-check and uchifuzume.
+5. Returns as soon as one legal action is found.
+
+The checkmate query first checks the side-to-move king. A safe king means the position is not checkmate. A checked king is checkmate only if the legal-action query finds no board move and no legal drop.
+
+### Tests added
+
+- A constructed pawn-check position with all king escapes covered and the checking pawn defended has no legal response and is reported as checkmate.
+- A checked king with a legal escape is not reported as checkmate.
+- A checked king with its board moves blocked can still have a legal drop response that interposes on a rook line; that position is not checkmate.
+- Null input, missing king, and invalid side-to-move are rejected as invalid queries.
+
+### Verification status
+
+These checkmate-query tests have not yet run in CI. The uchifuzume suite immediately preceding this change passed on macOS, Ubuntu, and Linux sanitizers. That earlier result does not verify the new checkmate logic.
