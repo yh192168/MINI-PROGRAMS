@@ -65,10 +65,10 @@ GitHub Actions run #177 completed successfully on 2026-12-23. The benchmark scri
 
 | Target | Compiler | Smallest tested profile | Stripped executable | SHA-256 |
 |---|---|---|---:|---|
-| Linux x86-64, Ubuntu 26.04.1 LTS | GCC 15.2.0 | `-Os` + function/data sections + linker GC | 22,648 bytes | `4e024308850c9a4f08be203d47cd27d6f94d7918aca02130d6b04a9efcb1f332` |
+| Linux x86-64, Ubuntu 26.04.1 LTS | GCC 15.2.0 | `-Os -flto` + function/data sections + hidden visibility + constant merging + `--build-id=none` | 22,568 bytes | `2efa77d55230bbf705fb720cd0e333635f424a87f37b18940dc5391b38d21ed3` |
 | macOS arm64 | Apple Clang 21.0.0 | `-Os` + function/data sections + `-fno-ident` + hidden visibility + constant merging + dead strip | 34,384 bytes | `8f7f2646cc92e823615d228994a4bdf55a373c289a59a8c889d5da79b58fb641` |
 
-The additional macOS profile reduced the earlier macOS result by 24 bytes (34,408 to 34,384). The Linux profiles did not improve on 22,648 bytes; several profiles tied at that size. The first-run tables above are retained as historical results, while this follow-up table is the newer baseline.
+The additional macOS profile reduced the earlier macOS result by 24 bytes (34,408 to 34,384). A later Linux profile disabled the ELF Build ID and combined LTO with the existing section-garbage-collection settings, reducing the stripped binary by a further 80 bytes, from 22,648 to 22,568. The first-run tables above are retained as historical results, while this latest table is the current full-SFEN-scope baseline.
 
 The candidates are dynamically linked to the platform's standard runtime: Linux reports `libc.so.6`; macOS reports `/usr/lib/libSystem.B.dylib`. The byte counts do not include those OS-provided libraries. This dependency must remain explicit in any eventual record submission and measurement definition.
 
