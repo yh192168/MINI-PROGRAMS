@@ -587,6 +587,76 @@ static void test_attack_validation_and_king_count(void)
     assert(position_in_check(&p, 1) == 0);  /* White king is safe */
 }
 
+static void test_legal_move_accepts_safe_move(void)
+{
+    Position p;
+    Move move = {58, 49};
+
+    position_start(&p);
+    assert(position_apply_legal_move(&p, move) == 1);
+    assert(p.board[58] == EMPTY);
+    assert(p.board[49] == MAKE_PIECE(0, PAWN));
+    assert(p.side_to_move == 1);
+}
+
+static void test_legal_move_rejects_exposed_king(void)
+{
+    Position p;
+    Position before;
+    Move expose_file = {40, 39};
+
+    empty_position(&p, 0);
+    p.board[76] = MAKE_PIECE(0, KING);
+    p.board[4] = MAKE_PIECE(1, ROOK);
+    p.board[40] = MAKE_PIECE(0, GOLD);
+
+    /* The gold currently blocks the rook's file to the Black king. */
+    assert(position_in_check(&p, 0) == 0);
+    before = p;
+    assert(position_apply_legal_move(&p, expose_file) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+
+    /* The lower-level state transition is intentionally only pseudo-legal. */
+    assert(position_apply_pseudo_legal_move(&p, expose_file) == 1);
+    assert(position_in_check(&p, 0) == 1);
+}
+
+static void test_legal_move_can_resolve_check_by_blocking(void)
+{
+    Position p;
+    Move block_rook_file = {68, 67};
+
+    empty_position(&p, 0);
+    p.board[76] = MAKE_PIECE(0, KING);
+    p.board[4] = MAKE_PIECE(1, ROOK);
+    p.board[68] = MAKE_PIECE(0, GOLD);
+
+    assert(position_in_check(&p, 0) == 1);
+    assert(position_apply_legal_move(&p, block_rook_file) == 1);
+    assert(p.board[68] == EMPTY);
+    assert(p.board[67] == MAKE_PIECE(0, GOLD));
+    assert(p.side_to_move == 1);
+    assert(position_in_check(&p, 0) == 0);
+}
+
+static void test_legal_move_rejects_king_entering_attack(void)
+{
+    Position p;
+    Position before;
+    Move king_steps_into_pawn = {40, 31};
+
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, KING);
+    p.board[22] = MAKE_PIECE(1, PAWN);
+
+    /* The pawn attacks square 31, not the king's current square 40. */
+    assert(position_in_check(&p, 0) == 0);
+    assert(position_is_square_attacked(&p, 31, 1) == 1);
+    before = p;
+    assert(position_apply_legal_move(&p, king_steps_into_pawn) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+}
+
 int main(void)
 {
     test_start_position();
@@ -611,6 +681,10 @@ int main(void)
     test_attack_sliders_and_blockers();
     test_attack_jumps_and_lance_orientation();
     test_attack_validation_and_king_count();
+    test_legal_move_accepts_safe_move();
+    test_legal_move_rejects_exposed_king();
+    test_legal_move_can_resolve_check_by_blocking();
+    test_legal_move_rejects_king_entering_attack();
     puts("All tests passed.");
     return 0;
 }
