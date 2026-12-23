@@ -1,0 +1,17 @@
+CC ?= cc
+CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
+CPPFLAGS ?= -Isrc
+
+.PHONY: all test clean
+
+all: mini-shogi
+
+mini-shogi: src/main.c src/position.c src/shogi.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) src/main.c src/position.c -o $@
+
+test: tests/test.c src/position.c src/shogi.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test.c src/position.c -o test-mini-shogi
+	./test-mini-shogi
+
+clean:
+	rm -f mini-shogi test-mini-shogi
