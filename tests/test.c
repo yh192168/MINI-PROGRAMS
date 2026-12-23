@@ -78,6 +78,60 @@ static void test_knight_and_silver(void)
     assert(has_move(moves, n, 40, 50));
 }
 
+
+static void test_silver_and_gold_both_sides(void)
+{
+    Position p;
+    Move moves[SHOGI_MAX_MOVES];
+    int n;
+
+    /* Black silver: forward three squares and backward diagonals. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, SILVER);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 5);
+    assert(has_move(moves, n, 40, 30));
+    assert(has_move(moves, n, 40, 31));
+    assert(has_move(moves, n, 40, 32));
+    assert(has_move(moves, n, 40, 48));
+    assert(has_move(moves, n, 40, 50));
+
+    /* White silver is the vertical mirror of Black silver. */
+    empty_position(&p, 1);
+    p.board[40] = MAKE_PIECE(1, SILVER);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 5);
+    assert(has_move(moves, n, 40, 48));
+    assert(has_move(moves, n, 40, 49));
+    assert(has_move(moves, n, 40, 50));
+    assert(has_move(moves, n, 40, 30));
+    assert(has_move(moves, n, 40, 32));
+
+    /* Black gold: three forward, two sideways, one backward. */
+    empty_position(&p, 0);
+    p.board[40] = MAKE_PIECE(0, GOLD);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 6);
+    assert(has_move(moves, n, 40, 30));
+    assert(has_move(moves, n, 40, 31));
+    assert(has_move(moves, n, 40, 32));
+    assert(has_move(moves, n, 40, 39));
+    assert(has_move(moves, n, 40, 41));
+    assert(has_move(moves, n, 40, 49));
+
+    /* White gold is the vertical mirror of Black gold. */
+    empty_position(&p, 1);
+    p.board[40] = MAKE_PIECE(1, GOLD);
+    n = generate_pseudo_legal(&p, moves, SHOGI_MAX_MOVES);
+    assert(n == 6);
+    assert(has_move(moves, n, 40, 48));
+    assert(has_move(moves, n, 40, 49));
+    assert(has_move(moves, n, 40, 50));
+    assert(has_move(moves, n, 40, 39));
+    assert(has_move(moves, n, 40, 41));
+    assert(has_move(moves, n, 40, 31));
+}
+
 static void test_sliding_and_blockers(void)
 {
     Position p;
@@ -159,6 +213,7 @@ int main(void)
     test_start_position();
     test_pawn_and_orientation();
     test_knight_and_silver();
+    test_silver_and_gold_both_sides();
     test_sliding_and_blockers();
     test_promoted_gold_movement_and_king();
     test_lance_gold_horse_dragon();
