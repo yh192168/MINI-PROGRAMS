@@ -116,7 +116,6 @@ static int read_position_command(Position *position,
 
 fail:
     game_history_destroy(&next_history);
-    game_history_destroy(&history);
     return 0;
 }
 
@@ -306,5 +305,6 @@ int main(void)
         /* Unrecognized commands and unsupported options are ignored. */
     }
 
+    game_history_destroy(&history);
     return 0;
 }
