@@ -21,6 +21,9 @@ else
 fi
 REPORT="$OUT_DIR/size-report.txt"
 : > "$REPORT"
+FREESTANDING_SMALLEST=0
+FREESTANDING_SMALLEST_PROFILE=
+FREESTANDING_SMALLEST_FILE=
 
 say()
 {
@@ -171,6 +174,15 @@ build_freestanding_linux_profile()
         say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
     fi
     say "  undefined_symbols: none"
+
+    candidate_bytes=$(bytes "$stripped")
+    if [ "$FREESTANDING_SMALLEST" -eq 0 ] ||
+       [ "$candidate_bytes" -lt "$FREESTANDING_SMALLEST" ]; then
+        FREESTANDING_SMALLEST=$candidate_bytes
+        FREESTANDING_SMALLEST_PROFILE=$profile
+        FREESTANDING_SMALLEST_FILE=$stripped
+    fi
+
     say "  section_breakdown:"
     size -A "$stripped" 2>&1 | tee -a "$REPORT"
     say "  largest_symbols:"
@@ -509,6 +521,11 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-RelativeDirs -Oz -flt
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
+if [ "$FREESTANDING_SMALLEST" -gt 0 ]; then
+    say "SMALLEST_FREESTANDING_PROFILE: $FREESTANDING_SMALLEST_PROFILE"
+    say "SMALLEST_FREESTANDING_STRIPPED_BYTES: $FREESTANDING_SMALLEST"
+    say "SMALLEST_FREESTANDING_BINARY: $FREESTANDING_SMALLEST_FILE"
+fi
 say "SMALLEST_BINARY: $SMALLEST_FILE"
 UNSTRIPPED_SMALLEST="$OUT_DIR/mini-shogi-$SMALLEST_PROFILE"
 if [ "$OS" = Darwin ]; then
