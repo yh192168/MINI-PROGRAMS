@@ -251,6 +251,22 @@ if printf '%s' "$CC_VERSION" | grep -qi clang; then
     else
         say "Oz-NoStack profile unavailable or did not pass its protocol smoke test."
     fi
+    if build_profile Oz-NoJump -Oz -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fno-jump-tables -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        "$LD_GC_FLAG"; then
+        :
+    else
+        say "Oz-NoJump profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Oz-NoFrame -Oz -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fomit-frame-pointer -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        "$LD_GC_FLAG"; then
+        :
+    else
+        say "Oz-NoFrame profile unavailable or did not pass its protocol smoke test."
+    fi
     if build_profile Oz-MetaTrim -Oz -flto -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
         -fmerge-all-constants -fno-unwind-tables \
@@ -302,6 +318,24 @@ else
     else
         say "Os-ELF-Min profile unavailable or did not pass its protocol smoke test."
     fi
+    if build_profile Os-ELF-Min-NoJump -Os -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fno-plt -fno-jump-tables \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG" \
+        -Wl,--hash-style=gnu -no-pie; then
+        :
+    else
+        say "Os-ELF-Min-NoJump profile unavailable or did not pass its protocol smoke test."
+    fi
+    if build_profile Os-ELF-Min-NoFrame -Os -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fno-plt -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG" \
+        -Wl,--hash-style=gnu -no-pie; then
+        :
+    else
+        say "Os-ELF-Min-NoFrame profile unavailable or did not pass its protocol smoke test."
+    fi
     if build_profile Os-NoUnwind -Os -Wall -Wextra -Wpedantic \
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
         -fmerge-all-constants -fno-unwind-tables \
@@ -336,6 +370,11 @@ if printf '%s' "$CC_VERSION" | grep -qi clang; then
             -DMINI_SHOGI_NO_MOVE_NUMBER -fno-stack-protector \
             -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
             -fmerge-all-constants "$LD_GC_FLAG"
+        build_startpos_play_profile StartposPlayNoCount-Oz-LTO -Oz -flto -Wall -Wextra -Wpedantic \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -fno-stack-protector -fno-jump-tables \
+            -fomit-frame-pointer -ffunction-sections -fdata-sections \
+            -fno-ident -fvisibility=hidden -fmerge-all-constants \
+            -fno-unwind-tables -fno-asynchronous-unwind-tables "$LD_GC_FLAG"
 
         build_startpos_only_profile StartposOnly-Oz -Oz -Wall -Wextra -Wpedantic \
             -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
@@ -365,6 +404,11 @@ else
         -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
         -fmerge-all-constants "$LD_GC_FLAG" "$LD_META_FLAG" \
         -Wl,--hash-style=gnu -no-pie
+    build_startpos_play_profile StartposPlayNoCount-ELF-Min-NoJump -Os -flto -Wall -Wextra -Wpedantic \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -fno-stack-protector -fno-plt -fno-jump-tables \
+        -fomit-frame-pointer -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
 fi
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
