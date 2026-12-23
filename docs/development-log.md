@@ -3076,3 +3076,39 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-23 — Add an i386 executable-format and instruction-set size experiment
+
+### Objective
+
+The existing smallest freestanding candidates use the Linux x86-64 ABI. This experiment adds a separate 32-bit i386 ELF target to test whether 32-bit instruction encodings, registers, system-call conventions, and ELF metadata can reduce the measured executable. It is a separate architecture profile, not a claim that an i386 executable is smaller until CI has measured and tested it.
+
+Two levels are measured separately:
+
+- A stateless snapshot move service receiving a complete 96-byte valid Shogi position and returning one two-byte action. This profile deliberately trusts the caller's snapshot and does not independently validate it.
+- A standalone USI player using the standard initial position and move replay, with the same reduced-scope rule engine as the existing freestanding x86-64 player.
+
+Both profiles are built without libc, a dynamic loader, or undefined symbols. They must pass their existing protocol test before and after stripping. Their sizes are compared only with equivalent feature-scope candidates; the snapshot service is not compared as though it were a standalone USI engine.
+
+### Changes
+
+- `src/freestanding/include/stdint.h`: added fixed-width integer typedefs and constants so a freestanding `-m32` build can compile without relying on host multilib libc headers.
+- `src/tiny_snapshot.c`: added an optional Linux i386 `int $0x80` system-call backend for `read` and `write`; the normal x86-64 `syscall` backend remains unchanged. The trusted copy path uses `rep movsl` in i386 mode and `rep movsq` in x86-64 mode.
+- `src/tiny_snapshot_i386_start.S`: added an i386 ELF entry point that exits with the i386 system-call convention.
+- `src/tiny_linux.c`: added the same optional i386 system-call backend to the standalone USI interface.
+- `src/tiny_linux_i386_start.S`: added the i386 USI executable entry point.
+- `bench/measure-size.sh`: added separate i386 snapshot-service and standalone-USI profiles. Each profile is intended to report raw/stripped size, SHA-256, ELF headers/sections, and test results.
+- Existing x86-64 profiles and their measurement definitions are not changed in intent.
+
+### First failure and correction
+
+The first i386 snapshot build attempted to reuse the x86-64 `rep movsq` inline assembly. The Ubuntu size-report job correctly rejected it because `movsq` is only available in 64-bit mode. This was a real architecture-specific build failure; no i386 size from that attempt is valid.
+
+Correction: the trusted snapshot-copy path now selects `rep movsl` with 32-bit pointer/count operands when `MINI_SHOGI_I386_SYSCALL` is enabled, and retains `rep movsq` for the x86-64 profile. The i386 snapshot profile otherwise uses the same 96-byte Position layout and trusted-input contract.
+
+### Verification status at log update
+
+- The earlier standard 64-bit profiles had already built and passed their tests in the same size-report job before it reached the new i386 profile. The 3,280-byte x86-64 trusted stateless snapshot measurement remains the previous verified baseline.
+- The i386-specific retry is being checked by GitHub Actions run #375 (commit `d4ea57d3addccad188db2de179aa5aed9b637f86`). Its final result and any i386 byte counts must be added only after the jobs complete and the uploaded reports/logs have been inspected.
+- The first 32-bit attempt's failure is retained in this chronology rather than hidden by the correction.
