@@ -876,10 +876,6 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-No
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
     -Wl,-z,noseparate-code
 
-build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoAlign -Oz -flto \
-    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
-    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
-    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
