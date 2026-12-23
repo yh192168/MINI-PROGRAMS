@@ -1011,6 +1011,7 @@ build_freestanding_i386_lzss_profile()
     generated_flags=
     cached_flags=
     regabi_flags=
+    mailbox_flags=
     case "$profile" in
         *LZSS16*) stub_source=src/freestanding/i386_lzss16_start.S
                   compressor=bench/compress_lzss16_optimal.py ;;
@@ -1043,6 +1044,11 @@ build_freestanding_i386_lzss_profile()
     case "$profile" in
         *RegABI*)
             regabi_flags="-mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1"
+            ;;
+    esac
+    case "$profile" in
+        *RepStos*)
+            mailbox_flags="-DMINI_SHOGI_MAILBOX_REP_STOS"
             ;;
     esac
 
@@ -1084,7 +1090,7 @@ build_freestanding_i386_lzss_profile()
         -DMINI_SHOGI_INPLACE_LEGAL_DROP \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DSHOGI_MAX_MOVES=523 \
-        $generated_flags $cached_flags $regabi_flags \
+        $generated_flags $cached_flags $regabi_flags $mailbox_flags \
         -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
         -DMINI_SHOGI_STARTPOS_COMPACT_TABLES \
         -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX \
@@ -1829,6 +1835,7 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGe
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-CachedKings-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Optimal-FastGenerated-RegABI-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RegABI-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RepStos-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Rel16-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS16-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
