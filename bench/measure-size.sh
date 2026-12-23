@@ -808,6 +808,10 @@ build_freestanding_i386_overlapped_profile()
     binary="$OUT_DIR/mini-shogi-$profile"
     build_log="$OUT_DIR/$profile.build.log"
     test_log="$OUT_DIR/$profile.test.log"
+    test_script=tests/binary_protocol_test.py
+    case "$profile" in
+        *FullStream*) test_script=tests/binary_protocol_fragmented_test.py ;;
+    esac
 
     if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
         -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
@@ -868,7 +872,7 @@ build_freestanding_i386_overlapped_profile()
         return 1
     fi
 
-    if ! python3 tests/binary_protocol_test.py "$binary" \
+    if ! python3 "$test_script" "$binary" \
         >"$test_log" 2>&1; then
         say "I386_OVERLAPPED_EXECUTION_TEST_FAILED: $profile"
         cat "$test_log" | tee -a "$REPORT"
