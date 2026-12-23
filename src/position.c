@@ -450,7 +450,9 @@ int position_entering_king_declaration(const Position *p)
     side = p->side_to_move;
     checked = position_in_check(p, side);
     other_checked = position_in_check(p, 1 - side);
-    if (checked < 0 || other_checked < 0 || other_checked != 0)
+    /* Both kings must exist exactly once; only the declaring king's check
+       status is a declaration condition under the published rule. */
+    if (checked < 0 || other_checked < 0)
         return DECLARATION_INVALID;
 
     if (p->move_number > 500 || checked != 0)
