@@ -118,6 +118,10 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     int count = 0;
     int forward;
     int side;
+#ifdef MINI_SHOGI_MAILBOX_NESTED_INDEX
+    int from = 0;
+    int source = 23;
+#endif
 
     if (p == NULL || p->side_to_move > 1)
         return -1;
@@ -145,19 +149,28 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     side = p->side_to_move;
     forward = side ? MAILBOX_WIDTH : -MAILBOX_WIDTH;
 
+#ifdef MINI_SHOGI_MAILBOX_NESTED_INDEX
+    for (int row = 0; row < 9; ++row) {
+        for (int file = 0; file < 9; ++file, ++from, ++source) {
+#else
     for (int from = 0; from < 81; ++from) {
+#endif
         uint8_t piece = BOARD_GET(p, from);
         int kind;
+#ifndef MINI_SHOGI_MAILBOX_NESTED_INDEX
         int source;
+#endif
         int next;
 
         if (piece == EMPTY || PIECE_SIDE(piece) != side)
             continue;
         kind = PIECE_KIND(piece);
+#ifndef MINI_SHOGI_MAILBOX_NESTED_INDEX
 #ifdef MINI_SHOGI_MAILBOX_FAST_INDEX
         source = from + 2 * (from / 9) + 23;
 #else
         source = (from / 9 + 2) * MAILBOX_WIDTH + (from % 9 + 1);
+#endif
 #endif
 
         switch (kind) {
@@ -243,7 +256,13 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         default:
             break;
         }
+#ifdef MINI_SHOGI_MAILBOX_NESTED_INDEX
+        }
+        source += 2;
     }
+#else
+    }
+#endif
     return count;
 }
 
