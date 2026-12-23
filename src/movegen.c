@@ -30,7 +30,8 @@ static int step_moves(const Position *p, Move *out, int capacity, int count,
                       int forward)
 {
 #ifdef MINI_SHOGI_RELATIVE_DIRECTIONS
-    const int row_direction = forward;
+    /* Direction tables are stored in Black's orientation. */
+    const int row_direction = -forward;
 #else
     const int row_direction = 1;
     (void)forward;
@@ -53,7 +54,8 @@ static int slide_moves(const Position *p, Move *out, int capacity, int count,
                        int forward)
 {
 #ifdef MINI_SHOGI_RELATIVE_DIRECTIONS
-    const int row_direction = forward;
+    /* Direction tables are stored in Black's orientation. */
+    const int row_direction = -forward;
 #else
     const int row_direction = 1;
     (void)forward;
