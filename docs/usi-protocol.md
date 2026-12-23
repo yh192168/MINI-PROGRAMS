@@ -19,7 +19,7 @@ The executable uses the Universal Shogi Interface (USI) command style so that a 
 | `gameover` | Clears any held response. |
 | `quit` | Exits the process. |
 
-The debug-only `board` command prints the current position for terminal inspection. The debug-only `result` command reports `ongoing`, repetition/perpetual-check results, checkmate, or the 500-move impasse replay result. The debug-only `declare` command reports the result if the side to move attempts an entering-king declaration. These are local diagnostic extensions, not standard USI commands. Protocol tests cover a fourfold king cycle, a legal repeated rook-check/king-escape cycle, a qualifying 31-point declaration, and the 500-move impasse threshold.
+The debug-only `board` command prints the current position for terminal inspection. The `impasse-candidate` result only checks the mechanical 500-move, entering-king, and no-active-check boundary; the rule's 'neither side has a mating prospect' condition still requires external adjudication. The debug-only `result` command reports `ongoing`, repetition/perpetual-check results, checkmate, or the 500-move impasse replay result. The debug-only `declare` command reports the result if the side to move attempts an entering-king declaration. These are local diagnostic extensions, not standard USI commands. Protocol tests cover a fourfold king cycle, a legal repeated rook-check/king-escape cycle, a qualifying 31-point declaration, and the 500-move impasse threshold.
 
 ## Move notation
 
