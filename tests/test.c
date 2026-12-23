@@ -17,6 +17,14 @@ static int has_move(const Move *moves, int count, int from, int to)
     return 0;
 }
 
+static int has_drop(const Drop *drops, int count, int kind, int to)
+{
+    for (int i = 0; i < count; ++i)
+        if (drops[i].kind == kind && drops[i].to == to)
+            return 1;
+    return 0;
+}
+
 static void test_start_position(void)
 {
     Position p;
@@ -805,6 +813,133 @@ static void test_invalid_promotion_choices(void)
     }
 }
 
+static void test_drop_consumes_hand_and_changes_turn(void)
+{
+    Position p;
+    Drop drop = {40, PAWN};
+    Drop drops[SHOGI_MAX_MOVES];
+
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.hand[0][PAWN - PAWN] = 1;
+    {
+        int n = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
+        assert(n > 0);
+        assert(has_drop(drops, n, PAWN, 40));
+    }
+    assert(position_apply_drop_if_king_safe(&p, drop) == 1);
+    assert(p.board[40] == MAKE_PIECE(0, PAWN));
+    assert(p.hand[0][PAWN - PAWN] == 0);
+    assert(p.side_to_move == 1);
+}
+
+static void test_drop_nifu_and_promoted_pawn_exception(void)
+{
+    Position p;
+    Drop drops[SHOGI_MAX_MOVES];
+    int n;
+
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.board[40] = MAKE_PIECE(0, PAWN);
+    p.hand[0][PAWN - PAWN] = 1;
+    n = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
+    assert(!has_drop(drops, n, PAWN, 31)); /* same file: nifu */
+    assert(has_drop(drops, n, PAWN, 30));  /* adjacent file is allowed */
+
+    /* A promoted pawn on the file does not cause nifu. */
+    p.board[40] = MAKE_PIECE(0, PRO_PAWN);
+    n = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
+    assert(has_drop(drops, n, PAWN, 31));
+
+    /* An opponent's unpromoted pawn does not cause nifu for Black. */
+    p.board[40] = MAKE_PIECE(1, PAWN);
+    n = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
+    assert(has_drop(drops, n, PAWN, 31));
+}
+
+static void test_drop_dead_rank_restrictions_both_sides(void)
+{
+    Position p;
+    Drop drops[SHOGI_MAX_MOVES];
+    int n;
+
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    p.hand[0][PAWN - PAWN] = 1;
+    p.hand[0][LANCE - PAWN] = 1;
+    p.hand[0][KNIGHT - PAWN] = 1;
+    n = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
+    assert(!has_drop(drops, n, PAWN, 4));
+    assert(!has_drop(drops, n, LANCE, 4));
+    assert(!has_drop(drops, n, KNIGHT, 4));
+    assert(!has_drop(drops, n, KNIGHT, 13));
+    assert(has_drop(drops, n, PAWN, 13));
+    assert(has_drop(drops, n, KNIGHT, 22));
+
+    empty_position(&p, 1);
+    p.board[0] = MAKE_PIECE(1, KING);
+    p.hand[1][PAWN - PAWN] = 1;
+    p.hand[1][LANCE - PAWN] = 1;
+    p.hand[1][KNIGHT - PAWN] = 1;
+    n = generate_pseudo_legal_drops(&p, drops, SHOGI_MAX_MOVES);
+    assert(!has_drop(drops, n, PAWN, 76));
+    assert(!has_drop(drops, n, LANCE, 76));
+    assert(!has_drop(drops, n, KNIGHT, 67));
+    assert(!has_drop(drops, n, KNIGHT, 76));
+    assert(has_drop(drops, n, PAWN, 67));
+    assert(has_drop(drops, n, KNIGHT, 58));
+}
+
+static void test_drop_rejects_missing_hand_and_occupied_square(void)
+{
+    Position p;
+    Position before;
+    Drop drop = {40, PAWN};
+
+    empty_position(&p, 0);
+    p.board[80] = MAKE_PIECE(0, KING);
+    before = p;
+    assert(position_apply_drop_if_king_safe(&p, drop) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+
+    p.hand[0][PAWN - PAWN] = 1;
+    p.board[40] = MAKE_PIECE(1, GOLD);
+    before = p;
+    assert(position_apply_drop_if_king_safe(&p, drop) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+
+    drop.kind = PRO_PAWN; /* promoted pieces cannot be dropped */
+    p.board[40] = EMPTY;
+    before = p;
+    assert(position_apply_drop_if_king_safe(&p, drop) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+}
+
+static void test_drop_must_preserve_king_safety_and_can_block_check(void)
+{
+    Position p;
+    Position before;
+    Drop block = {67, GOLD};
+    Drop unrelated = {68, GOLD};
+
+    empty_position(&p, 0);
+    p.board[76] = MAKE_PIECE(0, KING);
+    p.board[4] = MAKE_PIECE(1, ROOK);
+    p.hand[0][GOLD - PAWN] = 1;
+    assert(position_in_check(&p, 0) == 1);
+
+    before = p;
+    assert(position_apply_drop_if_king_safe(&p, unrelated) == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+
+    assert(position_apply_drop_if_king_safe(&p, block) == 1);
+    assert(p.board[67] == MAKE_PIECE(0, GOLD));
+    assert(p.hand[0][GOLD - PAWN] == 0);
+    assert(p.side_to_move == 1);
+    assert(position_in_check(&p, 0) == 0);
+}
+
 int main(void)
 {
     test_start_position();
@@ -836,6 +971,11 @@ int main(void)
     test_optional_promotions_for_both_sides();
     test_mandatory_promotion_both_sides();
     test_invalid_promotion_choices();
+    test_drop_consumes_hand_and_changes_turn();
+    test_drop_nifu_and_promoted_pawn_exception();
+    test_drop_dead_rank_restrictions_both_sides();
+    test_drop_rejects_missing_hand_and_occupied_square();
+    test_drop_must_preserve_king_safety_and_can_block_check();
     puts("All tests passed.");
     return 0;
 }
