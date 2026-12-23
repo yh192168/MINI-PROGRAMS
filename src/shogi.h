@@ -33,6 +33,11 @@ typedef struct {
     uint8_t promote; /* 0 = do not promote, 1 = promote */
 } Move;
 
+typedef struct {
+    uint8_t to;
+    uint8_t kind; /* unpromoted hand piece: PAWN through ROOK */
+} Drop;
+
 void position_start(Position *p);
 
 /* Apply a generated pseudo-legal board move.
@@ -50,6 +55,15 @@ int position_in_check(const Position *p, int side);
    Returns 1 on success and 0 without changing the position on failure.
    Promotion and drops are not supported by this function. */
 int position_apply_legal_move(Position *p, Move move);
+
+/* Generate hand-drop candidates obeying hand, nifu, and dead-rank rules.
+   Self-check and pawn-drop mate are not filtered here. */
+int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity);
+
+/* Apply a drop if it obeys drop restrictions and leaves the mover's king safe.
+   Returns 1 on success, 0 without mutation on failure.
+   The uchifuzume (pawn-drop mate) rule is not yet enforced. */
+int position_apply_drop_if_king_safe(Position *p, Drop drop);
 
 /* Generate pseudo-legal board moves for side_to_move.
    Generated moves have promote = 0; promotion choice is supplied separately
