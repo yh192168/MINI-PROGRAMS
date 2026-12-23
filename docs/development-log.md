@@ -1926,3 +1926,37 @@ GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/
 For all three jobs, the C unit test executable printed `All tests passed.` and the USI integration script printed `USI protocol tests passed.`. The logs contained no compiler warning, compiler error, AddressSanitizer diagnostic, or UndefinedBehaviorSanitizer diagnostic.
 
 This verifies the C11 flat direction-pointer refactor, including the corrected horse and dragon call sites, together with the existing engine and protocol tests. The workflow run completed against the commit listed above. A later documentation-only commit may have advanced `main`; the tested source tree is identified by this commit SHA.
+
+## 2026-12-23 — Validate pseudo-legal generator input and output capacity
+
+### Objective
+
+Make the public move-generator API safe for null pointers, invalid side-to-move values, and missing/zero-capacity output buffers.
+
+### Files changed
+
+- `src/movegen.c`
+- `src/shogi.h`
+- `tests/test.c`
+
+### Behavior change
+
+`generate_pseudo_legal` now:
+- returns `-1` for a null `Position *`;
+- returns `-1` when `side_to_move` is not 0 or 1;
+- treats a null output pointer or non-positive capacity as count-only mode;
+- still returns the total pseudo-legal move count in count-only mode;
+- never writes to the caller's buffer when capacity is zero/negative or output is null.
+
+The header contract now documents the invalid-input result and count-only behavior. Move generation semantics for valid positions are unchanged.
+
+### Tests added/extended
+
+- null position returns -1;
+- invalid side-to-move returns -1;
+- null output pointer with positive capacity returns the correct count;
+- zero and negative capacities return the correct count without overwriting a sentinel output element.
+
+### Verification status
+
+The previous full suite, including SFEN, USI integration, and the C11 warning cleanup, passed on macOS and Ubuntu and on the Linux ASan/UBSan job. These API-hardening tests have not yet run in CI.
