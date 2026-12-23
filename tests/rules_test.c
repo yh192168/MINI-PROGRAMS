@@ -1,0 +1,156 @@
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "shogi.h"
+
+static Position declaration_position(void)
+{
+    static const int camp_squares[10] = {
+        0, 1, 2, 3, 5, 6, 7, 8, 9, 10
+    };
+    Position p = {0};
+
+    p.board[22] = MAKE_PIECE(0, KING);
+    p.board[76] = MAKE_PIECE(1, KING);
+    for (int i = 0; i < 10; ++i)
+        p.board[camp_squares[i]] = MAKE_PIECE(0, GOLD);
+
+    p.hand[0][ROOK - PAWN] = 1;
+    p.hand[0][BISHOP - PAWN] = 1;
+    p.hand[0][PAWN - PAWN] = 11;
+    p.side_to_move = 0;
+    p.move_number = 1;
+    return p;
+}
+
+static void test_sfen_move_number(void)
+{
+    Position p;
+    const char *base =
+        "4k4/9/9/9/9/9/9/9/4K4 b - ";
+
+    char sfen[96];
+    snprintf(sfen, sizeof(sfen), "%s123", base);
+    assert(position_from_sfen(&p, sfen) == 1);
+    assert(p.move_number == 123);
+
+    snprintf(sfen, sizeof(sfen), "%s0", base);
+    assert(position_from_sfen(&p, sfen) == 0);
+    snprintf(sfen, sizeof(sfen), "%s4294967296", base);
+    assert(position_from_sfen(&p, sfen) == 0);
+}
+
+static void test_move_number_increments_for_board_move(void)
+{
+    Position p;
+
+    position_start(&p);
+    assert(p.move_number == 1);
+    assert(position_apply_usi_move(&p, "7g7f") == 1);
+    assert(p.move_number == 2);
+    assert(p.side_to_move == 1);
+}
+
+static void test_move_number_increments_for_drop(void)
+{
+    Position p = {0};
+
+    p.board[4] = MAKE_PIECE(1, KING);
+    p.board[76] = MAKE_PIECE(0, KING);
+    p.hand[0][PAWN - PAWN] = 1;
+    p.side_to_move = 0;
+    p.move_number = 23;
+
+    assert(position_apply_usi_move(&p, "P*5e") == 1);
+    assert(p.move_number == 24);
+    assert(p.side_to_move == 1);
+}
+
+static void test_move_number_overflow_is_rejected_atomically(void)
+{
+    Position p;
+    Position before;
+
+    position_start(&p);
+    p.move_number = UINT32_MAX;
+    before = p;
+    assert(position_apply_usi_move(&p, "7g7f") == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+
+    memset(&p, 0, sizeof(p));
+    p.board[4] = MAKE_PIECE(1, KING);
+    p.board[76] = MAKE_PIECE(0, KING);
+    p.hand[0][PAWN - PAWN] = 1;
+    p.move_number = UINT32_MAX;
+    before = p;
+    assert(position_apply_usi_move(&p, "P*5e") == 0);
+    assert(memcmp(&p, &before, sizeof(p)) == 0);
+}
+
+static void test_entering_king_declaration_points(void)
+{
+    Position p = declaration_position();
+
+    assert(position_entering_king_declaration(&p) == DECLARATION_WINS);
+
+    p.hand[0][PAWN - PAWN] = 10;
+    assert(position_entering_king_declaration(&p) == DECLARATION_REPLAY);
+
+    p.hand[0][PAWN - PAWN] = 3;
+    assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
+}
+
+static void test_entering_king_declaration_conditions(void)
+{
+    Position p = declaration_position();
+
+    p.board[10] = EMPTY;
+    p.hand[0][PAWN - PAWN] = 12;
+    assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
+
+    p = declaration_position();
+    p.board[22] = EMPTY;
+    p.board[31] = MAKE_PIECE(0, KING);
+    assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
+
+    p = declaration_position();
+    p.board[4] = MAKE_PIECE(1, ROOK);
+    assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
+
+    p = declaration_position();
+    p.move_number = 500;
+    assert(position_entering_king_declaration(&p) == DECLARATION_WINS);
+    p.move_number = 501;
+    assert(position_entering_king_declaration(&p) == DECLARATION_LOSES);
+}
+
+static void test_500_move_impasse_waits_for_check_to_end(void)
+{
+    Position p = declaration_position();
+
+    p.move_number = 500;
+    assert(position_impasse_due(&p) == 0);
+
+    p.move_number = 501;
+    assert(position_impasse_due(&p) == 1);
+
+    p.board[4] = MAKE_PIECE(1, ROOK);
+    assert(position_impasse_due(&p) == 0);
+
+    p.board[4] = EMPTY;
+    assert(position_impasse_due(&p) == 1);
+}
+
+int main(void)
+{
+    test_sfen_move_number();
+    test_move_number_increments_for_board_move();
+    test_move_number_increments_for_drop();
+    test_move_number_overflow_is_rejected_atomically();
+    test_entering_king_declaration_points();
+    test_entering_king_declaration_conditions();
+    test_500_move_impasse_waits_for_check_to_end();
+    puts("Rule tests passed.");
+    return 0;
+}
