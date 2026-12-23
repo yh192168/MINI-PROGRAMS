@@ -45,6 +45,11 @@ int position_is_square_attacked(const Position *p, int square, int by_side);
 /* Return 1 if side's sole king is in check, 0 if safe, or -1 if invalid. */
 int position_in_check(const Position *p, int side);
 
+/* Apply a pseudo-legal board move only if it leaves the mover's king safe.
+   Returns 1 on success and 0 without changing the position on failure.
+   Promotion and drops are not supported by this function. */
+int position_apply_legal_move(Position *p, Move move);
+
 /* Generate pseudo-legal board moves for side_to_move.
    Friendly occupied squares cannot be destinations. Enemy pieces may be
    captured. This function does not test self-check or promotion choices.
