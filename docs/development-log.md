@@ -1768,3 +1768,40 @@ USI file numbers map to the repository's internal file index in reverse order; r
 ### Verification status
 
 The new notation tests have not yet run in CI. The preceding corrected-start-position and checkmate suite passed on all three hosted runners.
+
+## 2026-12-23 — Replace the board-only main loop with a core USI command loop
+
+### Objective
+
+Make the executable accept a standard starting position or an SFEN position, replay a sequence of legal USI moves, and return a legal action in USI notation.
+
+### File changed
+
+- `src/main.c`
+
+### Commands implemented
+
+- `usi`: returns engine name, author, and `usiok`.
+- `isready`: returns `readyok`.
+- `usinewgame`: resets the in-memory position to the standard start.
+- `position startpos [moves ...]`: resets to the standard start and applies the supplied USI moves.
+- `position sfen <board> <turn> <hands> <move-number> [moves ...]`: parses an SFEN position and applies the supplied moves.
+- `go`: returns a legal move/drop as `bestmove <move>`, or `bestmove resign` if there is no legal action.
+- `stop` and `ponderhit`: release a result held after `go infinite` or `go ponder`.
+- `gameover`: clears a held response.
+- `quit`: exits.
+- `board`: retained as a local debugging extension.
+
+### Move selection policy
+
+The current executable chooses the first legal action in the generator's deterministic order. It checks board moves, non-promotion first and then promotion, followed by drops. This is a legal-move baseline, not an evaluation function or game-tree search. Time-control parameters are accepted but ignored because selection is immediate.
+
+`go mate` returns `checkmate notimplemented`. No options are advertised. This is a deliberately limited USI core and is not a claim of full USI feature support.
+
+### State safety
+
+A position command is applied to a temporary `Position`; it replaces the active position only after the SFEN and every replayed move validate. Invalid positions are marked unusable, and the next `go` returns resignation rather than reusing a stale position.
+
+### Verification status
+
+The command loop has not yet been exercised in CI. Integration tests and an explicit supported-command document are the next steps.
