@@ -1805,3 +1805,33 @@ A position command is applied to a temporary `Position`; it replaces the active 
 ### Verification status
 
 The command loop has not yet been exercised in CI. Integration tests and an explicit supported-command document are the next steps.
+
+## 2026-12-23 — Add USI command integration tests and protocol documentation
+
+### Files changed
+
+- `Makefile`
+- `tests/protocol_test.sh` (new)
+- `docs/usi-protocol.md` (new)
+
+### Integration test coverage
+
+The new shell-level integration test launches the actual `mini-shogi` executable with a scripted USI session. It checks:
+- `usi` identification and `usiok`;
+- `isready` and `readyok`;
+- `position startpos` and `position startpos moves ...`;
+- `position sfen` with a forced legal drop evasion;
+- `position sfen` for a checkmated side and the `bestmove resign` response;
+- invalid replayed move rejection and the invalid-position diagnostic;
+- held `go infinite` response released by `stop`;
+- normal bestmove coordinate syntax and exact deterministic drop output.
+
+`make test` now builds the executable, runs the C unit tests, and runs the USI protocol integration script.
+
+### Protocol contract
+
+The new protocol document lists supported commands, notation, deterministic first-legal-action selection, and unsupported features. This is explicitly a USI core subset; no claim is made for search quality, time management, real ponder search, mate-search protocol, options, repetition, or complete tournament adjudication.
+
+### Verification status
+
+The integration script and latest Makefile change have not yet been run in CI. The next workflow run is the required verification.
