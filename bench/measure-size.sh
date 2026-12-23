@@ -125,11 +125,17 @@ build_freestanding_linux_profile()
 
     profile=$1
     shift
+    snapshot_bytes=96
+    case "$profile" in
+        SnapshotPacked-*) snapshot_bytes=60 ;;
+    esac
+    input_contract="validated snapshot; standard material is checked"
     test_script=tests/snapshot_protocol_test.py
     test_mode=strict
     if [ "${1:-}" = "--trusted-input-test" ]; then
         test_script=tests/snapshot_trusted_input_test.py
         test_mode=trusted
+        input_contract="caller guarantees a valid snapshot; input validation is omitted"
         shift
     elif [ "${1:-}" = "--packed-strict-test" ]; then
         test_script=tests/snapshot_packed_protocol_test.py
@@ -138,6 +144,7 @@ build_freestanding_linux_profile()
     elif [ "${1:-}" = "--packed-trusted-test" ]; then
         test_script=tests/snapshot_packed_protocol_test.py
         test_mode=trusted
+        input_contract="caller guarantees a valid packed snapshot; input validation is omitted"
         shift
     fi
     binary="$OUT_DIR/mini-shogi-$profile"
@@ -373,7 +380,7 @@ build_freestanding_snapshot_profile()
 
     candidate_bytes=$(bytes "$stripped")
     say "SNAPSHOT_PROTOCOL_PROFILE: $profile"
-    say "  scope: Linux x86-64, freestanding, 96-byte position snapshots, arbitrary positions with valid standard material"
+    say "  scope: Linux x86-64, freestanding, $snapshot_bytes-byte position snapshots; $input_contract"
     say "  unstripped_bytes: $(bytes "$binary")"
     say "  stripped_bytes:   $candidate_bytes"
     say "  dynamic_dependencies: none"
