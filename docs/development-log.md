@@ -1708,3 +1708,15 @@ The immediately preceding initial-position CI run passed its tests, but those te
 ### Verification status
 
 This correction has not yet run in CI. The next hosted workflow must pass before the official initial setup is treated as verified.
+
+### CI verification for the corrected standard starting arrangement
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51243849474)
+
+- Tested commit: `3255eb9b38bbb148bcbb351bec5807dacd59d058`
+- Overall conclusion: `success`
+- macOS build/test: success
+- Ubuntu build/test: success
+- Linux AddressSanitizer + UndefinedBehaviorSanitizer test/build: success
+
+This run verifies the corrected official rook/bishop orientation assertions and the complete previously implemented rules test suite on all three jobs. It supersedes the earlier run whose tests had asserted the reversed placement. The local Mac has not yet run this corrected full suite.
