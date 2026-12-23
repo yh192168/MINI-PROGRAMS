@@ -882,6 +882,28 @@ build_freestanding_i386_overlapped_profile()
         return 1
     fi
 
+    case "$profile" in
+        *FixedDropCapacity*)
+            if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
+                -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_FIXED_DROP_CAPACITY \
+                tests/fixed_drop_capacity_test.c \
+                src/position.c src/movegen.c src/notation.c src/history.c \
+                -o "$OUT_DIR/$profile-capacity-test" \
+                >"$OUT_DIR/$profile-capacity-build.log" 2>&1; then
+                say "I386_FIXED_DROP_CAPACITY_TEST_BUILD_FAILED: $profile"
+                cat "$OUT_DIR/$profile-capacity-build.log" | tee -a "$REPORT"
+                return 1
+            fi
+            if ! "$OUT_DIR/$profile-capacity-test" \
+                >"$OUT_DIR/$profile-capacity-test.log" 2>&1; then
+                say "I386_FIXED_DROP_CAPACITY_TEST_FAILED: $profile"
+                cat "$OUT_DIR/$profile-capacity-test.log" | tee -a "$REPORT"
+                return 1
+            fi
+            cat "$OUT_DIR/$profile-capacity-test.log" | tee -a "$REPORT"
+            ;;
+    esac
+
     say "I386_OVERLAPPED_PROFILE: $profile"
     say "  scope: Linux-specific ELF32/i386; e_phoff=32; PT_LOAD header overlaps section-table fields; no usable section-header table"
     say "  bytes: $(bytes "$binary")"
