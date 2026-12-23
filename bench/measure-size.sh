@@ -171,6 +171,10 @@ build_freestanding_linux_profile()
         say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
     fi
     say "  undefined_symbols: none"
+    say "  section_breakdown:"
+    size -A "$stripped" 2>&1 | tee -a "$REPORT"
+    say "  largest_symbols:"
+    nm -S --size-sort --radix=d "$binary" 2>/dev/null | tail -n 25 | tee -a "$REPORT"
     say ""
 }
 
