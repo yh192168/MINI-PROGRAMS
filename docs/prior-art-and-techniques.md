@@ -65,9 +65,11 @@ MINI-SHOGI should borrow the validation principle, not its large search/evaluati
 
 ## Current MINI-SHOGI size baseline
 
-The latest verified freestanding measurement before the relative-direction experiment is 13,056 bytes on Linux x86-64 (GCC 15.2.0). It is a statically linked ELF executable with no libc dependency. It supports only standard-start move replay and legal move selection; it omits arbitrary SFEN input, in-process repetition history, move-number tracking, and entering-king/impasse adjudication.
+The latest verified freestanding measurement is 13,024 bytes on Linux x86-64 (GCC 15.2.0), after sharing the mirrored Gold/Silver direction tables. The pre-optimization baseline was 13,056 bytes. It is a statically linked ELF executable with no libc dependency. It supports only standard-start move replay and legal move selection; it omits arbitrary SFEN input, in-process repetition history, move-number tracking, and entering-king/impasse adjudication.
 
 The dynamically linked full-SFEN reference build is 18,192 bytes on Linux x86-64 and 34,272 bytes on macOS arm64 in the same recent measurement family. These platforms are reported separately because their executable formats and ABIs differ.
+
+The 13,024-byte candidate was checked in GitHub Actions Run #282. Both the baseline and relative-direction variants passed the freestanding protocol tests before and after stripping. The optimization removes 32 bytes from the stripped file and 120 bytes from the unstripped file without removing a supported move rule.
 
 ## References
 
