@@ -642,3 +642,68 @@ If the test suite fails, retain the exact assertion output and diagnose the move
 ### Next step
 
 After these orientation tests pass, continue with promoted minor-piece coverage for both sides, then move toward implementing promotion-aware legal move handling. The current generator remains pseudo-legal and must not be described as a complete Shogi engine.
+
+
+## 2026-12-23 — Confirm mirrored silver/gold tests and add promoted-minor tests
+
+### Previous verification confirmed by the user
+
+The user ran:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+The supplied terminal output showed:
+
+```text
+./test-mini-shogi
+All tests passed.
+cc -Isrc -std=c11 -O2 -Wall -Wextra -Wpedantic src/main.c src/position.c src/movegen.c -o mini-shogi
+```
+
+This confirms that the newly added Black/White silver and gold orientation tests passed on the user's MacBook Air M4, and that the main executable compiled successfully. The result applies to the current test suite; it is not evidence of complete Shogi legality.
+
+### New objective
+
+Test all four promoted minor pieces for both sides. A promoted pawn, promoted lance, promoted knight, and promoted silver all move as gold generals. The test checks that this equivalence is respected regardless of side.
+
+### File changed
+
+- `tests/test.c`
+
+Added `test_promoted_minors_both_sides` and registered it in the test runner.
+
+### Test design
+
+For each of the four promoted piece kinds, the test creates an otherwise empty position with the piece on square 40. It repeats the test for Black and White.
+
+Expected Black destinations: 30, 31, 32, 39, 41, 49.
+
+Expected White destinations: 48, 49, 50, 39, 41, 31.
+
+For each of the eight piece/side combinations, the test asserts exactly six generated moves and checks all six destinations.
+
+### Implementation impact
+
+Only `tests/test.c` was changed. No production move-generation code was modified.
+
+### Verification status
+
+The promoted-minor tests have been committed but have **not** yet been run locally. The previous successful test output predates this addition, so it must not be treated as verification of these new cases.
+
+Run:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+### Next step
+
+If these tests pass, extend coverage to promoted lance/knight/pawn edge-rank behavior and both-side lance/knight orientation. After movement geometry is adequately tested, begin implementing explicit legal-move filtering and promotion handling. The current API still generates pseudo-legal board moves only.
