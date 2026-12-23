@@ -3272,6 +3272,6 @@ Added a final set of i386 RegABI benchmark variants to `bench/measure-size.sh`, 
 | `-Oz -fno-tree-switch-conversion` | 3,565 | +108 |
 | `-Oz -fno-ipa-cp -fno-ipa-sra -fno-partial-inlining` | 3,601 | +144 |
 
-The new run #425 (ID `51301370243`) completed successfully; all standard CI jobs passed and the Ubuntu size report verified the profiles. Run #426's size-report job also completed successfully and recorded the `-Os` result at 3,577 bytes; the remaining workflow job status is recorded separately from the successful size-report job. No tested optimization level or switch/IPA toggle has beaten the GCC 15.2 `-Oz` RegABI baseline.
+Run #425 (ID `51301370243`) completed successfully; all 20 jobs passed and the Ubuntu size report verified the `-O1`, `-O2`, switch and IPA profiles. Run #426 (ID `51301646632`) also completed successfully with all 20 jobs passing, including the 3,577-byte `-Os` measurement, DOS COM `-O1` build/runtime test, Ubuntu/macOS tests, and sanitizers. No tested optimization level or switch/IPA toggle has beaten the GCC 15.2 `-Oz` RegABI baseline.
 
 The benchmark conclusion is currently stable: keep GCC `-Oz`, i386 RegABI, one-segment minimal ELF, mailbox board, shared direction tables and in-place transactional move/drop application for the self-validating player. The 3,105-byte referee-assisted profile remains a distinct, narrower-input-contract alternative.
