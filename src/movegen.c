@@ -204,9 +204,9 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 
         case DRAGON:
             count = slide_moves(p, out, capacity, count, from,
-                                rank, file, &rook_dirs[0][0], 4);
+                                rank, file, &rook_dirs[0][0], 4, forward);
             count = step_moves(p, out, capacity, count, from,
-                               rank, file, &bishop_dirs[0][0], 4);
+                               rank, file, &bishop_dirs[0][0], 4, forward);
             break;
 
         default:
