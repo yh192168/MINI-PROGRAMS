@@ -3361,3 +3361,54 @@ Run #500 on the overlapped Linux/i386 atomic-frame profile measured:
 Best candidate SHA-256: `57fa2d298f829ca6714b5dc3637eca794eaf7a9e05f6f1e1ab7edc3be62642b5`. The run's initial binary-protocol tests passed. A profile-specific `tests/rules_test.c` build has now been added to exercise promotion, capture demotion, drops, uchifuzume and randomized legal playout with these exact macros; its CI run is pending. Full CI run #500 was green (20/20 jobs) for the binary/protocol and normal test matrix. The new profile-specific rules test will provide additional coverage before this candidate is treated as stable.
 
 Compared with the PR #2 strict-input baseline of 3,469 bytes, the 3,011-byte profile is 458 bytes (13.2%) smaller. The transport/format constraints still apply: Linux/i386 only, deliberately non-canonical overlapped ELF32, atomic two-byte input/output frames, standard-start only, custom protocol rather than USI, and no repetition/history accounting or strategic search.
+
+
+## 2026-12-24 — Verify the i386 LZSS self-unpacking candidate
+
+### Objective
+
+Evaluate the LZSS self-unpacking experiment against the 3,011-byte overlapped-ELF32 reference. Count the complete final executable, including the outer ELF header, decompressor, and compressed game image. Do not treat the compressed payload alone as the executable size.
+
+### CI evidence
+
+Inspected GitHub Actions run #587 (run ID `51460340539`) for this branch, commit `13370034c8e7b3c58aaa76b944fcca34e4387ec0`.
+
+The smallest LZSS-family candidate in the Ubuntu size-report log was:
+
+`BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames`
+
+| Component | Bytes |
+|---|---:|
+| Outer ELF header + unpacker stub | 176 |
+| Compressed payload | 2,395 |
+| **Final self-unpacking executable** | **2,571** |
+| Reconstructed file-backed game body | 2,961 |
+
+Final executable SHA-256: `54c40596272fd3663203e639f6e89d7ad2ce26c85e8b3fa0935c3f7fc62333f7`.
+
+The final executable passed `tests/binary_protocol_test.py` in the CI size-report job. The profile-specific host `tests/rules_test.c` binary also passed. The compressor performs an internal decode/round-trip check; the final executable test exercises the actual runtime unpacker before testing the binary protocol.
+
+Relative to the 3,011-byte overlapped ELF32 candidate (SHA-256 `57fa2d298f829ca6714b5dc3637eca794eaf7a9e05f6f1e1ab7edc3be62642b5`), the complete 2,571-byte candidate is 440 bytes smaller (about 14.61%).
+
+### Fair-comparison and scope caveats
+
+The 2,571-byte result is not a byte-for-byte compressed copy of the 3,011-byte executable. Its body is rebuilt with additional size-oriented options, including the fast-generated-move/prevalidation path, `rep stos` board initialization, a `rep movsb` back-reference-copy stub, and an x86 BCJ preprocessing pass. Therefore the measured result supports the claim that this combined self-unpacking build is smaller than the 3,011-byte reference; it does not isolate the savings attributable to LZSS alone. A strict attribution experiment still needs an uncompressed executable built from exactly the same body and compile-time options.
+
+The candidate remains Linux/i386-specific. Its outer ELF32 image is deliberately non-canonical: the single `PT_LOAD` program header overlaps section-header fields. The segment is RWE. The interface is a private atomic two-byte request/reply protocol, not USI. The build is fixed to the orthodox starting position and omits arbitrary SFEN input, repetition/history accounting, move-number tracking, tournament adjudication, and strategic search. These limitations are part of the byte-count result.
+
+The binary protocol test checks reply framing, exercises two opponent moves, rejects an impossible two-rank pawn move, and rejects a pawn drop with no pawn in hand. It does not independently prove that every engine reply is a legal Shogi move. The rules test covers the source-level rule implementation, but is not a differential legality test of the exact decompressed executable. The current LZSS profile builder also does not yet run the dedicated fixed-drop-capacity test or the static-start-board test against this exact final artifact.
+
+### Overall CI status and unrelated failure
+
+Run #587 was **not globally green**. The Ubuntu `size-report` job completed all LZSS profiles, including the 2,571-byte candidate and its protocol/rules tests, but failed later on a separate uncompressed overlapped-ELF32 `StaticStartBoard` profile. That other executable emitted an empty reply (`invalid engine reply: b''`) after its standalone static-board source test passed. The macOS size-report and the other listed test jobs passed. The failure must not be attributed to the 2,571-byte LZSS candidate, but the branch's full size-report remains red until the separate profile is fixed or removed from the matrix.
+
+### Conclusion
+
+Record 2,571 bytes as the smallest observed, CI-executed self-unpacking candidate in this experiment, with the exact scope and caveats above. Do not call the whole workflow green, do not claim a rules-complete tournament engine, and do not attribute the full 440-byte difference to compression alone.
+
+### Follow-up verification
+
+1. Build an uncompressed counterpart using exactly the 2,571-byte candidate's body flags, then compare complete executable sizes and hashes.
+2. Add the fixed-drop-capacity and static-start-board checks to the LZSS profile's final-artifact verification where applicable.
+3. Strengthen the protocol test with an independent legal-move validator for every emitted reply.
+4. Fix or remove the separate failing uncompressed `StaticStartBoard` benchmark variant, then rerun the full Ubuntu and macOS size-report matrix.
