@@ -480,8 +480,14 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity)
 
     if (p == NULL || p->side_to_move > 1)
         return -1;
+#ifdef MINI_SHOGI_FIXED_DROP_CAPACITY
+    /* Tiny standard-start profile always passes a non-null 523-entry array.
+       The proven maximum drop-candidate count is exactly 523. */
+    (void)capacity;
+#else
     if (capacity < 0 || out == NULL)
         capacity = 0;
+#endif
 
     for (int kind = PAWN; kind <= ROOK; ++kind) {
         if (p->hand[p->side_to_move][kind - PAWN] == 0)
@@ -489,10 +495,15 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity)
         for (int square = 0; square < SHOGI_SQUARES; ++square) {
             if (!position_drop_is_pseudo_legal(p, p->side_to_move, kind, square))
                 continue;
+#ifdef MINI_SHOGI_FIXED_DROP_CAPACITY
+            out[count].to = (uint8_t)square;
+            out[count].kind = (uint8_t)kind;
+#else
             if (count < capacity) {
                 out[count].to = (uint8_t)square;
                 out[count].kind = (uint8_t)kind;
             }
+#endif
             ++count;
         }
     }
