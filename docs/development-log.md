@@ -262,3 +262,66 @@ The verified scope is limited to the assertions in `tests/test.c`: initial side 
 ### Current next step
 
 Proceed to the next implementation milestone: define a move representation and implement pseudo-legal move generation for the piece types. Add focused tests for each movement pattern before implementing the full legality filter. Keep this log synchronized with every code and test change.
+
+## 2026-12-23 — First pseudo-legal board move generator
+
+### Objective
+
+Implement the first movement-rule layer for board pieces. The goal is to enumerate destinations based on piece movement and occupancy, while deliberately leaving full legality, promotion choices, and drops for later milestones.
+
+### Files changed or added
+
+- `src/shogi.h`: added `SHOGI_MAX_MOVES`, the `Move` structure, and the public `generate_pseudo_legal` declaration.
+- `src/movegen.c` (new): implemented step and sliding movement generation for all unpromoted pieces, promoted minor pieces, horse, and dragon.
+- `tests/test.c`: expanded tests for starting-position move count, orientation, pawn, knight, silver, rook, bishop, promoted-pawn/gold movement, king movement, blockers, captures, and output capacity.
+- `Makefile`: added `src/movegen.c` to both executable and test builds.
+
+### Movement conventions
+
+The board remains indexed as `rank * 9 + file`. Black (side 0) advances toward decreasing rank indices; White (side 1) advances toward increasing rank indices.
+
+Step movement rejects a friendly-occupied destination and permits an enemy-occupied destination as a capture. Sliding movement continues through empty squares, includes the first enemy-occupied square as a capture, and stops there. A friendly-occupied square is not included and stops the ray.
+
+Implemented movement patterns:
+
+- pawn: one square forward;
+- lance: any unobstructed distance forward;
+- knight: two forward and one file sideways;
+- silver: three forward directions and two backward diagonals;
+- gold and promoted pawn/lance/knight/silver: three forward directions, sideways, and one straight backward;
+- bishop: diagonal sliding;
+- rook: orthogonal sliding;
+- king: one square in any direction;
+- horse: bishop sliding plus one-square orthogonal steps;
+- dragon: rook sliding plus one-square diagonal steps.
+
+### Deliberate limitations
+
+The generator is pseudo-legal, not a complete legal-move generator. It does not yet:
+- reject a move that leaves the moving side's king in check;
+- distinguish optional/mandatory promotion or generate promoted and unpromoted variants;
+- generate drops from hand or enforce nifu, dead-rank, or uchifuzume restrictions;
+- calculate check, checkmate, repetition, or game endings;
+- validate that a position contains exactly one king per side.
+
+The function returns the total number of generated moves and writes at most the supplied output capacity. Callers must provide storage for the number of entries they intend to inspect.
+
+### Tests added
+
+The test suite now checks:
+- 21 pseudo-legal moves in the standard initial position under the current board-move-only rules;
+- forward direction for both sides;
+- knight and silver movement;
+- rook and bishop sliding;
+- friendly blockers and enemy capture squares;
+- promoted minor piece movement as gold;
+- king movement;
+- return count when output capacity is smaller than the number of moves.
+
+### Verification status
+
+The source changes were committed to GitHub. No local compiler or test execution was performed as part of this commit operation. The user must run `make clean && make test && make` locally and report the exact output before this milestone is marked as tested.
+
+### Next work
+
+After verifying this milestone, add focused tests and implementation for lance, gold, horse, and dragon, then implement promotion variants and legal-move filtering. Do not describe this generator as a complete Shogi engine.
