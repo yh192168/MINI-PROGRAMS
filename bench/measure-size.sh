@@ -983,6 +983,10 @@ build_freestanding_i386_lzss_profile()
     compression_input="$body_raw"
     generated_flags=
     case "$profile" in
+        *LZSS16*) stub_source=src/freestanding/i386_lzss16_start.S
+                  compressor=bench/compress_lzss16_optimal.py ;;
+    esac
+    case "$profile" in
         *LZSS12*) stub_source=src/freestanding/i386_lzss12_start.S
                   compressor=bench/compress_lzss12.py ;;
     esac
@@ -1753,6 +1757,7 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-FastGenerated-Stri
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS16-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
