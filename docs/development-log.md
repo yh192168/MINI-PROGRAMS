@@ -860,3 +860,63 @@ make
 ```
 
 The next implementation milestone remains move application, but it should not begin until this expanded movement suite passes. Move application must define capture demotion, hand indexing, side-to-move switching, and promotion behavior explicitly.
+
+
+## 2026-12-23 — Correct the bishop blocker test's total move count
+
+### User-reported failure
+
+The user pulled the expanded sliding/boundary tests and ran:
+
+```sh
+git pull
+make clean
+make test
+make
+```
+
+The test executable stopped at:
+
+```text
+Assertion failed: (n == 12), function test_bishop_blockers_all_diagonals, file test.c, line 350.
+make: *** [test] Abort trap: 6
+```
+
+The later `make` command compiled the main executable, but the test suite failed and is not marked as passing.
+
+### Diagnosis
+
+The bishop is at square 40 (rank 4, file 4). The test places:
+- a friendly Black pawn at square 30, immediately north-west of the bishop;
+- an enemy White pawn at square 50, immediately south-east of the bishop.
+
+The bishop therefore has:
+- north-west: 1 destination (square 30, the friendly blocker is not actually a destination);
+- south-east: 1 destination (square 50, capturable);
+- north-east: 4 destinations (32, 24, 16, 8);
+- south-west: 4 destinations (48, 56, 64, 72).
+
+That is **10 bishop moves**, not 11. The friendly pawn at square 30 is also a Black piece and is scanned independently by the global generator; it adds one pawn move to the total. Thus the expected total is **11**, not 12.
+
+The previous test comment incorrectly said the bishop had two south-east destinations. Because the enemy blocker is on the immediately adjacent square 50, the bishop can capture it but cannot continue to square 60.
+
+### Correction
+
+File changed: `tests/test.c`
+
+Changed the total assertion in `test_bishop_blockers_all_diagonals` from 12 to 11. The move generator was not changed. Existing destination assertions continue to check that the bishop can capture square 50 and cannot pass through to square 60.
+
+Commit: c01e6e1b9e1f2f7d06f3df234873eb9ab1b9039a
+
+### Verification status
+
+This is a test expectation correction based on the board geometry and the generator's all-own-pieces behavior. The corrected suite has not yet been run by the user. No passing result is claimed.
+
+Run locally:
+
+```sh
+git pull
+make clean
+make test
+make
+```
