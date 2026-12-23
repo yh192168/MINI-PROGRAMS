@@ -128,6 +128,7 @@ build_freestanding_linux_profile()
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
+    test_script=${SNAPSHOT_TEST_SCRIPT:-tests/snapshot_protocol_test.py}
 
     if ! "$CC" -Isrc -std=c11 "$@" -Wall -Wextra -Wpedantic \
         -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
@@ -301,7 +302,7 @@ build_freestanding_snapshot_profile()
         return 1
     fi
 
-    if ! python3 tests/snapshot_protocol_test.py "$binary" \
+    if ! python3 "$test_script" "$binary" \
         >"$OUT_DIR/$profile.test.log" 2>&1; then
         say "SNAPSHOT_PROTOCOL_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
@@ -319,7 +320,7 @@ build_freestanding_snapshot_profile()
 
     cp "$binary" "$stripped"
     strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
-    if ! python3 tests/snapshot_protocol_test.py "$stripped" \
+    if ! python3 "$test_script" "$stripped" \
         >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
         say "SNAPSHOT_PROTOCOL_STRIPPED_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
@@ -698,6 +699,10 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedGen-NoInline-Linux-O
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -fno-inline-functions -fno-inline-small-functions -fno-inline-functions-called-once \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -Wl,-N
+SNAPSHOT_TEST_SCRIPT=tests/snapshot_trusted_input_test.py \
+    build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-TrustedGen-Linux-Oz-OMagic -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -Wl,-N
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoSeparate -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
