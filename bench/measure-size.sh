@@ -757,6 +757,10 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
     -DMINI_SHOGI_TRUSTED_COPY_REP -Wl,-N
+build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Inplace-Linux-Oz-OMagic --trusted-input-test -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
+    -DMINI_SHOGI_TRUSTED_COPY_REP -DMINI_SHOGI_INPLACE_LEGAL_MOVE -Wl,-N
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-DirectAttack-Linux-Oz-OMagic --trusted-input-test -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
