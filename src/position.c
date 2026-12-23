@@ -72,6 +72,7 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     uint8_t moving_piece;
     uint8_t captured_piece;
 
+#ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
     if (p == NULL || p->side_to_move > 1 || move.promote != 0)
         return 0;
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
@@ -81,11 +82,14 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     if (move.from >= SHOGI_SQUARES || move.to >= SHOGI_SQUARES ||
         move.from == move.to)
         return 0;
+#endif
 
     moving_piece = p->board[move.from];
+#ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
     if (moving_piece == EMPTY ||
         PIECE_SIDE(moving_piece) != p->side_to_move)
         return 0;
+#endif
 
 #ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
     /* Require the exact move to be present in the pseudo-legal generator. */
@@ -220,6 +224,13 @@ int position_apply_legal_move(Position *p, Move move)
     int promoted_kind;
     uint8_t moving_piece;
 
+#ifdef MINI_SHOGI_TRUST_GENERATED_MOVES
+    /* Snapshot-only build: all moves originate in generate_pseudo_legal. */
+    if (move.promote > 1)
+        return 0;
+    moving_side = p->side_to_move;
+    moving_piece = p->board[move.from];
+#else
     if (p == NULL || p->side_to_move > 1 || move.promote > 1)
         return 0;
     if (move.from >= SHOGI_SQUARES || move.to >= SHOGI_SQUARES ||
@@ -230,6 +241,7 @@ int position_apply_legal_move(Position *p, Move move)
     moving_piece = p->board[move.from];
     if (moving_piece == EMPTY || PIECE_SIDE(moving_piece) != moving_side)
         return 0;
+#endif
 
     moving_kind = PIECE_KIND(moving_piece);
     promoted_kind = promoted_kind_for(moving_kind);
