@@ -309,6 +309,83 @@ build_freestanding_binary_profile()
     fi
 }
 
+build_freestanding_sfx_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=$1
+    payload="$OUT_DIR/mini-shogi-SnapshotProtocol-TrustedInput-RepMovs-Linux-Oz-OMagic-stripped"
+    compressed="$OUT_DIR/$profile.lzss"
+    payload_asm="$OUT_DIR/$profile-payload.S"
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if [ ! -f "$payload" ]; then
+        say "SFX_PAYLOAD_MISSING: $payload"
+        return 1
+    fi
+
+    if ! python3 bench/pack_lzss.py "$payload" "$compressed" "$payload_asm" \
+        >"$OUT_DIR/$profile.pack.log" 2>&1; then
+        say "SFX_PACK_FAILED: $profile"
+        cat "$OUT_DIR/$profile.pack.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! "$CC" -Isrc -std=c11 -Oz -flto -fno-jump-tables \
+        -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+        -Wall -Wextra -Wpedantic -ffreestanding -fno-builtin \
+        -fno-pie -fno-stack-protector -fno-unwind-tables \
+        -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections \
+        -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections \
+        -Wl,--build-id=none -Wl,-N \
+        src/tiny_sfx.c src/tiny_sfx_start.S "$payload_asm" \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "SFX_BUILD_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if command -v nm >/dev/null 2>&1; then
+        undefined=$(nm -u "$binary" 2>/dev/null || true)
+        if [ -n "$undefined" ]; then
+            say "SFX_UNDEFINED_SYMBOLS: $profile"
+            printf '%s\n' "$undefined" | tee -a "$REPORT"
+            return 1
+        fi
+    fi
+
+    if ! python3 tests/snapshot_trusted_input_test.py "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "SFX_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! python3 tests/snapshot_trusted_input_test.py "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "SFX_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "SELF_EXTRACTING_PROFILE: $profile"
+    say "  scope: Linux x86-64; freestanding LZSS stub; embedded stripped snapshot ELF; memfd_create + execveat"
+    cat "$OUT_DIR/$profile.pack.log" | tee -a "$REPORT"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  compressed_payload_bytes: $(bytes "$compressed")"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    say ""
+}
+
 build_freestanding_snapshot_profile()
 {
     if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
@@ -757,6 +834,7 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
     -DMINI_SHOGI_TRUSTED_COPY_REP -Wl,-N
+build_freestanding_sfx_profile SnapshotSFX-LZSS-Linux-Oz-OMagic
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Inplace-Linux-Oz-OMagic --trusted-input-test -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
