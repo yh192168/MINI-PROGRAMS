@@ -12,21 +12,33 @@ Each history entry stores:
 - a complete `Position`;
 - whether the move leading to that position gave check.
 
-The first entry is the initial position; its `gave_check` value is ignored. Callers append a position after every successfully applied move and set `gave_check` according to whether the new side to move is in check.
+The first entry is the initial position; its `gave_check` value is ignored. After each successfully applied move, the caller checks whether the new side to move is in check. That records whether the move just played gave check.
 
-Position identity compares all 81 board squares, both seven-piece hand arrays, and `side_to_move`. It does not compare move number or any transient notation.
+Position identity compares all 81 board squares, both seven-piece hand arrays, and `side_to_move`. It does not compare the SFEN move number or transient notation.
 
 ## Result values
 
 - `HISTORY_NONE`: fewer than four occurrences of the current position.
-- `HISTORY_DRAW`: the current position has occurred four times and neither player checked on every move in the interval.
+- `HISTORY_DRAW`: the current position has occurred four times and neither player checked on every one of its moves in the interval.
 - `HISTORY_BLACK_LOSES`: Black checked on every Black move in the interval.
 - `HISTORY_WHITE_LOSES`: White checked on every White move in the interval.
-- `HISTORY_BOTH_PERPETUAL_CHECK`: both players' moves were all checks. This is exposed as an explicit unresolved result rather than silently inventing an adjudication.
-- `-1`: invalid history storage.
+- `HISTORY_BOTH_PERPETUAL_CHECK`: both players' moves were all checks. This is exposed as a distinct result for explicit handling; the current executable reports it as unresolved rather than inventing an adjudication.
+- `-1`: invalid history storage or invalid history input.
 
-The history uses dynamically growing storage. Allocation failure is reported by `game_history_push`; the caller must not silently continue a game after a failed append.
+The detector examines the four most recent occurrences of the current position. Dynamic storage grows as needed. Allocation failure is reported by `game_history_push`; callers must not silently continue after a failed append.
 
-## Current boundary
+## USI integration
 
-This module is a tested detection primitive. It is not yet wired into USI position replay or game termination. In particular, the USI layer must decide how to report a repetition draw and a perpetual-check loss, and must stop accepting moves after an adjudicated result. The both-sides-perpetual-check case needs a rule interpretation before it can be mapped to a winner.
+The `position startpos ... moves` and `position sfen ... moves` handlers now:
+1. create a temporary history beginning with the loaded position;
+2. apply each move through the existing legal move/drop validation;
+3. determine whether the move gave check by testing the new side to move;
+4. append the resulting position and check flag;
+5. query the repetition result after each move;
+6. commit the position and history only if the entire command is valid.
+
+A move token after a repetition result in the same `position` command is rejected. The local diagnostic `result` command reports repetition and perpetual-check classifications. It is not a standard USI command. The GUI remains responsible for tournament/game adjudication and should stop the game and send `gameover` when appropriate.
+
+## Limits
+
+This module does not implement impasse/jishogi, entering-king declaration, or tournament-specific adjudication. The both-sides-perpetual-check result is deliberately surfaced as unresolved. The detector and its integration tests do not establish playing strength or full tournament-rule compatibility.
