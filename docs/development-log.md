@@ -2183,3 +2183,9 @@ A post-edit review found an incorrect cleanup call in the new `read_position_com
 Removed that invalid call. The active history is owned by `main`; it is cleared by the caller when a position command fails. Added `game_history_destroy(&history)` at the actual end of `main` so the active history allocation is released on process exit.
 
 This was found by source review before CI verification. The corrected integration has not yet passed CI.
+
+### CI-discovered checkmate API call correction
+
+The first CI run for USI history integration failed to compile on all three jobs because `print_game_result` called `position_is_checkmate(position, position->side_to_move)`, while the established API accepts only the position pointer and reads its side-to-move internally.
+
+Corrected the call to `position_is_checkmate(position)`. No checkmate implementation or history semantics changed. The failed workflow logs are retained; the corrected integration has not yet passed CI.
