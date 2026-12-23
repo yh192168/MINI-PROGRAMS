@@ -1129,3 +1129,45 @@ This is hosted CI verification, not a direct build inside the assistant's local 
 ### Resolved status
 
 The missing `<stddef.h>` include was the only failure observed in the initial CI attempt. After adding it, all three jobs passed. The original failed run remains part of the development history; the successful rerun is the verification result for this implementation.
+
+## 2026-12-23 — Add geometric attack detection and king check queries
+
+### Objective
+
+Provide an independently testable basis for detecting check. Separate the query "is this square attacked by this side?" from "is this side's king in check?" and define explicit invalid-position results.
+
+### Files changed
+
+- `src/shogi.h`
+- `src/position.c`
+- `tests/test.c`
+
+### APIs
+
+Added:
+
+- `position_is_square_attacked(const Position *p, int square, int by_side)`
+- `position_in_check(const Position *p, int side)`
+
+Both return 1 for true, 0 for false, and -1 for invalid arguments or invalid king count (for `position_in_check`).
+
+### Design
+
+The square-attack query copies the position, clears only the queried destination square, sets the probe's side-to-move to the attacking side, and reuses the pseudo-legal move generator. Clearing the queried square allows the routine to detect attacks on a square currently occupied by a friendly piece. Intermediate occupied squares remain in place, so rook, bishop, and lance rays are still blocked correctly. Knight jumps remain independent of intermediate occupancy.
+
+The check query locates exactly one king belonging to the requested side. A missing or duplicate king is treated as an invalid position and returns -1. It then asks whether the opposing side attacks the king square.
+
+This is geometric pseudo-legal attack detection. It deliberately does not yet perform pin analysis or legal-move filtering; those are separate rules-engine stages.
+
+### Tests added
+
+- Black and White pawn attack orientation.
+- Positive and negative pawn-check cases.
+- Rook and bishop rays with and without intervening blockers.
+- Knight attack despite an occupied intermediate square.
+- Black and White lance direction.
+- Invalid square, invalid side, null pointer, missing king, and duplicate king handling.
+
+### Verification status
+
+The preceding move-application implementation passed GitHub Actions on macOS and Ubuntu, plus the Linux sanitizer job. The newly added attack-detection tests have not yet run in CI at the time of this entry. No result is claimed until the next workflow run completes.
