@@ -3076,3 +3076,72 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-23 — Audit stateless protocol and compression experiments
+
+### Objective
+
+Continue the compact-engine research by examining the latest GitHub Actions size-report output, comparing the newer binary/snapshot interfaces against the freestanding USI player, and recording which techniques actually reduce the complete executable.
+
+### Prior-art and implementation review
+
+The repository already contains and tests several transferable approaches from compact chess and embedded software:
+- sentinel/mailbox movement on an 11-column padded Shogi board;
+- shared and mirrored movement-direction tables;
+- freestanding Linux x86-64 entry points and direct syscalls;
+- packed two-byte move representation;
+- reduced fixed-capacity move/drop buffers;
+- a compact binary protocol and a stateless position-snapshot protocol.
+
+The compact chess projects reviewed in the prior-art survey include LeanChess, Toledo Atomchess, Super Micro Chess, and Micro-Max. The Shogi rules reference review includes lighttransport/tinyshogi. Their published sizes use different metrics and feature scopes; no third-party implementation code was copied.
+
+### Latest verified CI evidence
+
+Inspected GitHub Actions workflow run `51276775775` for commit `affb7485ec5a45085d5b1452ba6b9af20e1bd12a`. The workflow completed successfully. Its Ubuntu size-report job ran the profile matrix, and the workflow's build/test, protocol, mailbox, direction-table, packed-Move, compact-buffer, and sanitizer jobs all completed successfully.
+
+Important stripped Linux x86-64 results from the Ubuntu size-report job:
+
+| Profile | Bytes |
+|---|---:|
+| Freestanding USI player, mailbox/shared directions, `-Wl,-N` | 5,272 |
+| Compact binary protocol | 4,072 |
+| Validated 96-byte snapshot protocol | 3,984 |
+| Trusted generated-move snapshot | 3,648 |
+| Trusted input + trusted generated moves | 3,288 |
+| Trusted input + generated moves + `rep movsq` | **3,280** |
+| Same snapshot contract with ordinary 3-byte Move | 3,464 |
+| 60-byte packed snapshot, trusted mode | 3,432 |
+| 60-byte packed snapshot, strict validation | 3,704 |
+| LZSS self-extracting compressed snapshot engine | 3,744 |
+| LZ4 self-extracting compressed snapshot engine | 3,960 |
+| In-place transition experiment | 3,368 |
+| Direct-attack experiment | 3,912 |
+
+The smallest result in this matrix is a 3,280-byte stateless snapshot service, not a USI engine. The caller supplies a complete 96-byte position for each request, guarantees the documented valid-position contract, and owns game history and adjudication. The service returns a two-byte action. This trusted-input restriction is part of the result and must always accompany its byte count.
+
+### Conclusions from the experiments
+
+1. The packed two-byte Move representation is 184 bytes smaller than the otherwise corresponding ordinary-Move snapshot profile (3,280 vs 3,464 bytes). Earlier full-SFEN measurements did not show this benefit, confirming that the result depends on the exact code profile.
+2. The 60-byte packed snapshot reduces request size but increases executable size relative to the 96-byte snapshot. The bit-unpacking code costs more than the 36-byte input saving.
+3. The LZSS packer compressed the 3,280-byte payload to 2,686 bytes (ratio 0.8189), but the complete self-extracting executable measured 3,744 bytes.
+4. The LZ4 packer compressed the payload to 2,817 bytes (ratio 0.8588), but the complete self-extracting executable measured 3,960 bytes.
+5. Neither self-extractor is smaller than embedding the snapshot engine directly. Compression is not retained as the minimum-size candidate.
+6. The in-place transition and direct-attack alternatives were also larger in this measured configuration.
+
+### Repository documentation updated in this session
+
+- `docs/size-measurement.md`: added the complete stateless protocol and compression comparison, exact interface contracts, and the caveat that the 3,280-byte trusted service is not a general-input standalone engine.
+- `README.md`: distinguished the 5,272-byte freestanding USI player from the 3,280-byte stateless snapshot service.
+- `docs/prior-art-and-techniques.md`: added the snapshot-interface and compression findings, with explicit notes about shifted responsibilities and non-comparable scopes.
+
+Documentation commits on branch `research/snapshot-protocol-benchmarks`:
+- `5fa9e77e8997c751fca329d4de934b5face1a747` — size-measurement matrix;
+- `56a6c62a577b45e9a0d51805b6048fc008529929` — README scope clarification;
+- `096f72ff8705b4ed74fc25047c012076011cb7c3` — prior-art findings.
+
+No source-code implementation was changed in this audit session. The reported code and binary results are from the successful CI run above; the documentation commits themselves have not yet been through a new CI run. A follow-up CI run is required after this branch is pushed/updated before the documentation branch is considered fully verified.
+
+### Next experiment
+
+Continue with source-level size optimization of the 3,280-byte snapshot service, while preserving its explicit trusted-input contract. Any candidate must be built and tested in CI against the same snapshot transcript, then compared using the stripped executable length and exact SHA-256. Do not weaken the input contract silently or compare this service directly with the freestanding USI engine.
