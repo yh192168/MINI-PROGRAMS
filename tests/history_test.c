@@ -18,6 +18,7 @@ static Position position_at_ply(const Position *base, int ply)
 {
     Position p = *base;
 
+    p.move_number = (uint32_t)(ply + 1);
     if (ply == 0 || ply % 4 == 0) {
         p.side_to_move = 0;
         return p;
@@ -110,21 +111,6 @@ static void test_position_identity_includes_hands_and_turn(void)
     game_history_destroy(&history);
 }
 
-
-static Position position_at_ply(const Position *base, int ply)
-{
-    Position p = *base;
-
-    p.move_number = (uint32_t)(ply + 1);
-    if (ply == 0 || ply % 4 == 0) {
-        p.side_to_move = 0;
-        return p;
-    }
-
-    p.side_to_move = (uint8_t)(ply % 2);
-    p.board[10 + ply] = MAKE_PIECE(0, PAWN);
-    return p;
-}
 
 static void test_position_identity_ignores_move_number(void)
 {
