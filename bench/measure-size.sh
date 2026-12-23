@@ -1346,6 +1346,9 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-O1 \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -O1
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-Os \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -Os
 build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-O2 \
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -O2
