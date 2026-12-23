@@ -311,8 +311,18 @@ build_freestanding_snapshot_profile()
     profile=$1
     shift
     test_script=tests/snapshot_protocol_test.py
+    test_mode=strict
     if [ "${1:-}" = "--trusted-input-test" ]; then
         test_script=tests/snapshot_trusted_input_test.py
+        test_mode=trusted
+        shift
+    elif [ "${1:-}" = "--packed-strict-test" ]; then
+        test_script=tests/snapshot_packed_protocol_test.py
+        test_mode=strict
+        shift
+    elif [ "${1:-}" = "--packed-trusted-test" ]; then
+        test_script=tests/snapshot_packed_protocol_test.py
+        test_mode=trusted
         shift
     fi
     binary="$OUT_DIR/mini-shogi-$profile"
