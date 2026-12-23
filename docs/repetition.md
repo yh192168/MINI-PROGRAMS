@@ -41,4 +41,4 @@ A move token after a repetition result in the same `position` command is rejecte
 
 ## Limits
 
-This module does not implement impasse/jishogi, entering-king declaration, or tournament-specific adjudication. The both-sides-perpetual-check result is deliberately surfaced as unresolved. The detector and its integration tests do not establish playing strength or full tournament-rule compatibility.
+This module does not implement impasse/jishogi, entering-king declaration, or tournament-specific adjudication. The both-sides-perpetual-check result is deliberately surfaced as unresolved. The detector and its integration tests do not establish playing strength or full tournament-rule compatibility. The hosted CI protocol test verifies an ordinary fourfold-repetition draw through an actual USI replay transcript; perpetual-check classification is covered by the standalone history tests, but a complete legal perpetual-check cycle has not yet been added to the protocol integration suite.
