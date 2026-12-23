@@ -1,5 +1,7 @@
 #include "shogi.h"
 
+#include <stddef.h>
+
 static int inside(int rank, int file)
 {
     return rank >= 0 && rank < 9 && file >= 0 && file < 9;
