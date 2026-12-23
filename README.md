@@ -61,7 +61,7 @@ The provisional record scope is documented in [docs/record-definition.md](docs/r
 
 ## Current status
 
-The first C11 baseline can initialize and display the standard starting position. Move generation and gameplay are not implemented yet. The user has confirmed that the program compiles and displays the board on macOS. An initial test failure was corrected in the repository; the corrected test still needs to be rerun and confirmed.
+The C11 baseline initializes and displays the standard starting position. A first pseudo-legal board move generator has been added for all piece types, including promoted pieces. It does not yet handle promotion choices, drops, self-check, or complete legal play. The expanded movement tests have been added but still require a fresh local run on macOS.
 
 No record has been established, and the rules-complete implementation has not yet been verified.
 
