@@ -1442,6 +1442,12 @@ build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-TrustedGeneratedDrops \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE_DROPS
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-FullStream-GenericLance-TrustedGeneratedDrops \
+    -DMINI_SHOGI_LANCE_GENERIC_SLIDE -DMINI_SHOGI_TRUST_GENERATED_DROPS \
+    -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE_DROPS
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-SingleDropRollback \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_DROP_SINGLE_ROLLBACK
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-DirectAttack \
