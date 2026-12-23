@@ -2504,3 +2504,115 @@ The earlier attempts are preserved:
 3. The final edit updated the original helper and removed the duplicate definition.
 
 Run #129 above verifies the corrected source and tests on macOS, Ubuntu, and Linux sanitizers. This is hosted CI verification; it is not a claim that the assistant's local container cloned or built the repository.
+
+
+## 2026-12-23 — Implement move-count, entering-king declaration, and 500-move impasse support
+
+### Objective
+
+Add the move-count state required by the Japan Shogi Association's published entering-king and 500-move impasse procedures. Preserve that value when loading SFEN, increment it after every successful board move or drop, and add tests for both sides and the key declaration thresholds.
+
+### Rule source and interpretation
+
+Reviewed the Japan Shogi Association's published Match Rules, including the 2025-10-01 revision linked from Article 9:
+https://www.shogi.or.jp/match/taikyoku_rules/
+
+The declaration conditions implemented are:
+- the declaring side is to move;
+- its king is in the opponent's camp (the opponent's three ranks);
+- at least 10 other pieces belonging to that side are in that camp;
+- the declaring king is not in check;
+- count the declaring side's pieces in that camp other than the king, plus its hand;
+- rook, bishop, horse, and dragon count as five points; every other non-king piece counts as one;
+- at 31 points or more the declaration wins; at 24–30 points it is a replay; below 24 or failure of another condition it loses;
+- declaration is available only before 500 moves have been completed.
+
+The move number in SFEN starts at 1, so after 500 plies the next move number is 501. The impasse query therefore becomes due when `move_number > 500`, unless the side to move is still in check. When a checking sequence ends, the impasse result is a replay and does not use the points.
+
+A source review corrected an over-restrictive initial condition: Article 9 requires that the declaring player's own king is not in check; it does not separately add a “the opponent's king is not in check” condition. The implementation still checks that both kings exist exactly once, but only the declaring king's check status is used as a declaration condition.
+
+### Files changed
+
+- `src/shogi.h`: added the 32-bit SFEN move number and entering-king declaration result/API declarations.
+- `src/position.c`: initialize move number to 1; increment it atomically after a successful board move or drop; reject increment overflow; implement point/camp/check declaration evaluation; implement the 500-move impasse query and check-delay behavior.
+- `src/notation.c`: parse a positive 32-bit SFEN move number, preserve it in the position, reject zero and overflow, and use zero initialization for the extended structure.
+- `src/main.c`: extend the local debug `result` command for impasse and add debug-only `declare` output.
+- `tests/rules_test.c`: added SFEN number, increments, overflow atomicity, point thresholds, camp-count, king-zone, check, White-side orientation, promoted major-piece values, and delayed-impasse tests.
+- `tests/history_test.c`: verify that SFEN move number is not part of repetition identity.
+- `tests/test.c`: replace whole-structure `memcmp` with semantic field comparison because the extended structure may contain padding bytes.
+- `Makefile`: compile and run the rule suite as part of `make test`.
+- `docs/game-ending-rules.md`, `docs/repetition.md`, `docs/usi-protocol.md`, `docs/record-definition.md`, and `README.md`: record the new behavior and remaining rule limits.
+
+### Verification, failures, and corrections
+
+Several CI-discovered test defects were repaired before the final successful run:
+1. Adding `move_number` made a previous SFEN initializer incomplete and made whole-`Position` `memcmp` checks non-portable due to padding. The SFEN parser now uses `Position next = {0}`; tests compare board bytes, hand bytes, side to move, and move number individually.
+2. One White-side declaration test was registered before its body had been added. The missing test body was added.
+3. The repetition-identity test initially supplied four consecutive positions all with Black to move. That was not a valid alternating history and the history API correctly rejected it. The fixture now uses a 13-entry alternating-side cycle, with the same board/hands/side at plies 0, 4, 8, and 12 and a different move number at each entry.
+4. An initial repair accidentally duplicated the existing `position_at_ply` helper. The original helper was updated instead and the duplicate was removed.
+
+GitHub Actions run #169, commit `fa8663dc13d304e21a0a5525eb7eb4019e3a97eb`, passed all three jobs:
+- macOS build/test;
+- Ubuntu build/test;
+- Linux AddressSanitizer/UndefinedBehaviorSanitizer.
+
+The logs report `All tests passed.`, `History tests passed.`, `Rule tests passed.`, and `USI protocol tests passed.`. The fixed-seed playout still reports 227 plies, 24 captures, 4 promotions, and 19 drops.
+
+A later review removed the unnecessary “opponent king must not be in check” declaration restriction while retaining validation of both kings. The current full test matrix also passed after this correction.
+
+## 2026-12-23 — Add a minimal release profile and reproducible executable-size benchmark
+
+### Objective
+
+Move from a correctness-first reference build toward a small record candidate without altering the tested USI engine path. Measure the same source on Linux and macOS with reproducible compiler/linker profiles, and test every candidate before reporting its size.
+
+### Release-only diagnostic removal
+
+File changed: `src/main.c`.
+
+Added compile-time define `MINI_SHOGI_TINY`. When enabled, it excludes only the terminal diagnostic commands and their presentation functions:
+- `board`;
+- `result`;
+- `declare`.
+
+The USI command path, move legality, SFEN replay, history reconstruction, and move-selection implementation remain compiled. This is a size-oriented release profile; it is not a claim that the engine has become stronger or that tournament adjudication is complete.
+
+Added `tests/release_test.sh`, which sends `usi`, `isready`, `position startpos`, and `go`; it requires the USI identification/readiness responses and exactly one syntactically valid `bestmove`. It also sends the debug command names and confirms the tiny build does not emit diagnostic output.
+
+### Benchmark tooling
+
+Files added or changed:
+- `bench/measure-size.sh`: compiles several candidate profiles from the same five C source files with `-DNDEBUG -DMINI_SHOGI_TINY`; tests each unstripped and stripped candidate; reports bytes, compiler/version, OS, architecture, executable format, SHA-256, and dynamic system-library dependencies.
+- `Makefile`: added `make size`.
+- `.github/workflows/ci.yml`: added a `size-report` job for `ubuntu-latest` and `macos-latest`. Each runner first executes `make test`, then builds/tests size profiles and uploads the candidate files/report as a workflow artifact.
+- `docs/size-measurement.md`: documents the procedure, flags, initial measurements, and dependency boundary.
+- `README.md` and `docs/record-definition.md`: link the benchmark methodology and report.
+
+Linux uses ELF section garbage collection and `strip --strip-all`; macOS uses Mach-O dead stripping and `strip -S -x`. Compiler profiles include `-O2`, `-Os`, Clang `-Oz`, and supported LTO variants. Additional profiles test hidden symbol visibility and constant merging. The reported metric is the executable file length only; dynamic system libraries are separately disclosed and are not silently counted as part of the executable.
+
+### First size run
+
+GitHub Actions run #176, tested commit `bd2d4a77ac390ed49feb9842db0074024492e386`, completed successfully on:
+- Ubuntu build/test;
+- macOS build/test;
+- Linux sanitizers;
+- Ubuntu size report;
+- macOS size report.
+
+Initial best stripped measurements:
+- Linux x86-64, GCC 15.2.0, `-Os` + section GC: 22,648 bytes.
+- macOS arm64, Apple Clang 21.0.0, `-Oz -flto` + dead strip: 34,408 bytes.
+
+GitHub Actions run #177, tested commit `9330d848905040107693dcfae4e4c55716a76786`, completed successfully on the same five jobs after adding tighter profiles, SHA-256, and dependency reporting.
+
+Best stripped measurements in run #177:
+- Linux x86-64, GCC 15.2.0: 22,648 bytes (`-Os` + function/data sections + linker GC). Hidden-visibility and LTO variations did not reduce this figure.
+- macOS arm64, Apple Clang 21.0.0: 34,384 bytes (`-Os` + function/data sections + `-fno-ident` + hidden visibility + constant merging + dead strip). This is 24 bytes smaller than the first macOS profile.
+
+The run #177 report identifies the runtime dependencies as `libc.so.6` on the Ubuntu runner and `/usr/lib/libSystem.B.dylib` on the macOS runner. Candidate SHA-256 values are recorded in `docs/size-measurement.md`. The two size-report artifacts were uploaded by Actions as `mini-shogi-size-ubuntu-latest` and `mini-shogi-size-macos-latest`.
+
+### Current status and limits
+
+The benchmark is reproducible for the tested runner/compiler combinations, and each size candidate passes the release protocol smoke test. These are engineering measurements, not Guinness-certified measurements. The GWR title remains only a proposal; a related chess-program title already exists, so title eligibility and distinctness must be decided by Guinness.
+
+The code is still a first-legal-action baseline, not a strong engine. Full tournament-rule adjudication, agreement-based earlier impasse, tournament-specific 27-point variants, complete USI compatibility, and the both-sides-perpetual-check edge case remain open. Further byte reduction must preserve the tested standard-Shogi behavior and keep runtime dependencies explicit.
