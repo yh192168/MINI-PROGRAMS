@@ -2018,3 +2018,19 @@ The test is capped at 256 plies and requires at least 24 successful plies. It is
 ### Verification status
 
 This new multi-ply test has not yet run in CI. The preceding test suite, including API hardening and the USI executable integration script, passed on macOS, Ubuntu, and Linux sanitizers.
+
+### Seeded multi-ply state-integrity test passes hosted CI
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51245759969)
+
+- Tested commit: `90a635001316fc64a82cfbf0ee068adaa8606ce7`
+- Overall conclusion: `success`
+- macOS build/test: success
+- Ubuntu build/test: success
+- Linux AddressSanitizer + UndefinedBehaviorSanitizer: success
+
+All three job logs contain `All tests passed.` and `USI protocol tests passed.`. The 256-ply-capped deterministic state-integrity test completed successfully on all runners; it passed its minimum 24-ply requirement and maintained the expected total material inventory and exactly one king per side after each action.
+
+No compiler warning/error or sanitizer diagnostic appeared in the extracted log lines.
+
+This test is a multi-ply state-integrity exercise. It does not constitute verification of a complete game, draw/repetition adjudication, or playing strength.
