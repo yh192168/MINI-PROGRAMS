@@ -575,7 +575,7 @@ build_freestanding_i386_usi_profile()
         -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DSHOGI_MAX_MOVES=523 \
+        -DSHOGI_MAX_MOVES=523 "$@" \
         -nostdlib -static -no-pie -Wl,-m,elf_i386 \
         -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
         src/tiny_linux.c src/tiny_linux_i386_start.S \
@@ -1339,6 +1339,19 @@ build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-
     -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
     -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
     -fshort-enums -fmerge-all-constants -fno-tree-loop-distribute-patterns
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoSharedDirs \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -UMINI_SHOGI_MAILBOX_SHARED_DIRS
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoMailbox \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -UMINI_SHOGI_MAILBOX -UMINI_SHOGI_MAILBOX_SHARED_DIRS
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInplace \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -UMINI_SHOGI_BINARY_INPLACE -UMINI_SHOGI_INPLACE_LEGAL_MOVE \
+    -UMINI_SHOGI_INPLACE_LEGAL_DROP
 build_freestanding_i386_clang_minelf_profile BinaryProtocol-i386-Clang-Oz
 build_freestanding_i386_clang_minelf_profile BinaryProtocol-i386-Clang-LTO -flto -fuse-ld=lld
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic --trusted-input-test --plain-move -Oz -flto \
