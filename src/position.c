@@ -562,6 +562,25 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
     ++p->move_number;
 #endif
 
+#ifdef MINI_SHOGI_DROP_SINGLE_ROLLBACK
+    {
+        int reject = position_in_check(p, side) != 0;
+        if (!reject && drop.kind == PAWN) {
+            int defender_check = position_in_check(p, 1 - side);
+            reject = defender_check < 0 ||
+                     (defender_check == 1 && !side_has_legal_board_reply(p));
+        }
+        if (reject) {
+            ++p->hand[side][drop.kind - PAWN];
+            p->board[drop.to] = EMPTY;
+            p->side_to_move = (uint8_t)side;
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+            --p->move_number;
+#endif
+            return 0;
+        }
+    }
+#else
     if (position_in_check(p, side) != 0) {
         ++p->hand[side][drop.kind - PAWN];
         p->board[drop.to] = EMPTY;
@@ -585,6 +604,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
             return 0;
         }
     }
+#endif
     return 1;
 #else
     next = *p;
