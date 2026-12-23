@@ -203,6 +203,44 @@ jobs:
           strip --strip-all mini-shogi-snapshot-trusted-input
           python3 tests/snapshot_trusted_input_test.py ./mini-shogi-snapshot-trusted-input
           test -z "$(nm -u mini-shogi-snapshot-trusted-input)"
+      - name: Test 60-byte packed snapshots with validation
+        run: |
+          cc -Isrc -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
+            -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic \
+            -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+            -fno-unwind-tables -fno-asynchronous-unwind-tables \
+            -ffunction-sections -fdata-sections \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DMINI_SHOGI_PACKED_SNAPSHOT -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+            -DSHOGI_MAX_MOVES=523 \
+            -nostdlib -static -no-pie -Wl,-e,_start \
+            -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
+            src/tiny_snapshot.c src/tiny_snapshot_start.S \
+            src/position.c src/movegen.c -o mini-shogi-snapshot-packed
+          python3 tests/snapshot_packed_protocol_test.py ./mini-shogi-snapshot-packed strict
+          strip --strip-all mini-shogi-snapshot-packed
+          python3 tests/snapshot_packed_protocol_test.py ./mini-shogi-snapshot-packed strict
+          test -z "$(nm -u mini-shogi-snapshot-packed)"
+      - name: Test 60-byte packed snapshots with trusted input
+        run: |
+          cc -Isrc -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
+            -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic \
+            -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+            -fno-unwind-tables -fno-asynchronous-unwind-tables \
+            -ffunction-sections -fdata-sections \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DMINI_SHOGI_PACKED_SNAPSHOT -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+            -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -DSHOGI_MAX_MOVES=523 \
+            -nostdlib -static -no-pie -Wl,-e,_start \
+            -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
+            src/tiny_snapshot.c src/tiny_snapshot_start.S \
+            src/position.c src/movegen.c -o mini-shogi-snapshot-packed-trusted
+          python3 tests/snapshot_packed_protocol_test.py ./mini-shogi-snapshot-packed-trusted trusted
+          strip --strip-all mini-shogi-snapshot-packed-trusted
+          python3 tests/snapshot_packed_protocol_test.py ./mini-shogi-snapshot-packed-trusted trusted
+          test -z "$(nm -u mini-shogi-snapshot-packed-trusted)"
 
   linux-sanitizers:
     runs-on: ubuntu-latest
