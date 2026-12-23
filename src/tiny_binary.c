@@ -127,30 +127,40 @@ static int choose_move(uint8_t pair[2])
         move.promote = 0;
 #ifdef MINI_SHOGI_BINARY_INPLACE
         if (position_apply_legal_move(&current_position, move)) {
-#else
-        {
-            Position next = current_position;
-            if (position_apply_legal_move(&next, move)) {
-                current_position = next;
-#endif
             pair[0] = move.from;
             pair[1] = move.to;
             return 1;
         }
-
-        move.promote = 1;
-#ifdef MINI_SHOGI_BINARY_INPLACE
-        if (position_apply_legal_move(&current_position, move)) {
 #else
         {
             Position next = current_position;
             if (position_apply_legal_move(&next, move)) {
                 current_position = next;
+                pair[0] = move.from;
+                pair[1] = move.to;
+                return 1;
+            }
+        }
 #endif
+
+        move.promote = 1;
+#ifdef MINI_SHOGI_BINARY_INPLACE
+        if (position_apply_legal_move(&current_position, move)) {
             pair[0] = move.from;
             pair[1] = (uint8_t)(move.to | 0x80u);
             return 1;
         }
+#else
+        {
+            Position next = current_position;
+            if (position_apply_legal_move(&next, move)) {
+                current_position = next;
+                pair[0] = move.from;
+                pair[1] = (uint8_t)(move.to | 0x80u);
+                return 1;
+            }
+        }
+#endif
     }
 
     count = generate_pseudo_legal_drops(&current_position, drops,
@@ -161,16 +171,21 @@ static int choose_move(uint8_t pair[2])
     for (int i = 0; i < count; ++i) {
 #ifdef MINI_SHOGI_BINARY_INPLACE
         if (position_apply_drop_if_king_safe(&current_position, drops[i])) {
+            pair[0] = (uint8_t)(0x80u + drops[i].kind - PAWN);
+            pair[1] = drops[i].to;
+            return 1;
+        }
 #else
         {
             Position next = current_position;
             if (position_apply_drop_if_king_safe(&next, drops[i])) {
                 current_position = next;
-#endif
-            pair[0] = (uint8_t)(0x80u + drops[i].kind - PAWN);
-            pair[1] = drops[i].to;
-            return 1;
+                pair[0] = (uint8_t)(0x80u + drops[i].kind - PAWN);
+                pair[1] = drops[i].to;
+                return 1;
+            }
         }
+#endif
     }
 
     pair[0] = 0xff;
