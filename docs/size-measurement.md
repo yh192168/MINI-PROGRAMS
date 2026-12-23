@@ -166,6 +166,21 @@ The 13,416-byte result is 4,776 bytes (about 26.3%) smaller than the 18,192-byte
 
 This is currently the smallest verified executable in the repository. It is still a first-legal-action player, not a search engine, and its USI implementation is limited. Its byte count is an engineering measurement and has not been approved by Guinness World Records.
 
+## Relative direction-table optimization (Run #282)
+
+Run #282 passed all nine jobs on 2026-12-23. The Linux freestanding build also tested an optional `MINI_SHOGI_RELATIVE_DIRECTIONS` move-generation path inspired by the compact direction-table approach used in small assembly chess programs.
+
+The experiment stores one Gold direction table and one Silver direction table, then mirrors the row component using the moving side's forward direction instead of storing separate Black and White tables.
+
+| Target | Profile | Unstripped | Stripped | SHA-256 |
+|---|---|---:|---:|---|
+| Linux x86-64 | `Freestanding-Linux-Oz-Min` baseline | 14,896 bytes | 13,056 bytes | `085a9977c577b027acffa8e07d496fccc46a39a96433c69b88e73b3100897b55` |
+| Linux x86-64 | `Freestanding-Linux-Oz-Min-RelativeDirs` | 14,776 bytes | **13,024 bytes** | `e85814be7dd65af4bf6775f38847453ec1c6c4f93fbc2a5e87395710bf361534` |
+
+The direction-table version is 32 bytes smaller than the previous freestanding baseline. The unstripped executable is 120 bytes smaller. Both variants are built from the same source files and compile-time scope; both unstripped and stripped outputs are checked by `tests/freestanding_test.sh`. Run #282 also passed the full macOS/Ubuntu test suites, compact-buffer tests, packed-Move tests, and Linux ASan/UBSan job.
+
+This is a small but genuine reduction with no declared rule-scope loss. The optimization is retained in the measured freestanding profile. The benchmark now reports the smallest freestanding profile separately from the smallest dynamically linked profile so the two categories cannot be confused.
+
 ## Guinness measurement compatibility
 
 The public Guinness World Records page for **Smallest chess computer program** displays 354 bytes (achieved 23 September 2022), but the public page does not define whether that number counts source text, assembled machine code, a complete executable image, or code plus data. The page warns that records can change and may not be published immediately.
