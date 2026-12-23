@@ -1484,3 +1484,38 @@ The candidate generator returns drops satisfying hand, nifu, dead-rank, and empt
 ### Verification status
 
 These drop tests have not yet run in CI. The immediately preceding full suite, including promotion and the corrected standard initial position, passed on macOS, Ubuntu, and Linux sanitizers. That result does not verify the new drop functionality.
+
+## 2026-12-23 — Basic drop rules pass hosted CI
+
+### Workflow run
+
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51242699599)
+
+- Tested commit: `4988057f88df9546853a49b1849f0d9d069ac8f2`
+- Overall status: `completed`
+- Overall conclusion: `success`
+
+### Job results
+
+| Job | Result |
+|---|---|
+| `build-and-test (macos-latest)` | Success |
+| `build-and-test (ubuntu-latest)` | Success |
+| `linux-sanitizers` | Success |
+
+All three jobs passed. The macOS and Ubuntu jobs completed the clean, test, and executable-build steps. The Linux job completed the tests and executable build with AddressSanitizer and UndefinedBehaviorSanitizer enabled.
+
+### Verified drop behavior
+
+The tested drop implementation:
+- consumes the correct hand counter and changes the side to move;
+- rejects drops without the relevant piece in hand;
+- rejects occupied destination squares and promoted piece kinds;
+- enforces nifu for an unpromoted same-side pawn, but not for promoted pawns or opposing pawns;
+- enforces pawn/lance final-rank and knight final-two-rank restrictions for both sides;
+- rejects drops that leave the mover's king in check;
+- permits a drop that blocks a checking rook line.
+
+### Remaining limitation
+
+Uchifuzume (pawn-drop mate prohibition) is not implemented. The API is intentionally named `position_apply_drop_if_king_safe` and must not be treated as complete legal-drop validation until uchifuzume is added. Checkmate and complete game handling also remain unimplemented.
