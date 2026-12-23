@@ -1886,3 +1886,21 @@ The first integration CI attempt passed all C unit tests but failed the shell pr
 ### Limitations
 
 The executable returns the first legal action in deterministic generator order; it has no move evaluation or game-tree search. Clock values are ignored, and this is a USI core subset rather than full USI feature compatibility. Repetition, sennichite/perpetual-check handling, impasse, declaration wins, and full tournament adjudication remain unimplemented. The user has not yet reported running this newest version locally.
+
+## 2026-12-23 — Remove C11 pedantic warnings in direction-array calls
+
+### Discovery
+
+The passing Linux sanitizer workflow still emitted `-Wpedantic` warnings at the calls that passed mutable local two-dimensional direction arrays to helper parameters declared as pointers to const two-dimensional arrays. Before C23, this pointer-to-array qualification conversion is not accepted cleanly by ISO C, even though the helper only reads the values.
+
+### Change
+
+File changed: `src/movegen.c`
+
+Changed `step_moves` and `slide_moves` to accept a flat `const int *` direction array and index each pair as `directions[2 * i]` and `directions[2 * i + 1]`. Call sites now pass the address of the first scalar element.
+
+No movement logic or direction values changed. The purpose is to retain const-correct read-only access while avoiding the C11 pedantic pointer-to-array qualifier warning.
+
+### Verification status
+
+The previous CI run passed but showed these warnings. This cleanup has not yet been compiled by CI.
