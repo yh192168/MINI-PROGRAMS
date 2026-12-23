@@ -2447,3 +2447,11 @@ The first CI run for the new White-side declaration tests failed to compile. The
 Added the missing test function body before `main`. It asserts White-side win/replay/loss point thresholds, a king outside the enemy camp, and the 501st move limit. No engine source code changed.
 
 The original failed run remains in Actions history. The corrected tests have not yet passed CI.
+
+### CI-discovered invalid synthetic history test sequence
+
+The next CI run failed in `test_position_identity_ignores_move_number`. The test had been simplified to push the exact same position four times consecutively. Although this proved that the equality function ignored move_number, it did not represent a possible move-history sequence: all four entries had Black to move, so the interval contained no White move. The history classifier correctly returned an invalid-history result instead of a repetition draw.
+
+Restored a 13-entry synthetic cycle with alternating side-to-move values and distinct intermediate positions. The exact same board, hands, and side-to-move occur at plies 0, 4, 8, and 12, while the SFEN move number is different in every entry. This preserves the intended assertion (move number is excluded from position identity) while ensuring both players have moves in the repetition interval.
+
+The failed run is #128 (GitHub Actions run 51248268269). The corrected history test has not yet passed CI.
