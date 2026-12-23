@@ -130,6 +130,14 @@ Run #225 tested `-fno-jump-tables` and `-fomit-frame-pointer`. Neither changed t
 
 All executable sizes are file lengths after the platform-specific strip operation. Dynamic runtime libraries are not included: Linux candidates depend on `libc.so.6` and the ELF interpreter; macOS candidates depend on `/usr/lib/libSystem.B.dylib`.
 
+## Guinness measurement compatibility
+
+The public Guinness World Records page for **Smallest chess computer program** displays 354 bytes (achieved 23 September 2022), but the public page does not define whether that number counts source text, assembled machine code, a complete executable image, or code plus data. The page warns that records can change and may not be published immediately.
+
+This repository reports the stripped executable file length for named compiler, linker, operating-system, and architecture combinations. That is a reproducible engineering metric, but it has not been shown to match the Guinness measurement used for the chess title. Do not compare the MINI-SHOGI byte counts in this file directly with the displayed 354-byte result.
+
+GWR's public measurement guidance states that an accepted proposal receives its own guidelines covering the measurement method and evidence. The record-definition proposal must therefore remain provisional until GWR confirms whether a Shogi-specific title is distinct enough from the chess-program title and defines exactly what must be counted.
+
 ## Important limitations
 
 - The smallest candidate is still a legal-move baseline, not a strong Shogi engine.
