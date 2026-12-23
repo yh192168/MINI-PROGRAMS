@@ -126,8 +126,18 @@ build_freestanding_linux_profile()
     profile=$1
     shift
     test_script=tests/snapshot_protocol_test.py
+    test_mode=strict
     if [ "${1:-}" = "--trusted-input-test" ]; then
         test_script=tests/snapshot_trusted_input_test.py
+        test_mode=trusted
+        shift
+    elif [ "${1:-}" = "--packed-strict-test" ]; then
+        test_script=tests/snapshot_packed_protocol_test.py
+        test_mode=strict
+        shift
+    elif [ "${1:-}" = "--packed-trusted-test" ]; then
+        test_script=tests/snapshot_packed_protocol_test.py
+        test_mode=trusted
         shift
     fi
     binary="$OUT_DIR/mini-shogi-$profile"
@@ -316,7 +326,7 @@ build_freestanding_snapshot_profile()
         return 1
     fi
 
-    if ! python3 "$test_script" "$binary" \
+    if ! python3 "$test_script" "$binary" "$test_mode" \
         >"$OUT_DIR/$profile.test.log" 2>&1; then
         say "SNAPSHOT_PROTOCOL_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
@@ -334,7 +344,7 @@ build_freestanding_snapshot_profile()
 
     cp "$binary" "$stripped"
     strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
-    if ! python3 "$test_script" "$stripped" \
+    if ! python3 "$test_script" "$stripped" "$test_mode" \
         >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
         say "SNAPSHOT_PROTOCOL_STRIPPED_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
@@ -716,6 +726,13 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedGen-NoInline-Linux-O
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-TrustedGen-Linux-Oz-OMagic --trusted-input-test -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -Wl,-N
+build_freestanding_snapshot_profile SnapshotPacked-Strict-TrustedGen-Linux-Oz-OMagic --packed-strict-test -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_PACKED_SNAPSHOT -DMINI_SHOGI_TRUST_GENERATED_MOVES -Wl,-N
+build_freestanding_snapshot_profile SnapshotPacked-Trusted-TrustedGen-Linux-Oz-OMagic --packed-trusted-test -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_PACKED_SNAPSHOT -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+    -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -Wl,-N
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoSeparate -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
