@@ -2439,3 +2439,11 @@ The same official rules state that the 500th move leads to impasse; if check is 
 ### Verification status
 
 The preceding run #124 passed all three CI jobs with the move-number, entering-king, and impasse tests. The mirrored White-side tests and padding-safe comparison have not yet run in CI.
+
+### CI-discovered test registration error and correction
+
+The first CI run for the new White-side declaration tests failed to compile. The registration call had been added to `main`, and `white_declaration_position` had been added, but the actual `test_entering_king_declaration_for_white` function body was accidentally omitted from the file. The compiler consequently reported an implicit function declaration and an unused helper warning.
+
+Added the missing test function body before `main`. It asserts White-side win/replay/loss point thresholds, a king outside the enemy camp, and the 501st move limit. No engine source code changed.
+
+The original failed run remains in Actions history. The corrected tests have not yet passed CI.
