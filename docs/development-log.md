@@ -1835,3 +1835,13 @@ The new protocol document lists supported commands, notation, deterministic firs
 ### Verification status
 
 The integration script and latest Makefile change have not yet been run in CI. The next workflow run is the required verification.
+
+### Follow-up: fix the USI position-command token stream
+
+The first hosted run containing the new shell integration test passed all C unit tests but failed the protocol script. The command loop had already called `strtok` to identify the first token (`position`). The helper then attempted to restart tokenization from the same buffer, whose first delimiter had already been replaced with a null byte. It therefore could not read the remaining position fields and marked otherwise valid positions invalid.
+
+Changed `read_position_command` to continue consuming the existing `strtok` token stream with `strtok(NULL, ...)`, rather than trying to tokenize the already modified buffer from its beginning. The SFEN parser itself uses a separate manual tokenizer and does not interfere with the command token stream.
+
+The protocol shell test now prints the complete engine response when an expected line or response count is missing, making future integration failures diagnosable from CI logs.
+
+The correction has not yet passed CI.
