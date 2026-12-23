@@ -505,7 +505,7 @@ int position_impasse_due(const Position *p)
     int black_king_square = -1;
     int white_king_square = -1;
 
-    if (p == NULL || p->side_to_move > 1)
+    if (p == NULL || p->side_to_move > 1 || p->move_number == 0)
         return -1;
 
     /* A valid Shogi position has exactly one king for each side. */
