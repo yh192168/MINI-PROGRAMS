@@ -5,6 +5,7 @@
 
 #define SHOGI_SQUARES 81
 #define SHOGI_HAND_TYPES 7
+#define SHOGI_MAX_MOVES 2048
 
 /* Piece codes: 0 is empty; low 4 bits are the piece kind.
    Bit 4 identifies White. Kinds 1..14 include promoted pieces. */
@@ -25,6 +26,18 @@ typedef struct {
     uint8_t side_to_move; /* 0 = Black, 1 = White */
 } Position;
 
+/* A board move only. Promotion choice and drops are separate future work. */
+typedef struct {
+    uint8_t from;
+    uint8_t to;
+} Move;
+
 void position_start(Position *p);
+
+/* Generate pseudo-legal board moves for side_to_move.
+   Friendly occupied squares cannot be destinations. Enemy pieces may be
+   captured. This function does not test self-check or promotion choices.
+   Returns the total number found; writes at most capacity entries. */
+int generate_pseudo_legal(const Position *p, Move *out, int capacity);
 
 #endif
