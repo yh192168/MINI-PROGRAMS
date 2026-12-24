@@ -3076,3 +3076,8 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-24 — No-CLD DOS startup contract experiment verified
+
+The `experiment/dos8086-no-cld` branch removed the startup `CLD` instruction from the DOS 8086 pseudo-legal move-generator candidate, under an explicit contract that DOS enters with the direction flag clear. GitHub Actions Run #185 assembled a **266-byte** COM image and passed the standard-position check plus 69 independent Unicorn differential cases. The existing C11 build-and-test workflow also passed in Run #1009. The 266-byte result is retained as a separately scoped DOS/8086 pseudo-legal-generator experiment; the self-contained 268-byte candidate remains the conservative baseline because the former depends on the startup-state contract.
