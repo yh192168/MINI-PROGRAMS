@@ -196,3 +196,12 @@ The DOS COM move generator now uses a compact side-to-move encoding (0x00/0x10),
 GitHub Actions Tiny target assembler probes Run #33 (run ID `51559096576`) passed all 69 independent Unicorn test cases. The complete COM image is **388 bytes**, down from 420 bytes (32 bytes / 7.62%). Relative to the initial 466-byte pseudo-legal prototype, this is 78 bytes / 16.74% smaller. SHA-256: `9c449bb6a6322b475f443fc7516e2beb7ee5528e96e9960b821765d5ba0dd25c`.
 
 The image remains a pseudo-legal board-move generator; it is not a complete playable Shogi engine.
+
+
+## 2026-12-24 — Single output cursor and XLAT lookup
+
+The 8086 generator now keeps DI as the output cursor throughout the complete board scan, removes the out_ptr RAM variable, and preserves only the outer scan registers around each piece routine. The piece descriptor lookup uses XLAT.
+
+GitHub Actions Tiny target assembler probes Run #42 (run ID `51559503325`) passed the 69-case Unicorn differential suite. The complete COM image is **349 bytes**, down from 388 bytes (39 bytes / 10.05%). Relative to the initial 466-byte prototype it is 117 bytes / 25.11% smaller. SHA-256: `2dbf5aebfb980c3d3ab001e2444c549cf6fc91e2ec46eee443a619db7eac8680`.
+
+Although the numeric size is below the published 354-byte chess-program figure, this prototype generates only pseudo-legal Shogi board moves. It is not a playable Shogi engine and the metrics are not equivalent; no Guinness comparison is claimed.
