@@ -3130,3 +3130,11 @@ The `experiment/dos8086-output-after-board` branch attempted to remove `mov di,m
 ### CI結果（不採用）
 
 GitHub Actions Run #209（Tiny target assembler probes）は成功し、標準初期局面30手・独立69ケースも通過した。しかし実測された完全なDOS COMは**235バイト**で、LEA版の235バイトから減らなかった。生成物SHA-256は `65391855781580d913a3d5119587623316d046e908d60148c0219cd194b53205`。したがってこの実験は機能同値を確認したがサイズ改善なしとして不採用とする。
+
+
+## 2026-12-24 — DI相対特殊駒書き込み実験（不採用）
+
+
+### CI結果（不採用）
+
+GitHub Actions Run #211 の `Tiny target assembler probes` は、標準初期局面で生成手が27手となり、期待値30手に対して失敗した。したがってサイズ測定・Unicorn 69ケースの合格条件に到達しておらず不採用とする。`DI=board+120` を仮定した負オフセット書き込みは、実行時の特殊駒配置を壊すため採用しない。
