@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="MINI-SHOGI — 将棋プログラムの実行ファイルを、正確さを保ちながら小さくする研究プロジェクト。">
+  <title>MINI-SHOGI — 小さな将棋プログラムの研究</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202522;
+      --muted: #68716b;
+      --line: #e4e9e5;
+      --paper: #fbfcfa;
+      --panel: #f2f5f1;
+      --accent: #39765d;
+      --accent-soft: #e5f0e9;
+      --measure: 900px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP",
+        "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      line-height: 1.75;
+      letter-spacing: .015em;
+    }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    .wrap { width: min(var(--measure), calc(100% - 40px)); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .topbar {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .wordmark { font-size: 14px; font-weight: 750; letter-spacing: .16em; }
+    nav { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; }
+    nav a { color: var(--muted); text-decoration: none; }
+    .hero { padding: 76px 0 58px; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 760px;
+      margin: 14px 0 18px;
+      font-size: clamp(36px, 7vw, 62px);
+      line-height: 1.16;
+      letter-spacing: -.045em;
+      font-weight: 750;
+    }
+    .lead { max-width: 650px; margin: 0; color: var(--muted); font-size: 17px; }
+    .hero-links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 27px; font-size: 14px; }
+    .section { padding: 48px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    h2 { margin: 0; font-size: 23px; letter-spacing: -.025em; }
+    .section-note { margin: 0; color: var(--muted); font-size: 12px; }
+    .status {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    .metric { padding: 28px; }
+    .metric + .metric { border-left: 1px solid var(--line); background: var(--panel); }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-value { display: block; margin: 5px 0 2px; font-size: clamp(36px, 6vw, 52px); line-height: 1.2; font-weight: 750; letter-spacing: -.06em; }
+    .metric-caption { color: var(--muted); font-size: 13px; }
+    .notice {
+      margin-top: 14px; padding: 13px 16px;
+      background: var(--accent-soft); border-radius: 10px;
+      color: #315d49; font-size: 13px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card { padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tag {
+      display: inline-block; margin-bottom: 12px; padding: 3px 8px;
+      border-radius: 20px; background: var(--panel);
+      color: var(--muted); font-size: 11px;
+    }
+    .timeline { display: grid; gap: 0; }
+    .event { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .event:first-child { border-top: 0; padding-top: 0; }
+    .date { color: var(--muted); font-size: 12px; padding-top: 3px; }
+    .event strong { display: block; margin-bottom: 3px; font-size: 15px; }
+    .event p { margin: 0; color: var(--muted); font-size: 13px; }
+    .roadmap { counter-reset: item; display: grid; gap: 12px; }
+    .step { display: grid; grid-template-columns: 34px 1fr; gap: 13px; align-items: start; }
+    .step::before {
+      counter-increment: item; content: counter(item, decimal-leading-zero);
+      color: var(--accent); font-size: 12px; font-weight: 750; padding-top: 3px;
+    }
+    .step strong { display: block; font-size: 14px; }
+    .step span { display: block; color: var(--muted); font-size: 13px; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; }
+    footer { margin-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0 34px; }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 32px, var(--measure)); }
+      .topbar { align-items: flex-start; padding: 18px 0; flex-direction: column; gap: 10px; }
+      nav { gap: 14px; }
+      .hero { padding: 54px 0 42px; }
+      .lead { font-size: 15px; }
+      .status, .grid { grid-template-columns: 1fr; }
+      .metric + .metric { border-left: 0; border-top: 1px solid var(--line); }
+      .section { padding: 38px 0; }
+      .event { grid-template-columns: 86px 1fr; gap: 10px; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="wordmark">MINI-SHOGI</div>
+      <nav aria-label="メインメニュー">
+        <a href="#about">プロジェクト</a>
+        <a href="#progress">進捗</a>
+        <a href="#roadmap">今後の計画</a>
+        <a href="#links">資料・コード</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">A SMALL SHOGI PROGRAM</div>
+      <h1>将棋プログラムを、<br>どこまで小さくできるか。</h1>
+      <p class="lead">
+        MINI-SHOGI は、将棋のルールを守るプログラムを、測定可能な方法で小型化する研究プロジェクトです。
+        ソースコードだけでなく、最終的な実行ファイルのサイズを比較し、変更とテストの記録を残します。
+      </p>
+      <div class="hero-links">
+        <a href="https://github.com/yh192168/MINI-SHOGI">GitHub リポジトリを見る ↗</a>
+        <a href="https://github.com/yh192168/MINI-SHOGI/pulls">開発中の変更を見る ↗</a>
+      </div>
+    </section>
+
+    <section class="section" id="progress">
+      <div class="section-head">
+        <h2>現在の進捗</h2>
+        <p class="section-note">2026年12月24日時点</p>
+      </div>
+      <div class="status">
+        <div class="metric">
+          <span class="metric-label">CIで実行確認された自己展開型候補</span>
+          <strong class="metric-value">2,571 <span style="font-size:19px;letter-spacing:0">bytes</span></strong>
+          <span class="metric-caption">Linux / i386・実験用バイナリ形式</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">開発状態</span>
+          <strong class="metric-value" style="font-size:30px;letter-spacing:-.03em">検証継続中</strong>
+          <span class="metric-caption">追加の圧縮方式・展開器を比較中</span>
+        </div>
+      </div>
+      <div class="notice">
+        2,571 bytes は研究ブランチで測定した実験候補の値です。ギネス世界記録として認定された値ではなく、公式記録や世界最小を主張するものではありません。
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="section-head">
+        <h2>プロジェクトについて</h2>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="tag">目的</span>
+          <h3>小さな将棋プレイヤーを作る</h3>
+          <p>将棋の合法手を生成し、標準初期局面から対局できるプログラムを、機能とサイズの両面から研究します。</p>
+        </article>
+        <article class="card">
+          <span class="tag">方法</span>
+          <h3>測定しながら最適化する</h3>
+          <p>コンパイラ設定、データ構造、命令列、実行ファイル形式、圧縮・自己展開方式を個別に比較します。</p>
+        </article>
+        <article class="card">
+          <span class="tag">検証</span>
+          <h3>小ささだけを追わない</h3>
+          <p>候補ごとにプロトコルテストやルールテストを実行し、動作を確認できたものだけを検証済みとして記録します。</p>
+        </article>
+        <article class="card">
+          <span class="tag">公開</span>
+          <h3>再現できる研究記録</h3>
+          <p>ソース、ビルド条件、ファイルサイズ、ハッシュ値、失敗した実験もリポジトリに残します。</p>
+        </article>
+      </div>
+      <p class="section-note" style="margin-top:17px">
+        現在の極小バイナリは Linux/i386 向けの限定プロファイルです。標準初期局面を前提とし、任意のSFEN入力、千日手履歴、手数に基づく終局判定などを省略しています。探索・形勢評価も行わず、生成順で最初に見つかった合法手を返します。通常版の将棋エンジンとは対応範囲が異なります。
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="experiments-title">
+      <div class="section-head">
+        <h2 id="experiments-title">最近の実験</h2>
+        <p class="section-note">候補を分けて比較中</p>
+      </div>
+      <div class="timeline">
+        <div class="event">
+          <div class="date">12月24日</div>
+          <div>
+            <strong>自己展開器と圧縮方式を再設計</strong>
+            <p>終端マーカー方式、直接距離を格納するLZSS、x86分岐命令の変換を別プロファイルとして追加。最終バイナリのCI検証は未完了です。</p>
+          </div>
+        </div>
+        <div class="event">
+          <div class="date">12月24日</div>
+          <div>
+            <strong>展開器の小型化を測定</strong>
+            <p>展開器単体のサイズを測定し、命令列の短縮案を比較。展開器だけのサイズは、実行ファイル全体のサイズとは区別して記録しています。</p>
+          </div>
+        </div>
+        <div class="event">
+          <div class="date">12月23日</div>
+          <div>
+            <strong>ELF32の構造と実行ファイルの圧縮を検討</strong>
+            <p>Linuxローダーの読み込みに必要な情報に着目し、プログラムヘッダーとメタデータの配置を調べました。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="roadmap">
+      <div class="section-head">
+        <h2>今後の計画</h2>
+      </div>
+      <div class="roadmap">
+        <div class="step">
+          <div><strong>候補の同一条件比較</strong><span>圧縮版と非圧縮版を同じコード・アドレス・ビルド条件で比較する。</span></div>
+        </div>
+        <div class="step">
+          <div><strong>最終バイナリの検証</strong><span>展開後の実行、合法手、通信プロトコル、再現ビルドを確認する。</span></div>
+        </div>
+        <div class="step">
+          <div><strong>記録条件の明確化</strong><span>何を「将棋プログラム」と数えるか、サイズの測定方法や必要な証拠を整理する。</span></div>
+        </div>
+        <div class="step">
+          <div><strong>ギネス世界記録への提案を検討</strong><span>種目の存在・申請条件・審査方法を確認し、承認前に公式記録とは表現しない。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="links">
+      <div class="section-head">
+        <h2>資料・コード</h2>
+      </div>
+      <div class="links">
+        <a href="https://github.com/yh192168/MINI-SHOGI">ソースコード</a>
+        <a href="https://github.com/yh192168/MINI-SHOGI/blob/main/docs/development-log.md">開発ログ</a>
+        <a href="https://github.com/yh192168/MINI-SHOGI/blob/main/docs/size-measurement.md">サイズ測定方法</a>
+        <a href="https://github.com/yh192168/MINI-SHOGI/blob/main/docs/record-definition.md">記録の定義案</a>
+        <a href="https://github.com/yh192168/MINI-SHOGI/blob/main/docs/prior-art-and-techniques.md">先行事例と技術</a>
+        <a href="https://github.com/yh192168/MINI-SHOGI/pull/7">サイズ最適化の実験PR</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>MINI-SHOGI · Research project</span>
+      <span>記録の認定・公式カテゴリの承認を示すものではありません。</span>
+    </div>
+  </footer>
+</body>
+</html>
