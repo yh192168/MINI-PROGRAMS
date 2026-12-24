@@ -277,3 +277,12 @@ The King direction list is now arranged as three unique orthogonal steps followe
 GitHub Actions Tiny target assembler probes Run #96 (run ID `51563487321`) passed all 69 Unicorn differential cases. The full DOS COM is **301 bytes**, down 6 bytes / 1.95% from 307 bytes. SHA-256: `9062c1aad74df4b3d884bacd7298667bd7bfebb1340dbc0705c0759b008207b5`.
 
 This remains pseudo-legal board-move generation only.
+
+
+## 2026-12-24 — Gold/King suffix-sharing alternative
+
+The direction table was rearranged to place the King's two unique diagonal steps before Gold's six directions. Gold points into the King list's suffix, eliminating the separate Gold list; Silver now has its own list. Horse/Bishop and Dragon/Rook suffix sharing remain.
+
+GitHub Actions Tiny target assembler probes Run #101 (run ID `51563892299`) passed all 69 Unicorn differential cases. The full DOS COM is **300 bytes**, one byte smaller than the Silver/King-shared 301-byte variant. SHA-256: `2ca8249f4d2524e508eee208618cbe4c485844945d416fbe84985c604be73cf2`.
+
+This is still a pseudo-legal move generator and not a playable Shogi engine.
