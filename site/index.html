@@ -157,8 +157,8 @@
       </div>
       <div class="status">
         <div class="metric">
-          <span class="metric-label">CIで実行確認された自己展開型候補</span>
-          <strong class="metric-value">2,571 <span style="font-size:19px;letter-spacing:0">bytes</span></strong>
+          <span class="metric-label">個別テストを通過した自己展開型候補</span>
+          <strong class="metric-value">2,557 <span style="font-size:19px;letter-spacing:0">bytes</span></strong>
           <span class="metric-caption">Linux / i386・実験用バイナリ形式</span>
         </div>
         <div class="metric">
@@ -168,7 +168,7 @@
         </div>
       </div>
       <div class="notice">
-        2,571 bytes は研究ブランチで測定した実験候補の値です。ギネス世界記録として認定された値ではなく、公式記録や世界最小を主張するものではありません。
+        2,557 bytes は研究ブランチで測定した実験候補の値です。この候補自体のバイナリ通信テストとルールテストは通過しましたが、後続の別実験のテスト修正後に比較マトリクス全体を再実行しています。ギネス世界記録として認定された値ではなく、公式記録や世界最小を主張するものでもありません。
       </div>
     </section>
 
@@ -213,7 +213,7 @@
           <div class="date">12月24日</div>
           <div>
             <strong>自己展開器と圧縮方式を再設計</strong>
-            <p>終端マーカー方式、直接距離を格納するLZSS、x86分岐命令の変換を別プロファイルとして追加。最終バイナリのCI検証は未完了です。</p>
+            <p>終端マーカー方式と直接距離LZSSを組み合わせ、2,557 bytes の候補を測定。候補単体の通信・ルールテストは通過し、比較マトリクス全体を再検証中です。x86条件分岐フィルターの別候補も追加しています。</p>
           </div>
         </div>
         <div class="event">
