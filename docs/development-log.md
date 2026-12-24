@@ -3184,3 +3184,19 @@ GitHub Actions Tiny target assembler probes Run #52 (run ID `51560224028`) passe
 The complete DOS COM is **325 bytes**, down from 339 bytes (14 bytes / 4.13%). Relative to the initial 466-byte prototype, this is a 141-byte reduction (30.26%). SHA-256: `e3406d4e453b484cded52525c0b39bfab65d81fe43390235bf907ef7d45e0641`.
 
 Although 325 is numerically below 354, the artifact still generates only pseudo-legal board moves, has no I/O or computer move selection, and omits important Shogi rules. It is not comparable to a complete chess program or a playable Shogi program and is not a record claim.
+
+
+## 2026-12-24 — Reuse the validated piece-kind value
+
+### Objective
+Remove redundant piece-code masking inside the per-piece routine.
+
+### Implementation
+The outer board scan masks the low nibble, rejects empty/sentinel values, and XORs the candidate code with the side-to-move mask. For a matching side, the XOR clears bit 7, leaving DL exactly equal to the piece kind (1–14). The inner generator now decrements DL directly for the direction-offset lookup and no longer masks the low nibble a second time.
+
+### Verification and measured result
+The first run exposed an outdated white-pawn code (bit 4 instead of bit 7) in the mixed test fixture. The fixture was corrected to 0x81 and the complete suite was rerun. GitHub Actions Tiny target assembler probes Run #62 (run ID `51560488508`) passed all 69 independent Unicorn cases.
+
+The complete DOS COM image is **323 bytes**, down from 325 bytes (2 bytes / 0.62%). Relative to the initial 466-byte prototype, it is 143 bytes smaller (30.69%). SHA-256: `fc41e6771e4ae5dac773e23908c016df6f4c8e1171dc68e22255dd3903c009f3`.
+
+This remains pseudo-legal board-move generation, not a complete playable Shogi program.
