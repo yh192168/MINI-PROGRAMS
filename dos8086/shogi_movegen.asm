@@ -87,9 +87,7 @@ generate_moves:
     lodsb
     xor al, [state + 14]
     js .scan_next
-    dec al
-    cmp al, 13
-    ja .scan_next
+    and al, 0x0f
     call gen_piece
 .scan_next:
     loop .scan
@@ -165,7 +163,9 @@ back_rank:
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; The value zero terminates a list. Promoted minors share the Gold list.
 piece_offsets:
-    db 14, 16, 18, 21, 29, 40, 49, 27, 29, 29, 29, 29, 36, 45
+    db 0
+    db 16, 18, 20, 23, 31, 42, 51, 29, 31, 31, 31, 31, 38, 47
+    db 0
 
 directions:
     db 0x75, 0                         ; Pawn: -11
