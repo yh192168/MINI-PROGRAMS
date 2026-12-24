@@ -203,7 +203,7 @@
           <div class="hero-actions">
             <a class="button button-primary" href="https://github.com/yh192168/MINI-SHOGI">GitHub リポジトリを見る</a>
             <a class="button button-ghost" href="./play.html">ブラウザで対局してみる</a>
-            <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/pull/49">228 B 実験の詳細</a>
+            <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/pull/49">214 B 実験の詳細</a>
             <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/actions">CI・検証履歴</a>
           </div>
           <div class="hero-note">PROJECT UPDATE · 2026.12.24</div>
@@ -221,7 +221,7 @@
       <div class="cards">
         <article class="card featured">
           <div class="card-top"><span class="status">検証済み実験候補</span><span class="section-note">DOS / 8086</span></div>
-          <strong class="metric">228 <small>B</small></strong>
+          <strong class="metric">214 <small>B</small></strong>
           <div class="metric-sub">DOS COM・疑似合法手生成</div>
           <p>盤上の駒の移動先を生成する小型実験。初期局面と69ケースの差分テストを通過しています。将棋を最後まで指せる完成プログラムではありません。</p>
           <div class="inline-links"><a href="https://github.com/yh192168/MINI-SHOGI/pull/49">PR #49・測定値と制約</a></div>
@@ -243,7 +243,7 @@
       </div>
       <div class="panel" style="margin-top:14px">
         <strong>比較上の重要な注意</strong>
-        <p class="callout">228 B、229 B、234 B、235 B、239 B、246 B、249 B、255 B、259 B、260 B、266 B、268 B、13,000 B、18,192 Bは、CPU・実行形式・機能範囲が異なる別々の測定です。数字だけを並べて「同じ強さ・同じ機能の将棋プログラム同士」と比較することはできません。特に228 B、229 B、234 B、235 B、239 B、246 B、249 B、255 B、259 B、260 B、266 B、268 Bは疑似合法手生成のみで、対局プログラムとしての完成度を示す値ではありません。</p>
+        <p class="callout">214 B、228 B、229 B、234 B、235 B、239 B、246 B、249 B、255 B、259 B、260 B、266 B、268 B、13,000 B、18,192 Bは、CPU・実行形式・機能範囲が異なる別々の測定です。数字だけを並べて「同じ強さ・同じ機能の将棋プログラム同士」と比較することはできません。特に214 B、228 B、229 B、234 B、235 B、239 B、246 B、249 B、255 B、259 B、260 B、266 B、268 Bは疑似合法手生成のみで、対局プログラムとしての完成度を示す値ではありません。</p>
       </div>
     </section>
 
@@ -272,7 +272,7 @@
 
     <section id="experiments">
       <div class="section-head">
-        <div><span class="kicker">OPTIMIZATION</span><h2>228 Bまでの小型化</h2></div>
+        <div><span class="kicker">OPTIMIZATION</span><h2>214 Bまでの小型化</h2></div>
         <span class="section-note">DOS 8086 実験系列</span>
       </div>
       <div class="panel">
@@ -298,10 +298,11 @@
               <tr><td>未使用テーブル末尾削除</td><td><strong>234 B</strong></td><td>到達不能な駒オフセット末尾のゼロを削除</td></tr>
               <tr><td>CL再ロード短縮</td><td><strong>229 B</strong></td><td>REP後のCX再設定をCLだけに短縮</td></tr>
               <tr><td>BPカーソル化</td><td><strong>228 B</strong></td><td>gen_pieceのSI保存・復元を削除</td></tr>
+              <tr><td>標準COMデータ剪定</td><td><strong>214 B</strong></td><td>標準初期局面に不要な昇格駒データを除外（TEST_MODEは全機能保持）</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="callout">最終候補はSHA-256 <code>013c9d3866d1a36649d0c734aa037daaf2c1218aa860b50a67df8c78616336e8</code>。69ケースの差分テストと初期局面チェックを通過しています。</p>
+        <p class="callout">標準COM候補はSHA-256 <code>013c9d3866d1a36649d0c734aa037daaf2c1218aa860b50a67df8c78616336e8</code>。69ケースの差分テストと初期局面チェックを通過しています。</p>
         <div class="inline-links">
           <a href="https://github.com/yh192168/MINI-SHOGI/pull/49">268 B候補・PR #49</a>
           <a href="https://github.com/yh192168/MINI-SHOGI/blob/experiment/dos8086-sentinel-0f/docs/development-log.md">実験開発ログ</a>
@@ -367,7 +368,7 @@
       <div class="goal">
         <span class="eyebrow">NEXT MILESTONES</span>
         <h2>小ささを、検証できる成果に。</h2>
-        <p>疑似合法手生成の228 B実験をさらに分析しつつ、機能を備えたC11エンジンの縮小も継続します。別々の実験を混同せず、サイズ・機能・検証範囲の3点をセットで更新していきます。</p>
+        <p>標準COMの214 B実験をさらに分析しつつ、機能を備えたC11エンジンの縮小も継続します。別々の実験を混同せず、サイズ・機能・検証範囲の3点をセットで更新していきます。</p>
         <a class="button button-primary" href="https://github.com/yh192168/MINI-SHOGI">プロジェクトの進捗をGitHubで確認</a>
       </div>
     </section>
