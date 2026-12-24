@@ -149,7 +149,7 @@
       <div class="metrics">
         <div class="metric">
           <span class="metric-label">検証済み最小候補</span>
-          <strong class="metric-value">2,540 <small style="font-size:15px">B</small></strong>
+          <strong class="metric-value">2,508 <small style="font-size:15px">B</small></strong>
           <span class="metric-detail"><span class="tag good">実行テスト済み</span> Linux / i386</span>
         </div>
         <div class="metric">
@@ -159,8 +159,8 @@
         </div>
         <div class="metric">
           <span class="metric-label">削減量</span>
-          <strong class="metric-value">471 <small style="font-size:15px">B</small></strong>
-          <span class="metric-detail">3,011 B基準から約15.6%削減</span>
+          <strong class="metric-value">503 <small style="font-size:15px">B</small></strong>
+          <span class="metric-detail">3,011 B基準から約16.7%削減</span>
         </div>
       </div>
       <div class="panel" style="margin-top:12px">
@@ -262,7 +262,7 @@
       </div>
       <div class="panel" style="margin-top:12px">
         <p>ビルドと測定はリポジトリ内の <code>bench/measure-size.sh</code> とGitHub Actionsで実施します。測定結果には対象OS、CPUアーキテクチャ、コンパイラ、ビルド条件、ハッシュ値を添える方針です。</p>
-        <p><a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/development-log.md">開発ログ</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/size-measurement.md">サイズ測定方針</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/actions/runs/51486314957">2,540 B候補のCI記録</a></p>
+        <p><a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/development-log.md">開発ログ</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/size-measurement.md">サイズ測定方針</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/actions/runs/51487262141">2,540 B候補のCI記録</a></p>
       </div>
     </section>
 
@@ -289,8 +289,12 @@
           <div><strong>初期局面の静的配置</strong><p>起動時の初期化処理を実行ファイル内のデータに置き換え、2,540バイトに削減。</p></div>
         </div>
         <div class="event">
+          <div class="date">2026-12-24</div>
+          <div><strong>REP MOVSBを組み合わせて2,508バイト</strong><p>静的初期局面・駒コードLSB化・REP MOVSBを組み合わせ、2,508バイトを測定。候補固有のプロトコル・ルール・初期局面テストは通過。旧プロファイルの別エラーを調査中。</p></div>
+        </div>
+        <div class="event">
           <div class="date">次の課題</div>
-          <div><strong>圧縮単独の効果を切り分ける</strong><p>同じ機械語本体を圧縮あり・なしで比較し、展開器を含む正味の削減量を検証。</p></div>
+          <div><strong>旧プロファイルの失敗を分離</strong><p>サイズ行列の末尾に残る古い重複ELFプロファイルの起動失敗を切り分け、全体CIを成功させる。</p></div>
         </div>
       </div>
     </section>
