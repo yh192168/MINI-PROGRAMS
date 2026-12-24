@@ -107,8 +107,8 @@ gen_piece:
     mov bx, piece_offsets
     xlat
     cbw
-    mov si, bx
-    add si, ax
+    xchg ax, si
+    lea si, [bx + si]
 
 .direction:
     lodsb
