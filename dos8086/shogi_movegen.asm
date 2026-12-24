@@ -130,14 +130,10 @@ gen_piece:
     sar al, 1
     cbw
 
-    ; Direction vectors are stored from Black's perspective. Mirror every
-    ; rank-changing vector for White; horizontal +/-1 vectors stay unchanged.
+    ; All movement lists are left/right symmetric. Negating every
+    ; vector for White mirrors forward/backward and only swaps symmetric sides.
     test byte [bp], 16
     jz .oriented
-    cmp ax, 1
-    je .oriented
-    cmp ax, -1
-    je .oriented
     neg ax
 .oriented:
     mov dx, ax
