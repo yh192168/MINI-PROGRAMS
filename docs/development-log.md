@@ -3382,3 +3382,19 @@ The direction loop previously used `mov al,[si]` followed by `inc si`. `lodsb` p
 
 ### Verification and measured result
 GitHub Actions Tiny target assembler probes Run #136 (run ID `51567091360`) passed all 69 Unicorn differential cases. The complete DOS COM image is **283 bytes**, down from 285 bytes (2 bytes / 0.70%). SHA-256: `a42a7985de65c229259500651a072ae284c3c04a6d7f9d55c54faa266583fd1e`.
+
+
+## 2026-12-24 — Use LOOP for ray-distance countdown
+
+### Objective
+Replace three separate ray-countdown instructions with the 8086 LOOP instruction.
+
+### Implementation
+The outer board scan uses a 16-bit CX count no greater than 143, so CH is zero on entry to each piece routine. The routine saves CX, sets only CL to 1 (step) or 9 (slide), and leaves CH zero. After advancing BX to the next square, `loop .ray` decrements CX and branches until the ray limit is reached. This replaces `dec cl`, `jz`, and an unconditional short jump.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #141 (run ID `51567522504`) passed all 69 independent Unicorn differential cases, including step pieces, sliding pieces, blockers, captures, and edge sentinels.
+
+The complete DOS COM image is **279 bytes**, down from 283 bytes (4 bytes / 1.41%). SHA-256: `974c774938097daeb81f4e8cf191368f27eda38599055b288c75ecdaf0ea182a`.
+
+The optimization relies on the board scan count staying below 256 so CH remains zero when the piece routine begins.
