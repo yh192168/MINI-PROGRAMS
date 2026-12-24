@@ -3111,3 +3111,8 @@ The `experiment/dos8086-reuse-si` branch removes the normal-path `mov si,board` 
 ## 2026-12-24 — Elide White orientation for the fixed-Black profile
 
 The `experiment/dos8086-no-white-orientation` branch keeps White direction negation in TEST_MODE but removes it from the normal standard-start/Black-to-move path. GitHub Actions Run #206 produced a **239-byte** DOS COM image (`b29814064cfa1205e60419c1c0b6606dd2106f86fca55fe2eb4a176b4c4a8bae`) and passed the standard-position check plus 69 independent Unicorn differential cases.
+
+
+## 2026-12-24 — Elide the sentinel comparison in the fixed-Black path
+
+The `experiment/dos8086-sentinel-no-cmp` branch removes the normal-path `CMP/JE` for the `0x0f` mailbox sentinel. Because every generated source is a Black piece with code 1–14, sentinel XOR results remain non-negative and naturally follow the friendly-blocker path; TEST_MODE keeps the explicit comparison. GitHub Actions Run #209 produced a **235-byte** DOS COM image (`af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5`) and passed the standard-position check plus 69 independent Unicorn differential cases.
