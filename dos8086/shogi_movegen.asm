@@ -79,7 +79,7 @@ generate_moves:
     mov bp, si
     lodsb
     xor al, [state + 14]
-    js .scan_next
+    jle .scan_next
     call gen_piece
 .scan_next:
     loop .scan
