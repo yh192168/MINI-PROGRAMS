@@ -3449,7 +3449,7 @@ The benchmark matrix also contains an uncompressed overlapped-ELF control profil
 
 - The previous 2,571-byte executable remains the smallest verified self-unpacking candidate.
 - The 162-byte sentinel stub is a measured stub-only candidate; no final executable size is yet known.
-- The branch-aware BCJ profile is experimental; its 181-byte stub may be offset by a smaller compressed stream, but that has not been measured.
+- The optimized branch-aware BCJ stub is 179 bytes; its extra decoder logic may be offset by a smaller compressed stream, but that has not been measured.
 - The benchmark runs the static-start-board source test for LZSS profiles and adds the branch-filter scan test.
 - A fresh GitHub Actions run has not yet been observed for the newest API-created commits. Do not label either new profile as passing until its final ELF runs the protocol test, the applicable rule tests, and the matched raw-control size comparison.
 
@@ -3469,9 +3469,9 @@ Added:
 
 The existing LZSS11 format stores `distance - 1`, requiring the decoder to increment the reconstructed distance. The new profile stores the distance directly and caps the window at 2,040 bytes. This makes the reserved `0xff` EOS token unreachable even for an 18-byte match: the largest distance is 2,040 (`0x7f8`), so the maximum match token is `0xf8`. The decoder can therefore omit the `incl %ecx` instruction after rebuilding the distance.
 
-The local i386 assembler/linker probe measured the direct-distance E8/E9 stub at **161 bytes**, including the 64-byte outer header, versus 162 bytes for the sentinel E8/E9 stub. This is a one-byte stub saving only; the smaller 2,040-byte window may change compressed payload size, so no final executable improvement is claimed yet.
+The local i386 assembler/linker probe measured the direct-distance E8/E9 stub at **161 bytes**, including the 64-byte outer header, versus 162 bytes for the ordinary sentinel E8/E9 stub. A combined branch-aware/direct-distance stub measured **178 bytes**, one byte smaller than the 179-byte branch-aware sentinel stub. These are stub-only measurements; the altered distance coding may change the compressed payload size, so no final executable improvement is claimed yet.
 
-The corresponding Python compressor/decoder round-trip passed 114 deterministic and randomized corpora, including repeated-byte streams, literal-heavy data, and inputs larger than the back-reference window. The test also checked that no encoded control token collides with the `0xff` terminator. This is an algorithm-level test, not a CI or real executable test.
+The direct-distance compressor uses a 2,047-byte window and limits matches at distance 1,792 or greater to 17 bytes, avoiding the reserved `0xff` control token. Its Python compressor/decoder round-trip passed 119 deterministic and randomized corpora, including repeated-byte streams, literal-heavy data, boundary distances, and inputs larger than the back-reference window. The test also checked that no encoded control token collides with the `0xff` terminator. This is an algorithm-level test, not a CI or real executable test.
 
 ### Rejected exit-sequence micro-optimization
 
@@ -3487,4 +3487,5 @@ The local container can assemble and link ELF32/i386 objects, but its Linux kern
 - New sentinel E8/E9 stub: 162 bytes including header.
 - Optimized branch-aware stub: 179 bytes including header.
 - New direct-distance E8/E9 stub: 161 bytes including header.
-- Final executable sizes for the sentinel, branch-aware, direct-distance, and matched uncompressed-control profiles remain pending a fresh CI size report.
+- Combined branch-aware/direct-distance stub: 178 bytes including header.
+- Final executable sizes for the sentinel, branch-aware, direct-distance, combined branch-aware/direct-distance, and matched uncompressed-control profiles remain pending a fresh CI size report.
