@@ -76,7 +76,7 @@ init_position:
 
     ret
 
-; Scan the 143-byte mailbox. Only pieces belonging to side-to-move generate.
+; XOR with side-to-move clears bit 7 for own pieces; AL then holds kind-1.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
 generate_moves:
     mov di, moves
@@ -85,13 +85,11 @@ generate_moves:
 .scan:
     mov bp, si
     lodsb
-    mov dl, al
-    and al, 0x0f
+    xor al, [state + 14]
+    js .scan_next
     dec al
     cmp al, 13
     ja .scan_next
-    xor dl, [state + 14]
-    js .scan_next
     call gen_piece
 .scan_next:
     loop .scan
@@ -99,7 +97,7 @@ generate_moves:
     stosw
     ret
 
-; BP = source square address, DL = raw piece code.
+; BP = source square address; AL = piece-kind index (0..13).
 ; Preserve only SI/CX, the outer scan cursor/count. DI is the shared output cursor.
 gen_piece:
     push cx
