@@ -1,0 +1,147 @@
+# Small-binary platform and language survey
+
+Updated: 2026-12-24
+
+## Executive conclusion
+
+For a human-versus-computer Shogi program whose primary metric is the complete
+program file in bytes, the strongest new target to investigate is **8086 DOS
+COM**, followed by **ZX Spectrum Z80**. Linux x86-64 ELF should remain a
+correctness/reference build, not the 354-byte competition target.
+
+This is an engineering ranking, not a Guinness eligibility ruling. The
+Guinness page currently lists a 354-byte result but does not publish the
+machine, file format, runtime dependencies, or complete measurement protocol
+on the public record page.
+
+## Platform comparison
+
+| Platform / file format | Public compact-chess example | Advantages | Caveats |
+| --- | ---: | --- | --- |
+| 8086/8088 DOS COM | LeanChess Barebone DOS: 288 B | Flat binary with no executable header; DOS console services; 16-bit registers and string instructions | 288 B version is a barebone chess implementation; move-input validation and rule coverage must be compared before treating it as equivalent |
+| ZX Spectrum Z80 | ChesSkelet predecessor cited at 352 B | ROM keyboard and display routines; 8-bit instructions; tight 256-byte memory-page techniques | ROM calls and machine model must be declared; the 352 B historical measurement is not the same thing as a newly assembled TAP image |
+| MS-DOS 80x86 assembly | Super Micro Chess: 455 B simplified, 583 B full FIDE | Demonstrates an assembled DOS implementation and a useful rule-scope comparison | Larger than LeanChess; still much smaller than a normal desktop executable |
+| Z80 / 8080 CP/M | Cowgol supports Z80 and 8080 CP/M targets | 8-bit environment; BDOS can provide console I/O; native raw binary/COM-style deployment is possible | No under-354-byte Shogi/chess executable was identified in this survey; 8080 has fewer instructions than Z80 |
+| 6502 / 65C02 | Small Atari ROM demos; no comparable under-354-byte chess opponent found here | Zero-page addressing and compact 8-bit code; ROM/KERNAL support on some computers | The chosen machine dictates the I/O and loader costs; Atari 2600 is a controller/TV console, not a convenient keyboard terminal |
+| Linux x86-64 ELF | Current MINI-SHOGI freestanding baseline: 5,208 B | Easy to automate and test; no libc or dynamic dependencies | ELF/program headers and Linux syscall interface impose a large fixed floor for a few-hundred-byte target |
+
+### DOS COM details
+
+LeanChess documents a 288-byte Barebone DOS COM build and a 292-byte BIOS build;
+the Classic editions are 302 and 306 bytes. The same AI is used across the
+four editions, with UI differences. The project identifies the CPU as 8086/
+8088 and documents TASM + TLINK /t and DOSBox as its build/test environment.
+
+A DOS COM is a raw binary loaded at offset 0100h, without an MZ-style executable
+header or relocation table. This is directly relevant to a byte-count target:
+the measured file can consist only of the actual code and initialized data.
+The program still depends on DOS/BIOS services, so those services and the
+machine model must be disclosed.
+
+The inspected LeanChess source uses DOS/BIOS interrupts for console and display
+operations, compact byte-coded pieces, a sentinel-padded board, vector tables,
+string instructions, and shared recursive move/evaluation routines. These are
+general design lessons only. No LeanChess implementation code is copied into
+MINI-SHOGI.
+
+### ZX Spectrum / Z80 details
+
+LeanChess's historical timeline lists ChesSkelet at 352 bytes on ZX Spectrum.
+The recovered public ChesSkelet repository now documents separate Tiny and
+Full source editions at 233 B and 323 B of occupied code plus initialized
+data, respectively. That repository labels itself a source-recovery snapshot;
+its notes say the selected sources were not freshly assembled during the
+recovery milestone. Therefore the 233 B figure is useful research evidence,
+not yet a verified runnable artifact that can be directly compared with a
+DOS COM or Guinness measurement.
+
+Spectrum ROM calls can provide keyboard and character output without linking
+a general-purpose I/O library. This is a major size advantage, but it makes
+the executable dependent on a specific ROM environment.
+
+## Language and toolchain comparison
+
+| Language / toolchain | Best use in this project | Size assessment |
+| --- | --- | --- |
+| Hand-written 8086 assembly + NASM/FASM/TASM | DOS COM target | First-choice target. No C runtime, no linker-generated CRT, no generic libraries. TASM/TLINK produced the published LeanChess COM editions; NASM/FASM can also emit flat binaries directly. |
+| Hand-written Z80 assembly + SjASM/SjASMPlus or z80asm | ZX Spectrum target | First-choice Z80 route. Raw machine code can call documented ROM entry points. Toolchain labels/macros do not occupy output bytes. |
+| SDCC C for Z80 | A C baseline and reference implementation | Worth benchmarking, not the expected minimum. Its Z80 port documents `--no-std-crt0` for custom startup code, and notes that unsigned comparisons and `bool` can generate smaller code. A custom CRT can avoid default startup overhead. |
+| z88dk C/assembly | Portability across Z80-family machines | Useful library and CRT control; libraries are largely assembly. For a tiny record artifact, include only required routines or bypass the library and use a custom startup. |
+| Cowgol | A compact high-level-language comparison for Z80/8080/6502 | Supports several small-CPU backends and global dead-code analysis. Useful as a compiler experiment, but hand assembly remains the likely minimum for a few hundred bytes. |
+| Forth / BASIC | Only when the runtime is already built into the target machine | An interpreter/kernel or tokenized program can shift rather than eliminate size. Not the first choice for a standalone binary-size metric. |
+
+## Library and runtime policy
+
+1. Do not link a general C runtime, libc, dynamic loader, or generic I/O library
+   into the measured engine.
+2. Prefer a raw COM or machine-code image with an explicit entry point.
+3. Use OS/ROM calls only where the target machine already provides them, and
+   document every call and required machine/ROM version.
+4. Keep the engine's own helper routines minimal. Use a compiler only as a
+   code generator when the emitted code is inspected and measured.
+5. Keep a no-library baseline and compare each helper against hand-written
+   assembly. Do not assume a library call is larger: an optimized ROM routine
+   or an assembler implementation can be smaller than duplicating its work.
+6. Report file bytes, required external runtime, and RAM workspace separately.
+
+The current Linux reference build already uses `-nostdlib`, direct Linux
+syscalls, no dynamic dependencies, and no undefined symbols. Its custom
+`memcpy`/`memset` shims are not libc; they exist because the compiler emits
+structure-copy/initialization calls. A separate benchmark now tests replacing
+their byte loops with x86 `REP MOVSB`/`REP STOSB`.
+
+## Identifier and source-minification policy
+
+Short names such as `a`, `b`, or `c` do **not** normally reduce the measured
+machine-code size:
+
+- In optimized C, local variable identifiers are compiler inputs, not runtime
+  data. The stripped executable contains instructions and required data, not
+  the original names.
+- In a raw assembly COM/Z80 image, labels and symbol names are resolved by the
+  assembler and are not emitted into the output image.
+- Short names can reduce source-text character counts, and can reduce debug/
+  symbol-table size if those are included. Neither applies to the project's
+  stripped executable metric.
+
+Therefore keep meaningful names in the maintained source. If source characters
+become a separate record metric, create a separately minified source artifact
+and measure that metric independently.
+
+## Recommended project structure
+
+- `reference/`: rules-complete C11 implementation and regression oracle.
+- `linux/`: freestanding Linux builds for easy CI and differential testing.
+- `dos8086/`: raw DOS COM engine experiment; target the 8086/8088 with no CRT.
+- `z80/`: Spectrum ROM-dependent experiment; keep ROM contracts explicit.
+- Every tier must state whether it includes drops, promotion, self-check,
+  input legality, checkmate, repetition, and game adjudication.
+
+The first compact prototype may omit features, but its name and report must
+state those omissions. Never label a no-drop or pseudo-legal prototype as
+complete Shogi.
+
+## Sources
+
+- Guinness World Records, “Smallest chess computer program” (354 bytes;
+  23 September 2022; public page does not specify target machine or complete
+  measurement protocol):
+  https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+- LeanChess, editions, CPU, build tools, and historical ChesSkelet reference:
+  https://leanchess.github.io/
+- LeanChess public source (used only for high-level architecture study):
+  https://github.com/leanchess/leanchess
+- Super Micro Chess, simplified and full-FIDE executable sizes:
+  https://smmax.sourceforge.net/
+- z88dk supported targets and assembly-oriented library system:
+  https://z88dk.org/site/
+- SDCC Z80 port optimization notes and custom CRT option:
+  https://sourceforge.net/p/sdcc/wiki/z80/
+- Cowgol supported targets and global analysis:
+  https://cowlark.com/cowgol/
+- DOS COM flat-binary format and load address:
+  https://wiki.osdev.org/COM
+- Ubuntu z80asm assembler manual:
+  https://manpages.ubuntu.com/manpages/noble/man1/z80asm.1.html
+
+Last surveyed: 2026-12-24.
