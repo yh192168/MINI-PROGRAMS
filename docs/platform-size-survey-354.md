@@ -297,3 +297,10 @@ GitHub Actions Tiny target assembler probes Run #106 (run ID `51564471413`) pass
 The full DOS COM is **293 bytes**, down 7 bytes / 2.33% from 300 bytes. SHA-256: `74cc54ea165ff81783cf3fd5a1f79ca02b03f7cba81f79772fe54030cd60c06e`.
 
 This remains pseudo-legal board-move generation only.
+
+
+## 2026-12-24 — Move state clearing into initial zero-fill
+
+The 15-byte hand/side state block is now zeroed immediately after AX is cleared for the playable-board zero-fill. This removes the later state-clear block and its second `xor ax,ax`.
+
+GitHub Actions Tiny target assembler probes Run #111 (run ID `51565018810`) passed the start-position test and all 69 Unicorn move-generation cases. Full COM: **291 bytes**, down 2 bytes / 0.68% from 293 bytes. SHA-256: `53a2065336a708430821b8cab82b2ab444a1724d890d5a5b47bf9b43fc23cea8`.
