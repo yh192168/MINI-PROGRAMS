@@ -131,6 +131,10 @@ build_freestanding_linux_profile()
         position_sources="src/position.c src/position_start_x86_64.S"
         set -- "$@" -DMINI_SHOGI_EXTERNAL_POSITION_START
     fi
+    if [ "${1:-}" = "--rep-memory" ]; then
+        shift
+        set -- "$@" -DMINI_SHOGI_REP_MEMORY
+    fi
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
@@ -899,6 +903,9 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-No
     -Wl,-z,noseparate-code
 
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos --asm-startpos -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos-RepMemory --asm-startpos --rep-memory -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos-Inplace --asm-startpos -Oz -flto \
