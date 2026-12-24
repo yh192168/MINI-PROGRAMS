@@ -93,7 +93,7 @@ gen_piece:
     push cx
     push si
 
-    ; AL already holds (piece kind - 1) from the validated board scan.
+    ; AL is kind-1; ADD plus XCHG forms the direction pointer compactly.
     mov bx, piece_offsets
     xlat
     cbw
