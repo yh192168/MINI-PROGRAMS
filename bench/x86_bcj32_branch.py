@@ -23,9 +23,12 @@ def operand_offsets(data: bytes):
         if data[i] in CALL_JMP:
             yield i + 1
             i += 5
-        elif i + 6 <= len(data) and data[i] == 0x0F and 0x80 <= data[i + 1] <= 0x8F:
-            yield i + 2
-            i += 6
+        elif i + 6 <= len(data) and data[i] == 0x0F:
+            # The decoder consumes the second opcode byte even when it is not
+            # a near Jcc; mirror that scan step so both passes stay aligned.
+            if 0x80 <= data[i + 1] <= 0x8F:
+                yield i + 2
+            i += 2
         else:
             i += 1
 
