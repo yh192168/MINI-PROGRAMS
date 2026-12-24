@@ -6,10 +6,9 @@ org 0x100
 ; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 are 0xff sentinels.
 ; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
 ; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
-; Output: move_count words at 1100h; moves are (from_index,to_index) bytes at 1200h.
+; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
-move_count  equ 0x1100
 moves       equ 0x1200
 
 %ifdef TEST_MODE
@@ -80,7 +79,6 @@ init_position:
 ; Scan the 143-byte mailbox. Only pieces belonging to side-to-move generate.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
 generate_moves:
-    mov word [move_count], 0
     mov di, moves
     mov si, board
     mov cx, 143
@@ -98,7 +96,8 @@ generate_moves:
     call gen_piece
 .scan_next:
     loop .scan
-
+    xor ax, ax
+    stosw
     ret
 
 ; BP = source square address, DL = raw piece code.
@@ -149,7 +148,6 @@ gen_piece:
     mov ax, bp
     mov ah, bl
     stosw
-    inc word [move_count]
 
     ; An occupied destination was an enemy capture; either way the ray ends.
     cmp byte [bx], 0
