@@ -3532,3 +3532,18 @@ The new branch `experiment/dos8086-start-fallthrough` replaces the test-mode `ca
 ### Verification status
 
 GitHub Actions Run #188 produced a **260-byte** full COM image with SHA-256 `c1e76b3af6799f0daaea68da742505da23daed9150c6a3785a74f2129a03cb14`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a separately scoped DOS/8086 pseudo-legal-generator experiment and remains distinct from the 266-byte no-CLD and conservative 268-byte candidates.
+
+
+## 2026-12-24 — Reuse zeroed CX for the full DOS scan counter
+
+### Objective
+
+Save one byte in the full DOS COM candidate by relying on the initialization routine's guaranteed postcondition that CX is zero after its final `rep stosb`.
+
+### Implementation
+
+The new branch `experiment/dos8086-low-counter` keeps `mov cx,143` in `TEST_MODE`, where the harness does not promise register contents, but uses `mov cl,143` in the normal build. Since `init_position` falls through into `generate_moves` and its last repeat operation leaves CX=0, the two forms are equivalent for the full candidate while the latter is one byte shorter.
+
+### Verification status
+
+The expected full COM size is 259 bytes. GitHub Actions must verify the complete standard-position path and the 69 independent Unicorn cases before the result is accepted.
