@@ -268,3 +268,12 @@ The direction table now stores each Horse list as its four step moves followed b
 GitHub Actions Tiny target assembler probes Run #91 (run ID `51563167537`) passed the 69-case Unicorn differential suite. Full DOS COM: **307 bytes**, down 10 bytes / 3.15% from 317 bytes. SHA-256: `bfa8eae135efe0b898ae84e895c252899f180a9bb7b85ed68fd81c992447a869`.
 
 This is still pseudo-legal board-move generation, not a complete Shogi opponent.
+
+
+## 2026-12-24 — Share Silver movement as a King-list suffix
+
+The King direction list is now arranged as three unique orthogonal steps followed by the five Silver directions. The Silver lookup points into that suffix, eliminating its own five direction bytes and terminator. Horse/Bishop and Dragon/Rook suffix sharing remain.
+
+GitHub Actions Tiny target assembler probes Run #96 (run ID `51563487321`) passed all 69 Unicorn differential cases. The full DOS COM is **301 bytes**, down 6 bytes / 1.95% from 307 bytes. SHA-256: `9062c1aad74df4b3d884bacd7298667bd7bfebb1340dbc0705c0759b008207b5`.
+
+This remains pseudo-legal board-move generation only.
