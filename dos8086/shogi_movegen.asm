@@ -3,12 +3,12 @@ cpu 8086
 org 0x100
 
 ; DOS COM pseudo-legal board move generator.
-; 10x15 mailbox: rows 0,1,2,12,13,14 and column 9 are 0x0f sentinels.
+; 10x14 mailbox: rows 0,1,2,12,13 and column 9 are 0x0f sentinels.
 ; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
 ; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
-state       equ board + 150
+state       equ board + 140
 moves       equ 0x1200
 
 %ifdef TEST_MODE
@@ -24,7 +24,7 @@ start:
 init_position:
     mov di, board
     mov al, 0x0f
-    mov cl, 150
+    mov cl, 140
     rep stosb
 
     xor ax, ax
@@ -72,10 +72,10 @@ generate_moves:
     mov di, moves
 %ifdef TEST_MODE
     mov bp, board
-    mov cx, 150
+    mov cx, 140
 %else
     ; init_position ends with BP=board and CX=0.
-    mov cl, 150
+    mov cl, 140
 %endif
 .scan:
     mov si, bp
