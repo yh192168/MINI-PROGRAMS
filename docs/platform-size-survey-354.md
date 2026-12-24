@@ -286,3 +286,14 @@ The direction table was rearranged to place the King's two unique diagonal steps
 GitHub Actions Tiny target assembler probes Run #101 (run ID `51563892299`) passed all 69 Unicorn differential cases. The full DOS COM is **300 bytes**, one byte smaller than the Silver/King-shared 301-byte variant. SHA-256: `2ca8249f4d2524e508eee208618cbe4c485844945d416fbe84985c604be73cf2`.
 
 This is still a pseudo-legal move generator and not a playable Shogi engine.
+
+
+## 2026-12-24 — Zero-pair terminated move list
+
+The separate 16-bit move counter was removed. Moves are now emitted as source/destination byte pairs and terminated by `(0,0)`. All valid source and destination mailbox indices are nonzero, so the pair is unambiguous. A single `xor ax,ax; stosw` at the end replaces the counter initialization and per-move increment.
+
+GitHub Actions Tiny target assembler probes Run #106 (run ID `51564471413`) passed all 69 Unicorn differential cases, and the test parser checks for the terminator.
+
+The full DOS COM is **293 bytes**, down 7 bytes / 2.33% from 300 bytes. SHA-256: `74cc54ea165ff81783cf3fd5a1f79ca02b03f7cba81f79772fe54030cd60c06e`.
+
+This remains pseudo-legal board-move generation only.
