@@ -3595,3 +3595,46 @@ Added `src/freestanding/i386-unpacked-raw-body.ld`, which links raw-control bodi
 - Direct-distance LZSS and branch-aware BCJ remain decoder-only or whole-file experimental candidates until a new size-report run verifies them.
 
 The 2,552-byte candidate is retained as the current verified experimental minimum. It remains a Linux/i386, standard-start-only, private two-byte protocol build, not a complete tournament arbiter or an approved Guinness record.
+
+
+## 2026-12-24 — Initialized start state produces a 2,540-byte candidate
+
+### Verified candidate in GitHub Actions run #684
+
+The size-report log for the LZSS profile:
+`BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-Strict-AtomicFrames`
+reported:
+
+| Component | Bytes |
+|---|---:|
+| Outer ELF header + sentinel LZSS unpacker | 162 |
+| Compressed game body | 2,378 |
+| **Complete executable** | **2,540** |
+| Uncompressed body image | 2,944 |
+
+SHA-256: `e71c35c71b6ff429699ce737b2efd2a5a6d4d90485d5b60871a032a484e17207`.
+
+This is 12 bytes smaller than the prior 2,552-byte piece-side-LSB candidate, 31 bytes smaller than the earlier 2,571-byte self-unpacking candidate, and 471 bytes smaller than the 3,011-byte comparison baseline (about 15.64%).
+
+The design uses a statically initialized `current_position` containing the orthodox start board and omits the runtime `position_start()` call for this profile. The test binary separately compares the initialized state against `position_start()`; CI also reports that the static start board matches the standard SFEN and move-generation fixture. The final self-unpacking executable passed its binary protocol test and the host rules test. The matched raw-body control for the same initialized-start code-generation profile measured 3,008 bytes and passed the binary protocol test, while the compressed final executable measured 2,540 bytes.
+
+### Other compressor results from the same size-report run
+
+| Candidate | Complete executable | Result |
+|---|---:|---|
+| Sentinel LZSS, ordinary piece encoding | 2,558 bytes | Protocol and rules tests passed |
+| Direct-distance sentinel LZSS | 2,557 bytes | Protocol and rules tests passed |
+| Branch-aware BCJ + sentinel LZSS | 2,568 bytes | Protocol and rules tests passed |
+| Branch-aware BCJ + direct-distance | 2,567 bytes | Protocol and rules tests passed |
+| One-byte RLE token + LZSS | 2,578 bytes | Encoder tests, protocol test, and rules test passed; 7 bytes larger than the 2,571-byte reference |
+| Nested mailbox indexing | 2,622 bytes | Protocol and rules tests passed; 51 bytes larger than 2,571-byte reference |
+
+The RLE stream reduced the payload from 2,395 to 2,393 bytes, but the decoder stub grew from 176 to 185 bytes, so the complete file grew by 7 bytes. RLE is therefore not retained as a size improvement. The 162-byte sentinel unpacker did produce a smaller complete file than the ordinary 176-byte-stub BCJ/LZSS combination, but still not as small as the 2,540-byte initialized-start candidate.
+
+### CI status caveat
+
+Run #684's size-report job later failed in a separate uncompressed overlapped-ELF `StaticStartBoard` profile with an empty protocol reply. The 2,540-byte self-unpacking candidate and its raw-body comparison had already been built and passed their own tests before this unrelated failure. Do not describe the entire size-report job or workflow as green.
+
+### Follow-up experiment
+
+The current benchmark adds a combined `InitializedStart + PieceSideLSB` profile and a matching raw-body control. The rules, initialized-start, and static-start verification programs now inherit the same piece-code compile flag as the candidate being tested. These combined-profile results remain pending.
