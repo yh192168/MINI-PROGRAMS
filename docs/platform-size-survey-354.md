@@ -311,3 +311,10 @@ GitHub Actions Tiny target assembler probes Run #111 (run ID `51565018810`) pass
 The four initial Rook/Bishop placements now load the board base into SI and use short `[si+disp8]` stores instead of four absolute 16-bit-address stores.
 
 GitHub Actions Tiny target assembler probes Run #116 (run ID `51565473252`) passed the exact start-position/state check and all 69 Unicorn differential cases. The complete COM is **290 bytes**, down one byte from 291. SHA-256: `ff47d56d2802937ab6e1e7e7531c50cadbe7cff581bdc019428e7dd797fe6609`.
+
+
+## 2026-12-24 — Reuse SF to stop captured rays
+
+After a move is emitted, the generator now uses the sign flag left by the earlier destination classification. Empty squares have SF=0 and continue the ray; enemy captures have SF=1 and terminate it. MOV/STOSW preserve the flags, so the extra destination memory comparison can be removed.
+
+GitHub Actions Tiny target assembler probes Run #121 (run ID `51565921449`) passed all 69 Unicorn cases, including friendly blockers and enemy captures. Full DOS COM: **287 bytes**, down 3 bytes / 1.03% from 290 bytes. SHA-256: `b48effdaad67d1051e71b5b0df7a0cb4493469252cddf49dc80cd17607d9996c`.
