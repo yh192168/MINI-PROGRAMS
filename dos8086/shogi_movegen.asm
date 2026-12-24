@@ -149,9 +149,8 @@ gen_piece:
     mov ah, bl
     stosw
 
-    ; An occupied destination was an enemy capture; either way the ray ends.
-    cmp byte [bx], 0
-    jne .next_direction
+    ; SF is set for an enemy capture and clear for an empty square.
+    js .next_direction
     dec cl
     jz .next_direction
     add bx, dx
