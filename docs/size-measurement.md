@@ -318,3 +318,14 @@ Five initialization `mov cx,9` instructions were shortened to `mov cl,9` after o
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **229** | `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b` |
 
 GitHub Actions Run #227 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
+
+
+## DOS 8086 BP outer-cursor reduction (Run #236)
+
+The scan cursor moved from SI to BP, allowing `gen_piece` to drop its SI save/restore pair.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **228** | `da79ab839fd5527d62990d47737e0e3358f009e9f93d308e19fd917375aafa42` |
+
+GitHub Actions Run #236 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
