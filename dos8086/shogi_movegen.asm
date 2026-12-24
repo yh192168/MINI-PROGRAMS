@@ -72,8 +72,10 @@ init_position:
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
 ; The final pawn-row REP leaves CX=0, so CL alone is sufficient here.
 generate_moves:
-    mov di, moves
+%ifdef TEST_MODE
     mov si, board
+%endif
+    mov di, moves
     mov cl, 143
 .scan:
     mov bp, si
