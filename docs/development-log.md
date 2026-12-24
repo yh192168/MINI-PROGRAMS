@@ -3175,3 +3175,8 @@ The outer board cursor was moved from SI to BP. Each scan iteration reconstructs
 ## 2026-12-24 — Prune non-standard piece data from the standard COM
 
 The standard-start DOS COM now excludes promoted-piece offset entries and Horse/Dragon prefix bytes that cannot occur in the initialized position. TEST_MODE retains all 14 piece kinds, both orientations, and the complete direction data; its 69 independent cases still pass. GitHub Actions Run #239 measured the standard COM at **214 bytes**, generated 30 starting moves, and passed all 69 TEST_MODE cases. SHA-256: `093a91914c38d0ee52bffebfbd69216e560c1b8ec665284081445aa4184ea9ee`. This is a scope-specialized record candidate; it must not be compared directly with the generalized TEST_MODE binary.
+
+
+## 2026-12-24 — Share the pawn terminator with the empty-square table entry
+
+The standard-only layout now places the pawn direction list before the eight-entry piece table. Its zero terminator is reused as the empty-square `XLAT` entry; the pawn offset is signed `-2`. TEST_MODE retains the generalized layout. GitHub Actions Run #242 measured the standard COM at **213 bytes**, generated 30 starting moves, and passed all 69 TEST_MODE cases. SHA-256: `5bba61399bb2b3f41ed18b48ff09bb4558f014ffcbc6cb7d9ba18091fab6421c`.
