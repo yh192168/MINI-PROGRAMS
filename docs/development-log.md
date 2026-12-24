@@ -3640,3 +3640,8 @@ The board scan converts piece kinds 1..14 to `AL=0..13` before `XLAT`. The table
 ### Verification status
 
 The expected full COM size is 234 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
+
+
+### Correction after Run #213
+
+The first run generated 16 moves because removing the trailing table byte also moved `directions` one byte earlier. Since the entries are offsets from `piece_offsets`, all fourteen nonzero offsets were decremented by one. This corrected source is re-run on the same experiment branch.
