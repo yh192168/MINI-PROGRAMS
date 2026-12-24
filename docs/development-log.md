@@ -3086,3 +3086,8 @@ The `experiment/dos8086-no-cld` branch removed the startup `CLD` instruction fro
 ## 2026-12-24 — DOS startup fall-through experiment verified
 
 The `experiment/dos8086-start-fallthrough` branch replaced the startup `call`/`ret` sequence with a short jump and allowed initialization to fall through into move generation. GitHub Actions Run #188 produced a **260-byte** DOS COM image (`c1e76b3af6799f0daaea68da742505da23daed9150c6a3785a74f2129a03cb14`) and passed the standard-position check plus 69 independent Unicorn differential cases. This is a separately scoped DOS/8086 pseudo-legal-generator experiment and remains distinct from the rules-complete C11 engine and the 268-byte conservative baseline.
+
+
+## 2026-12-24 — Reuse zeroed CX for the full DOS scan counter
+
+The `experiment/dos8086-low-counter` branch preserves `mov cx,143` in `TEST_MODE` but uses `mov cl,143` in the normal build because `init_position` falls through from a final `rep stosb` with CX=0. GitHub Actions Run #191 produced a **259-byte** DOS COM image (`37b5d19fc2126dc79a3b08471a8742312024e3625adbc5276b96545e706d126e`) and passed the standard-position check plus 69 independent Unicorn differential cases. This is a same-scope DOS/8086 pseudo-legal-generator reduction with no added rule omission.
