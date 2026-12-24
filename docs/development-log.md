@@ -3625,3 +3625,18 @@ In the normal path, `0x0f` sentinels XORed with any Black piece code 1–14 rema
 ### Verification status
 
 GitHub Actions Run #209 produced a **235-byte** full COM image with SHA-256 `af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a standard-start/Black-to-move profile; TEST_MODE retains the generalized sentinel check.
+
+
+## 2026-12-24 — Remove the unused piece-offset table tail
+
+### Objective
+
+Remove one data byte from `piece_offsets` while preserving every legal piece lookup.
+
+### Implementation
+
+The board scan converts piece kinds 1..14 to `AL=0..13` before `XLAT`. The table therefore needs the leading pawn entry plus fourteen entries for indices 1..13; its final zero entry at index 14 is unreachable and is removed.
+
+### Verification status
+
+The expected full COM size is 234 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
