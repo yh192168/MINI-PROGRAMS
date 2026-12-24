@@ -1393,6 +1393,7 @@ build_freestanding_i386_lzss_profile()
                 -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_NO_MOVE_NUMBER \
                 -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_STARTPOS_ZERO_BSS \
                 -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS \
+                $piece_flags \
                 tests/initialized_start_position_test.c src/position.c src/movegen.c \
                 src/notation.c src/history.c -o "$OUT_DIR/$profile-initialized-test" \
                 >"$OUT_DIR/$profile-initialized-build.log" 2>&1; then
@@ -1435,7 +1436,7 @@ build_freestanding_i386_lzss_profile()
         *StaticStartBoard*)
             if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
                 -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_STARTPOS_ZERO_BSS \
-                -DMINI_SHOGI_STARTPOS_STATIC_TABLE \
+                -DMINI_SHOGI_STARTPOS_STATIC_TABLE $piece_flags \
                 tests/static_start_board_test.c src/position.c src/movegen.c \
                 src/notation.c src/history.c -o "$OUT_DIR/$profile-start-test" \
                 >"$OUT_DIR/$profile-start-build.log" 2>&1; then
@@ -2116,6 +2117,10 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-RLE-Fa
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-RawBody-RLEControl-FastGenerated-RepStos-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-PieceSideLSB-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-RawBody-FastGenerated-RepStos-StaticStartBoard-InitializedStart-PieceSideLSB-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-PieceSideLSB-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
