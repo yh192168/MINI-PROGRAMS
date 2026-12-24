@@ -241,3 +241,12 @@ The board scan now passes the already computed piece-kind-minus-one index in AL 
 GitHub Actions Tiny target assembler probes Run #66 (run ID `51561071478`) passed all 69 Unicorn differential cases. The complete DOS COM is **319 bytes**, down 4 bytes / 1.24% from 323 bytes, and 147 bytes / 31.55% below the initial 466-byte prototype. SHA-256: `cacf80566defb98bba48593c289b1f86cee170965fba07fb041791f900fcdad7`.
 
 The artifact remains pseudo-legal board-move generation only and is not a playable Shogi engine or a record-equivalent result.
+
+
+## 2026-12-24 — Single-instruction zero extension
+
+The 8086 direction lookup now uses CBW rather than XOR AH,AH to zero-extend the table offset. This is safe because the existing offsets are 0–48, so AL is always a nonnegative signed byte.
+
+GitHub Actions Tiny target assembler probes Run #81 (run ID `51562388099`) passed all 69 Unicorn differential cases. The full COM is **318 bytes**, down one byte from 319. SHA-256: `a2d5a680f1b8fa393461ee09dc9f4393af8bd52514a2c82ff1cbd60c5be6cfdd`.
+
+The optimization relies on all direction-list offsets remaining below 128. This is not a complete Shogi engine; it is still pseudo-legal board move generation only.
