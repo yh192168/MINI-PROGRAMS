@@ -46,6 +46,16 @@ def start_position() -> bytearray:
     return b
 
 
+def compact_kind(logical_kind: int) -> int:
+    if logical_kind in (9, 10, 11, 12):
+        return 5  # All promoted minors move as Gold.
+    if logical_kind == 13:
+        return 9  # Horse.
+    if logical_kind == 14:
+        return 10  # Dragon.
+    return logical_kind
+
+
 def move_vectors(kind: int, side: int):
     f = 1 if side == 0 else -1
     step = lambda dr, dc: (dr * f, dc, 1)
@@ -63,7 +73,7 @@ def move_vectors(kind: int, side: int):
     if kind == 4:
         return [step(1, -1), step(1, 0), step(1, 1),
                 step(-1, -1), step(-1, 1)]
-    if kind in (5, 9, 10, 11, 12):
+    if kind == 5:
         return gold
     if kind == 6:
         return [ray(-1, -1), ray(-1, 1), ray(1, -1), ray(1, 1)]
@@ -72,10 +82,10 @@ def move_vectors(kind: int, side: int):
     if kind == 8:
         return [step(dr, dc) for dr in (-1, 0, 1)
                 for dc in (-1, 0, 1) if (dr, dc) != (0, 0)]
-    if kind == 13:
+    if kind == 9:
         return ([ray(-1, -1), ray(-1, 1), ray(1, -1), ray(1, 1)]
                 + [step(-1, 0), step(0, -1), step(0, 1), step(1, 0)])
-    if kind == 14:
+    if kind == 10:
         return ([ray(-1, 0), ray(0, -1), ray(0, 1), ray(1, 0)]
                 + [step(-1, -1), step(-1, 1), step(1, -1), step(1, 1)])
     raise AssertionError(f"invalid piece kind {kind}")
@@ -186,8 +196,9 @@ def main(full_path: str, test_path: str):
     for side in (0, 1):
         for kind in range(1, 15):
             b = empty_board()
-            b[6 * WIDTH + 5] = kind | (side << 7)
-            check_case(test_program, b, side, f"piece={kind}, side={side}")
+            encoded = compact_kind(kind)
+            b[6 * WIDTH + 5] = encoded | (side << 7)
+            check_case(test_program, b, side, f"piece={kind} (code {encoded}), side={side}")
             cases += 1
 
     # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
@@ -208,7 +219,7 @@ def main(full_path: str, test_path: str):
         for _ in range(rng.randrange(8, 42)):
             row = rng.randrange(2, 11)
             col = rng.randrange(1, 10)
-            kind = rng.randrange(1, 15)
+            kind = compact_kind(rng.randrange(1, 15))
             side = rng.randrange(2)
             b[row * WIDTH + col] = kind | (side << 7)
         side = n & 1
