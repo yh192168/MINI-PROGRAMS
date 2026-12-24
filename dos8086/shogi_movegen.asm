@@ -114,8 +114,7 @@ gen_piece:
     add si, ax
 
 .direction:
-    mov al, [si]
-    inc si
+    lodsb
     shl al, 1
     jz .finished
     mov cl, 1
