@@ -1090,6 +1090,28 @@ build_freestanding_i386_lzss_profile()
                   compressor=bench/compress_lzss10_optimal.py ;;
     esac
     case "$profile" in
+        *FastGenerated*)
+            generated_flags="-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE"
+            ;;
+    esac
+    case "$profile" in
+        *CachedKings*)
+            cached_flags="-DMINI_SHOGI_CACHED_KINGS"
+            ;;
+    esac
+    case "$profile" in
+        *RegABI*)
+            regabi_flags="-mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1"
+            ;;
+    esac
+    case "$profile" in
+        *RepStos*)
+            mailbox_flags="-DMINI_SHOGI_MAILBOX_REP_STOS"
+            ;;
+    esac
+    # Specialized decoder/compressor selections must come last; generic
+    # BCJ/RepMovsb cases above otherwise overwrite the intended experiment.
+    case "$profile" in
         *Sentinel*)
             stub_source=src/freestanding/i386_lzss_bcj_repmovsb_sentinel_start.S
             compressor=bench/compress_lzss11_sentinel.py
@@ -1111,26 +1133,7 @@ build_freestanding_i386_lzss_profile()
         *BCJBranchDirectDist*)
             stub_source=src/freestanding/i386_lzss_bcj_branch_repmovsb_directdist_start.S
             compressor=bench/compress_lzss11_directdist.py
-            ;;
-    esac
-    case "$profile" in
-        *FastGenerated*)
-            generated_flags="-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE"
-            ;;
-    esac
-    case "$profile" in
-        *CachedKings*)
-            cached_flags="-DMINI_SHOGI_CACHED_KINGS"
-            ;;
-    esac
-    case "$profile" in
-        *RegABI*)
-            regabi_flags="-mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1"
-            ;;
-    esac
-    case "$profile" in
-        *RepStos*)
-            mailbox_flags="-DMINI_SHOGI_MAILBOX_REP_STOS"
+            preprocessor=bench/x86_bcj32_branch.py
             ;;
     esac
 
