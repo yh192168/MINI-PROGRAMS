@@ -3200,3 +3200,19 @@ The first run exposed an outdated white-pawn code (bit 4 instead of bit 7) in th
 The complete DOS COM image is **323 bytes**, down from 325 bytes (2 bytes / 0.62%). Relative to the initial 466-byte prototype, it is 143 bytes smaller (30.69%). SHA-256: `fc41e6771e4ae5dac773e23908c016df6f4c8e1171dc68e22255dd3903c009f3`.
 
 This remains pseudo-legal board-move generation, not a complete playable Shogi program.
+
+
+## 2026-12-24 — Reuse the board-scan index register
+
+### Objective
+Avoid copying the piece kind from DL and decrementing it again in the piece routine.
+
+### Implementation
+The scan has already computed piece-kind-minus-one in AL before checking the side bit. The XOR side check changes DL only, so AL remains a valid 0–13 lookup index. The piece routine now goes directly to XLAT using AL. The redundant MOV and DEC instructions were removed.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #66 (run ID `51561071478`) passed the unchanged 69-case Unicorn differential suite.
+
+The full DOS COM image is **319 bytes**, down from 323 bytes (4 bytes / 1.24%). Relative to the initial 466-byte prototype, it is 147 bytes smaller (31.55%). SHA-256: `cacf80566defb98bba48593c289b1f86cee170965fba07fb041791f900fcdad7`.
+
+This is still only pseudo-legal board-move generation, not a complete Shogi program.
