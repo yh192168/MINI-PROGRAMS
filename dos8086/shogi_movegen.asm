@@ -118,7 +118,9 @@ gen_piece:
     shl al, 1
     jz .finished
     mov cl, 1
-    adc cl, 7
+    jnc .step
+    mov cl, 9
+.step:
     sar al, 1
     cbw
 
