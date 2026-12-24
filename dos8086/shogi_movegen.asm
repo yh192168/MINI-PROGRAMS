@@ -4,7 +4,7 @@ org 0x100
 
 ; DOS COM pseudo-legal board move generator.
 ; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 use 0x80 sentinels.
-; Piece low nibble encodes 10 movement classes: 1..8, Gold for all promoted minors, 9 horse, 10 dragon.
+; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; 0x80 sentinels are negative for White and map to empty-kind zero for Black.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
@@ -53,21 +53,21 @@ init_position:
     loop .bottom_back
 
     mov si, board
-    mov byte [si + 35], 7
-    mov byte [si + 41], 6
-    mov byte [si + 101], 134
-    mov byte [si + 107], 135
+    mov byte [si + 35], 42
+    mov byte [si + 41], 33
+    mov byte [si + 101], 161
+    mov byte [si + 107], 170
 
-    mov al, 1
+    mov al, 27
     mov di, board + 45
     mov cl, 9
     rep stosb
-    mov al, 129
+    mov al, 155
     mov di, board + 89
     mov cl, 9
     rep stosb
 
-; XOR with side-to-move clears bit 7 for own pieces; AL then holds kind-1.
+; XOR with side-to-move clears bit 7 for own pieces; AL then holds direction offset+11.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
 ; The final pawn-row REP leaves CX=0, so CL alone is sufficient here.
 generate_moves:
@@ -99,8 +99,7 @@ gen_piece:
     push si
 
     ; AL already holds (piece kind - 1) from the validated board scan.
-    mov bx, piece_offsets - 1
-    xlat
+    mov bx, directions - 11
     cbw
     xchg ax, si
     lea si, [bx + si]
@@ -156,14 +155,10 @@ gen_piece:
     ret
 
 back_rank:
-    db 2, 3, 4, 5, 8, 5, 4, 3, 2
+    db 45, 11, 14, 22, 20, 22, 14, 11, 45
 
-; Each piece descriptor is a byte offset into a zero-terminated direction list.
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
-; Promoted minors use Gold's code; the value zero terminates each list.
-piece_offsets:
-    db 27, 45, 11, 14, 22, 33, 42, 20, 29, 38
-
+; Each piece code stores its list's byte offset from directions, plus 11.
 directions:
     ; Knight and Silver retain their independent step lists.
     db 0x69, 0x6B, 0
