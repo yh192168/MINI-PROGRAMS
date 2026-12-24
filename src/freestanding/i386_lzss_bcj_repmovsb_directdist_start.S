@@ -30,7 +30,7 @@ __payload_delta_patch:
     jmp .Lnext_token
 
 .Lback_reference:
-    /* 11-bit distance (1..2048), 4-bit length (3..18); 0xff is reserved. */
+    /* Direct 11-bit distance (1..2047); far 18-byte matches are forbidden. */
     movzbl %al, %eax
     movl %eax, %edx
     andl $0x0f, %edx
