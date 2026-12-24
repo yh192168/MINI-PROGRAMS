@@ -1045,18 +1045,6 @@ build_freestanding_i386_lzss_profile()
                   compressor=bench/compress_lzss10_optimal.py ;;
     esac
     case "$profile" in
-        *Sentinel*)
-            stub_source=src/freestanding/i386_lzss_bcj_repmovsb_sentinel_start.S
-            compressor=bench/compress_lzss11_sentinel.py
-            ;;
-    esac
-    case "$profile" in
-        *BCJBranch*)
-            stub_source=src/freestanding/i386_lzss_bcj_branch_repmovsb_sentinel_start.S
-            preprocessor=bench/x86_bcj32_branch.py
-            ;;
-    esac
-    case "$profile" in
         *LZSS12*) stub_source=src/freestanding/i386_lzss12_start.S
                   compressor=bench/compress_lzss12.py ;;
     esac
@@ -1077,6 +1065,18 @@ build_freestanding_i386_lzss_profile()
     case "$profile" in
         *LZSS10*) stub_source=src/freestanding/i386_lzss10_start.S
                   compressor=bench/compress_lzss10_optimal.py ;;
+    esac
+    case "$profile" in
+        *Sentinel*)
+            stub_source=src/freestanding/i386_lzss_bcj_repmovsb_sentinel_start.S
+            compressor=bench/compress_lzss11_sentinel.py
+            ;;
+    esac
+    case "$profile" in
+        *BCJBranch*)
+            stub_source=src/freestanding/i386_lzss_bcj_branch_repmovsb_sentinel_start.S
+            preprocessor=bench/x86_bcj32_branch.py
+            ;;
     esac
     case "$profile" in
         *FastGenerated*)
