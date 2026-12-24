@@ -150,10 +150,8 @@ gen_piece:
 
     ; SF is set for an enemy capture and clear for an empty square.
     js .next_direction
-    dec cl
-    jz .next_direction
     add bx, dx
-    jmp .ray
+    loop .ray
 
 .next_direction:
     jmp short .direction
