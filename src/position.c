@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 
+#ifndef MINI_SHOGI_EXTERNAL_POSITION_START
 void position_start(Position *p)
 {
     static const uint8_t back_rank[9] = {
@@ -39,6 +40,8 @@ void position_start(Position *p)
     p->move_number = 1;
 #endif
 }
+
+#endif /* MINI_SHOGI_EXTERNAL_POSITION_START */
 
 /* Return the hand-array index for a captured piece after demotion. */
 static int captured_hand_index(uint8_t piece)
