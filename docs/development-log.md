@@ -3580,3 +3580,18 @@ The first Run #197 attempt failed with zero generated moves because removing the
 
 
 The first Run #197 attempt failed with zero generated moves because removing the XOR also removed the instruction that refreshed the sign flag before `JS`. The normal path now uses `OR AL,AL`, which preserves the raw Black-side piece code while explicitly setting the sign flag; TEST_MODE retains the state XOR. The corrected candidate is expected to be 249 bytes.
+
+
+## 2026-12-24 — Reuse the board pointer across initialization
+
+### Objective
+
+Remove a duplicate `mov si,board` from the normal standard-start candidate by reusing the register value left by initialization.
+
+### Implementation
+
+The initialization routine already executes `mov si,board` before writing the fixed rook and bishop squares, and no later initialization instruction changes SI. The normal path therefore enters `generate_moves` with SI already pointing at the mailbox. TEST_MODE still initializes SI explicitly because it jumps directly to the generator with an externally supplied board.
+
+### Verification status
+
+The expected full COM size is 246 bytes. GitHub Actions must verify the standard-start path and all 69 independent Unicorn cases before acceptance.
