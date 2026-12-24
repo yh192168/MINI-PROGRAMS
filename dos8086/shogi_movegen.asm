@@ -6,6 +6,7 @@ org 0x100
 ; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 use 0x80 sentinels.
 ; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
 ; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
+; 0x80 sentinels are negative for Black and map to empty-kind zero for White.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
