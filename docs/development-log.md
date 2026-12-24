@@ -3108,3 +3108,23 @@ The source and CI workflow are on the isolated branch `experiment/dos8086-movege
 
 ### Next step
 Use the CI result to fix any instruction-set, assembly, or differential-test failures. Only after the tests pass should the executable size be reported. Next feature layers are promotion variants, drops, and king-safety filtering.
+
+
+## 2026-12-24 — Reduce DOS move-generator register and output overhead
+
+### Objective
+Reduce the verified 420-byte candidate by aligning the internal side-to-move representation with the side bit in piece codes and retaining the move-output pointer in a register for the full traversal of each piece.
+
+### Implementation
+- Encode side-to-move as 0x00 (Black) or 0x10 (White), matching the existing piece side bit.
+- Identify valid pieces by their low nibble, skipping both empty cells and 0xff mailbox sentinels.
+- Decode each one-byte signed direction and its slide flag using 8086 shift carry/zero flags.
+- Keep the direction pointer in SI and output pointer in DI during one piece traversal.
+- Write the two square indices directly using STOSW; remove per-generated-move register push/pop and address subtraction.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #33 (run ID `51559096576`) passed. The independent Unicorn differential suite again verified 69 cases, including all 14 piece codes for both sides, the start position, mixed blockers/captures, and 40 deterministic random boards.
+
+The complete DOS COM image decreased from 420 bytes to **388 bytes**, a further 32-byte reduction (7.62%). Compared with the original 466-byte prototype, the combined reduction is 78 bytes (16.74%). SHA-256: `9c449bb6a6322b475f443fc7516e2beb7ee5528e96e9960b821765d5ba0dd25c`.
+
+This is still a pseudo-legal board-move generator only. It does not add drops, promotion choices, self-check filtering, uchifuzume, checkmate, repetition, I/O, or move selection.
