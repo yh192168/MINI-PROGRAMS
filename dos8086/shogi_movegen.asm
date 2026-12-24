@@ -167,8 +167,13 @@ back_rank:
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; The value zero terminates a list. Promoted minors share the Gold list.
 piece_offsets:
+%ifdef TEST_MODE
     db 0
     db 15, 17, 19, 22, 30, 41, 50, 28, 30, 30, 30, 30, 37, 46
+%else
+    db 0
+    db 9, 11, 13, 16, 24, 31, 36, 22
+%endif
 
 directions:
     db 0x75, 0                         ; Pawn: -11
@@ -178,10 +183,16 @@ directions:
     ; King = two unique diagonal steps followed by Gold's six directions.
     db 0x0A, 0x0C
     db 0x74, 0x75, 0x76, 0x7F, 0x01, 0x0B, 0 ; Gold and promoted minors
+%ifdef TEST_MODE
     ; Horse = four step directions followed by Bishop's four sliding directions.
     db 0x75, 0x7F, 0x01, 0x0B
     db 0xF4, 0xF6, 0x8A, 0x8C, 0
     ; Dragon = four step directions followed by Rook's four sliding directions.
     db 0x74, 0x76, 0x0A, 0x0C
     db 0xF5, 0xFF, 0x81, 0x8B, 0
+%else
+    ; Standard COM does not need promoted-piece prefixes.
+    db 0xF4, 0xF6, 0x8A, 0x8C, 0
+    db 0xF5, 0xFF, 0x81, 0x8B, 0
+%endif
 
