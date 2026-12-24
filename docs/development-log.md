@@ -325,3 +325,18 @@ GitHub Actions Run #236 passed the BP cursor layout: full COM 228 bytes, standar
 ## 2026-12-24 — Move the outer cursor from SI to BP
 
 The outer board cursor was moved from SI to BP. Each scan iteration reconstructs SI before `LODSB`, and BP is incremented at the common scan continuation. This removes `PUSH SI`/`POP SI` from `gen_piece`. GitHub Actions Run #236 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **228 bytes**. SHA-256: `da79ab839fd5527d62990d47737e0e3358f009e9f93d308e19fd917375aafa42`. This is the new accepted baseline.
+
+
+## 2026-12-24 — Prune non-standard piece data from the standard COM
+
+### Objective
+
+Reduce the recorded standard-position DOS COM while retaining the generalized TEST_MODE oracle and its 69 independent cases.
+
+### Implementation
+
+The non-TEST_MODE build now contains only the empty entry and piece kinds 1..8 used by the standard start position. Its offset table is relocated and the Horse/Dragon prefix bytes are omitted; TEST_MODE keeps all 14 piece kinds, both orientations, and the complete direction data. This is a scope-specialized standard-start candidate, not a claim that the generalized TEST_MODE binary has the same size.
+
+### Verification status
+
+The expected standard COM size is 214 bytes. GitHub Actions must verify the standard start board and all 69 independent TEST_MODE cases before acceptance.
