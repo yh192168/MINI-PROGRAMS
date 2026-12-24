@@ -3516,4 +3516,4 @@ The new branch `experiment/dos8086-no-cld` is based on the verified 268-byte sen
 
 ### Verification status
 
-The expected candidate size is 267 bytes, but no result is accepted until GitHub Actions assembles the COM image and runs the independent 69-case Unicorn differential suite. If the contract is judged unsuitable for a record definition, this experiment will remain a separately labelled engineering result and will not replace the self-contained 268-byte baseline.
+GitHub Actions Run #185 assembled a **266-byte** COM image and passed the standard-position check plus 69 independent Unicorn differential cases. The existing C11 build-and-test workflow also passed in Run #1009. The result is retained as a separately labelled DOS/8086 pseudo-legal-generator experiment; the self-contained 268-byte candidate remains the conservative baseline because this experiment depends on the DOS startup-state contract.
