@@ -29,3 +29,23 @@ jobs:
           printf 'DOS COM probe: %s bytes\n' "$(wc -c < build/probes/dos-io.com)"
           printf 'ZX Spectrum probe: %s bytes\n' "$(wc -c < build/probes/spectrum-io.bin)"
           sha256sum build/probes/*
+      - name: Prove identifiers do not affect stripped machine code
+        run: |
+          nasm -f bin dos8086/labels_long.asm -o build/probes/labels-long.com
+          nasm -f bin dos8086/labels_short.asm -o build/probes/labels-short.com
+          cmp build/probes/labels-long.com build/probes/labels-short.com
+          gcc -Os -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+            -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables \
+            -c dos8086/names_long.c -o build/probes/names-long.o
+          gcc -Os -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+            -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables \
+            -c dos8086/names_short.c -o build/probes/names-short.o
+          ld -static -nostdlib --build-id=none -e _start \
+            -o build/probes/names-long.elf build/probes/names-long.o
+          ld -static -nostdlib --build-id=none -e _start \
+            -o build/probes/names-short.elf build/probes/names-short.o
+          strip --strip-all build/probes/names-long.elf
+          strip --strip-all build/probes/names-short.elf
+          cmp build/probes/names-long.elf build/probes/names-short.elf
+          echo "Assembler labels: identical bytes"
+          echo "C local names: identical stripped executable bytes"
