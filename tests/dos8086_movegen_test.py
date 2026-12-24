@@ -113,6 +113,10 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
     emu.mem_write(LOAD, program)
+    # DOS does not promise zero-filled memory after the COM image.
+    tail = LOAD + len(program)
+    if tail < BOARD:
+        emu.mem_write(tail, bytes([0xA5]) * (BOARD - tail))
     if board is None:
         emu.mem_write(STATE, bytes([0xA5]) * 15)
     emu.mem_write(0, b"\xcd\x20")
