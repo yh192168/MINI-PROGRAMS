@@ -1045,6 +1045,12 @@ build_freestanding_i386_lzss_profile()
                   compressor=bench/compress_lzss10_optimal.py ;;
     esac
     case "$profile" in
+        *Sentinel*)
+            stub_source=src/freestanding/i386_lzss_bcj_repmovsb_sentinel_start.S
+            compressor=bench/compress_lzss11_sentinel.py
+            ;;
+    esac
+    case "$profile" in
         *LZSS12*) stub_source=src/freestanding/i386_lzss12_start.S
                   compressor=bench/compress_lzss12.py ;;
     esac
@@ -1877,11 +1883,13 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGe
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS10-BCJ-Optimal-FastGenerated-RepStos-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Rel16-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS16-FastGenerated-Strict-AtomicFrames
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-LZSSBody-Plain-Strict-AtomicFrames \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
     -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
-    -DMINI_SHOGI_MAILBOX_REP_STOS
+    -DMINI_SHOGI_MAILBOX_REP_STOS -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
