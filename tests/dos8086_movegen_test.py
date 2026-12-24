@@ -36,10 +36,10 @@ def empty_board() -> bytearray:
 
 def start_position() -> bytearray:
     b = empty_board()
-    b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(p | 16 for p in BACK)
+    b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(p | 128 for p in BACK)
     b[3 * WIDTH + 2] = 23
     b[3 * WIDTH + 8] = 22
-    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([17] * 9)
+    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([129] * 9)
     b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([1] * 9)
     b[9 * WIDTH + 2] = 6
     b[9 * WIDTH + 8] = 7
@@ -88,7 +88,7 @@ def expected_moves(board: bytearray, side: int):
         for col in range(1, 10):
             src = row * WIDTH + col
             piece = board[src]
-            if piece in (0, SENTINEL) or ((piece >> 4) & 1) != side:
+            if piece in (0, SENTINEL) or ((piece >> 7) & 1) != side:
                 continue
             kind = piece & 15
             for dr, dc, limit in move_vectors(kind, side):
@@ -101,7 +101,7 @@ def expected_moves(board: bytearray, side: int):
                     if occupant == SENTINEL:
                         break
                     if occupant:
-                        if ((occupant >> 4) & 1) != side:
+                        if ((occupant >> 7) & 1) != side:
                             out.append((src, dst))
                         break
                     out.append((src, dst))
@@ -122,7 +122,7 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.reg_write(UC_X86_REG_IP, LOAD)
     if board is not None:
         emu.mem_write(BOARD, bytes(board))
-        emu.mem_write(STATE, bytes(14) + bytes([side << 4]))
+        emu.mem_write(STATE, bytes(14) + bytes([side << 7]))
     exits = []
 
     def on_interrupt(machine, interrupt_number, _user_data):
@@ -173,7 +173,7 @@ def main(full_path: str, test_path: str):
     for side in (0, 1):
         for kind in range(1, 15):
             b = empty_board()
-            b[6 * WIDTH + 5] = kind | (side << 4)
+            b[6 * WIDTH + 5] = kind | (side << 7)
             check_case(test_program, b, side, f"piece={kind}, side={side}")
             cases += 1
 
@@ -183,7 +183,7 @@ def main(full_path: str, test_path: str):
     b[6 * WIDTH + 7] = 1       # Friendly blocker
     b[6 * WIDTH + 3] = 17      # White pawn: capturable, then ray stops
     b[4 * WIDTH + 5] = 6       # Black bishop
-    b[8 * WIDTH + 5] = 22      # White bishop
+    b[8 * WIDTH + 5] = 134     # White bishop
     b[5 * WIDTH + 4] = 3       # Black knight
     check_case(test_program, b, 0, "mixed blockers and captures")
     cases += 1
@@ -197,7 +197,7 @@ def main(full_path: str, test_path: str):
             col = rng.randrange(1, 10)
             kind = rng.randrange(1, 15)
             side = rng.randrange(2)
-            b[row * WIDTH + col] = kind | (side << 4)
+            b[row * WIDTH + col] = kind | (side << 7)
         side = n & 1
         check_case(test_program, b, side, f"random-{n}")
         cases += 1
