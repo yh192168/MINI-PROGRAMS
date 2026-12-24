@@ -72,7 +72,6 @@ init_position:
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
 generate_moves:
     mov di, moves
-    mov si, board
 %ifdef TEST_MODE
     mov cx, 143
 %else
