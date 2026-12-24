@@ -366,3 +366,10 @@ The outer scan now XORs the loaded square directly in AL with the side-to-move b
 GitHub Actions Tiny target assembler probes Run #155 (run ID `51569069975`) passed the start-position test and all 69 Unicorn differential cases. The full DOS COM is **274 bytes**, down 4 bytes / 1.44% from 278 bytes. SHA-256: `0e9c7f7a61e480abe8fa0d38706521c9d6bba30cc67d660fee600481722a2d4c`.
 
 This is still only pseudo-legal move generation, not a playable Shogi program.
+
+
+## 2026-12-24 — XCHG/LEA direction-list pointer construction
+
+The piece routine now uses `xchg ax,si; lea si,[bx+si]` to add the selected relative direction-list offset to the table base. SI's previous value was already saved, so it can be exchanged freely. This is shorter than `mov si,bx; add si,ax`.
+
+GitHub Actions Tiny target assembler probes Run #160 (run ID `51569408623`) passed the exact initial-position check and all 69 Unicorn differential cases. The full DOS COM is **273 bytes**, down one byte from 274. SHA-256: `b6e79741684131ee43e388328087749fc4c8b5e288fe013d75eec0454b863cf8`.
