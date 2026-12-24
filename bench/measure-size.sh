@@ -2120,6 +2120,10 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentin
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-PieceSideLSB-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-PieceSideLSB-RepMovsbCopy-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-RawBody-FastGenerated-RepStos-StaticStartBoard-InitializedStart-PieceSideLSB-RepMovsbCopy-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-RawBody-FastGenerated-RepStos-StaticStartBoard-InitializedStart-PieceSideLSB-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-PieceSideLSB-Strict-AtomicFrames \
