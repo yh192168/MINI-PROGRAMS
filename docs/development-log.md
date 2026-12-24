@@ -320,23 +320,8 @@ The test suite now checks:
 
 ### Verification status
 
-GitHub Actions Run #227 passed the compact reloads: full COM 229 bytes, standard start 30 moves, and 69 independent Unicorn cases. SHA-256: `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b`.
-
-## 2026-12-24 — Use CL for repeated nine-byte reloads
-
-The five initialization reloads of `mov cx,9` were replaced by `mov cl,9`; each follows a completed `REP` operation or nine-iteration loop, so CH is zero. GitHub Actions Run #227 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **229 bytes**. SHA-256: `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b`. This is the new accepted baseline.
-
+GitHub Actions Run #236 passed the BP cursor layout: full COM 228 bytes, standard start 30 moves, and 69 independent Unicorn cases. SHA-256: `da79ab839fd5527d62990d47737e0e3358f009e9f93d308e19fd917375aafa42`.
 
 ## 2026-12-24 — Move the outer cursor from SI to BP
 
-### Objective
-
-Remove the per-call SI save/restore pair by assigning BP to the outer board cursor and reconstructing SI only for each `LODSB`.
-
-### Implementation
-
-Initialization now leaves BP at `board` while writing the four special pieces. The standard path reuses that BP value; TEST_MODE initializes BP explicitly. The scan sets `SI=BP`, loads the current square, and increments BP at `.scan_next`. `gen_piece` no longer preserves SI because the next scan iteration reconstructs it.
-
-### Verification status
-
-The expected full COM size is 228 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
+The outer board cursor was moved from SI to BP. Each scan iteration reconstructs SI before `LODSB`, and BP is incremented at the common scan continuation. This removes `PUSH SI`/`POP SI` from `gen_piece`. GitHub Actions Run #236 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **228 bytes**. SHA-256: `da79ab839fd5527d62990d47737e0e3358f009e9f93d308e19fd917375aafa42`. This is the new accepted baseline.
