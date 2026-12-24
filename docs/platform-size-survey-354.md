@@ -357,3 +357,12 @@ The board scan now copies SI to BP before LODSB, while SI still points at the cu
 GitHub Actions Tiny target assembler probes Run #150 (run ID `51568737923`) passed the exact start-position check and all 69 Unicorn move-generation cases. Full DOS COM: **278 bytes**, down 1 byte / 0.36% from 279 bytes. SHA-256: `506956dfdbe30f252c9cd2fe6f64871a41b4572a48010ce2592f864d283c0c2a`.
 
 Nearby rejected alternatives were also recorded: INC/DEC square classification had no net size change, while SBB-based ray-length selection increased the image to 280 bytes.
+
+
+## 2026-12-24 — XOR-first piece scan
+
+The outer scan now XORs the loaded square directly in AL with the side-to-move byte. A matching side cancels bit 7, leaving the piece kind in AL for the XLAT lookup; an opposing side is skipped by the sign flag. Empty/sentinel values that reach the range check are rejected after decrement. The redundant temporary copy to DL and low-nibble mask are removed.
+
+GitHub Actions Tiny target assembler probes Run #155 (run ID `51569069975`) passed the start-position test and all 69 Unicorn differential cases. The full DOS COM is **274 bytes**, down 4 bytes / 1.44% from 278 bytes. SHA-256: `0e9c7f7a61e480abe8fa0d38706521c9d6bba30cc67d660fee600481722a2d4c`.
+
+This is still only pseudo-legal move generation, not a playable Shogi program.
