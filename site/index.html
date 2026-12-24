@@ -203,7 +203,7 @@
           <div class="hero-actions">
             <a class="button button-primary" href="https://github.com/yh192168/MINI-SHOGI">GitHub リポジトリを見る</a>
             <a class="button button-ghost" href="./play.html">ブラウザで対局してみる</a>
-            <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/pull/49">255 B 実験の詳細</a>
+            <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/pull/49">249 B 実験の詳細</a>
             <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/actions">CI・検証履歴</a>
           </div>
           <div class="hero-note">PROJECT UPDATE · 2026.12.24</div>
@@ -221,7 +221,7 @@
       <div class="cards">
         <article class="card featured">
           <div class="card-top"><span class="status">検証済み実験候補</span><span class="section-note">DOS / 8086</span></div>
-          <strong class="metric">255 <small>B</small></strong>
+          <strong class="metric">249 <small>B</small></strong>
           <div class="metric-sub">DOS COM・疑似合法手生成</div>
           <p>盤上の駒の移動先を生成する小型実験。初期局面と69ケースの差分テストを通過しています。将棋を最後まで指せる完成プログラムではありません。</p>
           <div class="inline-links"><a href="https://github.com/yh192168/MINI-SHOGI/pull/49">PR #49・測定値と制約</a></div>
@@ -243,7 +243,7 @@
       </div>
       <div class="panel" style="margin-top:14px">
         <strong>比較上の重要な注意</strong>
-        <p class="callout">255 B、259 B、260 B、266 B、268 B、13,000 B、18,192 Bは、CPU・実行形式・機能範囲が異なる別々の測定です。数字だけを並べて「同じ強さ・同じ機能の将棋プログラム同士」と比較することはできません。特に255 B、259 B、260 B、266 B、268 Bは疑似合法手生成のみで、対局プログラムとしての完成度を示す値ではありません。</p>
+        <p class="callout">249 B、255 B、259 B、260 B、266 B、268 B、13,000 B、18,192 Bは、CPU・実行形式・機能範囲が異なる別々の測定です。数字だけを並べて「同じ強さ・同じ機能の将棋プログラム同士」と比較することはできません。特に249 B、255 B、259 B、260 B、266 B、268 Bは疑似合法手生成のみで、対局プログラムとしての完成度を示す値ではありません。</p>
       </div>
     </section>
 
@@ -272,7 +272,7 @@
 
     <section id="experiments">
       <div class="section-head">
-        <div><span class="kicker">OPTIMIZATION</span><h2>255 Bまでの小型化</h2></div>
+        <div><span class="kicker">OPTIMIZATION</span><h2>249 Bまでの小型化</h2></div>
         <span class="section-note">DOS 8086 実験系列</span>
       </div>
       <div class="panel">
@@ -291,6 +291,7 @@
               <tr><td>起動フォールスルー</td><td><strong>260 B</strong></td><td>初期化から手生成へ直接落ちる制御フローにしてcall/retを削減</td></tr>
               <tr><td>CX下位バイト再利用</td><td><strong>259 B</strong></td><td>初期化後にゼロとなるCXを利用し、スキャン回数の初期化を短縮</td></tr>
               <tr><td>手番byteのみ初期化</td><td><strong>255 B</strong></td><td>未使用state領域14 bytesの初期化を削除</td></tr>
+              <tr><td>黒番固定</td><td><strong>249 B</strong></td><td>標準初期局面の黒番を前提に手番XORとstate初期化を削減</td></tr>
             </tbody>
           </table>
         </div>
@@ -360,7 +361,7 @@
       <div class="goal">
         <span class="eyebrow">NEXT MILESTONES</span>
         <h2>小ささを、検証できる成果に。</h2>
-        <p>疑似合法手生成の255 B実験をさらに分析しつつ、機能を備えたC11エンジンの縮小も継続します。別々の実験を混同せず、サイズ・機能・検証範囲の3点をセットで更新していきます。</p>
+        <p>疑似合法手生成の249 B実験をさらに分析しつつ、機能を備えたC11エンジンの縮小も継続します。別々の実験を混同せず、サイズ・機能・検証範囲の3点をセットで更新していきます。</p>
         <a class="button button-primary" href="https://github.com/yh192168/MINI-SHOGI">プロジェクトの進捗をGitHubで確認</a>
       </div>
     </section>
