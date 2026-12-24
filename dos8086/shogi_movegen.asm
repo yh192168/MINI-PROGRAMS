@@ -18,12 +18,10 @@ start:
     jmp generate_moves
 %else
 start:
-    ; Contract: DOS startup enters with DF=0; omitting CLD saves one byte.
-    jmp init_position
+init_position:
 %endif
 
 ; Standard start position. Board/state are runtime RAM, not COM file data.
-init_position:
     mov di, board
     mov al, 0x80
     mov cl, 158
