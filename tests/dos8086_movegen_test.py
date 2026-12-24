@@ -112,6 +112,8 @@ def run_program(program: bytes, board: bytearray | None, side: int):
         raise SystemExit("COM image overlaps the reserved board workspace")
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
+    # Poison unused RAM to detect accidental dependencies on zero-filled memory.
+    emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
     emu.mem_write(LOAD, program)
     emu.mem_write(0, b"\xcd\x20")
     emu.mem_write(0xFFFE, b"\x00\x00")

@@ -81,6 +81,8 @@ generate_moves:
     mov si, bp
     lodsb
 %ifdef TEST_MODE
+    cmp al, 0x0f
+    je .scan_next
     xor al, [state + 14]
 %else
     ; Black is fixed in the normal standard-start candidate; refresh SF from AL.
@@ -175,31 +177,29 @@ piece_offsets:
 
 directions:
     db 0x76, 0                         ; Pawn: -10
-%else
-; Share the pawn list terminator with the empty-square offset entry.
-pawn_direction:
-    db 0x76, 0
-piece_offsets:
-    db 0xFF, 9, 11, 14, 22, 29, 34, 20
-
-directions:
-%endif
     db 0xF6, 0                         ; Lance: slide -10
     db 0x6B, 0x6D, 0                  ; Knight: -21, -19
     db 0x75, 0x76, 0x77, 0x09, 0x0B, 0 ; Silver
-    ; King = two unique diagonal steps followed by Gold's six directions.
-    db 0x09, 0x0B
+    db 0x09, 0x0B                      ; King-only extra diagonals
     db 0x75, 0x76, 0x77, 0x7F, 0x01, 0x0A, 0 ; Gold and promoted minors
-%ifdef TEST_MODE
-    ; Horse = four step directions followed by Bishop's four sliding directions.
     db 0x76, 0x7F, 0x01, 0x0A
     db 0xF5, 0xF7, 0x89, 0x8B, 0
-    ; Dragon = four step directions followed by Rook's four sliding directions.
     db 0x75, 0x77, 0x09, 0x0B
     db 0xF6, 0xFF, 0x81, 0x8A, 0
 %else
-    ; Standard COM does not need promoted-piece prefixes.
-    db 0xF5, 0xF7, 0x89, 0x8B, 0
-    db 0xF6, 0xFF, 0x81, 0x8A, 0
-%endif
+; Empty squares and 0x0f mailbox sentinels both resolve to a zero terminator.
+pawn_direction:
+    db 0x76, 0
+piece_offsets:
+    db 0xFF, 14, 16, 19, 27, 9, 34, 25
 
+directions:
+    ; Bishop list occupies offsets 9..13, placing the Lance terminator at offset 15.
+    db 0xF5, 0xF7, 0x89, 0x8B, 0
+    db 0xF6, 0                         ; Lance
+    db 0x6B, 0x6D, 0                  ; Knight
+    db 0x75, 0x76, 0x77, 0x09, 0x0B, 0 ; Silver
+    db 0x09, 0x0B                      ; King-only extra diagonals
+    db 0x75, 0x76, 0x77, 0x7F, 0x01, 0x0A, 0 ; Gold
+    db 0xF6, 0xFF, 0x81, 0x8A, 0      ; Rook
+%endif
