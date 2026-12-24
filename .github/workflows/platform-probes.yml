@@ -2,7 +2,7 @@ name: Tiny target assembler probes
 
 on:
   push:
-    branches: [experiment/platform-size-survey, experiment/dos8086-movegen, experiment/dos8086-packed-directions, experiment/dos8086-register-optimized, experiment/dos8086-single-output-register]
+    branches: [experiment/platform-size-survey, experiment/dos8086-movegen, experiment/dos8086-packed-directions, experiment/dos8086-register-optimized, experiment/dos8086-single-output-register, experiment/dos8086-side-negation]
   pull_request:
     branches: [main]
 
