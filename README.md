@@ -4,6 +4,14 @@ A research project to develop an extremely small, verifiable Shogi program.
 
 The long-term objective is to propose a clearly defined Guinness World Records title for the smallest Shogi-playing program and, if accepted, establish the record. The existence or acceptance of such a title is not assumed. Research on prior compact chess projects and transferable implementation techniques is summarized in [docs/prior-art-and-techniques.md](docs/prior-art-and-techniques.md).
 
+## Project dashboard
+
+A simple Japanese overview, progress report, and optimization status page is published through GitHub Pages:
+
+- https://yh192168.github.io/MINI-SHOGI/
+
+The page distinguishes measured whole-executable sizes from decoder-only experiments and documents the reduced scope of experimental candidates.
+
 ## Project principles
 
 - **Correctness before compression:** establish a rules-correct baseline before reducing its size.
