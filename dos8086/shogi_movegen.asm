@@ -40,9 +40,10 @@ init_position:
     mov si, back_rank
     mov di, board + 23
     mov cl, 9
+    push si
     rep movsb
+    pop si
 
-    mov si, back_rank
     mov di, board + 111
     mov cl, 9
 .bottom_back:
