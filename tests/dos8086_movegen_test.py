@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent 16-bit emulation tests for the DOS COM pseudo-legal generator."""
+"""Independent 16-bit tests for the DOS COM pseudo-legal generator and inverted side encoding."""
 from __future__ import annotations
 
 from collections import Counter
