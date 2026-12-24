@@ -125,6 +125,12 @@ build_freestanding_linux_profile()
 
     profile=$1
     shift
+    position_sources="src/position.c"
+    if [ "${1:-}" = "--asm-startpos" ]; then
+        shift
+        position_sources="src/position.c src/position_start_x86_64.S"
+        set -- "$@" -DMINI_SHOGI_EXTERNAL_POSITION_START
+    fi
     binary="$OUT_DIR/mini-shogi-$profile"
     stripped="$OUT_DIR/mini-shogi-$profile-stripped"
     build_log="$OUT_DIR/$profile.build.log"
@@ -140,7 +146,7 @@ build_freestanding_linux_profile()
         -nostdlib -static -no-pie \
         -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
         src/tiny_linux.c src/tiny_linux_start.S \
-        src/position.c src/movegen.c \
+        $position_sources src/movegen.c \
         -o "$binary" >"$build_log" 2>&1; then
         say "FREESTANDING_PROFILE_FAILED: $profile"
         cat "$build_log" | tee -a "$REPORT"
@@ -168,6 +174,22 @@ build_freestanding_linux_profile()
         say "FREESTANDING_STRIPPED_TEST_FAILED: $profile"
         cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
         return 1
+    fi
+
+    if [ "$profile" = "Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos" ]; then
+        baseline="$OUT_DIR/mini-shogi-Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OMagic-stripped"
+        if [ ! -x "$baseline" ]; then
+            say "ASM_STARTPOS_BASELINE_MISSING: $baseline"
+            return 1
+        fi
+        printf '%s\n' usi isready go quit | "$baseline" >"$OUT_DIR/$profile.baseline.out"
+        printf '%s\n' usi isready go quit | "$stripped" >"$OUT_DIR/$profile.asm.out"
+        if ! cmp -s "$OUT_DIR/$profile.baseline.out" "$OUT_DIR/$profile.asm.out"; then
+            say "ASM_STARTPOS_DIFFERENTIAL_TEST_FAILED: output differs from C initializer"
+            diff -u "$OUT_DIR/$profile.baseline.out" "$OUT_DIR/$profile.asm.out" | tee -a "$REPORT" || true
+            return 1
+        fi
+        say "ASM_STARTPOS_DIFFERENTIAL_TEST: passed (same initial-position response as C)"
     fi
 
     say "FREESTANDING_PROFILE: $profile"
@@ -875,6 +897,10 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-No
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
     -Wl,-z,noseparate-code
+
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos --asm-startpos -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
