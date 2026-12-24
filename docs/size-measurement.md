@@ -393,3 +393,17 @@ The mailbox has nine playable columns (0–8), a single sentinel column (9), and
 
 The 208-byte COM file does not include its runtime memory in the file-size metric. It uses 130 bytes for the mailbox plus a move-output buffer at DS:`1200h`. It does not implement drops, promotion choices or mandatory promotion, self-check filtering, uchifuzume, checkmate, repetition, entering-king or impasse adjudication, input/output protocol, or computer move selection. Its output length is fixed at 30 pairs. The program assumes DOS entry with DF=0. These constraints make it incomparable to the Linux 13,000-byte freestanding player and the full C11 engines. This is an engineering experiment, not a Guinness record.
 
+
+
+## DOS 8086 robust-entry fixed-count candidate (Run #8)
+
+The earlier 207-byte image depended on incoming `CH=0` and `DF=0`, neither of which should be assumed for a general DOS .COM launch. The current candidate adds `CLD` and uses `MOV CX,130` for the initial 130-byte mailbox fill. The test harness explicitly starts with `CX=A55Ah` and `DF=1` to verify that the executable initializes both conditions itself.
+
+| Target | Scope | File bytes | Runtime board workspace | SHA-256 |
+|---|---|---:|---:|---|
+| DOS 8086 COM | Standard start, Black to move, 30 fixed pseudo-legal board-move pairs; entry clears DF and initializes CX | **209** | 130 bytes | `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5` |
+
+GitHub Actions DOS move-generator Run #8 passed: the standard COM emitted 30 move pairs, and the generalized TEST_MODE image passed all 69 independent differential cases. C11 build/test Run #1184 also passed.
+
+The 209-byte measurement counts the COM file only. The runtime board workspace is 130 bytes, and the move-output area starts at DS:`1200h`. The output format is exactly 30 two-byte pairs for the standard initial position; it has no terminator. TEST_MODE retains a terminator for variable-length positions. The program still omits drops, promotion, self-check filtering, uchifuzume, checkmate, repetition, game-end adjudication, interactive I/O, and computer move selection. It is not comparable to the 13,000-byte Linux playable-engine profile or the full C11 engine, and it is not an official Guinness record.
+

@@ -3214,3 +3214,15 @@ GitHub Actions DOS 8086 move-generator Run #5 passed; the C11 build/test workflo
 
 This remains a restricted move-generation prototype, not a playable Shogi engine. Its fixed output count is part of the interface contract; it does not provide drops, promotion, self-check filtering, uchifuzume, checkmate, repetition, game-end adjudication, or interactive input/output. The 208-byte figure is only the COM file length; the program also uses 130 bytes of board workspace and a move buffer at offset `1200h`. The board indices in each pair use the 10×13 mailbox layout. The DOS startup contract assumes DF=0.
 
+
+
+## 2026-12-25 — 209-byte DOS COM with self-initialized entry state
+
+A further correctness review found that a normal DOS .COM program cannot assume the incoming general-purpose registers are zero. In particular, the earlier 207-byte variant used only `mov cl,130` for the first `REP STOSB`, which depended on `CH=0`. It also depended on the Direction Flag already being clear. The DOS COM startup reference documents that CX varies across DOS versions and that other general-purpose registers should not be assumed. The 207-byte figure is therefore retained only as a conditional experiment, not as the robust normal COM candidate.
+
+The current program now executes `CLD` at entry and initializes the full repeat count with `MOV CX,130`. The emulator test deliberately begins with `CX=A55Ah` and `DF=1`; the program must still initialize its board and generate the expected move list. This costs two bytes compared with the conditional 207-byte image.
+
+GitHub Actions DOS move-generator Run #8 and C11 build/test Run #1184 passed. The measured COM is **209 bytes**, produces exactly 30 fixed output pairs from the standard initial position, and its independent TEST_MODE image passes all 69 board cases (all piece kinds, both orientations, blockers, captures, and seeded random boards). SHA-256: `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
+
+The runtime contract is now explicit: DOS .COM entry uses the standard PSP segment setup and stack return word; this program itself clears DF and initializes CX before string operations. It still uses a 130-byte mailbox and a move buffer at DS:`1200h`. The standard image is fixed to the standard starting position and Black to move. It is only a pseudo-legal board-move generator, not a complete Shogi engine: no drops, promotion handling, self-check filtering, uchifuzume, checkmate, repetition, adjudication, input/output, or move selection. This is an engineering measurement, not a Guinness record.
+
