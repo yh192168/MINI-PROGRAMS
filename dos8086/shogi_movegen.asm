@@ -28,7 +28,7 @@ start:
 init_position:
     mov di, board
     mov al, 0x0f
-    mov cx, 143
+    mov cl, 143
     rep stosb
 
     xor ax, ax
