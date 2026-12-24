@@ -22,7 +22,8 @@ BOARD_BYTES = WIDTH * ROWS
 STATE = BOARD + BOARD_BYTES
 MOVES = 0x1200
 SENTINEL = 0x80
-BACK = [2, 3, 4, 5, 8, 5, 4, 3, 2]
+BACK = [45, 11, 14, 22, 20, 22, 14, 11, 45]
+CODE_KIND = {27: 1, 45: 2, 11: 3, 14: 4, 22: 5, 33: 6, 42: 7, 20: 8, 29: 9, 38: 10}
 
 
 def empty_board() -> bytearray:
@@ -36,24 +37,22 @@ def empty_board() -> bytearray:
 def start_position() -> bytearray:
     b = empty_board()
     b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(BACK)
-    b[3 * WIDTH + 2] = 7
-    b[3 * WIDTH + 8] = 6
-    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([1] * 9)
-    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([129] * 9)
-    b[9 * WIDTH + 2] = 134
-    b[9 * WIDTH + 8] = 135
+    b[3 * WIDTH + 2] = 42
+    b[3 * WIDTH + 8] = 33
+    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([27] * 9)
+    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([155] * 9)
+    b[9 * WIDTH + 2] = 161
+    b[9 * WIDTH + 8] = 170
     b[10 * WIDTH + 1:10 * WIDTH + 10] = bytes(p | 128 for p in BACK)
     return b
 
 
-def compact_kind(logical_kind: int) -> int:
+def compact_code(logical_kind: int) -> int:
+    # Store the direction-list offset+11 directly in the piece byte.
+    # Promoted minors share Gold's movement code; full engines retain identity separately.
     if logical_kind in (9, 10, 11, 12):
-        return 5  # Movement-only encoding; full engines must retain original identity.
-    if logical_kind == 13:
-        return 9  # Horse.
-    if logical_kind == 14:
-        return 10  # Dragon.
-    return logical_kind
+        return 22
+    return {1: 27, 2: 45, 3: 11, 4: 14, 5: 22, 6: 33, 7: 42, 8: 20, 13: 29, 14: 38}[logical_kind]
 
 
 def move_vectors(kind: int, side: int):
@@ -99,7 +98,8 @@ def expected_moves(board: bytearray, side: int):
             piece = board[src]
             if piece in (0, SENTINEL) or ((piece >> 7) & 1) != side:
                 continue
-            kind = piece & 15
+            code = piece & 0x3F
+            kind = CODE_KIND[code]
             for dr, dc, limit in move_vectors(kind, side):
                 rr, cc = row, col
                 for _ in range(limit):
@@ -201,19 +201,19 @@ def main(full_path: str, test_path: str):
     for side in (0, 1):
         for kind in range(1, 15):
             b = empty_board()
-            encoded = compact_kind(kind)
+            encoded = compact_code(kind)
             b[6 * WIDTH + 5] = encoded | (side << 7)
             check_case(test_program, b, side, f"piece={kind} (code {encoded}), side={side}")
             cases += 1
 
     # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
     b = empty_board()
-    b[6 * WIDTH + 5] = 7       # White rook
-    b[6 * WIDTH + 7] = 1       # Friendly blocker
-    b[6 * WIDTH + 3] = 129      # Black pawn: capturable, then ray stops
-    b[4 * WIDTH + 5] = 6       # White bishop
-    b[8 * WIDTH + 5] = 134     # Black bishop
-    b[5 * WIDTH + 4] = 3       # White knight
+    b[6 * WIDTH + 5] = 42      # White rook
+    b[6 * WIDTH + 7] = 27      # Friendly pawn blocker
+    b[6 * WIDTH + 3] = 155     # Black pawn: capturable, then ray stops
+    b[4 * WIDTH + 5] = 33      # White bishop
+    b[8 * WIDTH + 5] = 161     # Black bishop
+    b[5 * WIDTH + 4] = 11      # White knight
     check_case(test_program, b, 0, "mixed blockers and captures")
     cases += 1
 
@@ -224,7 +224,7 @@ def main(full_path: str, test_path: str):
         for _ in range(rng.randrange(8, 42)):
             row = rng.randrange(2, 11)
             col = rng.randrange(1, 10)
-            kind = compact_kind(rng.randrange(1, 15))
+            kind = compact_code(rng.randrange(1, 15))
             side = rng.randrange(2)
             b[row * WIDTH + col] = kind | (side << 7)
         side = n & 1
