@@ -3647,3 +3647,16 @@ Added a new combination profile that applies both previously useful transformati
 - side/color in bit 0 and piece kind in bits 1–4.
 
 A matched uncompressed raw-body control is built with the same body flags. The host rules test, initialized-start equality test, and static-start board test now all receive the same `MINI_SHOGI_PIECE_SIDE_LSB` flag as the binary under test, avoiding a false pass from testing only the legacy piece encoding. The final executable still must pass the binary protocol test and all associated tests. No size improvement is claimed until CI reports the complete file size and hash.
+
+
+## 2026-12-24 — Initialized start + side-LSB + REP MOVSB mailbox copy
+
+Added a matched self-unpacking/raw-body profile pair combining the two verified body-level optimizations with the new MINI_SHOGI_MAILBOX_REP_MOVSB_COPY mailbox-construction path:
+
+- MINI_SHOGI_INITIALIZED_STARTPOS
+- MINI_SHOGI_PIECE_SIDE_LSB
+- MINI_SHOGI_MAILBOX_REP_MOVSB_COPY
+
+The existing mailbox-copy experiment measured 2,515 bytes with side-LSB enabled but without initialized-start, versus 2,552 bytes for the same body without the REP MOVSB copy path. The initialized-start + side-LSB candidate measured 2,508 bytes. The new combination tests whether the 37-byte mailbox-copy reduction remains when the start position is statically initialized.
+
+The benchmark also creates an uncompressed raw-body control with the same body compiler flags, and its test binaries inherit the side-LSB representation. The complete executable must pass the binary protocol test, the rule test, the initialized-start equivalence test, and the static-start board test. No projected size is treated as a result; the next CI size report decides whether this combination becomes the new minimum.
