@@ -103,7 +103,11 @@ gen_piece:
     push cx
 
     ; AL already holds (piece kind - 1) from the validated board scan.
+%ifdef TEST_MODE
     mov bx, piece_offsets
+%else
+    mov bx, piece_offsets - 1
+%endif
     xlat
     cbw
     xchg ax, si
@@ -166,17 +170,22 @@ back_rank:
 ; Each piece descriptor is a byte offset into a zero-terminated direction list.
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; The value zero terminates a list. Promoted minors share the Gold list.
-piece_offsets:
 %ifdef TEST_MODE
+piece_offsets:
     db 0
     db 15, 17, 19, 22, 30, 41, 50, 28, 30, 30, 30, 30, 37, 46
-%else
-    db 0
-    db 9, 11, 13, 16, 24, 31, 36, 22
-%endif
 
 directions:
     db 0x75, 0                         ; Pawn: -11
+%else
+; Share the pawn list terminator with the empty-square offset entry.
+pawn_direction:
+    db 0x75, 0
+piece_offsets:
+    db 0xFE, 9, 11, 14, 22, 29, 34, 20
+
+directions:
+%endif
     db 0xF5, 0                         ; Lance: slide -11
     db 0x69, 0x6B, 0                  ; Knight: -23, -21
     db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0 ; Silver
