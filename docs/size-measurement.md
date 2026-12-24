@@ -340,3 +340,14 @@ The non-TEST_MODE image omits promoted-piece table entries and Horse/Dragon pref
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal moves for the initialized standard position; DF=0 startup contract | **214** | `093a91914c38d0ee52bffebfbd69216e560c1b8ec665284081445aa4184ea9ee` |
 
 GitHub Actions Run #239 generated 30 starting moves and passed all 69 independent TEST_MODE board cases. The generalized TEST_MODE binary is a separate artifact and is not claimed to be 214 bytes.
+
+
+## DOS 8086 shared pawn-terminator candidate (Run #242)
+
+The standard-only build reuses the pawn direction terminator as the empty-square offset-table entry, using signed offset `-2`; TEST_MODE keeps the generalized table.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal moves for the initialized standard position; DF=0 startup contract | **213** | `5bba61399bb2b3f41ed18b48ff09bb4558f014ffcbc6cb7d9ba18091fab6421c` |
+
+GitHub Actions Run #242 generated 30 starting moves and passed all 69 independent TEST_MODE board cases.
