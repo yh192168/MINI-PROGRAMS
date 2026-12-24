@@ -325,3 +325,18 @@ GitHub Actions Run #227 passed the compact reloads: full COM 229 bytes, standard
 ## 2026-12-24 — Use CL for repeated nine-byte reloads
 
 The five initialization reloads of `mov cx,9` were replaced by `mov cl,9`; each follows a completed `REP` operation or nine-iteration loop, so CH is zero. GitHub Actions Run #227 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **229 bytes**. SHA-256: `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b`. This is the new accepted baseline.
+
+
+## 2026-12-24 — Derive ray length directly from CF
+
+### Objective
+
+Shorten the 1-or-9 move-count selection after the direction byte shift.
+
+### Implementation
+
+After `SHL AL,1`, CF is 0 for a single-step direction and 1 for a sliding ray. The previous `mov cl,1 / jnc / mov cl,9` sequence is replaced by `sbb cl,cl / and cl,8 / inc cl`, which produces CL=1 or CL=9 in five bytes instead of six. The later `SAR AL,1` overwrites the flags, so intermediate flag changes are irrelevant.
+
+### Verification status
+
+The expected full COM size is 228 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
