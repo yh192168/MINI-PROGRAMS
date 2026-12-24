@@ -169,7 +169,7 @@ back_rank:
 ; The value zero terminates a list. Promoted minors share the Gold list.
 piece_offsets:
     db 0
-    db 15, 17, 19, 22, 30, 41, 50, 28, 30, 30, 30, 30, 37, 46
+    db 14, 16, 18, 21, 29, 40, 49, 27, 29, 29, 29, 29, 36
 
 directions:
     db 0x75, 0                         ; Pawn: -11
