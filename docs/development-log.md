@@ -3521,3 +3521,39 @@ This is a 14-byte (about 0.54%) reduction from the prior 2,571-byte candidate. I
 After the 2,557-byte candidate's tests passed, the size-report job reached the separate branch-aware BCJ scan test and stopped because `tests/x86_bcj32_branch_test.py` used the invalid Python literal `0xBCJ32` as its deterministic random seed. The seed was corrected to `0xBC132` in commit `f68f9c435261267bc88fbee88e831988289d9a80`. The branch-aware and combined branch-aware/direct-distance profiles remain pending a fresh CI run.
 
 Do not label the entire size-report matrix green based on run 646. The 2,557-byte candidate's own protocol and rule tests did pass before the unrelated later preflight failure.
+
+
+## 2026-12-24 — Single-byte RLE, incremental mailbox indexing, and piece-code layout
+
+### Single-byte repeat-token LZSS
+
+Added a separate self-extracting stream profile:
+- `bench/compress_lzss11_rle.py`
+- `src/freestanding/i386_lzss_bcj_repmovsb_rle_start.S`
+- `tests/compress_lzss11_rle_test.py`
+
+The format reserves:
+- `0x00..0x7f` for 1–128-byte literal runs;
+- `0x80..0xef` for two-byte direct-distance references (distance 1–1,791; match length 3–18);
+- `0xf0..0xfe` for one-byte repeat-previous-byte runs (length 3–17);
+- `0xff` for end-of-stream.
+
+An optimal dynamic-programming parser now compares literal runs, ordinary back-references, and one-byte RLE tokens. The extra decoder path copies from the immediately preceding output byte with overlapping `rep movsb`. The 1,791-byte distance cap is deliberate: it leaves the entire `0xf0..0xff` token range free for repeat runs and EOS.
+
+The benchmark includes the new self-extracting profile and a raw-body control built with the same body compiler flags. The compressor test exercises empty and tiny streams, repeated bytes, zero-filled input, literal-heavy input, boundary sizes, and deterministic pseudo-random samples. The final executable must still pass the runtime binary protocol and rule tests before its size can be considered valid.
+
+### Incremental mailbox indexing
+
+Added the `NestedIndex` build option and a matched compressed/raw profile pair. The current mailbox implementation computes a mailbox source index from a linear 0–80 square index using `from + 2 * (from / 9) + 23`. The nested variant advances the linear square and mailbox source pointers as loop variables, adding two mailbox cells at each row boundary. This replaces per-square row arithmetic with loop-state increments. It is a code-size hypothesis, not an assumed improvement; the final executable size and protocol tests decide whether it is retained.
+
+### Alternate piece-code bijection
+
+Added `MINI_SHOGI_PIECE_SIDE_LSB` as a separate compile-time representation:
+- legacy: kind in bits 0–3, side in bit 4;
+- experiment: side in bit 0, kind in bits 1–4.
+
+Both are injective encodings of the 28 non-empty piece/color pairs. `tests/piece_encoding_test.c` checks round-trip decoding and uniqueness. Separate LZSS and raw-body profiles compare the resulting machine code. The shift needed to recover the kind may erase the saving from the simpler side test; no benefit is assumed until measured.
+
+### Verification status
+
+GitHub Actions run #666 (run ID `51485456710`) was triggered for the RLE profile change. At the time this entry was written, the Ubuntu generic build, binary protocol test, move-buffer/mailbox/in-place tests that had completed, and Linux sanitizer job were successful. The Ubuntu and macOS size-report jobs were still running; the DOS size job was also in progress. The later `NestedIndex` profile commit was pushed after this run began and is not covered by run #666. Do not treat the RLE candidate as verified until the complete executable size and its runtime protocol test are confirmed in the size-report artifact/log.
