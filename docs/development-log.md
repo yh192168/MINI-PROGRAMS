@@ -3076,3 +3076,47 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-24 — x86-64 assembly initializer and Linux entry-point reduction
+
+### Scope
+
+These experiments are based on the public `main` source at commit
+`139b7124f510e9ed8f0c37eb79c8a5f509d8ca77`. They do not contain the
+unpublished local 2,331-byte source snapshot reported separately by the user.
+All changes are isolated on `experiment/x86-startpos-asm`; the default branch
+was not modified.
+
+### Changes
+
+- Added `src/position_start_x86_64.S`, a System V x86-64 implementation of
+  the standard Shogi start-position initializer for the 96-byte
+  `Position` layout (`MINI_SHOGI_NO_MOVE_NUMBER`).
+- Guarded the C initializer with `MINI_SHOGI_EXTERNAL_POSITION_START` so the
+  assembly implementation can replace it without changing the rule engine.
+- Added a dedicated size profile and a differential check that compares the
+  C and assembly initializer builds' initial USI responses.
+- Shortened the Linux `_start` stubs for the USI, binary-protocol, and
+  snapshot executables. The kernel-provided initial stack alignment is used;
+  the explicit RSP alignment, RBP clearing, and unreachable `hlt` were
+  removed, and the exit status is transferred with `xchg`.
+
+### Verification — GitHub Actions Run #720
+
+Run #720, commit `71ed972ce35fadbc635e74746a6bc79685cf69f4`, completed the
+Ubuntu and macOS build/test jobs, binary- and snapshot-protocol tests,
+Linux sanitizers, and the Linux size-report job successfully. The macOS
+mailbox and relative-direction jobs were still running at the time of this
+log entry and are not counted as verified here.
+
+The differential start-position test passed: the C and assembly builds
+returned identical initial-position responses. The Linux x86-64 freestanding
+standard-start candidate measured **5,208 stripped bytes**, compared with
+**5,272 bytes** for the prior published baseline. This is a 64-byte
+reduction (about 1.22%) under the same reported measurement scope.
+
+This is an engineering measurement from GitHub Actions, not a Guinness-
+certified record. The target of 354 bytes remains far away. The Linux ELF
+size is also not directly comparable with the 354-byte chess entry, which
+uses a different processor, ROM-assisted environment, and size definition.
