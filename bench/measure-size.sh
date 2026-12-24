@@ -875,26 +875,6 @@ build_freestanding_i386_overlapped_profile()
     fi
 
     case "$profile" in
-        *PieceSideLSB*)
-            if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
-                -DMINI_SHOGI_PIECE_SIDE_LSB tests/piece_encoding_test.c \
-                -o "$OUT_DIR/$profile-piece-test" \
-                >"$OUT_DIR/$profile-piece-build.log" 2>&1; then
-                say "PIECE_ENCODING_TEST_BUILD_FAILED: $profile"
-                cat "$OUT_DIR/$profile-piece-build.log" | tee -a "$REPORT"
-                return 1
-            fi
-            if ! "$OUT_DIR/$profile-piece-test" \
-                >"$OUT_DIR/$profile-piece-test.log" 2>&1; then
-                say "PIECE_ENCODING_TEST_FAILED: $profile"
-                cat "$OUT_DIR/$profile-piece-test.log" | tee -a "$REPORT"
-                return 1
-            fi
-            cat "$OUT_DIR/$profile-piece-test.log" | tee -a "$REPORT"
-            ;;
-    esac
-
-    case "$profile" in
         *InitializedStart*)
             if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
                 -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_NO_MOVE_NUMBER \
@@ -1390,6 +1370,26 @@ build_freestanding_i386_lzss_profile()
             ;;
     esac
 
+
+    case "$profile" in
+        *PieceSideLSB*)
+            if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
+                -DMINI_SHOGI_PIECE_SIDE_LSB tests/piece_encoding_test.c \
+                -o "$OUT_DIR/$profile-piece-test" \
+                >"$OUT_DIR/$profile-piece-build.log" 2>&1; then
+                say "PIECE_ENCODING_TEST_BUILD_FAILED: $profile"
+                cat "$OUT_DIR/$profile-piece-build.log" | tee -a "$REPORT"
+                return 1
+            fi
+            if ! "$OUT_DIR/$profile-piece-test" \
+                >"$OUT_DIR/$profile-piece-test.log" 2>&1; then
+                say "PIECE_ENCODING_TEST_FAILED: $profile"
+                cat "$OUT_DIR/$profile-piece-test.log" | tee -a "$REPORT"
+                return 1
+            fi
+            cat "$OUT_DIR/$profile-piece-test.log" | tee -a "$REPORT"
+            ;;
+    esac
 
     case "$profile" in
         *StaticStartBoard*)
