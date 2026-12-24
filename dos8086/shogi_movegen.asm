@@ -84,6 +84,9 @@ generate_moves:
     lodsb
 %ifdef TEST_MODE
     xor al, [state + 14]
+%else
+    ; Black is fixed in the normal standard-start candidate; refresh SF from AL.
+    or al, al
 %endif
     js .scan_next
     call gen_piece
