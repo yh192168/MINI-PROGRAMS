@@ -64,19 +64,23 @@ def main() -> None:
     if len(image) < HEADER_PAD:
         raise ValueError("missing outer ELF header pad")
 
-    return_offset = payload_return - OUTER_BASE
     delta_patch_offset = delta_patch - OUTER_BASE
-    output_patch_offset = output_end_patch - OUTER_BASE
     payload_file_offset = len(image)
 
-    # The call/pop sequence leaves ESI pointing at __payload_return.
+    # A zero __payload_return selects a direct absolute mov-immediate patch.
+    # Otherwise, retain the original call/pop-relative address calculation.
     # ELF maps file offset n to OUTER_BASE+n with this PT_LOAD geometry.
-    write_u32(
-        image,
-        delta_patch_offset,
-        payload_file_offset - return_offset,
-    )
-    write_u32(image, output_patch_offset, BODY_BASE + len(body))
+    if payload_return == 0:
+        payload_address = OUTER_BASE + payload_file_offset
+    else:
+        return_offset = payload_return - OUTER_BASE
+        payload_address = payload_file_offset - return_offset
+    write_u32(image, delta_patch_offset, payload_address)
+
+    # A zero output-end symbol means that the decoder uses an in-band EOS token.
+    if output_end_patch != 0:
+        output_patch_offset = output_end_patch - OUTER_BASE
+        write_u32(image, output_patch_offset, BODY_BASE + len(body))
     image.extend(compressed)
 
     p_filesz = len(image) - 52
