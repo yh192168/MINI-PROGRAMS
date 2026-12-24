@@ -3272,3 +3272,17 @@ The King's eight adjacent-square directions include the five Silver directions. 
 GitHub Actions Tiny target assembler probes Run #96 (run ID `51563487321`) passed the unchanged 69-case Unicorn differential suite. The complete DOS COM is **301 bytes**, down from 307 bytes (6 bytes / 1.95%). SHA-256: `9062c1aad74df4b3d884bacd7298667bd7bfebb1340dbc0705c0759b008207b5`.
 
 The generator still implements pseudo-legal board moves only.
+
+
+## 2026-12-24 — Alternative suffix sharing: Gold and King
+
+### Objective
+Compare a Gold/King shared suffix against the Silver/King sharing layout in PR #32.
+
+### Implementation
+The King's eight directions are ordered as two unique diagonal steps followed by Gold's six directions. Gold points into the suffix, removing the separate Gold list. Silver is stored separately again. The Horse/Bishop and Dragon/Rook suffix sharing remains unchanged.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #101 (run ID `51563892299`) passed the unchanged 69-case Unicorn differential suite. The complete DOS COM image is **300 bytes**, one byte smaller than the 301-byte Silver/King-sharing alternative. SHA-256: `2ca8249f4d2524e508eee208618cbe4c485844945d416fbe84985c604be73cf2`.
+
+This layout is currently the smallest verified pseudo-legal generator candidate. It remains incomplete and is not a playable Shogi program.
