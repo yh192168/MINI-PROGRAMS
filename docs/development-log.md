@@ -320,23 +320,9 @@ The test suite now checks:
 
 ### Verification status
 
-GitHub Actions Run #227 passed the compact reloads: full COM 229 bytes, standard start 30 moves, and 69 independent Unicorn cases. SHA-256: `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b`.
-
-## 2026-12-24 — Use CL for repeated nine-byte reloads
-
-The five initialization reloads of `mov cx,9` were replaced by `mov cl,9`; each follows a completed `REP` operation or nine-iteration loop, so CH is zero. GitHub Actions Run #227 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **229 bytes**. SHA-256: `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b`. This is the new accepted baseline.
+Run #233 rejected the change: the independent case for piece code 14 lost 12 Dragon moves. The final offset is required.
 
 
-## 2026-12-24 — Remove the final piece-offset entry
+### CI結果（不採用）
 
-### Objective
-
-Test whether the final `piece_offsets` entry is unreachable under the validated piece-kind range, allowing one more data byte to be removed.
-
-### Implementation
-
-The final offset `46` was removed and the remaining offsets decremented by one because `directions` moves one byte earlier. This is intentionally a full differential experiment: the 69 independent cases must prove whether the highest piece code is used.
-
-### Verification status
-
-The expected full COM size is 228 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
+GitHub Actions Run #233 は標準初期局面の前に独立ケースで失敗した。`piece=14, side=0` の移動が12手欠落し、末尾オフセット46が駒コード14（Dragon）に必要だった。したがって228バイト候補は機能要件を満たさず不採用とする。
