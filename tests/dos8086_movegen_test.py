@@ -122,7 +122,7 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.reg_write(UC_X86_REG_IP, LOAD)
     if board is not None:
         emu.mem_write(BOARD, bytes(board))
-        emu.mem_write(STATE, bytes(14) + bytes([side]))
+        emu.mem_write(STATE, bytes(14) + bytes([side << 4]))
     exits = []
 
     def on_interrupt(machine, interrupt_number, _user_data):
