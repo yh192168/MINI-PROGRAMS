@@ -3316,3 +3316,17 @@ Immediately after the full mailbox is filled with 0xff, AX is cleared. The initi
 GitHub Actions Tiny target assembler probes Run #111 (run ID `51565018810`) passed the start-position initializer test and the unchanged 69-case Unicorn move-generation suite.
 
 The complete DOS COM image is **291 bytes**, down from 293 bytes (2 bytes / 0.68%). SHA-256: `53a2065336a708430821b8cab82b2ab444a1724d890d5a5b47bf9b43fc23cea8`.
+
+
+## 2026-12-24 — Shorter indexed stores for initial pieces
+
+### Objective
+Reduce the byte length of four fixed-position Bishop/Rook stores in the initial setup routine.
+
+### Implementation
+The code loads the board base into SI once, then uses 8-bit displacement addressing (`[si+disp8]`) for the four initial Rook/Bishop placements. Each indexed immediate store is shorter than the absolute 16-bit-address form, and the one-time SI setup is amortized over all four writes.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #116 (run ID `51565473252`) passed the exact start-position/state check and the 69-case Unicorn move-generation differential suite.
+
+The complete DOS COM image is **290 bytes**, down from 291 bytes. SHA-256: `ff47d56d2802937ab6e1e7e7531c50cadbe7cff581bdc019428e7dd797fe6609`.
