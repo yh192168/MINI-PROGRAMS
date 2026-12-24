@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent 16-bit tests for compact movement-class codes and DOS COM boundaries."""
+"""Independent 16-bit tests for compact movement classes and the COM fallthrough entry."""
 from __future__ import annotations
 
 from collections import Counter
