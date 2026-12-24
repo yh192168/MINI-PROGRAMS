@@ -3370,3 +3370,15 @@ After orientation is applied, AX contains the signed movement delta. DX is neede
 
 ### Verification and measured result
 GitHub Actions Tiny target assembler probes Run #131 (run ID `51566705003`) passed all 69 Unicorn differential cases. The complete DOS COM image is **285 bytes**, down from 286 bytes. SHA-256: `b481d8c51b54f2cdc4d2ab262cd98de0b9cc0b82fdb8cae0aa544e9a8a0f7569`.
+
+
+## 2026-12-24 — Use LODSB for direction-table traversal
+
+### Objective
+Replace an explicit byte load and SI increment with the 8086 string-load instruction.
+
+### Implementation
+The direction loop previously used `mov al,[si]` followed by `inc si`. `lodsb` performs both operations in one byte. The program clears DF with CLD at entry in both normal and TEST_MODE builds; the piece routine also preserves the caller's SI across the call.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #136 (run ID `51567091360`) passed all 69 Unicorn differential cases. The complete DOS COM image is **283 bytes**, down from 285 bytes (2 bytes / 0.70%). SHA-256: `a42a7985de65c229259500651a072ae284c3c04a6d7f9d55c54faa266583fd1e`.
