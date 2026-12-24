@@ -320,23 +320,8 @@ The test suite now checks:
 
 ### Verification status
 
-GitHub Actions Run #242 passed the shared-data layout: standard COM 213 bytes, standard start 30 moves, and 69 independent TEST_MODE cases. SHA-256: `5bba61399bb2b3f41ed18b48ff09bb4558f014ffcbc6cb7d9ba18091fab6421c`.
+GitHub Actions Run #245 passed the standard board and all 69 TEST_MODE cases. The full standard COM measured 211 bytes, saving two bytes because NASM encoded the redundant next-instruction jump as a short jump. SHA-256: `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06`.
 
-## 2026-12-24 — Share the pawn terminator with the empty-square table entry
+### CI結果（採用）
 
-The standard-only layout now places the pawn direction list before the eight-entry piece table. Its zero terminator is reused as the empty-square `XLAT` entry; the pawn offset is signed `-2`. TEST_MODE retains the generalized layout. GitHub Actions Run #242 measured the standard COM at **213 bytes**, generated 30 starting moves, and passed all 69 TEST_MODE cases. SHA-256: `5bba61399bb2b3f41ed18b48ff09bb4558f014ffcbc6cb7d9ba18091fab6421c`.
-
-
-## 2026-12-24 — Remove the standard-path jump to the next instruction
-
-### Objective
-
-Remove the standard COM entry jump because `init_position` immediately follows the `start` label.
-
-### Implementation
-
-The non-TEST_MODE `start` label now falls through directly into `init_position`. TEST_MODE retains its jump to `generate_moves`, because it must bypass initialization. This changes only the standard-start candidate and removes the three-byte near jump.
-
-### Verification status
-
-The expected standard COM size is 210 bytes. GitHub Actions must verify the standard start board and all 69 independent TEST_MODE cases before acceptance.
+GitHub Actions Run #245 は標準初期局面30手・独立69ケースを通過した。直後ジャンプはNASMで2バイトに符号化されていたため、実測された標準COMは**211バイト**（予想210ではなく2バイト削減）となった。SHA-256は `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06`。
