@@ -80,16 +80,8 @@ init_position:
 ; Scan the 143-byte mailbox. Only pieces belonging to side-to-move generate.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
 generate_moves:
-    push ax
-    push bx
-    push cx
-    push dx
-    push si
-    push di
-    push bp
-
     mov word [move_count], 0
-    mov word [out_ptr], moves
+    mov di, moves
     mov si, board
     mov cx, 143
 .scan:
@@ -109,35 +101,22 @@ generate_moves:
 .scan_next:
     loop .scan
 
-    pop bp
-    pop di
-    pop si
-    pop dx
-    pop cx
-    pop bx
-    pop ax
     ret
 
 ; BP = source square address, DL = raw piece code.
-; DX, SI, DI, BX, CX, AX are scratch and restored for the caller.
+; Preserve only SI/CX, the outer scan cursor/count. DI is the shared output cursor.
 gen_piece:
-    push ax
-    push bx
     push cx
-    push dx
     push si
-    push di
 
     mov al, dl
     and al, 0x0f
     dec al
-    xor ah, ah
-    mov bx, ax
-    mov al, [piece_offsets + bx]
+    mov bx, piece_offsets
+    xlat
     xor ah, ah
     mov si, directions
     add si, ax
-    mov di, [out_ptr]
 
 .direction:
     mov al, [si]
@@ -196,13 +175,8 @@ gen_piece:
     jmp short .direction
 
 .finished:
-    mov [out_ptr], di
-    pop di
     pop si
-    pop dx
     pop cx
-    pop bx
-    pop ax
     ret
 
 back_rank:
@@ -226,5 +200,3 @@ directions:
     db 0xF4, 0xF6, 0x8A, 0x8C, 0x75, 0x7F, 0x01, 0x0B, 0
     db 0xF5, 0xFF, 0x81, 0x8B, 0x74, 0x76, 0x0A, 0x0C, 0
 
-out_ptr:
-    dw moves
