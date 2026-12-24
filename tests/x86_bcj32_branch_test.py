@@ -62,7 +62,7 @@ def main() -> None:
             for suffix in range(8):
                 verify(bytes((0x90,)) * prefix + pattern + bytes((0x90,)) * suffix)
 
-    rng = random.Random(0xBCJ32)
+    rng = random.Random(0xBC132)
     for length in range(160):
         for _ in range(80):
             data = bytearray(rng.randbytes(length))
