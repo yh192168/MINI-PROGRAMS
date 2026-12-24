@@ -3638,3 +3638,46 @@ Run #684's size-report job later failed in a separate uncompressed overlapped-EL
 ### Follow-up experiment
 
 The current benchmark adds a combined `InitializedStart + PieceSideLSB` profile and a matching raw-body control. The rules, initialized-start, and static-start verification programs now inherit the same piece-code compile flag as the candidate being tested. These combined-profile results remain pending.
+
+
+## 2026-12-24 — Combined initialized-start and side-LSB encoding: 2,508 bytes
+
+### Verified candidate — GitHub Actions run #695
+
+The combined profile:
+`BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-PieceSideLSB-Strict-AtomicFrames`
+measured:
+
+| Component | Bytes |
+|---|---:|
+| Outer ELF header + sentinel-LZSS unpacker | 162 |
+| Compressed game body | 2,346 |
+| **Complete self-unpacking executable** | **2,508** |
+| Uncompressed game body | 2,912 |
+
+SHA-256: `c870660cc58bdfcdf782b9e2dc98db3b7117261fc5295cfe0ca672f65381ddc8`.
+
+The candidate combines the two source-level changes that previously reduced size:
+1. Store the orthodox initial position directly in the initialized `current_position` object, removing the runtime `position_start()` call.
+2. Encode side/color in bit 0 and the piece kind in bits 1–4.
+
+Relative to the 2,540-byte initialized-start candidate, this saves 32 bytes. Relative to the original 3,011-byte reference, it saves 503 bytes (about 16.70%). Relative to the 2,552-byte side-LSB-only candidate, it saves 44 bytes.
+
+### Same-build verification
+
+The exact 2,508-byte final ELF passed:
+- binary protocol execution test;
+- rules test compiled with the same side-LSB representation;
+- initialized-start equality test compiled with the same representation;
+- piece-code bijection test;
+- static-start board / SFEN / move-generation test.
+
+The matched uncompressed raw-body control used the same source flags and produced 2,976 bytes with SHA-256 `1d0b13859b5fac049bc6428f7d95c3fed4568b725eed602e4983061b5f370060`; it passed the binary protocol, initialization, piece-code, and static-start checks. The compressed artifact is 468 bytes smaller than this raw control, while the complete-file baseline comparison remains the primary size figure.
+
+### CI caveat
+
+Run #695's Ubuntu size-report later failed on the separate legacy overlapped-ELF `EqualAndTables-RepStos-StaticStartBoard` profile, which returned an empty engine reply. The failure occurred after the 2,508-byte candidate and its matched raw control had passed. Therefore the candidate is recorded as individually verified; the entire benchmark workflow is not described as green.
+
+### RLE result correction
+
+The one-byte RLE LZSS candidate is 2,578 bytes, which is **7 bytes larger** than the 2,571-byte reference (not 6). Its payload is 2 bytes smaller, but its unpacker is 9 bytes larger; the net result is +7 bytes. It is not an improvement.
