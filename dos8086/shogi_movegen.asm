@@ -127,12 +127,12 @@ gen_piece:
 
     ; All movement lists are left/right symmetric. Negating every
     ; vector for White mirrors forward/backward and only swaps symmetric sides.
-    test byte [bp], 0x80
+    mov bx, bp
+    test byte [bx], 0x80
     jz .oriented
     neg ax
 .oriented:
     mov dx, ax
-    mov bx, bp
     add bx, dx
 
 .ray:
