@@ -114,13 +114,12 @@ gen_piece:
 
 .direction:
     lodsb
-    shl al, 1
+    sar al, 1
     jz .finished
     mov cl, 1
     jnc .step
     mov cl, 9
 .step:
-    sar al, 1
     cbw
 
     ; All movement lists are left/right symmetric. Negating every
@@ -175,32 +174,32 @@ piece_offsets:
     db 15, 17, 19, 22, 30, 41, 50, 28, 30, 30, 30, 30, 37, 46
 
 directions:
-    db 0x75, 0                         ; Pawn: -11
+    db 0xEA, 0                         ; Pawn: -11
 %else
 ; Share the pawn list terminator with the empty-square offset entry.
 pawn_direction:
-    db 0x75, 0
+    db 0xEA, 0
 piece_offsets:
     db 0xFE, 9, 11, 14, 22, 29, 34, 20
 
 directions:
 %endif
-    db 0xF5, 0                         ; Lance: slide -11
-    db 0x69, 0x6B, 0                  ; Knight: -23, -21
-    db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0 ; Silver
+    db 0xEB, 0                         ; Lance: slide -11
+    db 0xD2, 0xD6, 0                  ; Knight: -23, -21
+    db 0xE8, 0xEA, 0xEC, 0x14, 0x18, 0 ; Silver
     ; King = two unique diagonal steps followed by Gold's six directions.
-    db 0x0A, 0x0C
-    db 0x74, 0x75, 0x76, 0x7F, 0x01, 0x0B, 0 ; Gold and promoted minors
+    db 0x14, 0x18
+    db 0xE8, 0xEA, 0xEC, 0xFE, 0x02, 0x16, 0 ; Gold and promoted minors
 %ifdef TEST_MODE
     ; Horse = four step directions followed by Bishop's four sliding directions.
-    db 0x75, 0x7F, 0x01, 0x0B
-    db 0xF4, 0xF6, 0x8A, 0x8C, 0
+    db 0xEA, 0xFE, 0x02, 0x16
+    db 0xE9, 0xED, 0x15, 0x19, 0
     ; Dragon = four step directions followed by Rook's four sliding directions.
-    db 0x74, 0x76, 0x0A, 0x0C
-    db 0xF5, 0xFF, 0x81, 0x8B, 0
+    db 0xE8, 0xEC, 0x14, 0x18
+    db 0xEB, 0xFF, 0x03, 0x17, 0
 %else
     ; Standard COM does not need promoted-piece prefixes.
-    db 0xF4, 0xF6, 0x8A, 0x8C, 0
-    db 0xF5, 0xFF, 0x81, 0x8B, 0
+    db 0xE9, 0xED, 0x15, 0x19, 0
+    db 0xEB, 0xFF, 0x03, 0x17, 0
 %endif
 
