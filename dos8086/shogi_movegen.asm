@@ -174,16 +174,16 @@ back_rank:
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; The value zero terminates a list. Promoted minors share the Gold list.
 piece_offsets:
-    db 14, 16, 18, 31, 21, 41, 50, 28, 21, 21, 21, 21, 37, 46
+    db 14, 16, 18, 21, 29, 40, 49, 27, 29, 29, 29, 29, 36, 45
 
 directions:
     db 0x75, 0                         ; Pawn: -11
     db 0xF5, 0                         ; Lance: slide -11
     db 0x69, 0x6B, 0                  ; Knight: -23, -21
+    db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0 ; Silver
+    ; King = two unique diagonal steps followed by Gold's six directions.
+    db 0x0A, 0x0C
     db 0x74, 0x75, 0x76, 0x7F, 0x01, 0x0B, 0 ; Gold and promoted minors
-    ; King = three orthogonal steps followed by Silver's five directions.
-    db 0x7F, 0x01, 0x0B
-    db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0
     ; Horse = four step directions followed by Bishop's four sliding directions.
     db 0x75, 0x7F, 0x01, 0x0B
     db 0xF4, 0xF6, 0x8A, 0x8C, 0
