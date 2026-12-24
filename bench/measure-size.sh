@@ -1925,13 +1925,23 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Rel16-Optimal-Fast
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS16-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-ByteStart-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_I386_TINY_START_BYTE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranch-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranch-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-ByteStart-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_I386_TINY_START_BYTE
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-LZSSBody-Plain-Strict-AtomicFrames \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
     -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
     -DMINI_SHOGI_MAILBOX_REP_STOS -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-LZSSBody-Plain-ByteStart-Strict-AtomicFrames \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
+    -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
+    -DMINI_SHOGI_MAILBOX_REP_STOS -DMINI_SHOGI_STARTPOS_STATIC_TABLE \
+    -DMINI_SHOGI_I386_TINY_START_BYTE
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
