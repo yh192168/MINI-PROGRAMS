@@ -12,7 +12,8 @@ __payload_delta_patch:
 
     /* Destination and final jump address are both the body base. */
     movl $0x00204000, %edi
-    movl %edi, %ebx
+    /* Save the eventual entry address; RET restores the original ESP. */
+    pushl %edi
 
 .Lnext_token:
     /* 0xff is reserved as EOS; 18-byte matches beyond distance 1792 are forbidden. */
@@ -72,7 +73,7 @@ __payload_delta_patch:
     jmp .Lbcj_scan
 
 .Lfinished:
-    jmp *%ebx
+    ret
 
 /* The legacy packer computes payload VA = file offset + OUTER_BASE
    when __payload_return is zero. No output-end patch is needed. */
