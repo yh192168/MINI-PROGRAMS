@@ -3547,3 +3547,18 @@ The new branch `experiment/dos8086-low-counter` keeps `mov cx,143` in `TEST_MODE
 ### Verification status
 
 GitHub Actions Run #191 produced a **259-byte** full COM image with SHA-256 `37b5d19fc2126dc79a3b08471a8742312024e3625adbc5276b96545e706d126e`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a same-scope DOS/8086 pseudo-legal-generator reduction.
+
+
+## 2026-12-24 — Initialize only the observable side-to-move byte
+
+### Objective
+
+Remove initialization of the 14 state bytes that the DOS pseudo-legal generator never reads. The candidate only needs the final state byte at `state + 14` to represent Black to move.
+
+### Implementation
+
+The new branch `experiment/dos8086-side-byte-only` replaces the 15-byte `state` clear with `xor ax,ax; mov di,state+14; stosb`. The independent test now checks the observable side-to-move byte instead of requiring unused memory to be zero. The move generator and its 69-case differential model do not inspect the unused bytes.
+
+### Verification status
+
+The expected full COM size is 255 bytes, four bytes below the 259-byte low-counter candidate. GitHub Actions must verify the complete standard-position path and all 69 independent Unicorn cases before acceptance.
