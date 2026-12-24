@@ -37,8 +37,8 @@ def empty_board() -> bytearray:
 def start_position() -> bytearray:
     b = empty_board()
     b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(p | 128 for p in BACK)
-    b[3 * WIDTH + 2] = 23
-    b[3 * WIDTH + 8] = 22
+    b[3 * WIDTH + 2] = 135
+    b[3 * WIDTH + 8] = 134
     b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([129] * 9)
     b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([1] * 9)
     b[9 * WIDTH + 2] = 6
