@@ -3502,3 +3502,18 @@ The AND AL,0x0f operation can therefore be removed. The 0/15 table entries both 
 GitHub Actions Tiny target assembler probes Run #175 (run ID `51570484179`) passed the exact standard-position test and all 69 independent Unicorn differential cases.
 
 The complete DOS COM image is **268 bytes**, down from 270 bytes (2 bytes / 0.74%). SHA-256: `013c9d3866d1a36649d0c734aa037daaf2c1218aa860b50a67df8c78616336e8`.
+
+
+## 2026-12-24 — No-CLD DOS startup contract experiment
+
+### Objective
+
+Test whether the DOS COM move-generator candidate can omit its `CLD` instruction and save one byte by making the normal DOS startup direction-flag state an explicit execution contract.
+
+### Implementation
+
+The new branch `experiment/dos8086-no-cld` is based on the verified 268-byte sentinel candidate. Both active startup paths in `dos8086/shogi_movegen.asm` now omit `CLD` and document the assumption that DOS starts the program with DF=0. The existing emulator tests initialize DF=0, so the CI test must be treated as verification of the stated contract rather than proof that arbitrary callers may enter with DF set.
+
+### Verification status
+
+The expected candidate size is 267 bytes, but no result is accepted until GitHub Actions assembles the COM image and runs the independent 69-case Unicorn differential suite. If the contract is judged unsuitable for a record definition, this experiment will remain a separately labelled engineering result and will not replace the self-contained 268-byte baseline.
