@@ -3138,3 +3138,8 @@ GitHub Actions Run #209（Tiny target assembler probes）は成功し、標準�
 ### CI結果（不採用）
 
 GitHub Actions Run #211 の `Tiny target assembler probes` は、標準初期局面で生成手が27手となり、期待値30手に対して失敗した。したがってサイズ測定・Unicorn 69ケースの合格条件に到達しておらず不採用とする。`DI=board+120` を仮定した負オフセット書き込みは、実行時の特殊駒配置を壊すため採用しない。
+
+
+## 2026-12-24 — Remove the unused piece-offset table tail
+
+The `piece_offsets` table had a trailing zero at an unreachable index. Removing it required decrementing all fourteen nonzero direction offsets because `directions` moved one byte earlier. After correction, GitHub Actions Run #224 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **234 bytes**. SHA-256: `7e742ad724d0e4a41c77e12c7c5daf8682305781297eccb994762303ad4f52e6`. This is the new accepted baseline.
