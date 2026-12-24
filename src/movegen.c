@@ -194,14 +194,17 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     {
         const uint8_t *source = p->board;
         uint8_t *destination = board + 2 * MAILBOX_WIDTH + 1;
-        for (int row = 0; row < 9; ++row) {
-            unsigned int remaining = 9;
-            __asm__ volatile ("rep movsb"
-                              : "+S"(source), "+D"(destination), "+c"(remaining)
-                              :
-                              : "memory");
-            destination += 2;
-        }
+        unsigned int rows = 9;
+        __asm__ volatile (
+            "1:\\n\\t"
+            "movl $9, %%ecx\\n\\t"
+            "rep movsb\\n\\t"
+            "addl $2, %1\\n\\t"
+            "decl %k0\\n\\t"
+            "jnz 1b"
+            : "+a"(rows), "+D"(destination), "+S"(source)
+            :
+            : "ecx", "memory", "cc");
     }
 #else
     for (int row = 0; row < 9; ++row)
