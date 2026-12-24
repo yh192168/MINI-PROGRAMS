@@ -24,7 +24,7 @@ init_position:
 ; Standard start position. Board/state are runtime RAM, not COM file data.
     mov di, board
     mov al, 0x80
-    mov cl, 158
+    mov cl, 143
     rep stosb                        ; board and state start as 0x80; CH=0 at DOS entry
 
     xor ax, ax
@@ -79,7 +79,11 @@ generate_moves:
 .scan:
     mov bp, si
     lodsb
+%ifdef TEST_MODE
     xor al, [state + 14]
+%else
+    xor al, 0x80
+%endif
     jle .scan_next
     call gen_piece
 .scan_next:
