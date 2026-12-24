@@ -1,6 +1,36 @@
 #include "shogi.h"
 
+#ifdef MINI_SHOGI_INITIALIZED_STARTPOS
+/* This private profile stores the orthodox start position directly in .data.
+   The kernel maps it before entry, so tiny_binary_main need not initialize
+   the board with position_start() at runtime. */
+static Position current_position = {
+    .board = {
+        MAKE_PIECE(1, LANCE), MAKE_PIECE(1, KNIGHT), MAKE_PIECE(1, SILVER),
+        MAKE_PIECE(1, GOLD), MAKE_PIECE(1, KING), MAKE_PIECE(1, GOLD),
+        MAKE_PIECE(1, SILVER), MAKE_PIECE(1, KNIGHT), MAKE_PIECE(1, LANCE),
+        EMPTY, MAKE_PIECE(1, ROOK), EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+        MAKE_PIECE(1, BISHOP), EMPTY,
+        MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN),
+        MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN),
+        MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN), MAKE_PIECE(1, PAWN),
+        EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+        EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+        EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+        MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN),
+        MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN),
+        MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN), MAKE_PIECE(0, PAWN),
+        EMPTY, MAKE_PIECE(0, BISHOP), EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+        MAKE_PIECE(0, ROOK), EMPTY,
+        MAKE_PIECE(0, LANCE), MAKE_PIECE(0, KNIGHT), MAKE_PIECE(0, SILVER),
+        MAKE_PIECE(0, GOLD), MAKE_PIECE(0, KING), MAKE_PIECE(0, GOLD),
+        MAKE_PIECE(0, SILVER), MAKE_PIECE(0, KNIGHT), MAKE_PIECE(0, LANCE)
+    },
+    .side_to_move = 0
+};
+#else
 static Position current_position;
+#endif
 
 static long platform_read(void *buffer, unsigned long length)
 {
@@ -269,7 +299,9 @@ int tiny_binary_main(void)
        protocol bytes reside in the COM program's data segment, not SS. */
     static uint8_t pair[2];
 
+#ifndef MINI_SHOGI_INITIALIZED_STARTPOS
     position_start(&current_position);
+#endif
 
     if (!choose_move(pair) || !write_pair(pair))
         return 1;
