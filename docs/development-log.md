@@ -3164,3 +3164,23 @@ GitHub Actions Tiny target assembler probes Run #46 (run ID `51559837295`) passe
 The full DOS COM image is **339 bytes**, down from 349 bytes (10 bytes / 2.87%). Relative to the initial 466-byte prototype, the reduction is 127 bytes (27.25%). SHA-256: `9cc9640bcd2909ef0127e108566a99a45f3a4716889e0dc8b1c13d05272a5d73`.
 
 The image is still only a pseudo-legal board-move generator. Its numeric length being below the published 354-byte chess-program result is not a comparable achievement or a Guinness record claim.
+
+
+## 2026-12-24 — Move side information to the sign bit
+
+### Objective
+Reduce side-ownership checks by encoding the side bit in bit 7 and using the 8086 sign flag after XOR.
+
+### Implementation
+- White pieces use bit 7 (0x80) rather than bit 4; side-to-move is encoded as 0 or 0x80.
+- During the board scan, XOR the candidate piece with side-to-move. If the side differs, SF=1 and JS skips it. If sides match, the side bit cancels and DL is left with the piece kind, ready for the direction-table lookup.
+- During destination classification, XOR the occupant with the source piece; JNS rejects friendly blockers and the sign bit marks enemy pieces.
+- The low-nibble test combines empty-cell and sentinel rejection.
+- White movement orientation tests bit 7.
+
+### Verification and size
+GitHub Actions Tiny target assembler probes Run #52 (run ID `51560224028`) passed the 69-case Unicorn differential suite. Tests include both sides of every piece code, the initial board, mixed captures/blockers, and forty deterministic random boards.
+
+The complete DOS COM is **325 bytes**, down from 339 bytes (14 bytes / 4.13%). Relative to the initial 466-byte prototype, this is a 141-byte reduction (30.26%). SHA-256: `e3406d4e453b484cded52525c0b39bfab65d81fe43390235bf907ef7d45e0641`.
+
+Although 325 is numerically below 354, the artifact still generates only pseudo-legal board moves, has no I/O or computer move selection, and omits important Shogi rules. It is not comparable to a complete chess program or a playable Shogi program and is not a record claim.
