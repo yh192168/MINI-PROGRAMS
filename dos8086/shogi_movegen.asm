@@ -136,9 +136,9 @@ gen_piece:
 
 .ray:
     mov al, [bx]
-    cmp al, 0xff
-    je .next_direction
-    test al, al
+    inc al
+    jz .next_direction
+    dec al
     jz .emit
     xor al, [bp]
     jns .next_direction
