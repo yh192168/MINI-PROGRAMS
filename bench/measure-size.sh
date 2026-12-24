@@ -1246,72 +1246,92 @@ build_freestanding_i386_lzss_profile()
         return 1
     fi
 
-    # Assemble and link the independent unpacker stub.
-    if ! "$CC" -m32 -march=i386 -c "$stub_source" \
-        -o "$stub_obj" >"$OUT_DIR/$profile-stub-asm.log" 2>&1; then
-        say "I386_LZSS_STUB_ASSEMBLY_FAILED: $profile"
-        cat "$OUT_DIR/$profile-stub-asm.log" | tee -a "$REPORT"
-        return 1
-    fi
-    if ! "$CC" -m32 -nostdlib -static -no-pie -Wl,-m,elf_i386 \
-        -Wl,-e,_start -Wl,--build-id=none \
-        -Wl,-T,src/freestanding/i386-lzss-outer.ld \
-        "$stub_obj" -o "$stub_stage" >"$OUT_DIR/$profile-stub-link.log" 2>&1; then
-        say "I386_LZSS_STUB_LINK_FAILED: $profile"
-        cat "$OUT_DIR/$profile-stub-link.log" | tee -a "$REPORT"
-        return 1
-    fi
-    if ! objcopy -O binary --gap-fill=0 "$stub_stage" "$stub_raw" \
-        >"$OUT_DIR/$profile-stub-objcopy.log" 2>&1; then
-        say "I386_LZSS_STUB_RAW_FAILED: $profile"
-        cat "$OUT_DIR/$profile-stub-objcopy.log" | tee -a "$REPORT"
-        return 1
-    fi
-
-    payload_return=$(nm -n "$stub_stage" | awk '$3 == "__payload_return" { print "0x" $1; exit }')
-    delta_patch=$(nm -n "$stub_stage" | awk '$3 == "__payload_delta_patch" { print "0x" $1; exit }')
-    output_end_patch=$(nm -n "$stub_stage" | awk '$3 == "__output_end_patch" { print "0x" $1; exit }')
-    if [ -z "$payload_return" ] || [ -z "$delta_patch" ] || [ -z "$output_end_patch" ]; then
-        say "I386_LZSS_STUB_SYMBOL_MISSING: $profile"
-        nm -n "$stub_stage" | tee -a "$REPORT"
-        return 1
-    fi
-
+    raw_body=0
     case "$profile" in
-        *BCJBranch*)
-            if ! python3 tests/x86_bcj32_branch_test.py \
-                >"$OUT_DIR/$profile-bcj-scan-test.log" 2>&1; then
-                say "I386_LZSS_BCJ_SCAN_TEST_FAILED: $profile"
-                cat "$OUT_DIR/$profile-bcj-scan-test.log" | tee -a "$REPORT"
-                return 1
-            fi
-            cat "$OUT_DIR/$profile-bcj-scan-test.log" | tee -a "$REPORT"
-            ;;
+        *RawBody*) raw_body=1 ;;
     esac
 
-    if [ -n "$preprocessor" ]; then
-        compression_input="$OUT_DIR/$profile-bcj.raw"
-        if ! python3 "$preprocessor" "$body_raw" "$compression_input" \
-            >"$OUT_DIR/$profile-bcj.log" 2>&1; then
-            say "I386_LZSS_PREPROCESS_FAILED: $profile"
-            cat "$OUT_DIR/$profile-bcj.log" | tee -a "$REPORT"
+    if [ "$raw_body" -eq 1 ]; then
+        body_entry=$(nm -n "$body_stage" | awk '$3 == "_start" { print "0x" $1; exit }')
+        if [ "$body_entry" != "$body_start" ]; then
+            say "I386_RAW_BODY_ENTRY_MISMATCH: $profile entry=$body_entry base=$body_start"
             return 1
         fi
-    fi
-
-    if ! python3 "$compressor" "$compression_input" "$compressed" \
-        >"$OUT_DIR/$profile-compress.log" 2>&1; then
-        say "I386_LZSS_COMPRESS_FAILED: $profile"
-        cat "$OUT_DIR/$profile-compress.log" | tee -a "$REPORT"
-        return 1
-    fi
-
-    if ! python3 bench/pack_lzss_elf32.py "$stub_raw" "$compressed" "$body_raw" \
-        "$body_bss_end" "$payload_return" "$delta_patch" "$output_end_patch" \
-        "$binary" >"$OUT_DIR/$profile-pack.log" 2>&1; then
-        say "I386_LZSS_PACK_FAILED: $profile"
-        cat "$OUT_DIR/$profile-pack.log" | tee -a "$REPORT"
-        return 1
+        if ! python3 bench/pack_raw_body_elf32.py "$body_raw" "$body_entry" \
+            "$body_bss_end" "$binary" >"$OUT_DIR/$profile-pack.log" 2>&1; then
+            say "I386_RAW_BODY_PACK_FAILED: $profile"
+            cat "$OUT_DIR/$profile-pack.log" | tee -a "$REPORT"
+            return 1
+        fi
+    else
+        # Assemble and link the independent unpacker stub.
+        if ! "$CC" -m32 -march=i386 -c "$stub_source" \
+            -o "$stub_obj" >"$OUT_DIR/$profile-stub-asm.log" 2>&1; then
+            say "I386_LZSS_STUB_ASSEMBLY_FAILED: $profile"
+            cat "$OUT_DIR/$profile-stub-asm.log" | tee -a "$REPORT"
+            return 1
+        fi
+        if ! "$CC" -m32 -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+            -Wl,-e,_start -Wl,--build-id=none \
+            -Wl,-T,src/freestanding/i386-lzss-outer.ld \
+            "$stub_obj" -o "$stub_stage" >"$OUT_DIR/$profile-stub-link.log" 2>&1; then
+            say "I386_LZSS_STUB_LINK_FAILED: $profile"
+            cat "$OUT_DIR/$profile-stub-link.log" | tee -a "$REPORT"
+            return 1
+        fi
+        if ! objcopy -O binary --gap-fill=0 "$stub_stage" "$stub_raw" \
+            >"$OUT_DIR/$profile-stub-objcopy.log" 2>&1; then
+            say "I386_LZSS_STUB_RAW_FAILED: $profile"
+            cat "$OUT_DIR/$profile-stub-objcopy.log" | tee -a "$REPORT"
+            return 1
+        fi
+    
+        payload_return=$(nm -n "$stub_stage" | awk '$3 == "__payload_return" { print "0x" $1; exit }')
+        delta_patch=$(nm -n "$stub_stage" | awk '$3 == "__payload_delta_patch" { print "0x" $1; exit }')
+        output_end_patch=$(nm -n "$stub_stage" | awk '$3 == "__output_end_patch" { print "0x" $1; exit }')
+        if [ -z "$payload_return" ] || [ -z "$delta_patch" ] || [ -z "$output_end_patch" ]; then
+            say "I386_LZSS_STUB_SYMBOL_MISSING: $profile"
+            nm -n "$stub_stage" | tee -a "$REPORT"
+            return 1
+        fi
+    
+        case "$profile" in
+            *BCJBranch*)
+                if ! python3 tests/x86_bcj32_branch_test.py \
+                    >"$OUT_DIR/$profile-bcj-scan-test.log" 2>&1; then
+                    say "I386_LZSS_BCJ_SCAN_TEST_FAILED: $profile"
+                    cat "$OUT_DIR/$profile-bcj-scan-test.log" | tee -a "$REPORT"
+                    return 1
+                fi
+                cat "$OUT_DIR/$profile-bcj-scan-test.log" | tee -a "$REPORT"
+                ;;
+        esac
+    
+        if [ -n "$preprocessor" ]; then
+            compression_input="$OUT_DIR/$profile-bcj.raw"
+            if ! python3 "$preprocessor" "$body_raw" "$compression_input" \
+                >"$OUT_DIR/$profile-bcj.log" 2>&1; then
+                say "I386_LZSS_PREPROCESS_FAILED: $profile"
+                cat "$OUT_DIR/$profile-bcj.log" | tee -a "$REPORT"
+                return 1
+            fi
+        fi
+    
+        if ! python3 "$compressor" "$compression_input" "$compressed" \
+            >"$OUT_DIR/$profile-compress.log" 2>&1; then
+            say "I386_LZSS_COMPRESS_FAILED: $profile"
+            cat "$OUT_DIR/$profile-compress.log" | tee -a "$REPORT"
+            return 1
+        fi
+    
+        if ! python3 bench/pack_lzss_elf32.py "$stub_raw" "$compressed" "$body_raw" \
+            "$body_bss_end" "$payload_return" "$delta_patch" "$output_end_patch" \
+            "$binary" >"$OUT_DIR/$profile-pack.log" 2>&1; then
+            say "I386_LZSS_PACK_FAILED: $profile"
+            cat "$OUT_DIR/$profile-pack.log" | tee -a "$REPORT"
+            return 1
+        fi
+    
     fi
 
     if ! python3 tests/binary_protocol_test.py "$binary" \
@@ -1388,6 +1408,22 @@ build_freestanding_i386_lzss_profile()
             cat "$OUT_DIR/$profile-king-test.log" | tee -a "$REPORT"
             ;;
     esac
+
+    if [ "$raw_body" -eq 1 ]; then
+        say "I386_RAW_BODY_PROFILE: $profile"
+        say "  scope: uncompressed body linked at the exact decompression target address"
+        say "  bytes: $(bytes "$binary")"
+        say "  body_file_bytes: $(bytes "$body_raw")"
+        say "  dynamic_dependencies: none"
+        say "  undefined_symbols: none"
+        cat "$OUT_DIR/$profile-pack.log" | tee -a "$REPORT"
+        say "  test: $(cat "$test_log")"
+        say "  sha256: $(sha256sum "$binary" | awk '{print $1}')"
+        say "  program_headers:"
+        readelf -lW "$binary" 2>&1 | tee -a "$REPORT" || true
+        say ""
+        return 0
+    fi
 
     say "I386_LZSS_PROFILE: $profile"
     say "  bytes: $(bytes "$binary")"
@@ -1991,17 +2027,8 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranchDirectDis
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
-build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-LZSSBody-Plain-Strict-AtomicFrames \
-    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
-    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
-    -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
-    -DMINI_SHOGI_MAILBOX_REP_STOS -DMINI_SHOGI_STARTPOS_STATIC_TABLE
-build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-LZSSBody-InitializedStart-Plain-Strict-AtomicFrames \
-    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
-    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
-    -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
-    -DMINI_SHOGI_MAILBOX_REP_STOS -DMINI_SHOGI_STARTPOS_STATIC_TABLE \
-    -DMINI_SHOGI_INITIALIZED_STARTPOS
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-RawBody-FastGenerated-RepStos-StaticStartBoard-InitializedStart-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
