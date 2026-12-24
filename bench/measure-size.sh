@@ -1219,6 +1219,18 @@ build_freestanding_i386_lzss_profile()
         return 1
     fi
 
+    case "$profile" in
+        *BCJBranch*)
+            if ! python3 tests/x86_bcj32_branch_test.py \
+                >"$OUT_DIR/$profile-bcj-scan-test.log" 2>&1; then
+                say "I386_LZSS_BCJ_SCAN_TEST_FAILED: $profile"
+                cat "$OUT_DIR/$profile-bcj-scan-test.log" | tee -a "$REPORT"
+                return 1
+            fi
+            cat "$OUT_DIR/$profile-bcj-scan-test.log" | tee -a "$REPORT"
+            ;;
+    esac
+
     if [ -n "$preprocessor" ]; then
         compression_input="$OUT_DIR/$profile-bcj.raw"
         if ! python3 "$preprocessor" "$body_raw" "$compression_input" \
