@@ -252,3 +252,14 @@ The pseudo-legal generator reads only the side-to-move byte at `state + 14`; the
 | DOS 8086 COM | Standard start, pseudo-legal board moves only, DF=0 startup contract | **255** | `e1e6e2cc4c0b1f3eaa715d80b5f12ce0660dbcbf7dfc20421e5d91491b04a35c` |
 
 GitHub Actions Run #194 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
+
+
+## DOS 8086 fixed-Black reduction (Run #199)
+
+The standard-start candidate begins with Black to move. The normal build therefore omits side-state initialization and uses `OR AL,AL` to classify the raw mailbox byte by sign; TEST_MODE retains the generalized side-state path for differential testing.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **249** | `c677df6872a01ecce3ae33397f10fe59164c0115ed97af3130ae49a5c6cbea5f` |
+
+GitHub Actions Run #199 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases. An initial version failed because it removed the sign-flag-producing XOR without replacing it; the corrected version explicitly refreshes SF with `OR AL,AL`.
