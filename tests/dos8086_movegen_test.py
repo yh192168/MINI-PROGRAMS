@@ -17,7 +17,7 @@ LOAD = 0x0100
 MEMORY_SIZE = 0x10000
 BOARD = 0x1000
 WIDTH = 11
-ROWS = 13
+ROWS = 11
 BOARD_BYTES = WIDTH * ROWS
 STATE = BOARD + BOARD_BYTES
 MOVES = 0x1200
@@ -27,7 +27,7 @@ BACK = [2, 3, 4, 5, 8, 5, 4, 3, 2]
 
 def empty_board() -> bytearray:
     b = bytearray([SENTINEL] * BOARD_BYTES)
-    for row in range(2, 11):
+    for row in range(1, 10):
         for col in range(1, 10):
             b[row * WIDTH + col] = 0
     return b
@@ -35,14 +35,14 @@ def empty_board() -> bytearray:
 
 def start_position() -> bytearray:
     b = empty_board()
-    b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(p | 128 for p in BACK)
-    b[3 * WIDTH + 2] = 135
-    b[3 * WIDTH + 8] = 134
-    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([129] * 9)
-    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([1] * 9)
-    b[9 * WIDTH + 2] = 6
-    b[9 * WIDTH + 8] = 7
-    b[10 * WIDTH + 1:10 * WIDTH + 10] = bytes(BACK)
+    b[1 * WIDTH + 1:1 * WIDTH + 10] = bytes(p | 128 for p in BACK)
+    b[2 * WIDTH + 2] = 135
+    b[2 * WIDTH + 8] = 134
+    b[3 * WIDTH + 1:3 * WIDTH + 10] = bytes([129] * 9)
+    b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([1] * 9)
+    b[8 * WIDTH + 2] = 6
+    b[8 * WIDTH + 8] = 7
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes(BACK)
     return b
 
 
@@ -83,7 +83,7 @@ def move_vectors(kind: int, side: int):
 
 def expected_moves(board: bytearray, side: int):
     out = []
-    for row in range(2, 11):
+    for row in range(1, 10):
         for col in range(1, 10):
             src = row * WIDTH + col
             piece = board[src]
