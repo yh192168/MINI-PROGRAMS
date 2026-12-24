@@ -1085,6 +1085,12 @@ build_freestanding_i386_lzss_profile()
             ;;
     esac
     case "$profile" in
+        *BCJBranchDirectDist*)
+            stub_source=src/freestanding/i386_lzss_bcj_branch_repmovsb_directdist_start.S
+            compressor=bench/compress_lzss11_directdist.py
+            ;;
+    esac
+    case "$profile" in
         *FastGenerated*)
             generated_flags="-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_BINARY_INPUT_PREVALIDATE"
             ;;
@@ -1934,6 +1940,8 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentin
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-DirectDist-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranch-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranchDirectDist-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-LZSSBody-Plain-Strict-AtomicFrames \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
