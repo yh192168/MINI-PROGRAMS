@@ -3595,3 +3595,22 @@ Added `src/freestanding/i386-unpacked-raw-body.ld`, which links raw-control bodi
 - Direct-distance LZSS and branch-aware BCJ remain decoder-only or whole-file experimental candidates until a new size-report run verifies them.
 
 The 2,552-byte candidate is retained as the current verified experimental minimum. It remains a Linux/i386, standard-start-only, private two-byte protocol build, not a complete tournament arbiter or an approved Guinness record.
+
+
+## 2026-12-24 — REP MOVSB mailbox population experiment
+
+### Rationale
+
+The mailbox move generator currently copies the 81 playable board cells from the row-major position into the 11-wide sentinel mailbox with nested C loops. A small, library-free alternative uses the x86 string-copy instruction `rep movsb` to copy each contiguous nine-byte row, then advances the destination by two bytes to preserve the side sentinels.
+
+Added `MINI_SHOGI_MAILBOX_REP_MOVSB_COPY` as an opt-in code-generation variant. It is restricted to the normal byte-per-square board representation; packed-board builds retain the existing `BOARD_GET` fallback. The source pointer advances automatically through each row. The destination advances by nine bytes in `rep movsb` and then by two sentinel cells, landing at the first playable cell of the next mailbox row.
+
+Added matched profile measurements:
+- LZSS self-unpacking profile using the verified side-LSB piece encoding.
+- Raw-body control using the same compiler flags and body layout.
+
+Added an explicit mailbox-board CI step that runs the full test suite and build with `MINI_SHOGI_MAILBOX_REP_MOVSB_COPY` on Ubuntu and macOS. The size profile also runs the final binary protocol test and host rules test. This is only a hypothesis: the extra pointer setup and loop may exceed the existing two-dimensional C copy loop. The benchmark decides whether it is retained.
+
+### Current status
+
+No final size or runtime result is claimed until the new CI run finishes. The existing verified whole-file minimum remains 2,552 bytes. The prior NestedIndex variant measured 2,622 bytes and is larger than the 2,571-byte reference, so it is not a candidate improvement in its current form.
