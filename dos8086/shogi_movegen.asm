@@ -132,7 +132,7 @@ gen_piece:
     jz .oriented
     neg ax
 .oriented:
-    mov dx, ax
+    xchg ax, dx
     add bx, dx
 
 .ray:
