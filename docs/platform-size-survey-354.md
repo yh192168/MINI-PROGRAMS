@@ -380,3 +380,10 @@ GitHub Actions Tiny target assembler probes Run #160 (run ID `51569408623`) pass
 The outer scan counter has reached zero after its final LOOP. The output terminator can therefore be written by exchanging AX with CX and executing STOSW, replacing XOR AX,AX plus STOSW.
 
 GitHub Actions Tiny target assembler probes Run #165 (run ID `51569768406`) passed the exact initial-position test and all 69 Unicorn cases. The complete DOS COM is **272 bytes**, down one byte from 273. SHA-256: `092361df12a669f3a97d2a9874d1e3b745d08d7c7c6bc456bd0f19ea1c2f2f22`.
+
+
+## 2026-12-24 — Zero-index dispatch for empty and sentinel cells
+
+The side-XOR scan now masks AL to its low nibble and uses a 16-byte piece-offset table. Entries 0 and 15 both contain zero: an empty Black-side square maps to 0, while a White-side sentinel maps to 15. Both enter a zero-terminated direction list and return no moves. Opposite-side pieces and the remaining empty/sentinel cases are still rejected by the sign flag.
+
+GitHub Actions Tiny target assembler probes Run #170 (run ID `51570094432`) passed the start-position test and all 69 Unicorn differential cases. The full DOS COM is **270 bytes**, down 2 bytes / 0.74% from 272. SHA-256: `0ae724e4a66ab61a04c6c1c819f5fa7f8131ed30a8f767b89362c95ebad8b3ea`.
