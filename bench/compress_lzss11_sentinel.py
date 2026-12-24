@@ -28,7 +28,7 @@ def main() -> None:
     if any(token == 0xFF for token in _control_tokens(encoded)):
         raise SystemExit("reserved 0xff token was emitted by the compressor")
 
-    output = encoded + b"\\xff"
+    output = encoded + bytes((255,))
     pathlib.Path(sys.argv[2]).write_bytes(output)
     print(f"raw_bytes: {len(source)}")
     print(f"compressed_bytes: {len(encoded)}")
