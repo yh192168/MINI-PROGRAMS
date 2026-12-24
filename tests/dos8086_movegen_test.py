@@ -165,8 +165,8 @@ def main(full_path: str, test_path: str):
     if state != bytes(15):
         raise AssertionError("8086 initializer did not clear hands/side")
     expected = expected_moves(board, 0)
-    if Counter(actual) != Counter(expected) or len(actual) != 22:
-        raise AssertionError(f"start position: generated {len(actual)}, expected 22")
+    if Counter(actual) != Counter(expected) or len(actual) != 24:
+        raise AssertionError(f"start position: generated {len(actual)}, expected 24")
 
     cases = 0
     # Every piece kind and promotion class in both orientations, from open space.
@@ -204,7 +204,7 @@ def main(full_path: str, test_path: str):
 
     print(
         f"DOS 8086 move generator passed: full COM {len(full_program)} bytes; "
-        f"start position 22 moves; {cases} independent board cases"
+        f"start position 24 moves; {cases} independent board cases"
     )
 
 
