@@ -3076,3 +3076,35 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-24 — 8086 DOS COM pseudo-legal move-generation prototype
+
+### Objective
+Continue the DOS COM target experiment by implementing a no-library 8086 routine that generates pseudo-legal board moves for all fourteen Shogi piece codes, including promoted minors, horse, and dragon.
+
+### Files added or changed
+- `dos8086/shogi_movegen.asm`: standard-start initializer plus a direction-table-driven 8086 move generator.
+- `tests/dos8086_movegen_test.py`: independent Python movement oracle and Unicorn 16-bit tests.
+- `.github/workflows/platform-probes.yml`: assemble the 8086 COM variants and run the new move-generation tests.
+
+### Design
+- 11x13 mailbox board with 0xff sentinel cells; 143 board bytes and 15 state bytes are in RAM, not in the COM image.
+- One descriptor table maps each piece code to a sequence of (signed offset, ray limit) pairs.
+- Promoted pawn/lance/knight/silver share the Gold descriptor.
+- Horse and dragon combine sliding directions with one-step supplemental directions.
+- White's movement vectors are mirrored from the Black-oriented tables; horizontal vectors remain unchanged.
+- No C runtime, libc, dynamic linker, or general-purpose library is linked. The source explicitly selects the 8086 instruction set.
+- The generator writes two-byte (source index, destination index) records to a RAM buffer.
+
+### Scope limitations
+This is a **pseudo-legal board-move generator only**. It does not generate drops, promotion alternatives, or enforce mandatory promotion. It does not reject moves that expose the king, implement uchifuzume, determine check/checkmate, or adjudicate repetition. The output is therefore not a complete Shogi engine and must not be described as one.
+
+### Test design
+The emulator test runs the full initializer/generator against the independent start-position model, then tests all fourteen piece codes for both sides, mixed blockers/captures, and forty deterministic random boards. The expected start-position count is 30 pseudo-legal board moves: 9 pawn moves, 2 lance moves, 4 silver moves, 6 gold moves, 3 king moves, and 6 rook moves along the otherwise open ninth rank. CI initially observed 30 while the assertion incorrectly expected 24; reviewing the position exposed that the informal recount had omitted the rook's horizontal moves.
+
+### Verification status
+The source and CI workflow are on the isolated branch `experiment/dos8086-movegen`. GitHub Actions Tiny target assembler probes Run #26 (run ID `51558236390`) passed on commit `15c732b91e9902d1692833160c15ded196b500ba`. The complete DOS COM image is **466 bytes**, SHA-256 `1cccab22dc7c77707187e8d746190889b0f23dcf3b348061f2898b534863f6a2`. The Unicorn test verified the initialized position and 69 differential board cases, including all 14 piece codes for both sides and 40 deterministic random positions. The build also confirmed the DOS I/O probe at 11 bytes and Spectrum ROM I/O probe at 7 bytes. The unrelated C11 matrix on this commit was still queued when the target-specific result was recorded.
+
+### Next step
+Use the CI result to fix any instruction-set, assembly, or differential-test failures. Only after the tests pass should the executable size be reported. Next feature layers are promotion variants, drops, and king-safety filtering.
