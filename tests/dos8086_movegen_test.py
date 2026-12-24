@@ -171,7 +171,12 @@ def main(full_path: str, test_path: str):
         raise AssertionError("8086 initializer did not clear side-to-move state")
     expected = expected_moves(board, 0)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
-        raise AssertionError(f"start position: generated {len(actual)}, expected 30")
+        missing = list((Counter(expected) - Counter(actual)).elements())
+        extra = list((Counter(actual) - Counter(expected)).elements())
+        raise AssertionError(
+            f"start position: generated {len(actual)}, expected 30; "
+            f"missing={missing}, extra={extra}"
+        )
 
     cases = 0
     # Every piece kind and promotion class in both orientations, from open space.
