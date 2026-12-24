@@ -875,6 +875,29 @@ build_freestanding_i386_overlapped_profile()
     fi
 
     case "$profile" in
+        *InitializedStart*)
+            if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
+                -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_NO_MOVE_NUMBER \
+                -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_STARTPOS_ZERO_BSS \
+                -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS \
+                tests/initialized_start_position_test.c src/position.c src/movegen.c \
+                src/notation.c src/history.c -o "$OUT_DIR/$profile-initialized-test" \
+                >"$OUT_DIR/$profile-initialized-build.log" 2>&1; then
+                say "INITIALIZED_START_TEST_BUILD_FAILED: $profile"
+                cat "$OUT_DIR/$profile-initialized-build.log" | tee -a "$REPORT"
+                return 1
+            fi
+            if ! "$OUT_DIR/$profile-initialized-test" \
+                >"$OUT_DIR/$profile-initialized-test.log" 2>&1; then
+                say "INITIALIZED_START_TEST_FAILED: $profile"
+                cat "$OUT_DIR/$profile-initialized-test.log" | tee -a "$REPORT"
+                return 1
+            fi
+            cat "$OUT_DIR/$profile-initialized-test.log" | tee -a "$REPORT"
+            ;;
+    esac
+
+    case "$profile" in
         *StaticStartBoard*)
             if ! "$CC" -Isrc -std=c11 -Wall -Wextra -Wpedantic \
                 -DSHOGI_MAX_MOVES=523 -DMINI_SHOGI_STARTPOS_ZERO_BSS \
@@ -1943,11 +1966,19 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranch-Optimal-
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranchDirectDist-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-LZSSBody-Plain-Strict-AtomicFrames \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
     -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
     -DMINI_SHOGI_MAILBOX_REP_STOS -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-LZSSBody-InitializedStart-Plain-Strict-AtomicFrames \
+    -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
+    -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
+    -DMINI_SHOGI_TABLE_CAPTURE_MAP -DMINI_SHOGI_TABLE_PROMOTION_MAP \
+    -DMINI_SHOGI_MAILBOX_REP_STOS -DMINI_SHOGI_STARTPOS_STATIC_TABLE \
+    -DMINI_SHOGI_INITIALIZED_STARTPOS
 build_freestanding_i386_overlapped_profile BinaryProtocol-i386-Overlapped-Strict-AtomicFrames-GenericLance-FixedDropCapacity-EqualAndTables \
     -DMINI_SHOGI_BINARY_ATOMIC_PAIR_IO -DMINI_SHOGI_LANCE_GENERIC_SLIDE \
     -DMINI_SHOGI_FIXED_DROP_CAPACITY -DMINI_SHOGI_EQUAL_PIECE_TESTS \
