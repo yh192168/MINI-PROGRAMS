@@ -73,6 +73,7 @@ init_position:
 generate_moves:
 %ifdef TEST_MODE
     mov si, board
+    xor ah, ah
 %endif
     mov di, moves
     mov cl, 143
@@ -100,19 +101,18 @@ gen_piece:
 
     ; AL already holds (piece kind - 1) from the validated board scan.
     mov si, directions - 11
-    cbw
     add si, ax
 
 .direction:
     lodsb
     shl al, 1
+    cbw
     jz .finished
     mov cl, 1
     jnc .step
     mov cl, 9
 .step:
-    sar al, 1
-    cbw
+    sar ax, 1
 
     ; All movement lists are left/right symmetric. Negating vectors
     ; for White mirrors forward/backward and only swaps symmetric sides.
