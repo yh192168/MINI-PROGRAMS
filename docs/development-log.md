@@ -3116,3 +3116,8 @@ The `experiment/dos8086-no-white-orientation` branch keeps White direction negat
 ## 2026-12-24 — Elide the sentinel comparison in the fixed-Black path
 
 The `experiment/dos8086-sentinel-no-cmp` branch removes the normal-path `CMP/JE` for the `0x0f` mailbox sentinel. Because every generated source is a Black piece with code 1–14, sentinel XOR results remain non-negative and naturally follow the friendly-blocker path; TEST_MODE keeps the explicit comparison. GitHub Actions Run #209 produced a **235-byte** DOS COM image (`af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5`) and passed the standard-position check plus 69 independent Unicorn differential cases.
+
+
+## 2026-12-24 — Rejected output-cursor reuse experiment
+
+The `experiment/dos8086-output-after-board` branch attempted to remove `mov di,moves` by leaving DI at `board + 143` after initialization. The first version overwrote the later back rank; the reordered version restored the back rank but overwrote the bottom mailbox guard rows with arbitrary bytes copied after `back_rank`. GitHub Actions Runs #212 and #214 both failed the independent start-board assertion. The 235-byte `experiment/dos8086-sentinel-no-cmp` candidate remains the accepted baseline; no size claim is made for this rejected experiment.
