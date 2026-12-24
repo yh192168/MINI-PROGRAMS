@@ -128,8 +128,10 @@ gen_piece:
 
 .ray:
     mov al, [bx]
+%ifdef TEST_MODE
     cmp al, 0x80
     je .next_direction
+%endif
     test al, al
     jz .emit
     xor al, [bp]
