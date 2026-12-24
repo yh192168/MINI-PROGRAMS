@@ -22,19 +22,20 @@ start:
 
 ; Standard start position. Board/state are runtime RAM, not COM file data.
 init_position:
-    mov di, board
+    mov bp, board
+    mov di, bp
     mov al, 0x0f
     mov cl, 130
     rep stosb
 
     xor ax, ax
     mov di, board + 20
-    mov bp, 9
+    mov dx, 9
 .zero_rows:
     mov cl, 9
     rep stosb
     inc di
-    dec bp
+    dec dx
     jnz .zero_rows
 
     mov si, back_rank
@@ -51,7 +52,6 @@ init_position:
     mov cl, 9
     rep movsb
 
-    mov bp, board
     mov byte [bp + 31], 135
     mov byte [bp + 37], 134
     mov byte [bp + 91], 6
