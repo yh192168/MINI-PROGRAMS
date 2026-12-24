@@ -325,3 +325,10 @@ GitHub Actions Tiny target assembler probes Run #121 (run ID `51565921449`) pass
 The orientation test now initializes BX from BP first, then checks `[bx]` instead of `[bp]`. This uses the shorter 8086 zero-displacement addressing form and then advances BX by the movement delta.
 
 GitHub Actions Tiny target assembler probes Run #126 (run ID `51566323014`) passed all 69 Unicorn differential cases. Full DOS COM: **286 bytes**, down one byte from 287. SHA-256: `3b8215804283ab7462e4e486c5cdcb077de671fa8c8ed01df844b199221456f8`.
+
+
+## 2026-12-24 — One-byte XCHG for direction-register transfer
+
+The direction delta now moves from AX to DX with `xchg ax,dx`, a one-byte 8086 instruction, rather than `mov dx,ax`. AX's previous contents are dead and are overwritten before use.
+
+GitHub Actions Tiny target assembler probes Run #131 (run ID `51566705003`) passed all 69 Unicorn differential cases. Full DOS COM: **285 bytes**, down one byte from 286. SHA-256: `b481d8c51b54f2cdc4d2ab262cd98de0b9cc0b82fdb8cae0aa544e9a8a0f7569`.
