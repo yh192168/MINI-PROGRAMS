@@ -20,7 +20,6 @@ WIDTH = 11
 ROWS = 13
 BOARD_BYTES = WIDTH * ROWS
 STATE = BOARD + BOARD_BYTES
-MOVE_COUNT = 0x1100
 MOVES = 0x1200
 SENTINEL = 0xFF
 BACK = [2, 3, 4, 5, 8, 5, 4, 3, 2]
@@ -136,9 +135,15 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=1_000_000, count=200_000)
     if exits != [0x20]:
         raise AssertionError(f"COM program did not return to DOS: {exits!r}")
-    count = int.from_bytes(emu.mem_read(MOVE_COUNT, 2), "little")
-    raw = bytes(emu.mem_read(MOVES, count * 2))
-    generated = [(raw[i], raw[i + 1]) for i in range(0, len(raw), 2)]
+    raw = bytes(emu.mem_read(MOVES, 1024))
+    generated = []
+    for i in range(0, len(raw) - 1, 2):
+        pair = (raw[i], raw[i + 1])
+        if pair == (0, 0):
+            break
+        generated.append(pair)
+    else:
+        raise AssertionError("move list has no zero-pair terminator")
     return emu, generated
 
 
