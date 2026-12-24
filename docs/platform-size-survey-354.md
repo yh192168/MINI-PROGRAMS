@@ -304,3 +304,10 @@ This remains pseudo-legal board-move generation only.
 The 15-byte hand/side state block is now zeroed immediately after AX is cleared for the playable-board zero-fill. This removes the later state-clear block and its second `xor ax,ax`.
 
 GitHub Actions Tiny target assembler probes Run #111 (run ID `51565018810`) passed the start-position test and all 69 Unicorn move-generation cases. Full COM: **291 bytes**, down 2 bytes / 0.68% from 293 bytes. SHA-256: `53a2065336a708430821b8cab82b2ab444a1724d890d5a5b47bf9b43fc23cea8`.
+
+
+## 2026-12-24 — Indexed displacement stores in the start-position initializer
+
+The four initial Rook/Bishop placements now load the board base into SI and use short `[si+disp8]` stores instead of four absolute 16-bit-address stores.
+
+GitHub Actions Tiny target assembler probes Run #116 (run ID `51565473252`) passed the exact start-position/state check and all 69 Unicorn differential cases. The complete COM is **290 bytes**, down one byte from 291. SHA-256: `ff47d56d2802937ab6e1e7e7531c50cadbe7cff581bdc019428e7dd797fe6609`.
