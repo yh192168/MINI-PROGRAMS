@@ -3140,3 +3140,22 @@ profiles so their results remain reproducible. The shortened startup stubs
 also reduced the separate binary-protocol profile to 4,064 bytes and the
 smallest snapshot-protocol profile to 3,264 bytes in this run. These are
 separate interfaces and are not the primary USI candidate.
+
+
+### No-library helper experiment — GitHub Actions Run #731
+
+Added a compile-time alternative for the freestanding Linux build that
+implements the local `memcpy` and `memset` shims using x86-64
+`REP MOVSB` and `REP STOSB` rather than C byte loops.
+
+Result: **no executable-size change**. Both the original and REP variants
+measured 5,208 stripped bytes and had the same SHA-256
+(`a725681dac06a553d029d8f94655fd96295dbc176868533aaf22dad431606fc8`).
+The size report's symbol output contained no `memcpy`, `memset`, or
+`memcmp` symbols, indicating that these helper implementations were not
+included in this link after optimization/section garbage collection. Rewriting
+unlinked functions cannot reduce the executable.
+
+Run #731 passed all 19 Ubuntu/macOS jobs, including the full test suites,
+protocol tests, sanitizer job, and both size-report jobs. Keep the REP version
+as a reproducible experiment only; do not claim a size improvement.
