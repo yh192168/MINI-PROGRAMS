@@ -107,9 +107,7 @@ gen_piece:
     push cx
     push si
 
-    ; The caller has already matched the side bit, leaving DL = piece kind.
-    mov al, dl
-    dec al
+    ; AL already holds (piece kind - 1) from the validated board scan.
     mov bx, piece_offsets
     xlat
     xor ah, ah
