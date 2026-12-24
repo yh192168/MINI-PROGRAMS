@@ -98,7 +98,7 @@ gen_piece:
     xlat
     cbw
     xchg ax, si
-    add si, bx
+    add si, bx                         ; same pointer, shorter than LEA
 
 .direction:
     lodsb
