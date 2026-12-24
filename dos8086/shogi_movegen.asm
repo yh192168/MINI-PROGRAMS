@@ -14,10 +14,12 @@ moves       equ 0x1200
 
 %ifdef TEST_MODE
 start:
+    cld
     call generate_moves
     ret
 %else
 start:
+    cld
     call init_position
     call generate_moves
     ret
@@ -25,7 +27,6 @@ start:
 
 ; Standard start position. Board/state are runtime RAM, not COM file data.
 init_position:
-    cld
     mov di, board
     mov al, 0xff
     mov cx, 143
@@ -93,20 +94,15 @@ generate_moves:
     mov cx, 143
 .scan:
     lodsb
-    cmp al, 0xff
-    je .scan_next
-    test al, al
-    jz .scan_next
-    test al, 16
-    jnz .piece_white
-    cmp byte [state + 14], 0
-    jne .scan_next
-    jmp .same_side
-.piece_white:
-    cmp byte [state + 14], 1
-    jne .scan_next
-.same_side:
     mov dl, al
+    and al, 0x0f
+    jz .scan_next
+    cmp al, 14
+    ja .scan_next
+    mov ah, dl
+    and ah, 16
+    cmp ah, [state + 14]
+    jne .scan_next
     mov bp, si
     dec bp
     call gen_piece
@@ -139,21 +135,19 @@ gen_piece:
     mov bx, ax
     mov al, [piece_offsets + bx]
     xor ah, ah
-    mov di, directions
-    add di, ax
+    mov si, directions
+    add si, ax
+    mov di, [out_ptr]
 
 .direction:
-    mov al, [di]
-    or al, al
+    mov al, [si]
+    inc si
+    shl al, 1
     jz .finished
-    inc di
     mov cl, 1
-    test al, 0x80
-    jz .step
+    jnc .step
     mov cl, 9
 .step:
-    and al, 0x7f
-    shl al, 1
     sar al, 1
     cbw
 
@@ -167,9 +161,9 @@ gen_piece:
     je .oriented
     neg ax
 .oriented:
-    mov si, ax
+    mov dx, ax
     mov bx, bp
-    add bx, si
+    add bx, dx
 
 .ray:
     mov al, [bx]
@@ -185,33 +179,24 @@ gen_piece:
     je .next_direction
 
 .emit:
-    push bx
-    push di
-    mov di, [out_ptr]
     mov ax, bp
-    sub ax, board
-    mov [di], al
-    mov ax, bx
-    sub ax, board
-    mov [di + 1], al
-    add di, 2
-    mov [out_ptr], di
+    mov ah, bl
+    stosw
     inc word [move_count]
-    pop di
-    pop bx
 
     ; An occupied destination was an enemy capture; either way the ray ends.
     cmp byte [bx], 0
     jne .next_direction
     dec cl
     jz .next_direction
-    add bx, si
+    add bx, dx
     jmp .ray
 
 .next_direction:
     jmp short .direction
 
 .finished:
+    mov [out_ptr], di
     pop di
     pop si
     pop dx
