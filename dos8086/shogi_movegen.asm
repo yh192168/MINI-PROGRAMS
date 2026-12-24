@@ -4,7 +4,7 @@ org 0x100
 
 ; DOS COM pseudo-legal board move generator.
 ; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 use 0x80 sentinels.
-; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
+; Piece low nibble encodes 10 movement classes: 1..8, Gold for all promoted minors, 9 horse, 10 dragon.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; 0x80 sentinels are negative for White and map to empty-kind zero for Black.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
@@ -153,9 +153,9 @@ back_rank:
 
 ; Each piece descriptor is a byte offset into a zero-terminated direction list.
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
-; The value zero terminates a list. Promoted minors share the Gold list.
+; Promoted minors use Gold's code; the value zero terminates each list.
 piece_offsets:
-    db 0, 15, 17, 19, 22, 30, 41, 50, 28, 30, 30, 30, 30, 37, 46
+    db 0, 15, 17, 19, 22, 30, 41, 50, 28, 37, 46
 
 directions:
     db 0x75, 0                         ; Pawn: -11
