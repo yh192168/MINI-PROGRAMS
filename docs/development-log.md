@@ -3180,3 +3180,8 @@ The standard-start DOS COM now excludes promoted-piece offset entries and Horse/
 ## 2026-12-24 — Share the pawn terminator with the empty-square table entry
 
 The standard-only layout now places the pawn direction list before the eight-entry piece table. Its zero terminator is reused as the empty-square `XLAT` entry; the pawn offset is signed `-2`. TEST_MODE retains the generalized layout. GitHub Actions Run #242 measured the standard COM at **213 bytes**, generated 30 starting moves, and passed all 69 TEST_MODE cases. SHA-256: `5bba61399bb2b3f41ed18b48ff09bb4558f014ffcbc6cb7d9ba18091fab6421c`.
+
+
+### CI結果（採用）
+
+GitHub Actions Run #245 は標準初期局面30手・独立69ケースを通過した。直後ジャンプはNASMで2バイトに符号化されていたため、実測された標準COMは**211バイト**（予想210ではなく2バイト削減）となった。SHA-256は `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06`。
