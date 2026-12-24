@@ -105,14 +105,13 @@ gen_piece:
 
 .direction:
     lodsb
-    shl al, 1
+    sar al, 1
     cbw
     jz .finished
     mov cl, 1
     jnc .step
     mov cl, 9
 .step:
-    sar ax, 1
 
     ; All movement lists are left/right symmetric. Negating vectors
     ; for White mirrors forward/backward and only swaps symmetric sides.
@@ -156,21 +155,21 @@ gen_piece:
 back_rank:
     db 45, 11, 14, 22, 20, 22, 14, 11, 45
 
-; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
+; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
 ; Each piece code stores its list's byte offset from directions, plus 11.
 directions:
     ; Knight and Silver retain their independent step lists.
-    db 0x69, 0x6B, 0
-    db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0
+    db 0xD2, 0xD6, 0
+    db 0xE8, 0xEA, 0xEC, 0x14, 0x18, 0
     ; King uses a two-direction prefix followed by Gold's six directions.
-    db 0x0A, 0x0C
+    db 0x14, 0x18
     ; Gold ends in the Pawn's forward step, so Pawn can point into this list.
-    db 0x74, 0x76, 0x7F, 0x01, 0x0B, 0x75, 0
+    db 0xE8, 0xEC, 0xFE, 0x02, 0x16, 0xEA, 0
     ; Horse = four step directions followed by Bishop's sliding directions.
-    db 0x75, 0x7F, 0x01, 0x0B
-    db 0xF4, 0xF6, 0x8A, 0x8C, 0
+    db 0xEA, 0xFE, 0x02, 0x16
+    db 0xE9, 0xED, 0x15, 0x19, 0
     ; Dragon = four step directions followed by Rook's sliding directions.
-    db 0x74, 0x76, 0x0A, 0x0C
+    db 0xE8, 0xEC, 0x14, 0x18
     ; Rook ends in Lance's forward ray.
-    db 0xFF, 0x81, 0x8B, 0xF5, 0
+    db 0xFF, 0x03, 0x17, 0xEB, 0
 
