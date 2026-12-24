@@ -181,7 +181,7 @@ def main(full_path: str, test_path: str):
     b = empty_board()
     b[6 * WIDTH + 5] = 7       # Black rook
     b[6 * WIDTH + 7] = 1       # Friendly blocker
-    b[6 * WIDTH + 3] = 17      # White pawn: capturable, then ray stops
+    b[6 * WIDTH + 3] = 129      # White pawn: capturable, then ray stops
     b[4 * WIDTH + 5] = 6       # Black bishop
     b[8 * WIDTH + 5] = 134     # White bishop
     b[5 * WIDTH + 4] = 3       # Black knight
