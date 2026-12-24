@@ -3202,3 +3202,15 @@ GitHub Actions Tiny target assembler probes Run #257 and C11 build/test Run #117
 This is a move-generation prototype, not a complete Shogi-playing program. It does not implement drops, promotion choices or mandatory promotion, self-check filtering, uchifuzume, checkmate, repetition, I/O, or computer move selection. Its 210-byte COM file length is not comparable to the much larger Linux executable that implements legal move replay. The experiment remains separate from the main C11 engine and is not a Guinness record claim.
 
 Source and tests are maintained in `dos8086/shogi_movegen.asm` and `tests/dos8086_movegen_test.py`.
+
+
+## 2026-12-25 — 208-byte fixed-count DOS 8086 move generator
+
+The 10×13 mailbox revision reduces the working board area to **130 bytes** (nine playable files, one shared sentinel file, and two guard rows at each end). The standard COM now emits the fixed 30 starting-position move pairs without a zero-pair terminator. Since the standard initial position and the fixed Black-to-move profile always produce 30 pseudo-legal board moves, the caller reads exactly 30 pairs from the documented output address. This removes the two-byte `xchg ax,cx; stosw` terminator sequence.
+
+The independent TEST_MODE build retains the zero-pair terminator because its positions and move counts vary. The Python harness therefore tests the normal binary as 30 fixed pairs and the TEST_MODE binary as a terminated variable-length list.
+
+GitHub Actions DOS 8086 move-generator Run #5 passed; the C11 build/test workflow Run #1179 also passed. The normal COM measured **208 bytes**, produced 30 initial-position moves, and the generalized TEST_MODE passed all 69 independent board cases. SHA-256: `e35d80a3181156301f2be5f09775e875d710c66618bfdcd6b8b128a51c71315e`.
+
+This remains a restricted move-generation prototype, not a playable Shogi engine. Its fixed output count is part of the interface contract; it does not provide drops, promotion, self-check filtering, uchifuzume, checkmate, repetition, game-end adjudication, or interactive input/output. The 208-byte figure is only the COM file length; the program also uses 130 bytes of board workspace and a move buffer at offset `1200h`. The board indices in each pair use the 10×13 mailbox layout. The DOS startup contract assumes DF=0.
+

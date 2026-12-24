@@ -377,3 +377,19 @@ Run #257 (GitHub Actions Tiny target assembler probes) passed on 2026-12-24 UTC.
 The 10×14 mailbox has nine playable files (columns 0–8), a sentinel column (column 9), three guard rows above the board, and two below it. This protects the maximum knight displacement at the edges. The COM file uses a fixed standard initial position and Black-to-move path. It does not generate drops, promotion variants, or mandatory promotions; it does not filter self-check, implement uchifuzume, checkmate, repetition, or game-end adjudication; and it has no input/output protocol or computer move selection. The 140-byte board workspace is runtime memory and is not included in the 210-byte file measurement. The move-output buffer also resides outside the COM image at a fixed address.
 
 Do not compare this 210-byte figure directly with the Linux freestanding player (13,000 bytes) or the full C11 engines: those builds support substantially more Shogi behavior and use different executable formats and runtime contracts. This is an engineering measurement of a restricted move generator, not an official Guinness record.
+
+
+## DOS 8086 fixed-count pseudo-legal move generator (Run #5)
+
+This is a separate, highly restricted measurement category, not a replacement for the Linux C11 player profile. The normal DOS COM uses the standard initial position, Black to move, and a fixed output count of 30 pseudo-legal board moves. It writes exactly 30 `(from_index,to_index)` byte pairs at DS:`1200h`; the indices refer to the 10×13 mailbox, not a compact 0–80 board. The normal image omits a terminator because this profile always emits exactly 30 pairs. TEST_MODE retains a zero-pair terminator for arbitrary test positions.
+
+| Target | Scope | File bytes | Runtime board workspace | SHA-256 |
+|---|---|---:|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only; 30 fixed output pairs; DF=0 startup contract | **208** | 130 bytes | `e35d80a3181156301f2be5f09775e875d710c66618bfdcd6b8b128a51c71315e` |
+
+The preceding 210-byte revision used the same 10×13 board layout but included a two-byte zero-pair terminator. Removing that terminator produced the 208-byte image. GitHub Actions DOS move-generator Run #5 passed: 30 initial-position moves and 69 independent TEST_MODE board cases. The C11 build/test workflow Run #1179 passed as well.
+
+The mailbox has nine playable columns (0–8), a single sentinel column (9), and two guard rows above and below the playable 9×9 board. The single sentinel column also protects left-edge moves because the mailbox wraps into the preceding row's sentinel cell. This layout requires the direction tables and the sentinel/empty-square table aliases to remain synchronized; the differential test suite covers both orientations and all fourteen piece kinds.
+
+The 208-byte COM file does not include its runtime memory in the file-size metric. It uses 130 bytes for the mailbox plus a move-output buffer at DS:`1200h`. It does not implement drops, promotion choices or mandatory promotion, self-check filtering, uchifuzume, checkmate, repetition, entering-king or impasse adjudication, input/output protocol, or computer move selection. Its output length is fixed at 30 pairs. The program assumes DOS entry with DF=0. These constraints make it incomparable to the Linux 13,000-byte freestanding player and the full C11 engines. This is an engineering experiment, not a Guinness record.
+

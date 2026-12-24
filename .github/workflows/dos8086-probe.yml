@@ -36,6 +36,6 @@ jobs:
       - name: Upload measured binary
         uses: actions/upload-artifact@v4
         with:
-          name: dos8086-shogi-210-byte
+          name: dos8086-shogi-208-byte
           path: build/shogi-movegen.com
           if-no-files-found: error
