@@ -3101,7 +3101,7 @@ Continue the DOS COM target experiment by implementing a no-library 8086 routine
 This is a **pseudo-legal board-move generator only**. It does not generate drops, promotion alternatives, or enforce mandatory promotion. It does not reject moves that expose the king, implement uchifuzume, determine check/checkmate, or adjudicate repetition. The output is therefore not a complete Shogi engine and must not be described as one.
 
 ### Test design
-The emulator test runs the full initializer/generator against the independent start-position model, then tests all fourteen piece codes for both sides, mixed blockers/captures, and forty deterministic random boards. The expected start-position count is 24 pseudo-legal board moves: 9 pawn moves, 2 lance moves, 4 silver moves, 6 gold moves, and 3 king moves. This corrects the earlier informal count of 22, which omitted the two lance moves.
+The emulator test runs the full initializer/generator against the independent start-position model, then tests all fourteen piece codes for both sides, mixed blockers/captures, and forty deterministic random boards. The expected start-position count is 30 pseudo-legal board moves: 9 pawn moves, 2 lance moves, 4 silver moves, 6 gold moves, 3 king moves, and 6 rook moves along the otherwise open ninth rank. CI initially observed 30 while the assertion incorrectly expected 24; reviewing the position exposed that the informal recount had omitted the rook's horizontal moves.
 
 ### Verification status
 The source and CI workflow have been committed to the isolated branch `experiment/dos8086-movegen`. Results and exact COM byte size are pending the GitHub Actions run; no successful assembly or emulator result is claimed yet.
