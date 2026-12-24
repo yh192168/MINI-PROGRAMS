@@ -5,7 +5,7 @@ ENTRY(_start)
 SECTIONS
 {
     /* Place the first body byte at file offset 64's matching page offset. */
-    . = 0x00204040;
+    . = 0x00200040;
     __image_start = .;
 
     .text :
