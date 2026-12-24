@@ -232,3 +232,12 @@ The outer scan now leaves the matched piece kind (1–14) directly in DL after X
 After correcting the mixed-position white pawn fixture to the bit-7 representation, GitHub Actions Tiny target assembler probes Run #62 (run ID `51560488508`) passed all 69 Unicorn differential cases. The full COM is **323 bytes**, 2 bytes / 0.62% below the 325-byte predecessor and 143 bytes / 30.69% below the initial 466-byte prototype. SHA-256: `fc41e6771e4ae5dac773e23908c016df6f4c8e1171dc68e22255dd3903c009f3`.
 
 This is still only pseudo-legal board-move generation and is not a record-comparable playable Shogi program.
+
+
+## 2026-12-24 — Reuse the precomputed piece index
+
+The board scan now passes the already computed piece-kind-minus-one index in AL directly to XLAT. The side ownership test only changes DL, so there is no need to copy DL into AL or decrement it again.
+
+GitHub Actions Tiny target assembler probes Run #66 (run ID `51561071478`) passed all 69 Unicorn differential cases. The complete DOS COM is **319 bytes**, down 4 bytes / 1.24% from 323 bytes, and 147 bytes / 31.55% below the initial 466-byte prototype. SHA-256: `cacf80566defb98bba48593c289b1f86cee170965fba07fb041791f900fcdad7`.
+
+The artifact remains pseudo-legal board-move generation only and is not a playable Shogi engine or a record-equivalent result.
