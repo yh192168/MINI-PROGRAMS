@@ -3286,3 +3286,19 @@ The King's eight directions are ordered as two unique diagonal steps followed by
 GitHub Actions Tiny target assembler probes Run #101 (run ID `51563892299`) passed the unchanged 69-case Unicorn differential suite. The complete DOS COM image is **300 bytes**, one byte smaller than the 301-byte Silver/King-sharing alternative. SHA-256: `2ca8249f4d2524e508eee208618cbe4c485844945d416fbe84985c604be73cf2`.
 
 This layout is currently the smallest verified pseudo-legal generator candidate. It remains incomplete and is not a playable Shogi program.
+
+
+## 2026-12-24 — Replace move counter with a zero-pair terminator
+
+### Objective
+Remove the memory-resident move counter and its per-move increment.
+
+### Implementation
+Generated moves are emitted as two-byte (source,destination) records. All playable squares have nonzero mailbox indices, so the pair (0,0) cannot represent a valid move. The generator writes a zero word with STOSW after the scan; consumers read records until this pair appears. This removes the counter's initial zero store and the increment on every move.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #106 (run ID `51564471413`) passed all 69 independent Unicorn differential cases. The test parser verifies the terminator exists and compares the generated records to the movement oracle.
+
+The complete DOS COM image is **293 bytes**, down from 300 bytes (7 bytes / 2.33%). SHA-256: `74cc54ea165ff81783cf3fd5a1f79ca02b03f7cba81f79772fe54030cd60c06e`.
+
+The output format is now sentinel-terminated rather than count-prefixed. This is still pseudo-legal board-move generation only.
