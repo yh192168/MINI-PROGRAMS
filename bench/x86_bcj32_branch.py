@@ -28,7 +28,9 @@ def operand_offsets(data: bytes):
             # a near Jcc; mirror that scan step so both passes stay aligned.
             if 0x80 <= data[i + 1] <= 0x8F:
                 yield i + 2
-            i += 2
+                i += 6
+            else:
+                i += 2
         else:
             i += 1
 
