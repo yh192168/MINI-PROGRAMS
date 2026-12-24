@@ -339,3 +339,12 @@ GitHub Actions Tiny target assembler probes Run #131 (run ID `51566705003`) pass
 The direction-table loop now uses `lodsb` instead of `mov al,[si]` plus `inc si`. CLD is executed at entry, so SI increments in the required forward direction. SI is preserved around the piece generator.
 
 GitHub Actions Tiny target assembler probes Run #136 (run ID `51567091360`) passed the 69-case Unicorn suite. Full DOS COM: **283 bytes**, down 2 bytes / 0.70% from 285 bytes. SHA-256: `a42a7985de65c229259500651a072ae284c3c04a6d7f9d55c54faa266583fd1e`.
+
+
+## 2026-12-24 — LOOP-based ray countdown
+
+The ray walker now advances BX and uses 8086 `loop .ray` to decrement the 1-or-9 step count in CX, replacing separate DEC CL, JZ and JMP instructions. The outer scan count is 143 or less, so CH is zero when the piece routine is called; the routine saves CX and sets only CL.
+
+GitHub Actions Tiny target assembler probes Run #141 (run ID `51567522504`) passed all 69 Unicorn differential cases. Full DOS COM: **279 bytes**, down 4 bytes / 1.41% from 283 bytes. SHA-256: `974c774938097daeb81f4e8cf191368f27eda38599055b288c75ecdaf0ea182a`.
+
+This relies on keeping the outer scan count below 256. The program remains a pseudo-legal move generator only.
