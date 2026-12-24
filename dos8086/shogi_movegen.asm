@@ -48,17 +48,6 @@ init_position:
     stosb
     loop .top_back
 
-    mov si, back_rank
-    mov di, board + 111
-    mov cx, 9
-    rep movsb
-
-    mov si, board
-    mov byte [si + 35], 135
-    mov byte [si + 41], 134
-    mov byte [si + 101], 6
-    mov byte [si + 107], 7
-
     mov al, 129
     mov di, board + 45
     mov cx, 9
@@ -68,6 +57,17 @@ init_position:
     ; Fill the unused tail through the output base; DI then equals board+143.
     mov cx, 54
     rep stosb
+
+    mov si, back_rank
+    mov di, board + 111
+    mov cx, 32
+    rep movsb
+
+    mov si, board
+    mov byte [si + 35], 135
+    mov byte [si + 41], 134
+    mov byte [si + 101], 6
+    mov byte [si + 107], 7
 
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds kind-1.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
