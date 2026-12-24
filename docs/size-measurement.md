@@ -285,3 +285,14 @@ The normal standard-start candidate generates only Black moves, so White-facing 
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **239** | `b29814064cfa1205e60419c1c0b6606dd2106f86fca55fe2eb4a176b4c4a8bae` |
 
 GitHub Actions Run #206 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
+
+
+## DOS 8086 sentinel-comparison reduction (Run #209)
+
+The normal fixed-Black path treats the `0x0f` mailbox sentinel as a friendly blocker after XOR with the Black source piece, so its dedicated comparison is unnecessary. TEST_MODE retains the generalized sentinel check.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **235** | `af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5` |
+
+GitHub Actions Run #209 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
