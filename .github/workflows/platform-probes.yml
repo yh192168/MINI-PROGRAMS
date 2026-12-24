@@ -2,7 +2,7 @@ name: Tiny target assembler probes
 
 on:
   push:
-    branches: [experiment/platform-size-survey]
+    branches: [experiment/platform-size-survey, experiment/dos8086-movegen]
   pull_request:
     branches: [main]
 
@@ -19,24 +19,29 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y nasm z80asm python3-venv
-      - name: Install 8086 emulator for state verification
+      - name: Install 8086 emulator for state and move verification
         run: |
           python3 -m venv build/venv
           build/venv/bin/python -m pip install --upgrade pip
           build/venv/bin/python -m pip install unicorn
-      - name: Assemble DOS COM and Spectrum Z80 probes
+      - name: Assemble DOS COM, Spectrum Z80, and Shogi move generator
         run: |
           mkdir -p build/probes
           nasm -f bin dos8086/io_probe.asm -o build/probes/dos-io.com
           z80asm -o build/probes/spectrum-io.bin z80/spectrum_io_probe.asm
           nasm -f bin dos8086/shogi_startpos_probe.asm -o build/probes/shogi-startpos.com
+          nasm -f bin dos8086/shogi_movegen.asm -o build/probes/shogi-movegen.com
+          nasm -DTEST_MODE=1 -f bin dos8086/shogi_movegen.asm -o build/probes/shogi-movegen-test.com
           test "$(wc -c < build/probes/dos-io.com)" -eq 11
           test "$(wc -c < build/probes/spectrum-io.bin)" -eq 7
           test "$(wc -c < build/probes/shogi-startpos.com)" -lt 256
           build/venv/bin/python tests/dos8086_startpos_test.py build/probes/shogi-startpos.com
+          build/venv/bin/python tests/dos8086_movegen_test.py \
+            build/probes/shogi-movegen.com build/probes/shogi-movegen-test.com
           printf 'DOS COM probe: %s bytes\n' "$(wc -c < build/probes/dos-io.com)"
           printf 'ZX Spectrum probe: %s bytes\n' "$(wc -c < build/probes/spectrum-io.bin)"
           printf '8086 Shogi start-position initializer: %s file bytes; 158 RAM bytes\n' "$(wc -c < build/probes/shogi-startpos.com)"
+          printf '8086 pseudo-legal move generator: %s file bytes\n' "$(wc -c < build/probes/shogi-movegen.com)"
           sha256sum build/probes/*
       - name: Prove identifiers do not affect stripped machine code
         run: |
