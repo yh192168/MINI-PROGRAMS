@@ -1228,7 +1228,11 @@ build_freestanding_i386_lzss_profile()
     body_start=$(nm -n "$body_stage" | awk '$3 == "__image_start" { print "0x" $1; exit }')
     body_bss_start=$(nm -n "$body_stage" | awk '$3 == "__bss_start" { print "0x" $1; exit }')
     body_bss_end=$(nm -n "$body_stage" | awk '$3 == "__bss_end" { print "0x" $1; exit }')
-    if [ "$body_start" != "0x00204000" ] || [ -z "$body_bss_start" ] || [ -z "$body_bss_end" ]; then
+    expected_body_start=0x00204000
+    case "$profile" in
+        *RawBody*) expected_body_start=0x00200040 ;;
+    esac
+    if [ "$body_start" != "$expected_body_start" ] || [ -z "$body_bss_start" ] || [ -z "$body_bss_end" ]; then
         say "I386_LZSS_BODY_LAYOUT_INVALID: $profile"
         nm -n "$body_stage" | tee -a "$REPORT"
         return 1
