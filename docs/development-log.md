@@ -3330,3 +3330,17 @@ The code loads the board base into SI once, then uses 8-bit displacement address
 GitHub Actions Tiny target assembler probes Run #116 (run ID `51565473252`) passed the exact start-position/state check and the 69-case Unicorn move-generation differential suite.
 
 The complete DOS COM image is **290 bytes**, down from 291 bytes. SHA-256: `ff47d56d2802937ab6e1e7e7531c50cadbe7cff581bdc019428e7dd797fe6609`.
+
+
+## 2026-12-24 — Reuse sign flags after move emission
+
+### Objective
+Avoid rereading the destination square after emitting a pseudo-legal move.
+
+### Implementation
+For an empty destination, `test al,al` sets SF=0 and emits a move. For an enemy capture, `xor al,[bp]` sets SF=1 and emits a move; a friendly blocker exits earlier. The MOV instructions and STOSW used to write the move do not alter flags, so `js .next_direction` can stop after a capture without `cmp byte [bx],0`. Empty squares fall through to the next ray step.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #121 (run ID `51565921449`) passed all 69 independent Unicorn differential cases, including blocker and capture positions.
+
+The complete DOS COM image is **287 bytes**, down from 290 bytes (3 bytes / 1.03%). SHA-256: `b48effdaad67d1051e71b5b0df7a0cb4493469252cddf49dc80cd17607d9996c`.
