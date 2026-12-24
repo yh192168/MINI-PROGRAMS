@@ -73,6 +73,7 @@ init_position:
 generate_moves:
     mov di, moves
 %ifdef TEST_MODE
+    mov si, board
     mov cx, 143
 %else
     ; init_position ends with CX=0, so only CL needs initialization.
