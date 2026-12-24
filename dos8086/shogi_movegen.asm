@@ -6,18 +6,16 @@ org 0x100
 ; 10x13 mailbox: rows 0,1,11,12 and column 9 are 0x0f sentinels.
 ; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
 ; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
-; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
+; Standard output: 30 (from_index,to_index) byte pairs at 1200h; TEST_MODE is zero-terminated.
 board       equ 0x1000
 state       equ board + 130
 moves       equ 0x1200
 
+start:
+    ; DOS does not guarantee DF; clear it before any string instructions.
+    cld
 %ifdef TEST_MODE
-start:
-    ; Contract: DOS startup enters with DF=0; omitting CLD saves one byte.
     jmp generate_moves
-%else
-start:
-    ; Fall through directly into init_position; the jump would target the next instruction.
 %endif
 
 ; Standard start position. Board/state are runtime RAM, not COM file data.
@@ -25,7 +23,7 @@ init_position:
     mov bp, board
     mov di, bp
     mov al, 0x0f
-    mov cl, 130
+    mov cx, 130
     rep stosb
 
     xor ax, ax
@@ -67,7 +65,7 @@ init_position:
     rep stosb
 
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds kind-1.
-; SI/CX are the outer scan cursor/count; gen_piece preserves them.
+; BP/CX are the outer scan cursor/count; gen_piece preserves CX.
 generate_moves:
     mov di, moves
 %ifdef TEST_MODE
@@ -99,8 +97,8 @@ generate_moves:
 %endif
     ret
 
-; BP = source square address; AL = piece-kind index (0..13).
-; Preserve only SI/CX, the outer scan cursor/count. DI is the shared output cursor.
+; BP = source square address; AL is the piece code used by the compact XLAT table.
+; Preserve CX, the outer scan count. DI is the shared output cursor.
 gen_piece:
     push cx
 
@@ -171,7 +169,7 @@ back_rank:
 
 ; Each piece descriptor is a byte offset into a zero-terminated direction list.
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
-; The value zero terminates a list. Promoted minors share the Gold list.
+; The value zero terminates each direction list. Promoted minors share the Gold list.
 %ifdef TEST_MODE
 piece_offsets:
     db 0

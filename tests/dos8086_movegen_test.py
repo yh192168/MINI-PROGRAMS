@@ -11,6 +11,7 @@ from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
 from unicorn.x86_const import (
     UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES,
     UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP,
+    UC_X86_REG_CX, UC_X86_REG_EFLAGS,
 )
 
 LOAD = 0x0100
@@ -120,6 +121,9 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
+    # DOS leaves general-purpose registers unspecified; also test a hostile DF=1.
+    emu.reg_write(UC_X86_REG_CX, 0xA55A)
+    emu.reg_write(UC_X86_REG_EFLAGS, 0x400)
     emu.reg_write(UC_X86_REG_IP, LOAD)
     if board is not None:
         emu.mem_write(BOARD, bytes(board))

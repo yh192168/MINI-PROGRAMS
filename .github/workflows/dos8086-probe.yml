@@ -29,13 +29,13 @@ jobs:
           mkdir -p build
           nasm -f bin dos8086/shogi_movegen.asm -o build/shogi-movegen.com
           nasm -DTEST_MODE=1 -f bin dos8086/shogi_movegen.asm -o build/shogi-movegen-test.com
-          test "$(wc -c < build/shogi-movegen.com)" -eq 207
+          test "$(wc -c < build/shogi-movegen.com)" -eq 209
           build/venv/bin/python tests/dos8086_movegen_test.py \
             build/shogi-movegen.com build/shogi-movegen-test.com
           sha256sum build/shogi-movegen.com
       - name: Upload measured binary
         uses: actions/upload-artifact@v4
         with:
-          name: dos8086-shogi-208-byte
+          name: dos8086-shogi-209-byte
           path: build/shogi-movegen.com
           if-no-files-found: error
