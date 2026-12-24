@@ -14,11 +14,48 @@ import sys
 import compress_lzss11_optimal as lzss
 
 
-WINDOW = 2040
+WINDOW = 2047
+
+
+def find_matches_without_reserved_ff(data: bytes):
+    """Avoid the one distance/length combination reserved for EOS."""
+    positions: dict[bytes, list[int]] = lzss.collections.defaultdict(list)
+    best_length = [0] * len(data)
+    best_distance = [0] * len(data)
+
+    for pos in range(len(data)):
+        if pos + lzss.MIN_MATCH <= len(data):
+            key = data[pos : pos + lzss.MIN_MATCH]
+            maximum = min(lzss.MAX_MATCH, len(data) - pos)
+            best = 0
+            best_distance_at_pos = 0
+
+            for previous in reversed(positions.get(key, ())):
+                distance = pos - previous
+                if distance > WINDOW:
+                    break
+                allowed = min(maximum, 17) if distance >= 1792 else maximum
+                length = lzss.MIN_MATCH
+                while length < allowed and data[previous + length] == data[pos + length]:
+                    length += 1
+                if length > best:
+                    best = length
+                    best_distance_at_pos = distance
+                if length == maximum and distance < 1792:
+                    break
+
+            best_length[pos] = best
+            best_distance[pos] = best_distance_at_pos
+
+        if pos + lzss.MIN_MATCH <= len(data):
+            positions[data[pos : pos + lzss.MIN_MATCH]].append(pos)
+
+    return best_length, best_distance
 
 
 def compress(data: bytes) -> bytes:
     lzss.WINDOW = WINDOW
+    lzss.find_matches = find_matches_without_reserved_ff
     output = bytearray()
     pos = 0
     for kind, length, distance in lzss.optimal_parse(data):
