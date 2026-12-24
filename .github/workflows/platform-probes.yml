@@ -18,16 +18,25 @@ jobs:
       - name: Install flat-binary assemblers
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm z80asm
+          sudo apt-get install -y nasm z80asm python3-venv
+      - name: Install 8086 emulator for state verification
+        run: |
+          python3 -m venv build/venv
+          build/venv/bin/python -m pip install --upgrade pip
+          build/venv/bin/python -m pip install unicorn
       - name: Assemble DOS COM and Spectrum Z80 probes
         run: |
           mkdir -p build/probes
           nasm -f bin dos8086/io_probe.asm -o build/probes/dos-io.com
           z80asm -o build/probes/spectrum-io.bin z80/spectrum_io_probe.asm
+          nasm -f bin dos8086/shogi_startpos_probe.asm -o build/probes/shogi-startpos.com
           test "$(wc -c < build/probes/dos-io.com)" -eq 11
           test "$(wc -c < build/probes/spectrum-io.bin)" -eq 7
+          test "$(wc -c < build/probes/shogi-startpos.com)" -lt 256
+          build/venv/bin/python tests/dos8086_startpos_test.py build/probes/shogi-startpos.com
           printf 'DOS COM probe: %s bytes\n' "$(wc -c < build/probes/dos-io.com)"
           printf 'ZX Spectrum probe: %s bytes\n' "$(wc -c < build/probes/spectrum-io.bin)"
+          printf '8086 Shogi start-position initializer: %s file bytes; 158 RAM bytes\n' "$(wc -c < build/probes/shogi-startpos.com)"
           sha256sum build/probes/*
       - name: Prove identifiers do not affect stripped machine code
         run: |
