@@ -3432,3 +3432,17 @@ GitHub Actions Tiny target assembler probes Run #155 (run ID `51569069975`) pass
 The complete DOS COM image is **274 bytes**, down from 278 bytes (4 bytes / 1.44%). SHA-256: `0e9c7f7a61e480abe8fa0d38706521c9d6bba30cc67d660fee600481722a2d4c`.
 
 This remains pseudo-legal board-move generation only.
+
+
+## 2026-12-24 — Build direction pointer with XCHG + LEA
+
+### Objective
+Shorten the instruction sequence that combines the piece-offset-table base and the selected direction-list offset.
+
+### Implementation
+After XLAT, BX still contains the `piece_offsets` base and AX contains the zero-extended relative offset. SI is preserved on the stack by the piece routine, so its incoming value is dead. The code now exchanges AX and SI, then uses `lea si,[bx+si]` to form the final direction-list address. This replaces `mov si,bx; add si,ax` with a shorter pair.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #160 (run ID `51569408623`) passed the exact start-position check and all 69 independent Unicorn move-generation cases.
+
+The complete DOS COM image is **273 bytes**, down from 274 bytes (1 byte / 0.36%). SHA-256: `b6e79741684131ee43e388328087749fc4c8b5e288fe013d75eec0454b863cf8`.
