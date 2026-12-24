@@ -325,3 +325,18 @@ GitHub Actions Run #239 passed the standard board and all 69 TEST_MODE cases. Th
 ## 2026-12-24 — Prune non-standard piece data from the standard COM
 
 The standard-start DOS COM now excludes promoted-piece offset entries and Horse/Dragon prefix bytes that cannot occur in the initialized position. TEST_MODE retains all 14 piece kinds, both orientations, and the complete direction data; its 69 independent cases still pass. GitHub Actions Run #239 measured the standard COM at **214 bytes**, generated 30 starting moves, and passed all 69 TEST_MODE cases. SHA-256: `093a91914c38d0ee52bffebfbd69216e560c1b8ec665284081445aa4184ea9ee`. This is a scope-specialized record candidate; it must not be compared directly with the generalized TEST_MODE binary.
+
+
+## 2026-12-24 — Share the pawn terminator with the empty-square table entry
+
+### Objective
+
+Remove one standard-COM data byte by reusing the pawn direction list's zero terminator as the empty-square `XLAT` entry.
+
+### Implementation
+
+In the standard-only layout, the pawn list (`0x75,0`) precedes the eight-entry table. `BX=piece_offsets-1` makes the shared terminator the index-0 entry; the pawn offset is signed `-2` and is sign-extended by the existing `CBW`. TEST_MODE retains the original generalized table and direction layout.
+
+### Verification status
+
+The expected standard COM size is 213 bytes. GitHub Actions must verify the standard start board and all 69 independent TEST_MODE cases before acceptance.
