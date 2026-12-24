@@ -32,6 +32,9 @@ init_position:
     rep stosb
 
     xor ax, ax
+    mov di, state
+    mov cx, 15
+    rep stosb
     mov di, board + 22
     mov bp, 9
 .zero_rows:
@@ -70,10 +73,6 @@ init_position:
     mov cx, 9
     rep stosb
 
-    xor ax, ax
-    mov di, state
-    mov cx, 15
-    rep stosb
     ret
 
 ; Scan the 143-byte mailbox. Only pieces belonging to side-to-move generate.
