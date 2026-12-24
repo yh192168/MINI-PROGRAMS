@@ -94,7 +94,7 @@ gen_piece:
     push si
 
     ; AL already holds (piece kind - 1) from the validated board scan.
-    mov bx, piece_offsets
+    mov bx, piece_offsets - 1
     xlat
     cbw
     xchg ax, si
@@ -155,7 +155,7 @@ back_rank:
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; Promoted minors use Gold's code; the value zero terminates each list.
 piece_offsets:
-    db 0, 11, 13, 15, 18, 26, 37, 46, 24, 33, 42
+    db 11, 13, 15, 18, 26, 37, 46, 24, 33, 42
 
 directions:
     db 0x75, 0                         ; Pawn: -11
