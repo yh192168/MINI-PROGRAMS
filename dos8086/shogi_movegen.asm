@@ -93,8 +93,10 @@ generate_moves:
  .scan_next:
     inc bp
     loop .scan
+%ifdef TEST_MODE
     xchg ax, cx
     stosw
+%endif
     ret
 
 ; BP = source square address; AL = piece-kind index (0..13).

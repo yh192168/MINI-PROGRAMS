@@ -139,13 +139,19 @@ def run_program(program: bytes, board: bytearray | None, side: int):
         raise AssertionError(f"COM program did not return to DOS: {exits!r}")
     raw = bytes(emu.mem_read(MOVES, 1024))
     generated = []
-    for i in range(0, len(raw) - 1, 2):
-        pair = (raw[i], raw[i + 1])
-        if pair == (0, 0):
-            break
-        generated.append(pair)
+    if board is None:
+        # The standard-start COM always emits exactly 30 pairs; its compact
+        # output contract intentionally omits the two-byte terminator.
+        generated = [(raw[i], raw[i + 1]) for i in range(0, 60, 2)]
     else:
-        raise AssertionError("move list has no zero-pair terminator")
+        # TEST_MODE supports arbitrary positions and keeps a zero-pair terminator.
+        for i in range(0, len(raw) - 1, 2):
+            pair = (raw[i], raw[i + 1])
+            if pair == (0, 0):
+                break
+            generated.append(pair)
+        else:
+            raise AssertionError("move list has no zero-pair terminator")
     return emu, generated
 
 
