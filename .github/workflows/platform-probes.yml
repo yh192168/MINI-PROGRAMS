@@ -1,0 +1,31 @@
+name: Tiny target assembler probes
+
+on:
+  push:
+    branches: [experiment/platform-size-survey]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install flat-binary assemblers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm z80asm
+      - name: Assemble DOS COM and Spectrum Z80 probes
+        run: |
+          mkdir -p build/probes
+          nasm -f bin dos8086/io_probe.asm -o build/probes/dos-io.com
+          z80asm -o build/probes/spectrum-io.bin z80/spectrum_io_probe.asm
+          test "$(wc -c < build/probes/dos-io.com)" -eq 11
+          test "$(wc -c < build/probes/spectrum-io.bin)" -eq 7
+          printf 'DOS COM probe: %s bytes\n' "$(wc -c < build/probes/dos-io.com)"
+          printf 'ZX Spectrum probe: %s bytes\n' "$(wc -c < build/probes/spectrum-io.bin)"
+          sha256sum build/probes/*
