@@ -223,3 +223,12 @@ Piece ownership is now encoded in bit 7 (0x80). The board scan XORs each piece w
 GitHub Actions Tiny target assembler probes Run #52 (run ID `51560224028`) passed all 69 Unicorn differential cases. The complete DOS COM is **325 bytes**, 14 bytes / 4.13% below the 339-byte predecessor and 141 bytes / 30.26% below the first 466-byte prototype. SHA-256: `e3406d4e453b484cded52525c0b39bfab65d81fe43390235bf907ef7d45e0641`.
 
 This remains pseudo-legal board-move generation, not a playable Shogi engine. Its being numerically smaller than the published 354-byte chess result is not a like-for-like comparison or a record claim.
+
+
+## 2026-12-24 — Reuse the masked piece kind
+
+The outer scan now leaves the matched piece kind (1–14) directly in DL after XOR removes the side bit. The piece routine reuses that value and no longer masks the low nibble a second time.
+
+After correcting the mixed-position white pawn fixture to the bit-7 representation, GitHub Actions Tiny target assembler probes Run #62 (run ID `51560488508`) passed all 69 Unicorn differential cases. The full COM is **323 bytes**, 2 bytes / 0.62% below the 325-byte predecessor and 143 bytes / 30.69% below the initial 466-byte prototype. SHA-256: `fc41e6771e4ae5dac773e23908c016df6f4c8e1171dc68e22255dd3903c009f3`.
+
+This is still only pseudo-legal board-move generation and is not a record-comparable playable Shogi program.
