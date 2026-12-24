@@ -1073,6 +1073,12 @@ build_freestanding_i386_lzss_profile()
             ;;
     esac
     case "$profile" in
+        *DirectDist*)
+            stub_source=src/freestanding/i386_lzss_bcj_repmovsb_directdist_start.S
+            compressor=bench/compress_lzss11_directdist.py
+            ;;
+    esac
+    case "$profile" in
         *BCJBranch*)
             stub_source=src/freestanding/i386_lzss_bcj_branch_repmovsb_sentinel_start.S
             preprocessor=bench/x86_bcj32_branch.py
@@ -1924,6 +1930,8 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS10-BCJ-Optimal-Fast
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Rel16-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS16-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-DirectDist-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranch-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
