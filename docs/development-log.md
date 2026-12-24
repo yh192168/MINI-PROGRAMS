@@ -3091,3 +3091,8 @@ The `experiment/dos8086-start-fallthrough` branch replaced the startup `call`/`r
 ## 2026-12-24 — Reuse zeroed CX for the full DOS scan counter
 
 The `experiment/dos8086-low-counter` branch preserves `mov cx,143` in `TEST_MODE` but uses `mov cl,143` in the normal build because `init_position` falls through from a final `rep stosb` with CX=0. GitHub Actions Run #191 produced a **259-byte** DOS COM image (`37b5d19fc2126dc79a3b08471a8742312024e3625adbc5276b96545e706d126e`) and passed the standard-position check plus 69 independent Unicorn differential cases. This is a same-scope DOS/8086 pseudo-legal-generator reduction with no added rule omission.
+
+
+## 2026-12-24 — Initialize only the observable side-to-move byte
+
+The `experiment/dos8086-side-byte-only` branch removed initialization of the 14 state bytes that the DOS pseudo-legal generator never reads. It now writes only `state + 14`, the Black-to-move byte, and the independent test checks that observable byte. GitHub Actions Run #194 produced a **255-byte** DOS COM image (`e1e6e2cc4c0b1f3eaa715d80b5f12ce0660dbcbf7dfc20421e5d91491b04a35c`) and passed the standard-position check plus 69 independent Unicorn differential cases.
