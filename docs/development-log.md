@@ -3076,3 +3076,229 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-24 — 8086 DOS COM pseudo-legal move-generation prototype
+
+### Objective
+Continue the DOS COM target experiment by implementing a no-library 8086 routine that generates pseudo-legal board moves for all fourteen Shogi piece codes, including promoted minors, horse, and dragon.
+
+### Files added or changed
+- `dos8086/shogi_movegen.asm`: standard-start initializer plus a direction-table-driven 8086 move generator.
+- `tests/dos8086_movegen_test.py`: independent Python movement oracle and Unicorn 16-bit tests.
+- `.github/workflows/platform-probes.yml`: assemble the 8086 COM variants and run the new move-generation tests.
+
+### Design
+- 11x13 mailbox board with 0xff sentinel cells; 143 board bytes and 15 state bytes are in RAM, not in the COM image.
+- One descriptor table maps each piece code to a sequence of (signed offset, ray limit) pairs.
+- Promoted pawn/lance/knight/silver share the Gold descriptor.
+- Horse and dragon combine sliding directions with one-step supplemental directions.
+- White's movement vectors are mirrored from the Black-oriented tables; horizontal vectors remain unchanged.
+- No C runtime, libc, dynamic linker, or general-purpose library is linked. The source explicitly selects the 8086 instruction set.
+- The generator writes two-byte (source index, destination index) records to a RAM buffer.
+
+### Scope limitations
+This is a **pseudo-legal board-move generator only**. It does not generate drops, promotion alternatives, or enforce mandatory promotion. It does not reject moves that expose the king, implement uchifuzume, determine check/checkmate, or adjudicate repetition. The output is therefore not a complete Shogi engine and must not be described as one.
+
+### Test design
+The emulator test runs the full initializer/generator against the independent start-position model, then tests all fourteen piece codes for both sides, mixed blockers/captures, and forty deterministic random boards. The expected start-position count is 30 pseudo-legal board moves: 9 pawn moves, 2 lance moves, 4 silver moves, 6 gold moves, 3 king moves, and 6 rook moves along the otherwise open ninth rank. CI initially observed 30 while the assertion incorrectly expected 24; reviewing the position exposed that the informal recount had omitted the rook's horizontal moves.
+
+### Verification status
+The source and CI workflow are on the isolated branch `experiment/dos8086-movegen`. GitHub Actions Tiny target assembler probes Run #26 (run ID `51558236390`) passed on commit `15c732b91e9902d1692833160c15ded196b500ba`. The complete DOS COM image is **466 bytes**, SHA-256 `1cccab22dc7c77707187e8d746190889b0f23dcf3b348061f2898b534863f6a2`. The Unicorn test verified the initialized position and 69 differential board cases, including all 14 piece codes for both sides and 40 deterministic random positions. The build also confirmed the DOS I/O probe at 11 bytes and Spectrum ROM I/O probe at 7 bytes. The unrelated C11 matrix on this commit was still queued when the target-specific result was recorded.
+
+### Next step
+Use the CI result to fix any instruction-set, assembly, or differential-test failures. Only after the tests pass should the executable size be reported. Next feature layers are promotion variants, drops, and king-safety filtering.
+
+
+## 2026-12-24 — Reduce DOS move-generator register and output overhead
+
+### Objective
+Reduce the verified 420-byte candidate by aligning the internal side-to-move representation with the side bit in piece codes and retaining the move-output pointer in a register for the full traversal of each piece.
+
+### Implementation
+- Encode side-to-move as 0x00 (Black) or 0x10 (White), matching the existing piece side bit.
+- Identify valid pieces by their low nibble, skipping both empty cells and 0xff mailbox sentinels.
+- Decode each one-byte signed direction and its slide flag using 8086 shift carry/zero flags.
+- Keep the direction pointer in SI and output pointer in DI during one piece traversal.
+- Write the two square indices directly using STOSW; remove per-generated-move register push/pop and address subtraction.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #33 (run ID `51559096576`) passed. The independent Unicorn differential suite again verified 69 cases, including all 14 piece codes for both sides, the start position, mixed blockers/captures, and 40 deterministic random boards.
+
+The complete DOS COM image decreased from 420 bytes to **388 bytes**, a further 32-byte reduction (7.62%). Compared with the original 466-byte prototype, the combined reduction is 78 bytes (16.74%). SHA-256: `9c449bb6a6322b475f443fc7516e2beb7ee5528e96e9960b821765d5ba0dd25c`.
+
+This is still a pseudo-legal board-move generator only. It does not add drops, promotion choices, self-check filtering, uchifuzume, checkmate, repetition, I/O, or move selection.
+
+
+## 2026-12-24 — Keep one output pointer for the whole DOS move scan
+
+### Objective
+Remove the remaining per-piece output-pointer save/restore and reduce register preservation in the internal move-generation routines.
+
+### Implementation
+- DI is initialized once by the top-level generator and retained as the output pointer across all pieces.
+- The top-level generator is an internal entry path and no longer saves registers that are not needed after returning to the DOS COM caller.
+- The piece routine preserves only SI and CX, which are the outer scan cursor and remaining-cell count.
+- Removed the out_ptr RAM variable and per-piece pointer load/store.
+- Replaced indexed table access with 8086 XLAT for the piece-to-direction-list offset.
+
+### Verification and size
+GitHub Actions Tiny target assembler probes Run #42 (run ID `51559503325`) passed. The unchanged independent Unicorn differential suite verified 69 cases: all fourteen piece types for both sides, the standard starting position, mixed blockers/captures, and forty deterministic random boards.
+
+The full DOS COM image is **349 bytes**, down from 388 bytes (39 bytes / 10.05%). Relative to the initial 466-byte prototype, it is 117 bytes smaller (25.11%). SHA-256: `2dbf5aebfb980c3d3ab001e2444c549cf6fc91e2ec46eee443a619db7eac8680`.
+
+The byte count happens to be below the published 354-byte chess-program number, but the artifacts do not have equivalent scope: this 349-byte file is only a pseudo-legal Shogi board-move generator and is not a playable Shogi program. No record comparison or claim is justified.
+
+
+## 2026-12-24 — Simplify White-side movement mirroring
+
+### Objective
+Reduce the orientation logic by exploiting left/right symmetry in every Shogi piece's movement set.
+
+### Implementation
+The previous routine negated movement deltas for White except for the horizontal ±1 vectors, which were explicitly detected and preserved. Every piece's movement set contains horizontal/diagonal moves in left/right symmetric pairs. Therefore negating the entire vector set for White reverses forward/backward direction and merely swaps symmetric left/right members. The two explicit comparisons and branches were removed.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #46 (run ID `51559837295`) passed. The unchanged independent Unicorn differential suite verified 69 cases, including every piece code for both sides, initial position, mixed blockers/captures, and forty deterministic random boards.
+
+The full DOS COM image is **339 bytes**, down from 349 bytes (10 bytes / 2.87%). Relative to the initial 466-byte prototype, the reduction is 127 bytes (27.25%). SHA-256: `9cc9640bcd2909ef0127e108566a99a45f3a4716889e0dc8b1c13d05272a5d73`.
+
+The image is still only a pseudo-legal board-move generator. Its numeric length being below the published 354-byte chess-program result is not a comparable achievement or a Guinness record claim.
+
+
+## 2026-12-24 — Move side information to the sign bit
+
+### Objective
+Reduce side-ownership checks by encoding the side bit in bit 7 and using the 8086 sign flag after XOR.
+
+### Implementation
+- White pieces use bit 7 (0x80) rather than bit 4; side-to-move is encoded as 0 or 0x80.
+- During the board scan, XOR the candidate piece with side-to-move. If the side differs, SF=1 and JS skips it. If sides match, the side bit cancels and DL is left with the piece kind, ready for the direction-table lookup.
+- During destination classification, XOR the occupant with the source piece; JNS rejects friendly blockers and the sign bit marks enemy pieces.
+- The low-nibble test combines empty-cell and sentinel rejection.
+- White movement orientation tests bit 7.
+
+### Verification and size
+GitHub Actions Tiny target assembler probes Run #52 (run ID `51560224028`) passed the 69-case Unicorn differential suite. Tests include both sides of every piece code, the initial board, mixed captures/blockers, and forty deterministic random boards.
+
+The complete DOS COM is **325 bytes**, down from 339 bytes (14 bytes / 4.13%). Relative to the initial 466-byte prototype, this is a 141-byte reduction (30.26%). SHA-256: `e3406d4e453b484cded52525c0b39bfab65d81fe43390235bf907ef7d45e0641`.
+
+Although 325 is numerically below 354, the artifact still generates only pseudo-legal board moves, has no I/O or computer move selection, and omits important Shogi rules. It is not comparable to a complete chess program or a playable Shogi program and is not a record claim.
+
+
+## 2026-12-24 — Reuse the validated piece-kind value
+
+### Objective
+Remove redundant piece-code masking inside the per-piece routine.
+
+### Implementation
+The outer board scan masks the low nibble, rejects empty/sentinel values, and XORs the candidate code with the side-to-move mask. For a matching side, the XOR clears bit 7, leaving DL exactly equal to the piece kind (1–14). The inner generator now decrements DL directly for the direction-offset lookup and no longer masks the low nibble a second time.
+
+### Verification and measured result
+The first run exposed an outdated white-pawn code (bit 4 instead of bit 7) in the mixed test fixture. The fixture was corrected to 0x81 and the complete suite was rerun. GitHub Actions Tiny target assembler probes Run #62 (run ID `51560488508`) passed all 69 independent Unicorn cases.
+
+The complete DOS COM image is **323 bytes**, down from 325 bytes (2 bytes / 0.62%). Relative to the initial 466-byte prototype, it is 143 bytes smaller (30.69%). SHA-256: `fc41e6771e4ae5dac773e23908c016df6f4c8e1171dc68e22255dd3903c009f3`.
+
+This remains pseudo-legal board-move generation, not a complete playable Shogi program.
+
+
+## 2026-12-24 — Reuse the board-scan index register
+
+### Objective
+Avoid copying the piece kind from DL and decrementing it again in the piece routine.
+
+### Implementation
+The scan has already computed piece-kind-minus-one in AL before checking the side bit. The XOR side check changes DL only, so AL remains a valid 0–13 lookup index. The piece routine now goes directly to XLAT using AL. The redundant MOV and DEC instructions were removed.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #66 (run ID `51561071478`) passed the unchanged 69-case Unicorn differential suite.
+
+The full DOS COM image is **319 bytes**, down from 323 bytes (4 bytes / 1.24%). Relative to the initial 466-byte prototype, it is 147 bytes smaller (31.55%). SHA-256: `cacf80566defb98bba48593c289b1f86cee170965fba07fb041791f900fcdad7`.
+
+This is still only pseudo-legal board-move generation, not a complete Shogi program.
+
+
+## 2026-12-24 — Use CBW for bounded direction offsets
+
+### Objective
+Replace a two-byte zero-extension instruction sequence with a single-byte 8086 instruction.
+
+### Implementation
+After XLAT, AL contains a byte offset into the direction table. Every current list offset is between 0 and 48, so the sign bit is always clear. The code therefore replaces `xor ah,ah` with `cbw`; CBW sign-extends AL to AX, which is equivalent to zero-extension for this bounded nonnegative range.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #81 (run ID `51562388099`) passed all 69 independent Unicorn cases. The complete DOS COM image is **318 bytes**, down from 319 bytes. SHA-256: `a2d5a680f1b8fa393461ee09dc9f4393af8bd52514a2c82ff1cbd60c5be6cfdd`.
+
+This is still pseudo-legal board-move generation only. The CBW optimization depends on the direction-offset table remaining below 128; if future additions increase any offset to 128 or more, the implementation must be revisited.
+
+
+## 2026-12-24 — Reuse XLAT's table base for direction pointers
+
+### Objective
+Avoid reloading the absolute direction-table address after the piece-offset lookup.
+
+### Implementation
+The same BX register that points to `piece_offsets` for XLAT is copied to SI after the lookup. The table values are now relative offsets from `piece_offsets` to each direction list (14–62), so adding AX to SI reaches the correct direction list. CBW remains valid because the offsets are positive and below 128. This replaces the three-byte `mov si,directions` with a two-byte `mov si,bx`.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #86 (run ID `51562764343`) passed all 69 Unicorn differential cases. The complete DOS COM image is **317 bytes**, down from 318 bytes. SHA-256: `5a95a086ed2c520f695d997d896dc765d3b6761e1eb57d83afeb4649f058cfa1`.
+
+The earlier page-high-byte variant was rejected after it generated an incorrect move count. This relative-base variant uses a normal 16-bit add and does not depend on page alignment.
+
+
+## 2026-12-24 — Share sliding direction-list suffixes
+
+### Objective
+Remove duplicated direction data between Bishop/Horse and Rook/Dragon.
+
+### Implementation
+Horse is represented by four step directions followed by the same four sliding diagonal directions used by Bishop. Bishop's offset points directly to the sliding suffix of the Horse list. Dragon is represented by four diagonal step directions followed by the four sliding orthogonal directions used by Rook; Rook points directly to that suffix. The terminating zero is shared too. The piece-to-list table points either at the combined promoted-slider list or into its suffix.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #91 (run ID `51563167537`) passed the unchanged 69-case Unicorn differential suite. The complete DOS COM image is **307 bytes**, down from 317 bytes (10 bytes / 3.15%). SHA-256: `bfa8eae135efe0b898ae84e895c252899f180a9bb7b85ed68fd81c992447a869`.
+
+The artifact remains pseudo-legal board-move generation only and is not a playable Shogi engine.
+
+
+## 2026-12-24 — Share the Silver list as a King-list suffix
+
+### Objective
+Remove the separate Silver direction list by making it a suffix of the King direction list.
+
+### Implementation
+The King's eight adjacent-square directions include the five Silver directions. The King list is now ordered as its three unique orthogonal directions followed by the five Silver directions. The Silver table entry points three bytes into the King list, reusing the suffix and its zero terminator. The Horse/Bishop and Dragon/Rook suffix-sharing optimizations remain intact.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #96 (run ID `51563487321`) passed the unchanged 69-case Unicorn differential suite. The complete DOS COM is **301 bytes**, down from 307 bytes (6 bytes / 1.95%). SHA-256: `9062c1aad74df4b3d884bacd7298667bd7bfebb1340dbc0705c0759b008207b5`.
+
+The generator still implements pseudo-legal board moves only.
+
+
+## 2026-12-24 — Alternative suffix sharing: Gold and King
+
+### Objective
+Compare a Gold/King shared suffix against the Silver/King sharing layout in PR #32.
+
+### Implementation
+The King's eight directions are ordered as two unique diagonal steps followed by Gold's six directions. Gold points into the suffix, removing the separate Gold list. Silver is stored separately again. The Horse/Bishop and Dragon/Rook suffix sharing remains unchanged.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #101 (run ID `51563892299`) passed the unchanged 69-case Unicorn differential suite. The complete DOS COM image is **300 bytes**, one byte smaller than the 301-byte Silver/King-sharing alternative. SHA-256: `2ca8249f4d2524e508eee208618cbe4c485844945d416fbe84985c604be73cf2`.
+
+This layout is currently the smallest verified pseudo-legal generator candidate. It remains incomplete and is not a playable Shogi program.
+
+
+## 2026-12-24 — Replace move counter with a zero-pair terminator
+
+### Objective
+Remove the memory-resident move counter and its per-move increment.
+
+### Implementation
+Generated moves are emitted as two-byte (source,destination) records. All playable squares have nonzero mailbox indices, so the pair (0,0) cannot represent a valid move. The generator writes a zero word with STOSW after the scan; consumers read records until this pair appears. This removes the counter's initial zero store and the increment on every move.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #106 (run ID `51564471413`) passed all 69 independent Unicorn differential cases. The test parser verifies the terminator exists and compares the generated records to the movement oracle.
+
+The complete DOS COM image is **293 bytes**, down from 300 bytes (7 bytes / 2.33%). SHA-256: `74cc54ea165ff81783cf3fd5a1f79ca02b03f7cba81f79772fe54030cd60c06e`.
+
+The output format is now sentinel-terminated rather than count-prefixed. This is still pseudo-legal board-move generation only.
