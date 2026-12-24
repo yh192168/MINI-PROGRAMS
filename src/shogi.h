@@ -18,10 +18,18 @@ enum Piece {
     PRO_PAWN, PRO_LANCE, PRO_KNIGHT, PRO_SILVER, HORSE, DRAGON
 };
 
+#ifdef MINI_SHOGI_PIECE_SIDE_LSB
+/* Experimental encoding: kind occupies bits 1..4 and side occupies bit 0.
+   It is a bijection over all 28 non-empty Shogi piece/color combinations. */
+#define PIECE_KIND(p) ((p) >> 1)
+#define PIECE_SIDE(p) ((p) & 1)
+#define MAKE_PIECE(side, kind) ((uint8_t)(((kind) << 1) | ((side) & 1)))
+#else
 #define WHITE_BIT 16
 #define PIECE_KIND(p) ((p) & 15)
 #define PIECE_SIDE(p) (((p) & WHITE_BIT) != 0)
 #define MAKE_PIECE(side, kind) ((uint8_t)((kind) | ((side) ? WHITE_BIT : 0)))
+#endif
 
 typedef struct {
 #ifdef MINI_SHOGI_PACKED_BOARD
