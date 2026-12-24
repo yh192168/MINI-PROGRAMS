@@ -3,7 +3,7 @@ cpu 8086
 org 0x100
 
 ; DOS COM pseudo-legal board move generator.
-; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 are 0x0f sentinels.
+; 10x13 mailbox: rows 0,1,11,12 and column 9 are 0x0f sentinels.
 ; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
 ; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
@@ -24,14 +24,13 @@ start:
 init_position:
     mov di, board
     mov al, 0x0f
-    mov cl, 143
+    mov cl, 130
     rep stosb
 
     xor ax, ax
-    mov di, board + 22
+    mov di, board + 20
     mov bp, 9
 .zero_rows:
-    inc di
     mov cl, 9
     rep stosb
     inc di
@@ -39,7 +38,7 @@ init_position:
     jnz .zero_rows
 
     mov si, back_rank
-    mov di, board + 23
+    mov di, board + 20
     mov cl, 9
 .top_back:
     lodsb
@@ -48,22 +47,22 @@ init_position:
     loop .top_back
 
     mov si, back_rank
-    mov di, board + 111
+    mov di, board + 100
     mov cl, 9
     rep movsb
 
     mov bp, board
-    mov byte [bp + 35], 135
-    mov byte [bp + 41], 134
-    mov byte [bp + 101], 6
-    mov byte [bp + 107], 7
+    mov byte [bp + 31], 135
+    mov byte [bp + 37], 134
+    mov byte [bp + 91], 6
+    mov byte [bp + 97], 7
 
     mov al, 129
-    mov di, board + 45
+    mov di, board + 40
     mov cl, 9
     rep stosb
     mov al, 1
-    mov di, board + 89
+    mov di, board + 80
     mov cl, 9
     rep stosb
 
@@ -76,7 +75,7 @@ generate_moves:
     mov cx, 143
 %else
     ; init_position ends with BP=board and CX=0.
-    mov cl, 143
+    mov cl, 130
 %endif
 .scan:
     mov si, bp
@@ -175,7 +174,7 @@ piece_offsets:
     db 15, 17, 19, 22, 30, 41, 50, 28, 30, 30, 30, 30, 37, 46
 
 directions:
-    db 0x75, 0                         ; Pawn: -11
+    db 0x76, 0                         ; Pawn: -10
 %else
 ; Share the pawn list terminator with the empty-square offset entry.
 pawn_direction:
@@ -185,22 +184,22 @@ piece_offsets:
 
 directions:
 %endif
-    db 0xF5, 0                         ; Lance: slide -11
-    db 0x69, 0x6B, 0                  ; Knight: -23, -21
-    db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0 ; Silver
+    db 0xF6, 0                         ; Lance: slide -10
+    db 0x6B, 0x6D, 0                  ; Knight: -21, -19
+    db 0x75, 0x76, 0x77, 0x09, 0x0B, 0 ; Silver
     ; King = two unique diagonal steps followed by Gold's six directions.
-    db 0x0A, 0x0C
-    db 0x74, 0x75, 0x76, 0x7F, 0x01, 0x0B, 0 ; Gold and promoted minors
+    db 0x09, 0x0B
+    db 0x75, 0x76, 0x77, 0x7F, 0x01, 0x0A, 0 ; Gold and promoted minors
 %ifdef TEST_MODE
     ; Horse = four step directions followed by Bishop's four sliding directions.
-    db 0x75, 0x7F, 0x01, 0x0B
-    db 0xF4, 0xF6, 0x8A, 0x8C, 0
+    db 0x76, 0x7F, 0x01, 0x0A
+    db 0xF5, 0xF7, 0x89, 0x8B, 0
     ; Dragon = four step directions followed by Rook's four sliding directions.
-    db 0x74, 0x76, 0x0A, 0x0C
-    db 0xF5, 0xFF, 0x81, 0x8B, 0
+    db 0x75, 0x77, 0x09, 0x0B
+    db 0xF6, 0xFF, 0x81, 0x8A, 0
 %else
     ; Standard COM does not need promoted-piece prefixes.
-    db 0xF4, 0xF6, 0x8A, 0x8C, 0
-    db 0xF5, 0xFF, 0x81, 0x8B, 0
+    db 0xF5, 0xF7, 0x89, 0x8B, 0
+    db 0xF6, 0xFF, 0x81, 0x8A, 0
 %endif
 

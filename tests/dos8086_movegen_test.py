@@ -16,7 +16,7 @@ from unicorn.x86_const import (
 LOAD = 0x0100
 MEMORY_SIZE = 0x10000
 BOARD = 0x1000
-WIDTH = 11
+WIDTH = 10
 ROWS = 13
 BOARD_BYTES = WIDTH * ROWS
 STATE = BOARD + BOARD_BYTES
@@ -28,21 +28,21 @@ BACK = [2, 3, 4, 5, 8, 5, 4, 3, 2]
 def empty_board() -> bytearray:
     b = bytearray([SENTINEL] * BOARD_BYTES)
     for row in range(2, 11):
-        for col in range(1, 10):
+        for col in range(0, 9):
             b[row * WIDTH + col] = 0
     return b
 
 
 def start_position() -> bytearray:
     b = empty_board()
-    b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(p | 128 for p in BACK)
-    b[3 * WIDTH + 2] = 135
-    b[3 * WIDTH + 8] = 134
-    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([129] * 9)
-    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([1] * 9)
-    b[9 * WIDTH + 2] = 6
-    b[9 * WIDTH + 8] = 7
-    b[10 * WIDTH + 1:10 * WIDTH + 10] = bytes(BACK)
+    b[2 * WIDTH:2 * WIDTH + 9] = bytes(p | 128 for p in BACK)
+    b[3 * WIDTH + 1] = 135
+    b[3 * WIDTH + 7] = 134
+    b[4 * WIDTH:4 * WIDTH + 9] = bytes([129] * 9)
+    b[8 * WIDTH:8 * WIDTH + 9] = bytes([1] * 9)
+    b[9 * WIDTH + 1] = 6
+    b[9 * WIDTH + 7] = 7
+    b[10 * WIDTH:10 * WIDTH + 9] = bytes(BACK)
     return b
 
 
@@ -84,7 +84,7 @@ def move_vectors(kind: int, side: int):
 def expected_moves(board: bytearray, side: int):
     out = []
     for row in range(2, 11):
-        for col in range(1, 10):
+        for col in range(0, 9):
             src = row * WIDTH + col
             piece = board[src]
             if piece in (0, SENTINEL) or ((piece >> 7) & 1) != side:
