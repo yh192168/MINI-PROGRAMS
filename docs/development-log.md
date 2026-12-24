@@ -3546,4 +3546,4 @@ The new branch `experiment/dos8086-low-counter` keeps `mov cx,143` in `TEST_MODE
 
 ### Verification status
 
-The expected full COM size is 259 bytes. GitHub Actions must verify the complete standard-position path and the 69 independent Unicorn cases before the result is accepted.
+GitHub Actions Run #191 produced a **259-byte** full COM image with SHA-256 `37b5d19fc2126dc79a3b08471a8742312024e3625adbc5276b96545e706d126e`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a same-scope DOS/8086 pseudo-legal-generator reduction.
