@@ -99,10 +99,9 @@ gen_piece:
     push si
 
     ; AL already holds (piece kind - 1) from the validated board scan.
-    mov bx, directions - 11
+    mov si, directions - 11
     cbw
-    xchg ax, si
-    lea si, [bx + si]
+    add si, ax
 
 .direction:
     lodsb
