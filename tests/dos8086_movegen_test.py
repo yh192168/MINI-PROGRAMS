@@ -202,7 +202,7 @@ def main(full_path: str, test_path: str):
         b = empty_board()
         for _ in range(rng.randrange(8, 42)):
             row = rng.randrange(3, 12)
-            col = rng.randrange(1, 10)
+            col = rng.randrange(0, 9)
             kind = rng.randrange(1, 15)
             side = rng.randrange(2)
             b[row * WIDTH + col] = kind | (side << 7)
