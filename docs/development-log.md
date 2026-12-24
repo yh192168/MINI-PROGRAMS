@@ -3148,3 +3148,12 @@ The `piece_offsets` table had a trailing zero at an unreachable index. Removing 
 ## 2026-12-24 — Use CL for repeated nine-byte reloads
 
 The five initialization reloads of `mov cx,9` were replaced by `mov cl,9`; each follows a completed `REP` operation or nine-iteration loop, so CH is zero. GitHub Actions Run #227 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **229 bytes**. SHA-256: `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b`. This is the new accepted baseline.
+
+
+## 2026-12-24 — CFからの移動距離生成実験（不採用）
+
+
+
+### CI結果（不採用）
+
+GitHub Actions Run #230 は標準初期局面30手・独立69ケースを通過したが、完全なDOS COMは**230バイト**だった。`INC CL`も8086では2バイトのため、元の6バイト列から短縮されなかった。SHA-256は `b968a9292007668353770c6760c1e9cbe3d1e20615de2381fdd138a4f6677f98`。機能同値だがサイズ改善なしとして不採用とする。
