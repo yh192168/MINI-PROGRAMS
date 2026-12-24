@@ -296,3 +296,14 @@ The normal fixed-Black path treats the `0x0f` mailbox sentinel as a friendly blo
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **235** | `af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5` |
 
 GitHub Actions Run #209 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
+
+
+## DOS 8086 piece-offset table-tail reduction (Run #224)
+
+The unreachable trailing zero in `piece_offsets` was removed, with all direction offsets decremented by one to preserve their addresses.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **234** | `7e742ad724d0e4a41c77e12c7c5daf8682305781297eccb994762303ad4f52e6` |
+
+GitHub Actions Run #224 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
