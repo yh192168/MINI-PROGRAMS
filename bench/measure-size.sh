@@ -1060,6 +1060,7 @@ build_freestanding_i386_lzss_profile()
     regabi_flags=
     mailbox_flags=
     piece_flags=
+    nested_flags=
     case "$profile" in
         *LZSS16*) stub_source=src/freestanding/i386_lzss16_start.S
                   compressor=bench/compress_lzss16_optimal.py ;;
@@ -1113,6 +1114,11 @@ build_freestanding_i386_lzss_profile()
     case "$profile" in
         *PieceSideLSB*)
             piece_flags="-DMINI_SHOGI_PIECE_SIDE_LSB"
+            ;;
+    esac
+    case "$profile" in
+        *NestedIndex*)
+            nested_flags="-DMINI_SHOGI_MAILBOX_NESTED_INDEX"
             ;;
     esac
     # Specialized decoder/compressor selections must come last; generic
@@ -1187,7 +1193,7 @@ build_freestanding_i386_lzss_profile()
         -DMINI_SHOGI_INPLACE_LEGAL_DROP \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DSHOGI_MAX_MOVES=523 \
-        $generated_flags $cached_flags $regabi_flags $mailbox_flags $piece_flags \
+        $generated_flags $cached_flags $regabi_flags $mailbox_flags $piece_flags $nested_flags \
         -DMINI_SHOGI_STARTPOS_ZERO_BSS -DMINI_SHOGI_I386_TINY_START \
         -DMINI_SHOGI_STARTPOS_COMPACT_TABLES \
         -DMINI_SHOGI_FLAT_RANK_TESTS -DMINI_SHOGI_MAILBOX_FAST_INDEX \
@@ -2056,6 +2062,10 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS12-FastGenerated-St
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-Strict-AtomicFrames
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-NestedIndex-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-RawBody-FastGenerated-NestedIndex-RepStos-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RepStos-RepMovsb-StaticStartBoard-PieceSideLSB-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
