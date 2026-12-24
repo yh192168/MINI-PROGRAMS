@@ -3640,3 +3640,6 @@ The new branch `experiment/dos8086-output-after-board` writes the nine Black paw
 ### Verification status
 
 The expected full COM size is 232 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
+
+
+The first Run #212 attempt failed because extending the final pawn fill overwrote the later back-rank initialization. The corrected revision moves the 32-byte back-rank/guard copy after the pawn rows, then restores `SI=board` before the fixed-square writes. This preserves the board while leaving DI at `board+143` for output.
