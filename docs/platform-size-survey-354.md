@@ -187,3 +187,12 @@ The intended test matrix covers the initial position, all piece codes for both s
 GitHub Actions Tiny target assembler probes Run #26 (run ID `51558236390`, commit `15c732b91e9902d1692833160c15ded196b500ba`) passed: 69 independent board cases, including all 14 piece codes for both sides and 40 deterministic random boards. The full DOS COM image is **466 bytes**, SHA-256 `1cccab22dc7c77707187e8d746190889b0f23dcf3b348061f2898b534863f6a2`. The source targets the 8086 instruction set and has no C runtime or linked library. The output moves are a RAM list; there is no interactive input/output or computer move selection yet.
 
 The prototype deliberately excludes drops, promotion choices, self-check filtering, uchifuzume, checkmate, and repetition. It is not a complete playable Shogi engine. This byte count is a component milestone, not a Guinness-equivalent measurement.
+
+
+## 2026-12-24 — 8086 register-allocation and output-loop optimization
+
+The DOS COM move generator now uses a compact side-to-move encoding (0x00/0x10), low-nibble piece classification, shift/CF direction decoding, and a persistent output pointer in DI. STOSW emits source/destination indices directly, removing per-move push/pop and pointer arithmetic.
+
+GitHub Actions Tiny target assembler probes Run #33 (run ID `51559096576`) passed all 69 independent Unicorn test cases. The complete COM image is **388 bytes**, down from 420 bytes (32 bytes / 7.62%). Relative to the initial 466-byte pseudo-legal prototype, this is 78 bytes / 16.74% smaller. SHA-256: `9c449bb6a6322b475f443fc7516e2beb7ee5528e96e9960b821765d5ba0dd25c`.
+
+The image remains a pseudo-legal board-move generator; it is not a complete playable Shogi engine.
