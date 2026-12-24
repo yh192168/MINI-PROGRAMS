@@ -26,7 +26,7 @@ init_position:
     mov di, board
     mov al, 0x0f
     mov cl, 143
-    rep stosb
+    rep stosb                        ; CH=0 at DOS entry; REP leaves CX=0 for later CL counts
 
     xor ax, ax
     mov di, board + 22
