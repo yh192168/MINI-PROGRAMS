@@ -187,3 +187,12 @@ The intended test matrix covers the initial position, all piece codes for both s
 GitHub Actions Tiny target assembler probes Run #26 (run ID `51558236390`, commit `15c732b91e9902d1692833160c15ded196b500ba`) passed: 69 independent board cases, including all 14 piece codes for both sides and 40 deterministic random boards. The full DOS COM image is **466 bytes**, SHA-256 `1cccab22dc7c77707187e8d746190889b0f23dcf3b348061f2898b534863f6a2`. The source targets the 8086 instruction set and has no C runtime or linked library. The output moves are a RAM list; there is no interactive input/output or computer move selection yet.
 
 The prototype deliberately excludes drops, promotion choices, self-check filtering, uchifuzume, checkmate, and repetition. It is not a complete playable Shogi engine. This byte count is a component milestone, not a Guinness-equivalent measurement.
+
+
+## 2026-12-24 — Verified single-byte direction encoding
+
+The DOS 8086 pseudo-legal move generator now stores each movement direction in one byte: signed 7-bit mailbox delta plus a high-bit sliding flag, with zero-terminated lists. Promoted minors share the Gold list.
+
+GitHub Actions Tiny target assembler probes Run #31 (run ID `51558611487`) passed the 69-case Unicorn differential suite. The complete COM image is **420 bytes**, down from the 466-byte two-byte-direction reference (46 bytes / 9.87% smaller). SHA-256: `66f209cb80d78edf38526139e70a5a90be0be21147e7bdad914796f66b048857`.
+
+This candidate still generates pseudo-legal board moves only and is not a complete Shogi player.
