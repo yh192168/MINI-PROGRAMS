@@ -33,7 +33,7 @@ init_position:
     mov bp, 9
 .zero_rows:
     inc di
-    mov cx, 9
+    mov cl, 9
     rep stosb
     inc di
     dec bp
@@ -41,7 +41,7 @@ init_position:
 
     mov si, back_rank
     mov di, board + 23
-    mov cx, 9
+    mov cl, 9
 .top_back:
     lodsb
     or al, 0x80
@@ -50,7 +50,7 @@ init_position:
 
     mov si, back_rank
     mov di, board + 111
-    mov cx, 9
+    mov cl, 9
     rep movsb
 
     mov si, board
@@ -61,11 +61,11 @@ init_position:
 
     mov al, 129
     mov di, board + 45
-    mov cx, 9
+    mov cl, 9
     rep stosb
     mov al, 1
     mov di, board + 89
-    mov cx, 9
+    mov cl, 9
     rep stosb
 
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds kind-1.
