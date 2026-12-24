@@ -230,3 +230,14 @@ The `experiment/dos8086-start-fallthrough` branch measures a 260-byte DOS COM im
 | DOS 8086 COM | Standard start, pseudo-legal board moves only, DF=0 startup contract | **260** | `c1e76b3af6799f0daaea68da742505da23daed9150c6a3785a74f2129a03cb14` |
 
 GitHub Actions Run #188 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases. This candidate does not implement a complete playable Shogi protocol and must not be compared directly with the C11 USI candidates.
+
+
+## DOS 8086 scan-counter reduction (Run #191)
+
+The normal DOS COM build now uses the lower byte of the zeroed `CX` register to initialize the 143-cell mailbox scan. The TEST_MODE build retains full `CX` initialization because the harness does not promise register state.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, pseudo-legal board moves only, DF=0 startup contract | **259** | `37b5d19fc2126dc79a3b08471a8742312024e3625adbc5276b96545e706d126e` |
+
+GitHub Actions Run #191 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
