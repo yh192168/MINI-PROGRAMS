@@ -65,14 +65,15 @@ init_position:
     rep stosb
     mov al, 1
     mov di, board + 89
-    mov cx, 9
+    ; Fill the unused tail through the output base; DI then equals board+143.
+    mov cx, 54
     rep stosb
 
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds kind-1.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
 generate_moves:
-    mov di, moves
 %ifdef TEST_MODE
+    mov di, moves
     mov si, board
     mov cx, 143
 %else
