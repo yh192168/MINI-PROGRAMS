@@ -318,3 +318,10 @@ GitHub Actions Tiny target assembler probes Run #116 (run ID `51565473252`) pass
 After a move is emitted, the generator now uses the sign flag left by the earlier destination classification. Empty squares have SF=0 and continue the ray; enemy captures have SF=1 and terminate it. MOV/STOSW preserve the flags, so the extra destination memory comparison can be removed.
 
 GitHub Actions Tiny target assembler probes Run #121 (run ID `51565921449`) passed all 69 Unicorn cases, including friendly blockers and enemy captures. Full DOS COM: **287 bytes**, down 3 bytes / 1.03% from 290 bytes. SHA-256: `b48effdaad67d1051e71b5b0df7a0cb4493469252cddf49dc80cd17607d9996c`.
+
+
+## 2026-12-24 — Shorter source-square side-bit addressing
+
+The orientation test now initializes BX from BP first, then checks `[bx]` instead of `[bp]`. This uses the shorter 8086 zero-displacement addressing form and then advances BX by the movement delta.
+
+GitHub Actions Tiny target assembler probes Run #126 (run ID `51566323014`) passed all 69 Unicorn differential cases. Full DOS COM: **286 bytes**, down one byte from 287. SHA-256: `3b8215804283ab7462e4e486c5cdcb077de671fa8c8ed01df844b199221456f8`.
