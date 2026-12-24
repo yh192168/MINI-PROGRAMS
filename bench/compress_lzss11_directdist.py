@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """LZSS11 optimal parser with direct distance fields and an EOS marker.
 
-Back-reference offsets encode distance (1..2040), not distance-minus-one.
-This removes the decoder's final increment. The 2040-byte window keeps the
-reserved 0xff match token unreachable, including 18-byte matches.
+Back-reference fields encode distance (1..2047), not distance-minus-one.
+This removes the decoder's final increment. Matches at distance 1792 or more
+are limited to 17 bytes so the reserved 0xff token remains unreachable.
 """
 from __future__ import annotations
 
