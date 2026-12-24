@@ -176,3 +176,10 @@ This confirms that identifier shortening is not an executable-size
 optimization for this project's raw/stripped binary metric. Keep readable
 source names; optimize machine instructions, linked data, and runtime
 dependencies instead.
+
+
+## 2026-12-24 — 8086 pseudo-legal board move generator
+
+A separate experimental branch adds `dos8086/shogi_movegen.asm`, a raw DOS COM prototype that initializes the standard position and emits pseudo-legal board moves into RAM. It uses an 11x13 sentinel mailbox and compact descriptor/direction tables for all 14 piece codes. Promoted minors share Gold movement; horse and dragon combine sliding and step directions. The code explicitly targets the 8086 instruction set and does not link a C runtime or libraries.
+
+The intended test matrix covers the initial position, all piece codes for both sides, blockers, enemy captures, and deterministic random boards using an independently written movement model and Unicorn emulation. The prototype deliberately excludes drops, promotion choices, self-check filtering, uchifuzume, checkmate, and repetition. It is not a complete playable Shogi engine. Binary size and test results are pending CI; this entry makes no verified size claim.
