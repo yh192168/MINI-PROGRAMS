@@ -25,8 +25,10 @@ def main() -> None:
 
     body = body_path.read_bytes()
     header_bytes = 64
-    file_offset = 0
-    load_vaddr = entry - header_bytes
+    file_offset = header_bytes
+    load_vaddr = entry
+    if (entry & 0xFFF) != header_bytes:
+        raise ValueError("entry must be 64 bytes into a page to match ELF file offset")
     if not body:
         raise ValueError("body image is empty")
     if entry < header_bytes or bss_end < entry:
@@ -69,7 +71,7 @@ def main() -> None:
         file_offset,
         load_vaddr,
         1,                  # p_paddr (ignored by Linux)
-        len(image),
+        len(body),
         bss_end - load_vaddr,
         7,                  # PF_R | PF_W | PF_X
         1,                  # p_align
@@ -81,6 +83,7 @@ def main() -> None:
     print(f"body_file_bytes: {len(body)}")
     print(f"entry: 0x{entry:08x}")
     print(f"load_vaddr: 0x{load_vaddr:08x}")
+    print(f"segment_file_offset: {file_offset}")
     print(f"bss_end: 0x{bss_end:08x}")
     print(f"sha256: {hashlib.sha256(image).hexdigest()}")
 
