@@ -219,3 +219,14 @@ GWR's public measurement guidance states that an accepted proposal receives its 
 - The full tournament adjudication scope is not complete.
 - Dynamic runtime libraries are dependencies and are listed by the report; the executable byte count alone does not describe the complete installed footprint.
 - A Guinness title must be accepted and its evidence/measurement guidelines issued before a result can be represented as an official record attempt. The proposed Shogi title remains unapproved.
+
+
+## DOS 8086 pseudo-legal-generator experiment (Run #188)
+
+The `experiment/dos8086-start-fallthrough` branch measures a 260-byte DOS COM image for standard-position pseudo-legal board-move generation. It uses the same 11x13 mailbox and 69-case Unicorn differential test as the preceding 266-byte candidate, while replacing startup `call`/`ret` overhead with a short jump and fall-through into `generate_moves`.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, pseudo-legal board moves only, DF=0 startup contract | **260** | `c1e76b3af6799f0daaea68da742505da23daed9150c6a3785a74f2129a03cb14` |
+
+GitHub Actions Run #188 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases. This candidate does not implement a complete playable Shogi protocol and must not be compared directly with the C11 USI candidates.
