@@ -29,8 +29,6 @@ init_position:
     rep stosb
 
     xor ax, ax
-    mov di, state + 14
-    stosb
     mov di, board + 22
     mov bp, 9
 .zero_rows:
@@ -84,7 +82,9 @@ generate_moves:
 .scan:
     mov bp, si
     lodsb
+%ifdef TEST_MODE
     xor al, [state + 14]
+%endif
     js .scan_next
     call gen_piece
 .scan_next:
