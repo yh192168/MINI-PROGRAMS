@@ -3412,3 +3412,43 @@ Record 2,571 bytes as the smallest observed, CI-executed self-unpacking candidat
 2. Add the fixed-drop-capacity and static-start-board checks to the LZSS profile's final-artifact verification where applicable.
 3. Strengthen the protocol test with an independent legal-move validator for every emitted reply.
 4. Fix or remove the separate failing uncompressed `StaticStartBoard` benchmark variant, then rerun the full Ubuntu and macOS size-report matrix.
+
+
+## 2026-12-24 — Sentinel-terminated LZSS and branch-aware BCJ experiments
+
+### Objective
+
+Continue shrinking the 2,571-byte self-unpacking Linux/i386 candidate by reducing the unpacker stub and exploring a more effective reversible x86 branch filter. Preserve the prior 2,571-byte binary as the verified reference; no new minimum is claimed until the final executable runs the CI protocol and rule tests.
+
+### Sentinel-terminated unpacker
+
+Added a separate LZSS11 stream that reserves control byte `0xff` as end-of-stream. The decompressor no longer needs a patched output-end address and branches directly to post-decompression processing when it sees the terminator. The compressor uses the full 2,048-byte back-reference window, but avoids the one encoding that would collide with `0xff`: an 18-byte match at distance 1,793–2,048 is shortened to 17 bytes. Its Python-side round-trip check also asserts that no encoded control token equals the reserved terminator.
+
+Changed the payload-address setup from a call/pop plus relative-address addition to a directly patched `mov esi, imm32`. The packer recognizes the zero-valued `__payload_return` and `__output_end_patch` symbols as requests for absolute payload addressing and in-band termination. The unpacker uses a stack trampoline: it pushes the decompressed entry address and returns to it after expansion, restoring the original stack pointer without keeping a separate jump register.
+
+A local GNU assembler/linker probe using the same i386 stub layout measured:
+- Sentinel LZSS with the existing E8/E9 inverse filter: **162 bytes** for the complete raw stub image including its 64-byte header.
+- The branch-aware variant below: **181 bytes** including the header.
+
+These are stub-only measurements, not complete executable measurements and not GitHub Actions results. The 162-byte sentinel stub is 14 bytes smaller than the 176-byte stub reported for the previous 2,571-byte profile; actual payload size and final executable size still need CI verification.
+
+### Branch-aware x86 BCJ experiment
+
+Added `bench/x86_bcj32_branch.py`, which reversibly normalizes both E8/E9 CALL/JMP rel32 operands and near conditional Jcc operands (`0F 80` through `0F 8F`) before compression. Added a matching i386 inverse scan in `src/freestanding/i386_lzss_bcj_branch_repmovsb_sentinel_start.S` and a separate benchmark profile:
+`BinaryProtocol-i386-LZSS-BCJBranch-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames`.
+
+The Python preprocessor and runtime inverse scan deliberately use matching skip rules for false-positive opcode bytes. A boundary check prevents the assembly decoder from reading a second opcode byte when fewer than six bytes remain. Added `tests/x86_bcj32_branch_test.py`; the size benchmark runs it before building the branch-aware profile. The test compares Python and assembly-equivalent scan offsets, checks reversible transforms, covers opcode-boundary cases, and uses deterministic randomized input.
+
+Private local algorithm checks passed: LZSS sentinel compression/decompression across 106 test corpora; branch-filter round trips over randomized code-like byte streams; and Python/assembly-equivalent scan-offset checks over 30,000 randomized buffers. These checks validate the algorithm model only. They do not replace assembling and running the exact self-unpacking executable.
+
+### Matched raw control
+
+The benchmark matrix also contains an uncompressed overlapped-ELF control profile with the same common code-generation flags and static start-board table as the 2,571-byte candidate. Its complete file-size result is still pending. This control is required to separate the effect of compression from additional body-level compiler optimizations.
+
+### Current status and remaining verification
+
+- The previous 2,571-byte executable remains the smallest verified self-unpacking candidate.
+- The 162-byte sentinel stub is a measured stub-only candidate; no final executable size is yet known.
+- The branch-aware BCJ profile is experimental; its 181-byte stub may be offset by a smaller compressed stream, but that has not been measured.
+- The benchmark runs the static-start-board source test for LZSS profiles and adds the branch-filter scan test.
+- A fresh GitHub Actions run has not yet been observed for the newest API-created commits. Do not label either new profile as passing until its final ELF runs the protocol test, the applicable rule tests, and the matched raw-control size comparison.
