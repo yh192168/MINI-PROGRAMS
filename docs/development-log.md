@@ -3302,3 +3302,17 @@ GitHub Actions Tiny target assembler probes Run #106 (run ID `51564471413`) pass
 The complete DOS COM image is **293 bytes**, down from 300 bytes (7 bytes / 2.33%). SHA-256: `74cc54ea165ff81783cf3fd5a1f79ca02b03f7cba81f79772fe54030cd60c06e`.
 
 The output format is now sentinel-terminated rather than count-prefixed. This is still pseudo-legal board-move generation only.
+
+
+## 2026-12-24 — Clear game state during the first zero-fill
+
+### Objective
+Remove a second XOR-zero instruction from the standard-position initializer.
+
+### Implementation
+Immediately after the full mailbox is filled with 0xff, AX is cleared. The initializer now uses that zero in AL to clear the 15-byte hand/side state block before clearing the playable board cells. The former late state-clear block, including its redundant `xor ax,ax`, is removed.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #111 (run ID `51565018810`) passed the start-position initializer test and the unchanged 69-case Unicorn move-generation suite.
+
+The complete DOS COM image is **291 bytes**, down from 293 bytes (2 bytes / 0.68%). SHA-256: `53a2065336a708430821b8cab82b2ab444a1724d890d5a5b47bf9b43fc23cea8`.
