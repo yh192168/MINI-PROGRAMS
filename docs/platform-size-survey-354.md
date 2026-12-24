@@ -145,3 +145,34 @@ complete Shogi.
   https://manpages.ubuntu.com/manpages/noble/man1/z80asm.1.html
 
 Last surveyed: 2026-12-24.
+
+
+## Automated micro-probes — GitHub Actions Run #14
+
+The repository now assembles and checks the target-specific I/O probes:
+
+- DOS COM: **11 file bytes** for one DOS keyboard read, one DOS character
+  output, and normal COM termination.
+- ZX Spectrum: **7 file bytes** for polling the Spectrum ROM key-input routine,
+  echoing the character through `RST 10h`, and returning to BASIC.
+- DOS Shogi start-position initialiser: **115 file bytes**, with the 143-byte
+  mailbox board and 15-byte hand/side state placed in RAM (158 workspace
+  bytes, not part of the COM file). A 16-bit Unicorn emulation checks every
+  board cell, sentinel border, hand counter, side-to-move byte, and return to
+  DOS.
+
+These are component measurements, not complete playable engines. The
+115-byte initialiser is a reusable starting point for the DOS Shogi line, but
+it does not yet accept a human move or produce a computer response.
+
+### Identifier-name experiment
+
+CI assembles two byte-identical DOS programs whose labels differ (descriptive
+names versus one-letter labels), and compiles two equivalent freestanding C
+programs whose local variables differ (descriptive names versus `a`, `b`,
+and `c`). After stripping, both pairs are byte-for-byte identical.
+
+This confirms that identifier shortening is not an executable-size
+optimization for this project's raw/stripped binary metric. Keep readable
+source names; optimize machine instructions, linked data, and runtime
+dependencies instead.
