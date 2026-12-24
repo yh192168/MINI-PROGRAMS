@@ -205,3 +205,12 @@ The 8086 generator now keeps DI as the output cursor throughout the complete boa
 GitHub Actions Tiny target assembler probes Run #42 (run ID `51559503325`) passed the 69-case Unicorn differential suite. The complete COM image is **349 bytes**, down from 388 bytes (39 bytes / 10.05%). Relative to the initial 466-byte prototype it is 117 bytes / 25.11% smaller. SHA-256: `2dbf5aebfb980c3d3ab001e2444c549cf6fc91e2ec46eee443a619db7eac8680`.
 
 Although the numeric size is below the published 354-byte chess-program figure, this prototype generates only pseudo-legal Shogi board moves. It is not a playable Shogi engine and the metrics are not equivalent; no Guinness comparison is claimed.
+
+
+## 2026-12-24 — Symmetric vector negation for White
+
+White-side orientation now negates every movement vector instead of preserving horizontal ±1 offsets through explicit special cases. Because every Shogi piece's left/right movement vectors occur in symmetric pairs, negating the complete vector set reverses forward/backward movement while only swapping left/right members.
+
+GitHub Actions Tiny target assembler probes Run #46 (run ID `51559837295`) passed the same 69-case Unicorn differential suite. The full DOS COM is **339 bytes**, down from 349 bytes (10 bytes / 2.87%) and 127 bytes / 27.25% below the initial 466-byte prototype. SHA-256: `9cc9640bcd2909ef0127e108566a99a45f3a4716889e0dc8b1c13d05272a5d73`.
+
+This remains pseudo-legal board-move generation, not a complete playable Shogi engine; there is no record claim.
