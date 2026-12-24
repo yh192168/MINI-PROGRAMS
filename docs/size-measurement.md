@@ -307,3 +307,14 @@ The unreachable trailing zero in `piece_offsets` was removed, with all direction
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **234** | `7e742ad724d0e4a41c77e12c7c5daf8682305781297eccb994762303ad4f52e6` |
 
 GitHub Actions Run #224 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
+
+
+## DOS 8086 CL reload reduction (Run #227)
+
+Five initialization `mov cx,9` instructions were shortened to `mov cl,9` after operations that leave CH=0.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **229** | `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b` |
+
+GitHub Actions Run #227 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
