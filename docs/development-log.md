@@ -3531,4 +3531,4 @@ The new branch `experiment/dos8086-start-fallthrough` replaces the test-mode `ca
 
 ### Verification status
 
-The 266-byte candidate predicts a 261-byte full COM image from this control-flow change. This is only a hypothesis until GitHub Actions assembles the image and runs the standard-position check plus all 69 independent Unicorn differential cases. The experiment must be compared against the 266-byte no-CLD candidate and the conservative 268-byte self-contained baseline.
+GitHub Actions Run #188 produced a **260-byte** full COM image with SHA-256 `c1e76b3af6799f0daaea68da742505da23daed9150c6a3785a74f2129a03cb14`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a separately scoped DOS/8086 pseudo-legal-generator experiment and remains distinct from the 266-byte no-CLD and conservative 268-byte candidates.
