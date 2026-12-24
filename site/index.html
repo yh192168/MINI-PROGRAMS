@@ -149,7 +149,7 @@
       <div class="metrics">
         <div class="metric">
           <span class="metric-label">検証済み最小候補</span>
-          <strong class="metric-value">2,571 <small style="font-size:15px">B</small></strong>
+          <strong class="metric-value">2,552 <small style="font-size:15px">B</small></strong>
           <span class="metric-detail"><span class="tag good">実行テスト済み</span> Linux / i386</span>
         </div>
         <div class="metric">
@@ -160,11 +160,11 @@
         <div class="metric">
           <span class="metric-label">削減量</span>
           <strong class="metric-value">440 <small style="font-size:15px">B</small></strong>
-          <span class="metric-detail">約14.6%のファイルサイズ削減</span>
+          <span class="metric-detail">3,011 B基準から約15.2%削減</span>
         </div>
       </div>
       <div class="panel" style="margin-top:12px">
-        <p><strong>現在の評価</strong>　2,571バイト候補は、展開後の将棋プログラムを含む最終実行ファイルで、プロトコルテストとルールテストを通過した記録があります。</p>
+        <p><strong>現在の評価</strong>　2,552バイト候補は、駒の色を最下位ビットに置く表現変更を含む自己展開型実行ファイルです。最終ファイルのプロトコルテスト、ルールテスト、駒コードの一意性テストを通過しました。</p>
         <p class="callout">注意：同じCI実行の別プロファイルには失敗があり、ワークフロー全体が成功したわけではありません。また、2,571バイトは標準将棋の全機能を備えた対局管理ソフトのサイズではありません。</p>
       </div>
     </section>
@@ -221,7 +221,7 @@
             <tr><td>通常の最適化版</td><td><strong>3,011 B</strong></td><td><span class="tag">比較基準</span></td><td>旧最小候補</td></tr>
             <tr><td>LZSS自己展開版</td><td><strong>2,571 B</strong></td><td><span class="tag good">実行テスト済み</span></td><td>現時点の全体最小候補</td></tr>
             <tr><td>5ビット盤面表現</td><td><strong>3,309 B</strong></td><td><span class="tag">不採用</span></td><td>盤面メモリは減るが、読み書きコードの増加で実行ファイルは大型化</td></tr>
-            <tr><td>終端トークン式LZSS</td><td><strong>stub 162 B</strong></td><td><span class="tag pending">候補・stubのみ</span></td><td>展開器を短縮。最終ファイルサイズは未測定</td></tr>
+            <tr><td>終端トークン式LZSS</td><td><strong>stub 162 B</strong></td><td><span class="tag pending">候補・stubのみ</span></td><td>展開器を短縮。最終ファイルサイズは未測定</td></tr>\n            <tr><td>1バイトRLEトークン付きLZSS</td><td><strong>未測定</strong></td><td><span class="tag pending">CI待ち</span></td><td>直前のバイトを繰り返す専用トークンを追加</td></tr>\n            <tr><td>ネストした盤面インデックス</td><td><strong>未測定</strong></td><td><span class="tag pending">CI待ち</span></td><td>9での除算をループ内の加算に置換</td></tr>
             <tr><td>距離を直接符号化するLZSS</td><td><strong>stub 161 B</strong></td><td><span class="tag pending">候補・stubのみ</span></td><td>距離の加算命令を削除。最終ファイルサイズは未測定</td></tr>
             <tr><td>条件分岐も扱うBCJ変換</td><td><strong>stub 179 B</strong></td><td><span class="tag pending">候補・stubのみ</span></td><td>圧縮率と逆変換コードを合わせて評価中</td></tr>
             <tr><td>分岐BCJ＋直接距離</td><td><strong>stub 178 B</strong></td><td><span class="tag pending">候補・stubのみ</span></td><td>完全な実行ファイルでの比較待ち</td></tr>
@@ -258,7 +258,7 @@
       </div>
       <div class="panel" style="margin-top:12px">
         <p>ビルドと測定はリポジトリ内の <code>bench/measure-size.sh</code> とGitHub Actionsで実施します。測定結果には対象OS、CPUアーキテクチャ、コンパイラ、ビルド条件、ハッシュ値を添える方針です。</p>
-        <p><a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/development-log.md">開発ログ</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/size-measurement.md">サイズ測定方針</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/actions/runs/51460340539">2,571 B候補のCI記録</a></p>
+        <p><a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/development-log.md">開発ログ</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/size-measurement.md">サイズ測定方針</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/actions/runs/51485456710">2,571 B候補のCI記録</a></p>
       </div>
     </section>
 
