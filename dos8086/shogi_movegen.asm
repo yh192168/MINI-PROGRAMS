@@ -14,14 +14,11 @@ moves       equ 0x1200
 %ifdef TEST_MODE
 start:
     ; Contract: DOS startup enters with DF=0; omitting CLD saves one byte.
-    call generate_moves
-    ret
+    jmp generate_moves
 %else
 start:
     ; Contract: DOS startup enters with DF=0; omitting CLD saves one byte.
-    call init_position
-    call generate_moves
-    ret
+    jmp init_position
 %endif
 
 ; Standard start position. Board/state are runtime RAM, not COM file data.
@@ -73,8 +70,6 @@ init_position:
     mov di, board + 89
     mov cx, 9
     rep stosb
-
-    ret
 
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds kind-1.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
