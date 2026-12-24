@@ -3108,3 +3108,22 @@ The source and CI workflow are on the isolated branch `experiment/dos8086-movege
 
 ### Next step
 Use the CI result to fix any instruction-set, assembly, or differential-test failures. Only after the tests pass should the executable size be reported. Next feature layers are promotion variants, drops, and king-safety filtering.
+
+
+## 2026-12-24 — Pack DOS move directions into one byte
+
+### Objective
+Reduce the 466-byte 8086 pseudo-legal move generator by packing signed direction offsets and ray flags into one byte and eliminating the per-piece direction count.
+
+### Implementation
+- Each direction uses a signed 7-bit mailbox delta.
+- The high bit marks a sliding direction; zero terminates each piece's direction list.
+- Promoted minors share the Gold direction list.
+- Piece descriptors are now single-byte offsets into the direction table.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #31 (run ID `51558611487`) passed. The unchanged independent Unicorn differential suite verified 69 cases, including all 14 piece codes for both sides, the start position, mixed blockers/captures, and 40 deterministic random boards.
+
+The complete DOS COM image decreased from 466 bytes to **420 bytes**, a 46-byte (9.87%) reduction. SHA-256: `66f209cb80d78edf38526139e70a5a90be0be21147e7bdad914796f66b048857`.
+
+The build still targets the 8086 and uses no C runtime or linked library. This remains pseudo-legal board-move generation only, not a complete Shogi player.
