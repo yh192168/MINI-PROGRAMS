@@ -24,17 +24,19 @@ def main() -> None:
     output_path = pathlib.Path(sys.argv[4])
 
     body = body_path.read_bytes()
-    file_offset = 64
+    header_bytes = 64
+    file_offset = 0
+    load_vaddr = entry - header_bytes
     if not body:
         raise ValueError("body image is empty")
-    if entry <= 0 or bss_end < entry:
+    if entry < header_bytes or bss_end < entry:
         raise ValueError("invalid body address range")
     if bss_end - entry < len(body):
         raise ValueError("BSS end precedes end of file-backed body")
     if len(body) > 0xFFFFFFFF or bss_end > 0xFFFFFFFF:
         raise ValueError("ELF32 segment size/address overflow")
 
-    image = bytearray(file_offset)
+    image = bytearray(header_bytes)
     image.extend(body)
 
     ident = b"\x7fELF" + bytes((1, 1, 1, 0)) + bytes(8)
@@ -51,8 +53,8 @@ def main() -> None:
         entry,
         32,         # e_phoff
         1,          # overwritten by p_type
-        52,         # overwritten by p_offset
-        52,         # e_ehsize / low p_vaddr
+        file_offset, # overwritten by p_offset
+        load_vaddr & 0xFFFF, # e_ehsize / low p_vaddr
         32,         # e_phentsize / high p_vaddr
         1,          # e_phnum / low p_paddr
         0,          # e_shentsize / high p_paddr
@@ -65,10 +67,10 @@ def main() -> None:
         32,
         1,                  # PT_LOAD
         file_offset,
-        entry,
+        load_vaddr,
         1,                  # p_paddr (ignored by Linux)
-        len(body),
-        bss_end - entry,
+        len(image),
+        bss_end - load_vaddr,
         7,                  # PF_R | PF_W | PF_X
         1,                  # p_align
     )
@@ -78,6 +80,7 @@ def main() -> None:
     print(f"raw_elf32_bytes: {len(image)}")
     print(f"body_file_bytes: {len(body)}")
     print(f"entry: 0x{entry:08x}")
+    print(f"load_vaddr: 0x{load_vaddr:08x}")
     print(f"bss_end: 0x{bss_end:08x}")
     print(f"sha256: {hashlib.sha256(image).hexdigest()}")
 
