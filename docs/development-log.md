@@ -3244,3 +3244,17 @@ The same BX register that points to `piece_offsets` for XLAT is copied to SI aft
 GitHub Actions Tiny target assembler probes Run #86 (run ID `51562764343`) passed all 69 Unicorn differential cases. The complete DOS COM image is **317 bytes**, down from 318 bytes. SHA-256: `5a95a086ed2c520f695d997d896dc765d3b6761e1eb57d83afeb4649f058cfa1`.
 
 The earlier page-high-byte variant was rejected after it generated an incorrect move count. This relative-base variant uses a normal 16-bit add and does not depend on page alignment.
+
+
+## 2026-12-24 — Share sliding direction-list suffixes
+
+### Objective
+Remove duplicated direction data between Bishop/Horse and Rook/Dragon.
+
+### Implementation
+Horse is represented by four step directions followed by the same four sliding diagonal directions used by Bishop. Bishop's offset points directly to the sliding suffix of the Horse list. Dragon is represented by four diagonal step directions followed by the four sliding orthogonal directions used by Rook; Rook points directly to that suffix. The terminating zero is shared too. The piece-to-list table points either at the combined promoted-slider list or into its suffix.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #91 (run ID `51563167537`) passed the unchanged 69-case Unicorn differential suite. The complete DOS COM image is **307 bytes**, down from 317 bytes (10 bytes / 3.15%). SHA-256: `bfa8eae135efe0b898ae84e895c252899f180a9bb7b85ed68fd81c992447a869`.
+
+The artifact remains pseudo-legal board-move generation only and is not a playable Shogi engine.
