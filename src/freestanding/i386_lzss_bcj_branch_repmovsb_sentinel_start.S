@@ -56,21 +56,20 @@ __payload_delta_patch:
     cmpl %edi, %esi
     jae .Lfinished
     lodsb
-    cmpb $0xe8, %al
-    je .Lbcj_fix
-    cmpb $0xe9, %al
-    je .Lbcj_fix
     cmpb $0x0f, %al
-    jne .Lbcj_scan
+    jne .Lcheck_call
     /* A two-byte opcode needs four complete displacement bytes after it. */
     cmpl %edi, %esi
     jae .Lbcj_scan
     lodsb
-    cmpb $0x80, %al
-    jb .Lbcj_scan
-    cmpb $0x90, %al
+    subb $0x80, %al
+    cmpb $0x10, %al
     jae .Lbcj_scan
-
+    jmp .Lbcj_fix
+.Lcheck_call:
+    andb $0xfe, %al
+    cmpb $0xe8, %al
+    jne .Lbcj_scan
 .Lbcj_fix:
     movl (%esi), %eax
     leal 4(%esi), %ecx
