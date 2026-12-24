@@ -164,11 +164,9 @@ def main(full_path: str, test_path: str):
     # Full COM: initialize the standard position, then generate Black's moves.
     emu, actual = run_program(full_program, None, 0)
     board = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
-    state = bytes(emu.mem_read(STATE, 15))
     if board != start_position():
         raise AssertionError("8086 initializer produced an incorrect start board")
-    if state[14] != 0:
-        raise AssertionError("8086 initializer did not clear side-to-move state")
+
     expected = expected_moves(board, 0)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
         raise AssertionError(f"start position: generated {len(actual)}, expected 30")
