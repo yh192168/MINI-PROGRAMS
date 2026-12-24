@@ -83,7 +83,7 @@ def move_vectors(kind: int, side: int):
 
 def expected_moves(board: bytearray, side: int):
     out = []
-    for row in range(1, 10):
+    for row in range(2, 11):
         for col in range(1, 10):
             src = row * WIDTH + col
             piece = board[src]
