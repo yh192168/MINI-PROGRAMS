@@ -250,3 +250,12 @@ The 8086 direction lookup now uses CBW rather than XOR AH,AH to zero-extend the 
 GitHub Actions Tiny target assembler probes Run #81 (run ID `51562388099`) passed all 69 Unicorn differential cases. The full COM is **318 bytes**, down one byte from 319. SHA-256: `a2d5a680f1b8fa393461ee09dc9f4393af8bd52514a2c82ff1cbd60c5be6cfdd`.
 
 The optimization relies on all direction-list offsets remaining below 128. This is not a complete Shogi engine; it is still pseudo-legal board move generation only.
+
+
+## 2026-12-24 — Reuse XLAT base for direction-list addressing
+
+After XLAT uses BX as the `piece_offsets` base, the generator now copies BX to SI and adds a direction-list offset measured relative to that same base. This removes a reload of the absolute `directions` label and saves one byte. All offsets are 14–62, keeping CBW valid.
+
+GitHub Actions Tiny target assembler probes Run #86 (run ID `51562764343`) passed all 69 Unicorn tests. The complete COM is **317 bytes**, down from 318 bytes. SHA-256: `5a95a086ed2c520f695d997d896dc765d3b6761e1eb57d83afeb4649f058cfa1`.
+
+A separate page-high-byte experiment was rejected because it failed the initial-position move-count test; this relative-base approach does not rely on page alignment.
