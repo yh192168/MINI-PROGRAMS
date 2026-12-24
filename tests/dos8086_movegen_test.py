@@ -113,6 +113,8 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
     emu.mem_write(LOAD, program)
+    if board is None:
+        emu.mem_write(STATE, bytes([0xA5]) * 15)
     emu.mem_write(0, b"\xcd\x20")
     emu.mem_write(0xFFFE, b"\x00\x00")
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
@@ -167,8 +169,8 @@ def main(full_path: str, test_path: str):
     state = bytes(emu.mem_read(STATE, 15))
     if board != start_position():
         raise AssertionError("8086 initializer produced an incorrect start board")
-    if state != bytes(15):
-        raise AssertionError("8086 initializer did not clear hands/side")
+    if state[:14] != bytes([0xA5]) * 14 or state[14] != 0:
+        raise AssertionError("8086 initializer must set only the side-to-move byte")
     expected = expected_moves(board, 0)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
         raise AssertionError(f"start position: generated {len(actual)}, expected 30")
