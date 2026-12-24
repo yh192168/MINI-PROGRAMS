@@ -176,7 +176,7 @@ build_freestanding_linux_profile()
         return 1
     fi
 
-    if [ "$profile" = "Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos" ]; then
+    case "$profile" in *ASMStartPos*)
         baseline="$OUT_DIR/mini-shogi-Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OMagic-stripped"
         if [ ! -x "$baseline" ]; then
             say "ASM_STARTPOS_BASELINE_MISSING: $baseline"
@@ -190,7 +190,7 @@ build_freestanding_linux_profile()
             return 1
         fi
         say "ASM_STARTPOS_DIFFERENTIAL_TEST: passed (same initial-position response as C)"
-    fi
+    esac
 
     say "FREESTANDING_PROFILE: $profile"
     say "  scope: Linux x86-64 syscalls; standard-start only; no libc; no SFEN, history, or move counter"
@@ -901,6 +901,14 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-No
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos --asm-startpos -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos-Inplace --asm-startpos -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+    -DMINI_SHOGI_INPLACE_LEGAL_MOVE -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-ASMStartPos-DirectAttack --asm-startpos -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+    -DMINI_SHOGI_DIRECT_ATTACK -Wl,-N
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
