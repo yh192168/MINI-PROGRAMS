@@ -199,7 +199,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             "1:\\n\\t"
             "movl $9, %%ecx\\n\\t"
             "rep movsb\\n\\t"
-            "addl $2, %1\\n\\t"
+            "add $2, %1\\n\\t"
             "decl %k0\\n\\t"
             "jnz 1b"
             : "+a"(rows), "+D"(destination), "+S"(source)
