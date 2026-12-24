@@ -373,3 +373,10 @@ This is still only pseudo-legal move generation, not a playable Shogi program.
 The piece routine now uses `xchg ax,si; lea si,[bx+si]` to add the selected relative direction-list offset to the table base. SI's previous value was already saved, so it can be exchanged freely. This is shorter than `mov si,bx; add si,ax`.
 
 GitHub Actions Tiny target assembler probes Run #160 (run ID `51569408623`) passed the exact initial-position check and all 69 Unicorn differential cases. The full DOS COM is **273 bytes**, down one byte from 274. SHA-256: `b6e79741684131ee43e388328087749fc4c8b5e288fe013d75eec0454b863cf8`.
+
+
+## 2026-12-24 — Reuse CX for the zero move-list terminator
+
+The outer scan counter has reached zero after its final LOOP. The output terminator can therefore be written by exchanging AX with CX and executing STOSW, replacing XOR AX,AX plus STOSW.
+
+GitHub Actions Tiny target assembler probes Run #165 (run ID `51569768406`) passed the exact initial-position test and all 69 Unicorn cases. The complete DOS COM is **272 bytes**, down one byte from 273. SHA-256: `092361df12a669f3a97d2a9874d1e3b745d08d7c7c6bc456bd0f19ea1c2f2f22`.
