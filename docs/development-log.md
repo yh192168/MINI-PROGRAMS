@@ -3586,7 +3586,7 @@ GitHub Actions run #666 (run ID `51485456710`) did not finish successfully. Afte
 
 ### Raw-body control repair
 
-Added `src/freestanding/i386-unpacked-raw-body.ld`, which links raw-control bodies at `0x00204040`, so the first code byte is at the same 64-byte page displacement as its ELF file offset. Updated `pack_raw_body_elf32.py` to use the overlapped 64-byte ELF layout with `PT_LOAD` at file offset 52 and virtual address `entry - 12`; the offsets are page-congruent, and the 12-byte tail of the program header is mapped immediately before the body entry. The raw-body control is rebuilt from the same source flags but at the page-congruent entry address. Its exact file size and runtime result remain pending a fresh CI size-report run.
+Added `src/freestanding/i386-unpacked-raw-body.ld`, which links raw-control bodies at `0x00200040`, so the first code byte is at the same 64-byte page displacement as its ELF file offset. Updated `pack_raw_body_elf32.py` to use the overlapped 64-byte ELF layout with `PT_LOAD` at file offset 52 and virtual address `entry - 12`; the offsets are page-congruent, and the 12-byte tail of the program header is mapped immediately before the body entry. The raw-body control is rebuilt from the same source flags at `0x00200040`; its PT_LOAD starts at file offset 52 and virtual address `entry - 12`, matching the tested overlapped ELF layout and preserving the 64-byte entry displacement. Its exact file size and runtime result remain pending a fresh CI size-report run.
 
 ### Pending experiments
 
@@ -3595,3 +3595,8 @@ Added `src/freestanding/i386-unpacked-raw-body.ld`, which links raw-control bodi
 - Direct-distance LZSS and branch-aware BCJ remain decoder-only or whole-file experimental candidates until a new size-report run verifies them.
 
 The 2,552-byte candidate is retained as the current verified experimental minimum. It remains a Linux/i386, standard-start-only, private two-byte protocol build, not a complete tournament arbiter or an approved Guinness record.
+
+
+### Verification follow-up — 2026-12-24
+
+The raw-body linker was adjusted once more from `0x00204040` to `0x00200040`. The new address preserves the required 64-byte page displacement while placing the segment at the same low virtual-address region used by the already-tested overlapped ELF profiles. With `p_offset=52` and `p_vaddr=entry-12`, the final 12 bytes of the program header map directly before the body entry and the page offsets agree. The next size-report run must confirm that Linux actually loads and executes this raw control, and then proceed to the RLE and NestedIndex profiles.
