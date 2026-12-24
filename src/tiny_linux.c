@@ -283,33 +283,49 @@ static void process_line(char *line)
 }
 
 /* Minimal freestanding implementations for compiler-generated structure copies. */
+#ifdef MINI_SHOGI_REP_MEMORY
 void *memcpy(void *destination, const void *source, size_t length)
 {
-    unsigned char *out = (unsigned char *)destination;
-    const unsigned char *in = (const unsigned char *)source;
-
-    for (size_t i = 0; i < length; ++i)
-        out[i] = in[i];
-    return destination;
+    void *result = destination;
+    __asm__ volatile ("rep movsb"
+        : "+D"(destination), "+S"(source), "+c"(length)
+        :
+        : "memory");
+    return result;
 }
 
 void *memset(void *destination, int value, size_t length)
 {
+    void *result = destination;
+    unsigned char byte = (unsigned char)value;
+    __asm__ volatile ("rep stosb"
+        : "+D"(destination), "+c"(length)
+        : "a"(byte)
+        : "memory");
+    return result;
+}
+#else
+void *memcpy(void *destination, const void *source, size_t length)
+{
     unsigned char *out = (unsigned char *)destination;
-
-    for (size_t i = 0; i < length; ++i)
-        out[i] = (unsigned char)value;
+    const unsigned char *in = (const unsigned char *)source;
+    for (size_t i = 0; i < length; ++i) out[i] = in[i];
     return destination;
 }
+void *memset(void *destination, int value, size_t length)
+{
+    unsigned char *out = (unsigned char *)destination;
+    for (size_t i = 0; i < length; ++i) out[i] = (unsigned char)value;
+    return destination;
+}
+#endif
 
 int memcmp(const void *left, const void *right, size_t length)
 {
     const unsigned char *a = (const unsigned char *)left;
     const unsigned char *b = (const unsigned char *)right;
-
     for (size_t i = 0; i < length; ++i)
-        if (a[i] != b[i])
-            return a[i] < b[i] ? -1 : 1;
+        if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
     return 0;
 }
 

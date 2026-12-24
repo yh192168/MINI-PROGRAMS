@@ -3076,3 +3076,86 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-24 — x86-64 assembly initializer and Linux entry-point reduction
+
+### Scope
+
+These experiments are based on the public `main` source at commit
+`139b7124f510e9ed8f0c37eb79c8a5f509d8ca77`. They do not contain the
+unpublished local 2,331-byte source snapshot reported separately by the user.
+All changes are isolated on `experiment/x86-startpos-asm`; the default branch
+was not modified.
+
+### Changes
+
+- Added `src/position_start_x86_64.S`, a System V x86-64 implementation of
+  the standard Shogi start-position initializer for the 96-byte
+  `Position` layout (`MINI_SHOGI_NO_MOVE_NUMBER`).
+- Guarded the C initializer with `MINI_SHOGI_EXTERNAL_POSITION_START` so the
+  assembly implementation can replace it without changing the rule engine.
+- Added a dedicated size profile and a differential check that compares the
+  C and assembly initializer builds' initial USI responses.
+- Shortened the Linux `_start` stubs for the USI, binary-protocol, and
+  snapshot executables. The kernel-provided initial stack alignment is used;
+  the explicit RSP alignment, RBP clearing, and unreachable `hlt` were
+  removed, and the exit status is transferred with `xchg`.
+
+### Verification — GitHub Actions Run #720
+
+Run #720, commit `71ed972ce35fadbc635e74746a6bc79685cf69f4`, completed the
+Ubuntu and macOS build/test jobs, binary- and snapshot-protocol tests,
+Linux sanitizers, and the Linux size-report job successfully. The macOS
+mailbox and relative-direction jobs were still running at the time of this
+log entry and are not counted as verified here.
+
+The differential start-position test passed: the C and assembly builds
+returned identical initial-position responses. The Linux x86-64 freestanding
+standard-start candidate measured **5,208 stripped bytes**, compared with
+**5,272 bytes** for the prior published baseline. This is a 64-byte
+reduction (about 1.22%) under the same reported measurement scope.
+
+This is an engineering measurement from GitHub Actions, not a Guinness-
+certified record. The target of 354 bytes remains far away. The Linux ELF
+size is also not directly comparable with the 354-byte chess entry, which
+uses a different processor, ROM-assisted environment, and size definition.
+
+
+### Follow-up profile comparison — GitHub Actions Run #724
+
+Run #724 passed all 19 Ubuntu/macOS jobs after adding two alternative
+implementations for comparison. The same assembly initializer and startup
+stub were used in each profile; the C/assembly response differential check
+passed for all three.
+
+| Profile | Stripped bytes | Result |
+| --- | ---: | --- |
+| Assembly initializer, normal attack and move validation | 5,208 | Current minimum |
+| Assembly initializer + in-place legal move | 5,280 | 72 bytes larger; rejected |
+| Assembly initializer + direct attack detection | 5,840 | 632 bytes larger; rejected |
+
+The in-place and direct-attack alternatives are retained only as benchmark
+profiles so their results remain reproducible. The shortened startup stubs
+also reduced the separate binary-protocol profile to 4,064 bytes and the
+smallest snapshot-protocol profile to 3,264 bytes in this run. These are
+separate interfaces and are not the primary USI candidate.
+
+
+### No-library helper experiment — GitHub Actions Run #731
+
+Added a compile-time alternative for the freestanding Linux build that
+implements the local `memcpy` and `memset` shims using x86-64
+`REP MOVSB` and `REP STOSB` rather than C byte loops.
+
+Result: **no executable-size change**. Both the original and REP variants
+measured 5,208 stripped bytes and had the same SHA-256
+(`a725681dac06a553d029d8f94655fd96295dbc176868533aaf22dad431606fc8`).
+The size report's symbol output contained no `memcpy`, `memset`, or
+`memcmp` symbols, indicating that these helper implementations were not
+included in this link after optimization/section garbage collection. Rewriting
+unlinked functions cannot reduce the executable.
+
+Run #731 passed all 19 Ubuntu/macOS jobs, including the full test suites,
+protocol tests, sanitizer job, and both size-report jobs. Keep the REP version
+as a reproducible experiment only; do not claim a size improvement.
