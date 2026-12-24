@@ -3121,3 +3121,12 @@ The `experiment/dos8086-sentinel-no-cmp` branch removes the normal-path `CMP/JE`
 ## 2026-12-24 — Rejected output-cursor reuse experiment
 
 The `experiment/dos8086-output-after-board` branch attempted to remove `mov di,moves` by leaving DI at `board + 143` after initialization. The first version overwrote the later back rank; the reordered version restored the back rank but overwrote the bottom mailbox guard rows with arbitrary bytes copied after `back_rank`. GitHub Actions Runs #212 and #214 both failed the independent start-board assertion. The 235-byte `experiment/dos8086-sentinel-no-cmp` candidate remains the accepted baseline; no size claim is made for this rejected experiment.
+
+
+## 2026-12-24 — ADDポインタ形成実験（不採用）
+
+`LEA SI,[BX+SI]` を `ADD SI,BX` に置換して1バイト短縮を狙った。
+
+### CI結果（不採用）
+
+GitHub Actions Run #209（Tiny target assembler probes）は成功し、標準初期局面30手・独立69ケースも通過した。しかし実測された完全なDOS COMは**235バイト**で、LEA版の235バイトから減らなかった。生成物SHA-256は `65391855781580d913a3d5119587623316d046e908d60148c0219cd194b53205`。したがってこの実験は機能同値を確認したがサイズ改善なしとして不採用とする。
