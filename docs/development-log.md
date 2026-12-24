@@ -3230,3 +3230,17 @@ After XLAT, AL contains a byte offset into the direction table. Every current li
 GitHub Actions Tiny target assembler probes Run #81 (run ID `51562388099`) passed all 69 independent Unicorn cases. The complete DOS COM image is **318 bytes**, down from 319 bytes. SHA-256: `a2d5a680f1b8fa393461ee09dc9f4393af8bd52514a2c82ff1cbd60c5be6cfdd`.
 
 This is still pseudo-legal board-move generation only. The CBW optimization depends on the direction-offset table remaining below 128; if future additions increase any offset to 128 or more, the implementation must be revisited.
+
+
+## 2026-12-24 — Reuse XLAT's table base for direction pointers
+
+### Objective
+Avoid reloading the absolute direction-table address after the piece-offset lookup.
+
+### Implementation
+The same BX register that points to `piece_offsets` for XLAT is copied to SI after the lookup. The table values are now relative offsets from `piece_offsets` to each direction list (14–62), so adding AX to SI reaches the correct direction list. CBW remains valid because the offsets are positive and below 128. This replaces the three-byte `mov si,directions` with a two-byte `mov si,bx`.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #86 (run ID `51562764343`) passed all 69 Unicorn differential cases. The complete DOS COM image is **317 bytes**, down from 318 bytes. SHA-256: `5a95a086ed2c520f695d997d896dc765d3b6761e1eb57d83afeb4649f058cfa1`.
+
+The earlier page-high-byte variant was rejected after it generated an incorrect move count. This relative-base variant uses a normal 16-bit add and does not depend on page alignment.
