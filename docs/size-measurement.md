@@ -329,3 +329,14 @@ The scan cursor moved from SI to BP, allowing `gen_piece` to drop its SI save/re
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **228** | `da79ab839fd5527d62990d47737e0e3358f009e9f93d308e19fd917375aafa42` |
 
 GitHub Actions Run #236 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
+
+
+## DOS 8086 standard-start data-pruning candidate (Run #239)
+
+The non-TEST_MODE image omits promoted-piece table entries and Horse/Dragon prefix data. TEST_MODE keeps the generalized 14-piece oracle and all 69 cases.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal moves for the initialized standard position; DF=0 startup contract | **214** | `093a91914c38d0ee52bffebfbd69216e560c1b8ec665284081445aa4184ea9ee` |
+
+GitHub Actions Run #239 generated 30 starting moves and passed all 69 independent TEST_MODE board cases. The generalized TEST_MODE binary is a separate artifact and is not claimed to be 214 bytes.
