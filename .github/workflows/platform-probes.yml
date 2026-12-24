@@ -1,0 +1,65 @@
+name: Tiny target assembler probes
+
+on:
+  push:
+    branches: [experiment/platform-size-survey, experiment/dos8086-movegen, experiment/dos8086-packed-directions, experiment/dos8086-register-optimized, experiment/dos8086-single-output-register, experiment/dos8086-side-negation, experiment/dos8086-msb-side-bit, experiment/dos8086-known-piece-code, experiment/dos8086-reuse-index-register, experiment/dos8086-cbw-zero-extension, experiment/dos8086-table-relative-base, experiment/dos8086-shared-slider-lists, experiment/dos8086-shared-silver-king, experiment/dos8086-shared-gold-king, experiment/dos8086-zero-terminated-moves, experiment/dos8086-early-state-clear, experiment/dos8086-short-piece-stores, experiment/dos8086-reuse-capture-flags, experiment/dos8086-short-side-test, experiment/dos8086-xchg-direction, experiment/dos8086-lodsb-directions, experiment/dos8086-loop-ray-count]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install flat-binary assemblers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm z80asm python3-venv
+      - name: Install 8086 emulator for state and move verification
+        run: |
+          python3 -m venv build/venv
+          build/venv/bin/python -m pip install --upgrade pip
+          build/venv/bin/python -m pip install unicorn
+      - name: Assemble DOS COM, Spectrum Z80, and Shogi move generator
+        run: |
+          mkdir -p build/probes
+          nasm -f bin dos8086/io_probe.asm -o build/probes/dos-io.com
+          z80asm -o build/probes/spectrum-io.bin z80/spectrum_io_probe.asm
+          nasm -f bin dos8086/shogi_startpos_probe.asm -o build/probes/shogi-startpos.com
+          nasm -f bin dos8086/shogi_movegen.asm -o build/probes/shogi-movegen.com
+          nasm -DTEST_MODE=1 -f bin dos8086/shogi_movegen.asm -o build/probes/shogi-movegen-test.com
+          test "$(wc -c < build/probes/dos-io.com)" -eq 11
+          test "$(wc -c < build/probes/spectrum-io.bin)" -eq 7
+          test "$(wc -c < build/probes/shogi-startpos.com)" -lt 256
+          build/venv/bin/python tests/dos8086_startpos_test.py build/probes/shogi-startpos.com
+          build/venv/bin/python tests/dos8086_movegen_test.py \
+            build/probes/shogi-movegen.com build/probes/shogi-movegen-test.com
+          printf 'DOS COM probe: %s bytes\n' "$(wc -c < build/probes/dos-io.com)"
+          printf 'ZX Spectrum probe: %s bytes\n' "$(wc -c < build/probes/spectrum-io.bin)"
+          printf '8086 Shogi start-position initializer: %s file bytes; 158 RAM bytes\n' "$(wc -c < build/probes/shogi-startpos.com)"
+          printf '8086 pseudo-legal move generator: %s file bytes\n' "$(wc -c < build/probes/shogi-movegen.com)"
+          sha256sum build/probes/*
+      - name: Prove identifiers do not affect stripped machine code
+        run: |
+          nasm -f bin dos8086/labels_long.asm -o build/probes/labels-long.com
+          nasm -f bin dos8086/labels_short.asm -o build/probes/labels-short.com
+          cmp build/probes/labels-long.com build/probes/labels-short.com
+          gcc -Os -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+            -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables \
+            -c dos8086/names_long.c -o build/probes/names-long.o
+          gcc -Os -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+            -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables \
+            -c dos8086/names_short.c -o build/probes/names-short.o
+          ld -static -nostdlib --build-id=none -e _start \
+            -o build/probes/names-long.elf build/probes/names-long.o
+          ld -static -nostdlib --build-id=none -e _start \
+            -o build/probes/names-short.elf build/probes/names-short.o
+          strip --strip-all build/probes/names-long.elf
+          strip --strip-all build/probes/names-short.elf
+          cmp build/probes/names-long.elf build/probes/names-short.elf
+          echo "Assembler labels: identical bytes"
+          echo "C local names: identical stripped executable bytes"
