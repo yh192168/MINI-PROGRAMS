@@ -287,3 +287,11 @@ jobs:
         run: |
           make clean
           make test CFLAGS="-std=c11 -O1 -g -Wall -Wextra -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DSHOGI_MAX_MOVES=523"
+
+  browser-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Run browser demo rule tests
+        run: node site/test-demo.cjs
