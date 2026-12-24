@@ -1142,6 +1142,12 @@ build_freestanding_i386_lzss_profile()
             preprocessor=bench/x86_bcj32_branch.py
             ;;
     esac
+    case "$profile" in
+        *RLE*)
+            stub_source=src/freestanding/i386_lzss_bcj_repmovsb_rle_start.S
+            compressor=bench/compress_lzss11_rle.py
+            ;;
+    esac
 
     common_flags="
         -m32 -march=i386 -Isrc/freestanding/include -Isrc
@@ -1281,6 +1287,18 @@ build_freestanding_i386_lzss_profile()
             return 1
         fi
     
+        case "$profile" in
+            *RLE*)
+                if ! python3 tests/compress_lzss11_rle_test.py \
+                    >"$OUT_DIR/$profile-rle-test.log" 2>&1; then
+                    say "I386_LZSS_RLE_TEST_FAILED: $profile"
+                    cat "$OUT_DIR/$profile-rle-test.log" | tee -a "$REPORT"
+                    return 1
+                fi
+                cat "$OUT_DIR/$profile-rle-test.log" | tee -a "$REPORT"
+                ;;
+        esac
+
         case "$profile" in
             *BCJBranch*)
                 if ! python3 tests/x86_bcj32_branch_test.py \
@@ -2062,6 +2080,10 @@ build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentin
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranch-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJBranchDirectDist-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-RLE-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames \
+    -DMINI_SHOGI_STARTPOS_STATIC_TABLE
+build_freestanding_i386_lzss_profile BinaryProtocol-i386-RawBody-RLEControl-FastGenerated-RepStos-StaticStartBoard-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE
 build_freestanding_i386_lzss_profile BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-FastGenerated-RepStos-RepMovsb-StaticStartBoard-InitializedStart-Strict-AtomicFrames \
     -DMINI_SHOGI_STARTPOS_STATIC_TABLE -DMINI_SHOGI_INITIALIZED_STARTPOS
