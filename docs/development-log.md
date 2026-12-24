@@ -3561,4 +3561,4 @@ The new branch `experiment/dos8086-side-byte-only` replaces the 15-byte `state` 
 
 ### Verification status
 
-The expected full COM size is 255 bytes, four bytes below the 259-byte low-counter candidate. GitHub Actions must verify the complete standard-position path and all 69 independent Unicorn cases before acceptance.
+GitHub Actions Run #194 produced a **255-byte** full COM image with SHA-256 `e1e6e2cc4c0b1f3eaa715d80b5f12ce0660dbcbf7dfc20421e5d91491b04a35c`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a separately scoped DOS/8086 pseudo-legal-generator reduction; only the observable side-to-move byte is initialized.
