@@ -325,3 +325,18 @@ GitHub Actions Run #227 passed the compact reloads: full COM 229 bytes, standard
 ## 2026-12-24 — Use CL for repeated nine-byte reloads
 
 The five initialization reloads of `mov cx,9` were replaced by `mov cl,9`; each follows a completed `REP` operation or nine-iteration loop, so CH is zero. GitHub Actions Run #227 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **229 bytes**. SHA-256: `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b`. This is the new accepted baseline.
+
+
+## 2026-12-24 — Remove the final piece-offset entry
+
+### Objective
+
+Test whether the final `piece_offsets` entry is unreachable under the validated piece-kind range, allowing one more data byte to be removed.
+
+### Implementation
+
+The final offset `46` was removed and the remaining offsets decremented by one because `directions` moves one byte earlier. This is intentionally a full differential experiment: the 69 independent cases must prove whether the highest piece code is used.
+
+### Verification status
+
+The expected full COM size is 228 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
