@@ -332,3 +332,10 @@ GitHub Actions Tiny target assembler probes Run #126 (run ID `51566323014`) pass
 The direction delta now moves from AX to DX with `xchg ax,dx`, a one-byte 8086 instruction, rather than `mov dx,ax`. AX's previous contents are dead and are overwritten before use.
 
 GitHub Actions Tiny target assembler probes Run #131 (run ID `51566705003`) passed all 69 Unicorn differential cases. Full DOS COM: **285 bytes**, down one byte from 286. SHA-256: `b481d8c51b54f2cdc4d2ab262cd98de0b9cc0b82fdb8cae0aa544e9a8a0f7569`.
+
+
+## 2026-12-24 — LODSB direction-table traversal
+
+The direction-table loop now uses `lodsb` instead of `mov al,[si]` plus `inc si`. CLD is executed at entry, so SI increments in the required forward direction. SI is preserved around the piece generator.
+
+GitHub Actions Tiny target assembler probes Run #136 (run ID `51567091360`) passed the 69-case Unicorn suite. Full DOS COM: **283 bytes**, down 2 bytes / 0.70% from 285 bytes. SHA-256: `a42a7985de65c229259500651a072ae284c3c04a6d7f9d55c54faa266583fd1e`.
