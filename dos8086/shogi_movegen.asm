@@ -97,8 +97,8 @@ gen_piece:
     mov bx, piece_offsets
     xlat
     cbw
+    add ax, bx
     xchg ax, si
-    lea si, [bx + si]
 
 .direction:
     lodsb
@@ -171,4 +171,3 @@ directions:
     ; Dragon = four step directions followed by Rook's four sliding directions.
     db 0x74, 0x76, 0x0A, 0x0C
     db 0xF5, 0xFF, 0x81, 0x8B, 0
-
