@@ -3557,3 +3557,41 @@ Both are injective encodings of the 28 non-empty piece/color pairs. `tests/piece
 ### Verification status
 
 GitHub Actions run #666 (run ID `51485456710`) was triggered for the RLE profile change. At the time this entry was written, the Ubuntu generic build, binary protocol test, move-buffer/mailbox/in-place tests that had completed, and Linux sanitizer job were successful. The Ubuntu and macOS size-report jobs were still running; the DOS size job was also in progress. The later `NestedIndex` profile commit was pushed after this run began and is not covered by run #666. Do not treat the RLE candidate as verified until the complete executable size and its runtime protocol test are confirmed in the size-report artifact/log.
+
+
+## 2026-12-24 — Piece-side LSB layout reaches 2,552 bytes; raw-control ELF alignment fix
+
+### Verified size result from GitHub Actions run #666
+
+The size-report job built the following candidate and passed its exact final-artifact protocol test, the host rules test, and the piece-encoding bijection test:
+
+`BinaryProtocol-i386-LZSS-BCJ-Optimal-FastGenerated-RepStos-RepMovsb-StaticStartBoard-PieceSideLSB-Strict-AtomicFrames`
+
+| Component | Bytes |
+|---|---:|
+| Outer ELF header + unpacker stub | 176 |
+| Compressed game body | 2,376 |
+| **Complete self-unpacking executable** | **2,552** |
+| Uncompressed body image | 2,929 |
+
+SHA-256: `52226b65ba876b591694770d654e7a34f14e7e0a220099700a28ea1cd9c5dd09`.
+
+Compared with the preceding 2,571-byte profile, this saves **19 bytes** (about 0.74%). Compared with the 3,011-byte raw executable reference, it is 459 bytes smaller (about 15.24%). This is the new smallest observed candidate whose final executable passed the size-job protocol test and whose corresponding rule and piece-code tests passed.
+
+The only source-level difference in this profile is the alternate piece encoding: side/color occupies bit 0 and piece kind occupies bits 1–4. The 28 non-empty side/kind combinations remain unique and round-trip through `MAKE_PIECE`, `PIECE_KIND`, and `PIECE_SIDE`. The body image was 32 bytes smaller than the prior candidate, while the compressed payload was 19 bytes smaller; the unpacker stub remained 176 bytes.
+
+### Run #666 was not globally green
+
+GitHub Actions run #666 (run ID `51485456710`) did not finish successfully. After the 2,552-byte candidate passed its own tests, the next matched raw-body profile failed in `bench/pack_raw_body_elf32.py`: its linker entry address was not at the required 64-byte page offset. This is a comparison-packer failure, not a failure in the 2,552-byte candidate. The RLE profile and the later NestedIndex profiles were not reached in that aborted size-report job.
+
+### Raw-body control repair
+
+Added `src/freestanding/i386-unpacked-raw-body.ld`, which links raw-control bodies at `0x00204040`, so the first code byte is at the same 64-byte page displacement as its ELF file offset. Updated `pack_raw_body_elf32.py` to use the overlapped 64-byte ELF layout with `PT_LOAD` at file offset 52 and virtual address `entry - 12`; the offsets are page-congruent, and the 12-byte tail of the program header is mapped immediately before the body entry. The raw-body control is rebuilt from the same source flags but at the page-congruent entry address. Its exact file size and runtime result remain pending a fresh CI size-report run.
+
+### Pending experiments
+
+- One-byte RLE LZSS: added an extra token range for repeating the previous output byte; final-file size and runtime protocol test have not yet been reached.
+- Nested mailbox indexing: uses loop increments for row/file-to-mailbox offsets instead of computing `from + 2 * (from / 9) + 23` for each square. This profile was added after run #666 and has not yet been measured.
+- Direct-distance LZSS and branch-aware BCJ remain decoder-only or whole-file experimental candidates until a new size-report run verifies them.
+
+The 2,552-byte candidate is retained as the current verified experimental minimum. It remains a Linux/i386, standard-start-only, private two-byte protocol build, not a complete tournament arbiter or an approved Guinness record.
