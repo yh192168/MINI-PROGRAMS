@@ -190,10 +190,25 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     for (int i = 0; i < MAILBOX_SIZE; ++i)
         board[i] = MAILBOX_OFFBOARD;
 #endif
+#if defined(MINI_SHOGI_MAILBOX_REP_MOVSB_COPY) && !defined(MINI_SHOGI_PACKED_BOARD)
+    {
+        const uint8_t *source = p->board;
+        uint8_t *destination = board + 2 * MAILBOX_WIDTH + 1;
+        for (int row = 0; row < 9; ++row) {
+            unsigned int remaining = 9;
+            __asm__ volatile ("rep movsb"
+                              : "+S"(source), "+D"(destination), "+c"(remaining)
+                              :
+                              : "memory");
+            destination += 2;
+        }
+    }
+#else
     for (int row = 0; row < 9; ++row)
         for (int file = 0; file < 9; ++file)
             board[(row + 2) * MAILBOX_WIDTH + file + 1] =
                 BOARD_GET(p, row * 9 + file);
+#endif
 
     side = p->side_to_move;
     forward = side ? MAILBOX_WIDTH : -MAILBOX_WIDTH;
