@@ -71,6 +71,7 @@ init_position:
 
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds kind-1.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
+; The final pawn-row REP leaves CX=0, so CL alone is sufficient here.
 generate_moves:
     mov di, moves
     mov si, board
