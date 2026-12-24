@@ -3216,3 +3216,17 @@ GitHub Actions Tiny target assembler probes Run #66 (run ID `51561071478`) passe
 The full DOS COM image is **319 bytes**, down from 323 bytes (4 bytes / 1.24%). Relative to the initial 466-byte prototype, it is 147 bytes smaller (31.55%). SHA-256: `cacf80566defb98bba48593c289b1f86cee170965fba07fb041791f900fcdad7`.
 
 This is still only pseudo-legal board-move generation, not a complete Shogi program.
+
+
+## 2026-12-24 — Use CBW for bounded direction offsets
+
+### Objective
+Replace a two-byte zero-extension instruction sequence with a single-byte 8086 instruction.
+
+### Implementation
+After XLAT, AL contains a byte offset into the direction table. Every current list offset is between 0 and 48, so the sign bit is always clear. The code therefore replaces `xor ah,ah` with `cbw`; CBW sign-extends AL to AX, which is equivalent to zero-extension for this bounded nonnegative range.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #81 (run ID `51562388099`) passed all 69 independent Unicorn cases. The complete DOS COM image is **318 bytes**, down from 319 bytes. SHA-256: `a2d5a680f1b8fa393461ee09dc9f4393af8bd52514a2c82ff1cbd60c5be6cfdd`.
+
+This is still pseudo-legal board-move generation only. The CBW optimization depends on the direction-offset table remaining below 128; if future additions increase any offset to 128 or more, the implementation must be revisited.
