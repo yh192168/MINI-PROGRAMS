@@ -3446,3 +3446,17 @@ After XLAT, BX still contains the `piece_offsets` base and AX contains the zero-
 GitHub Actions Tiny target assembler probes Run #160 (run ID `51569408623`) passed the exact start-position check and all 69 independent Unicorn move-generation cases.
 
 The complete DOS COM image is **273 bytes**, down from 274 bytes (1 byte / 0.36%). SHA-256: `b6e79741684131ee43e388328087749fc4c8b5e288fe013d75eec0454b863cf8`.
+
+
+## 2026-12-24 — Reuse the zeroed scan counter for the output terminator
+
+### Objective
+Avoid clearing AX just to emit the final zero-pair move-list terminator.
+
+### Implementation
+The scan counter starts at 143 and LOOP decrements it to exactly zero after the last mailbox cell. AX is dead once generation is complete. The terminator write now uses `xchg ax,cx; stosw` instead of `xor ax,ax; stosw`. The one-byte accumulator exchange transfers the known-zero scan count into AX.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #165 (run ID `51569768406`) passed the exact standard-position check and all 69 independent Unicorn differential cases.
+
+The complete DOS COM image is **272 bytes**, down from 273 bytes. SHA-256: `092361df12a669f3a97d2a9874d1e3b745d08d7c7c6bc456bd0f19ea1c2f2f22`.
