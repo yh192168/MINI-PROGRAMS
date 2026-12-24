@@ -131,11 +131,11 @@ gen_piece:
 .ray:
     mov al, [bx]
     cmp al, 0x0f
-    je .next_direction
+    je .direction
     test al, al
     jz .emit
     xor al, [bp]
-    jns .next_direction
+    jns .direction
 
 .emit:
     mov ax, bp
@@ -143,12 +143,10 @@ gen_piece:
     stosw
 
     ; SF is set for an enemy capture and clear for an empty square.
-    js .next_direction
+    js .direction
     add bx, dx
     loop .ray
 
-.next_direction:
-    jmp short .direction
 
 .finished:
     pop si
