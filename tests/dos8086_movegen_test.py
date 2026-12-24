@@ -10,7 +10,7 @@ import sys
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
 from unicorn.x86_const import (
     UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES,
-    UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP,
+    UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_CX,
 )
 
 LOAD = 0x0100
@@ -120,6 +120,7 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
+    emu.reg_write(UC_X86_REG_CX, 0)  # COM startup invariant used by CL-only scan setup
     emu.reg_write(UC_X86_REG_IP, LOAD)
     if board is not None:
         emu.mem_write(BOARD, bytes(board))
