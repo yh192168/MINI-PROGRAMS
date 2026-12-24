@@ -3460,3 +3460,23 @@ The scan counter starts at 143 and LOOP decrements it to exactly zero after the 
 GitHub Actions Tiny target assembler probes Run #165 (run ID `51569768406`) passed the exact standard-position check and all 69 independent Unicorn differential cases.
 
 The complete DOS COM image is **272 bytes**, down from 273 bytes. SHA-256: `092361df12a669f3a97d2a9874d1e3b745d08d7c7c6bc456bd0f19ea1c2f2f22`.
+
+
+## 2026-12-24 — Dispatch empty/sentinel squares through zero table entries
+
+### Objective
+Replace the scan's decrement/range-check sequence with a single mask and zero-terminated move descriptor.
+
+### Implementation
+The side XOR remains first. Opposing-side pieces and one class of empty/sentinel cells are rejected by the sign flag. AL is then masked to its low nibble and used directly as the XLAT index. The 16-byte offset table has zero entries at indices 0 and 15:
+- An empty square on Black's turn maps to index 0.
+- A sentinel on White's turn maps to index 15.
+- Both point to the table's initial zero byte, so the direction loop immediately terminates without emitting a move.
+- Valid piece codes 1–14 map directly to their movement lists.
+
+This replaces DEC/CMP/JA with AND; the two extra table bytes are offset by the shorter scan sequence.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #170 (run ID `51570094432`) passed the exact initial-position/state test and all 69 independent Unicorn differential cases.
+
+The complete DOS COM image is **270 bytes**, down from 272 bytes (2 bytes / 0.74%). SHA-256: `0ae724e4a66ab61a04c6c1c819f5fa7f8131ed30a8f767b89362c95ebad8b3ea`.
