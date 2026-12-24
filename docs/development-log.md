@@ -3358,3 +3358,15 @@ BX is initialized from BP before orientation is determined. The side-bit test no
 GitHub Actions Tiny target assembler probes Run #126 (run ID `51566323014`) passed the unchanged 69-case Unicorn differential suite.
 
 The complete DOS COM image is **286 bytes**, down from 287 bytes. SHA-256: `3b8215804283ab7462e4e486c5cdcb077de671fa8c8ed01df844b199221456f8`.
+
+
+## 2026-12-24 — Use one-byte XCHG for the movement delta
+
+### Objective
+Reduce the instruction used to transfer the decoded direction delta into DX.
+
+### Implementation
+After orientation is applied, AX contains the signed movement delta. DX is needed by the ray loop, while the previous DX value is dead and AX is overwritten during move emission. Replacing `mov dx,ax` with the one-byte 8086 `xchg ax,dx` preserves the required delta in DX and avoids a two-byte move.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #131 (run ID `51566705003`) passed all 69 Unicorn differential cases. The complete DOS COM image is **285 bytes**, down from 286 bytes. SHA-256: `b481d8c51b54f2cdc4d2ab262cd98de0b9cc0b82fdb8cae0aa544e9a8a0f7569`.
