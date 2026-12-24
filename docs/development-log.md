@@ -3096,3 +3096,8 @@ The `experiment/dos8086-low-counter` branch preserves `mov cx,143` in `TEST_MODE
 ## 2026-12-24 — Initialize only the observable side-to-move byte
 
 The `experiment/dos8086-side-byte-only` branch removed initialization of the 14 state bytes that the DOS pseudo-legal generator never reads. It now writes only `state + 14`, the Black-to-move byte, and the independent test checks that observable byte. GitHub Actions Run #194 produced a **255-byte** DOS COM image (`e1e6e2cc4c0b1f3eaa715d80b5f12ce0660dbcbf7dfc20421e5d91491b04a35c`) and passed the standard-position check plus 69 independent Unicorn differential cases.
+
+
+## 2026-12-24 — Fixed Black-to-move full candidate
+
+The `experiment/dos8086-black-fixed` branch specializes the normal standard-start candidate for its guaranteed initial Black turn. It removes the unused side-state initialization and replaces the state XOR with `OR AL,AL`, which refreshes the sign flag while leaving Black piece codes unchanged; `TEST_MODE` retains the state XOR for both-side differential testing. After correcting an initial stale-flags failure, GitHub Actions Run #199 produced a **249-byte** DOS COM image (`c677df6872a01ecce3ae33397f10fe59164c0115ed97af3130ae49a5c6cbea5f`) and passed the standard-position check plus 69 independent Unicorn differential cases. This is explicitly a standard-start/Black-to-move profile.
