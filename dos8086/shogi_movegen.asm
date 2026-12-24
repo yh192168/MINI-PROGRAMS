@@ -3,12 +3,12 @@ cpu 8086
 org 0x100
 
 ; DOS COM pseudo-legal board move generator.
-; 10x14 mailbox: rows 0,1,2,12,13 and column 9 are 0x0f sentinels.
+; 10x13 mailbox: rows 0,1,11,12 and column 9 are 0x0f sentinels.
 ; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
 ; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
-state       equ board + 140
+state       equ board + 130
 moves       equ 0x1200
 
 %ifdef TEST_MODE
@@ -24,11 +24,11 @@ start:
 init_position:
     mov di, board
     mov al, 0x0f
-    mov cl, 140
+    mov cl, 130
     rep stosb
 
     xor ax, ax
-    mov di, board + 30
+    mov di, board + 20
     mov bp, 9
 .zero_rows:
     mov cl, 9
@@ -38,7 +38,7 @@ init_position:
     jnz .zero_rows
 
     mov si, back_rank
-    mov di, board + 30
+    mov di, board + 20
     mov cl, 9
 .top_back:
     lodsb
@@ -47,22 +47,22 @@ init_position:
     loop .top_back
 
     mov si, back_rank
-    mov di, board + 110
+    mov di, board + 100
     mov cl, 9
     rep movsb
 
     mov bp, board
-    mov byte [bp + 41], 135
-    mov byte [bp + 47], 134
-    mov byte [bp + 101], 6
-    mov byte [bp + 107], 7
+    mov byte [bp + 31], 135
+    mov byte [bp + 37], 134
+    mov byte [bp + 91], 6
+    mov byte [bp + 97], 7
 
     mov al, 129
-    mov di, board + 50
+    mov di, board + 40
     mov cl, 9
     rep stosb
     mov al, 1
-    mov di, board + 90
+    mov di, board + 80
     mov cl, 9
     rep stosb
 
@@ -72,10 +72,10 @@ generate_moves:
     mov di, moves
 %ifdef TEST_MODE
     mov bp, board
-    mov cx, 140
+    mov cx, 130
 %else
     ; init_position ends with BP=board and CX=0.
-    mov cl, 140
+    mov cl, 130
 %endif
 .scan:
     mov si, bp
