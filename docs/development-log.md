@@ -3143,3 +3143,8 @@ GitHub Actions Run #211 の `Tiny target assembler probes` は、標準初期局
 ## 2026-12-24 — Remove the unused piece-offset table tail
 
 The `piece_offsets` table had a trailing zero at an unreachable index. Removing it required decrementing all fourteen nonzero direction offsets because `directions` moved one byte earlier. After correction, GitHub Actions Run #224 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **234 bytes**. SHA-256: `7e742ad724d0e4a41c77e12c7c5daf8682305781297eccb994762303ad4f52e6`. This is the new accepted baseline.
+
+
+## 2026-12-24 — Use CL for repeated nine-byte reloads
+
+The five initialization reloads of `mov cx,9` were replaced by `mov cl,9`; each follows a completed `REP` operation or nine-iteration loop, so CH is zero. GitHub Actions Run #227 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **229 bytes**. SHA-256: `d79bf088649a99fb94a4c3050bf150d6bf8815464940aad202d71d3ca6ef340b`. This is the new accepted baseline.
