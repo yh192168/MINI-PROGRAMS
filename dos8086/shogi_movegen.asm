@@ -83,6 +83,7 @@ generate_moves:
     mov si, board
     mov cx, 143
 .scan:
+    mov bp, si
     lodsb
     mov dl, al
     and al, 0x0f
@@ -91,8 +92,6 @@ generate_moves:
     ja .scan_next
     xor dl, [state + 14]
     js .scan_next
-    mov bp, si
-    dec bp
     call gen_piece
 .scan_next:
     loop .scan
