@@ -3517,3 +3517,18 @@ The new branch `experiment/dos8086-no-cld` is based on the verified 268-byte sen
 ### Verification status
 
 GitHub Actions Run #185 assembled a **266-byte** COM image and passed the standard-position check plus 69 independent Unicorn differential cases. The existing C11 build-and-test workflow also passed in Run #1009. The result is retained as a separately labelled DOS/8086 pseudo-legal-generator experiment; the self-contained 268-byte candidate remains the conservative baseline because this experiment depends on the DOS startup-state contract.
+
+
+## 2026-12-24 — Fall-through startup control-flow experiment
+
+### Objective
+
+Reduce the DOS COM image by removing startup return/call overhead while preserving the same pseudo-legal move-generation behavior and the explicit DF=0 startup contract.
+
+### Implementation
+
+The new branch `experiment/dos8086-start-fallthrough` replaces the test-mode `call generate_moves; ret` sequence with a direct jump. In the normal build it replaces `call init_position; call generate_moves; ret` with a jump to initialization, then lets initialization fall through directly into `generate_moves`. The initialization routine no longer needs its unreachable return instruction.
+
+### Verification status
+
+The 266-byte candidate predicts a 261-byte full COM image from this control-flow change. This is only a hypothesis until GitHub Actions assembles the image and runs the standard-position check plus all 69 independent Unicorn differential cases. The experiment must be compared against the 266-byte no-CLD candidate and the conservative 268-byte self-contained baseline.
