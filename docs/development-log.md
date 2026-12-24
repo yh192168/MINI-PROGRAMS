@@ -3120,3 +3120,23 @@ This is an engineering measurement from GitHub Actions, not a Guinness-
 certified record. The target of 354 bytes remains far away. The Linux ELF
 size is also not directly comparable with the 354-byte chess entry, which
 uses a different processor, ROM-assisted environment, and size definition.
+
+
+### Follow-up profile comparison — GitHub Actions Run #724
+
+Run #724 passed all 19 Ubuntu/macOS jobs after adding two alternative
+implementations for comparison. The same assembly initializer and startup
+stub were used in each profile; the C/assembly response differential check
+passed for all three.
+
+| Profile | Stripped bytes | Result |
+| --- | ---: | --- |
+| Assembly initializer, normal attack and move validation | 5,208 | Current minimum |
+| Assembly initializer + in-place legal move | 5,280 | 72 bytes larger; rejected |
+| Assembly initializer + direct attack detection | 5,840 | 632 bytes larger; rejected |
+
+The in-place and direct-attack alternatives are retained only as benchmark
+profiles so their results remain reproducible. The shortened startup stubs
+also reduced the separate binary-protocol profile to 4,064 bytes and the
+smallest snapshot-protocol profile to 3,264 bytes in this run. These are
+separate interfaces and are not the primary USI candidate.
