@@ -8,7 +8,7 @@ org 0x100
 ; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
-state       equ board + 143
+state       equ board + 130
 moves       equ 0x1200
 
 %ifdef TEST_MODE
@@ -72,7 +72,7 @@ generate_moves:
     mov di, moves
 %ifdef TEST_MODE
     mov bp, board
-    mov cx, 143
+    mov cx, 130
 %else
     ; init_position ends with BP=board and CX=0.
     mov cl, 130
@@ -178,7 +178,7 @@ directions:
 %else
 ; Share the pawn list terminator with the empty-square offset entry.
 pawn_direction:
-    db 0x75, 0
+    db 0x76, 0
 piece_offsets:
     db 0xFE, 9, 11, 14, 22, 29, 34, 20
 
