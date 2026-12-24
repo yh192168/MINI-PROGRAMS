@@ -3624,4 +3624,4 @@ In the normal path, `0x0f` sentinels XORed with any Black piece code 1–14 rema
 
 ### Verification status
 
-The expected full COM size is 235 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
+GitHub Actions Run #209 produced a **235-byte** full COM image with SHA-256 `af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a standard-start/Black-to-move profile; TEST_MODE retains the generalized sentinel check.
