@@ -3638,3 +3638,12 @@ Run #684's size-report job later failed in a separate uncompressed overlapped-EL
 ### Follow-up experiment
 
 The current benchmark adds a combined `InitializedStart + PieceSideLSB` profile and a matching raw-body control. The rules, initialized-start, and static-start verification programs now inherit the same piece-code compile flag as the candidate being tested. These combined-profile results remain pending.
+
+
+### Initialized-start + side-LSB combination — pending CI
+
+Added a new combination profile that applies both previously useful transformations:
+- static image initialization of the orthodox start position, removing the runtime initializer call;
+- side/color in bit 0 and piece kind in bits 1–4.
+
+A matched uncompressed raw-body control is built with the same body flags. The host rules test, initialized-start equality test, and static-start board test now all receive the same `MINI_SHOGI_PIECE_SIDE_LSB` flag as the binary under test, avoiding a false pass from testing only the legacy piece encoding. The final executable still must pass the binary protocol test and all associated tests. No size improvement is claimed until CI reports the complete file size and hash.
