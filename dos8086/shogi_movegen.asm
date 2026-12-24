@@ -5,7 +5,7 @@ org 0x100
 ; DOS COM pseudo-legal board move generator.
 ; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 are 0xff sentinels.
 ; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
-; Bit 4 marks White. Black advances toward smaller row numbers.
+; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; Output: move_count words at 1100h; moves are (from_index,to_index) bytes at 1200h.
 board       equ 0x1000
 state       equ board + 143
@@ -48,7 +48,7 @@ init_position:
     mov cx, 9
 .top_back:
     lodsb
-    or al, 16
+    or al, 0x80
     stosb
     loop .top_back
 
@@ -57,12 +57,12 @@ init_position:
     mov cx, 9
     rep movsb
 
-    mov byte [board + 35], 23
-    mov byte [board + 41], 22
+    mov byte [board + 35], 135
+    mov byte [board + 41], 134
     mov byte [board + 101], 6
     mov byte [board + 107], 7
 
-    mov al, 17
+    mov al, 129
     mov di, board + 45
     mov cx, 9
     rep stosb
@@ -88,13 +88,11 @@ generate_moves:
     lodsb
     mov dl, al
     and al, 0x0f
-    jz .scan_next
-    cmp al, 14
+    dec al
+    cmp al, 13
     ja .scan_next
-    mov ah, dl
-    and ah, 16
-    cmp ah, [state + 14]
-    jne .scan_next
+    xor dl, [state + 14]
+    js .scan_next
     mov bp, si
     dec bp
     call gen_piece
@@ -132,7 +130,7 @@ gen_piece:
 
     ; All movement lists are left/right symmetric. Negating every
     ; vector for White mirrors forward/backward and only swaps symmetric sides.
-    test byte [bp], 16
+    test byte [bp], 0x80
     jz .oriented
     neg ax
 .oriented:
@@ -146,12 +144,8 @@ gen_piece:
     je .next_direction
     test al, al
     jz .emit
-    mov ah, al
-    and ah, 16
-    mov al, [bp]
-    and al, 16
-    cmp ah, al
-    je .next_direction
+    xor al, [bp]
+    jns .next_direction
 
 .emit:
     mov ax, bp
