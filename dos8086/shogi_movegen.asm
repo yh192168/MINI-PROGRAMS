@@ -74,7 +74,7 @@ init_position:
 generate_moves:
     mov di, moves
     mov si, board
-    mov cx, 143
+    mov cl, 143
 .scan:
     mov bp, si
     lodsb
