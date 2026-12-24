@@ -164,8 +164,8 @@
         </div>
       </div>
       <div class="panel" style="margin-top:12px">
-        <p><strong>現在の評価</strong>　2,540バイト候補は、標準初期局面を静的データとして保持し、起動時の初期化呼び出しを省いた自己展開型実行ファイルです。最終ファイルのプロトコルテストとルールテストを通過しました。</p>
-        <p class="callout">注意：同じCI実行の別プロファイルには失敗があり、ワークフロー全体が成功したわけではありません。また、2,540バイトは標準将棋の全機能を備えた対局管理ソフトのサイズではありません。</p>
+        <p><strong>現在の評価</strong>　2,508バイト候補は、標準初期局面の静的配置と駒コードのLSB化に、REP MOVSBによる盤面コピーを組み合わせた自己展開型実行ファイルです。初期局面一致・駒コード全単射・静的盤面・プロトコル・ルールの各テストを通過しました。</p>
+        <p class="callout">注意：2,508バイト候補自体のテストは通過しましたが、同じCI実行では別の旧プロファイルが失敗し、ワークフロー全体は成功していません。また、2,508バイトは標準将棋の全機能を備えた対局管理ソフトのサイズではありません。</p>
       </div>
     </section>
 
@@ -193,7 +193,7 @@
 
     <section id="scope">
       <div class="section-head">
-        <h2>2,540バイト候補の対象範囲</h2>
+        <h2>2,508バイト候補の対象範囲</h2>
         <span class="section-note">機能の制約を明示</span>
       </div>
       <div class="panel">
@@ -221,7 +221,7 @@
             <tr><td>通常の最適化版</td><td><strong>3,011 B</strong></td><td><span class="tag">比較基準</span></td><td>旧最小候補</td></tr>
             <tr><td>LZSS自己展開版（旧候補）</td><td><strong>2,571 B</strong></td><td><span class="tag good">実行テスト済み</span></td><td>前段階の最小候補</td></tr>
             <tr><td>駒コードの色LSB配置＋LZSS</td><td><strong>2,552 B</strong></td><td><span class="tag good">実行テスト済み</span></td><td>前段階の最小候補</td></tr>
-            <tr><td>静的初期局面＋センチネルLZSS</td><td><strong>2,540 B</strong></td><td><span class="tag good">実行テスト済み</span></td><td>現時点の最小候補。初期化呼び出しを削除</td></tr>
+            <tr><td>静的初期局面＋駒LSB＋REP MOVSB＋LZSS</td><td><strong>2,508 B</strong></td><td><span class="tag good">実行テスト済み</span></td><td>現時点の最小候補。盤面コピーをREP MOVSB化</td></tr>
             <tr><td>5ビット盤面表現</td><td><strong>3,309 B</strong></td><td><span class="tag">不採用</span></td><td>盤面メモリは減るが、読み書きコードの増加で実行ファイルは大型化</td></tr>
             <tr><td>終端トークン式LZSS</td><td><strong>stub 162 B</strong></td><td><span class="tag pending">候補・stubのみ</span></td><td>展開器を短縮。最終ファイルサイズは未測定</td></tr>
             <tr><td>1バイトRLEトークン付きLZSS</td><td><strong>未測定</strong></td><td><span class="tag pending">CI待ち</span></td><td>直前のバイトを繰り返す専用トークンを追加</td></tr>
@@ -262,7 +262,7 @@
       </div>
       <div class="panel" style="margin-top:12px">
         <p>ビルドと測定はリポジトリ内の <code>bench/measure-size.sh</code> とGitHub Actionsで実施します。測定結果には対象OS、CPUアーキテクチャ、コンパイラ、ビルド条件、ハッシュ値を添える方針です。</p>
-        <p><a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/development-log.md">開発ログ</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/size-measurement.md">サイズ測定方針</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/actions/runs/51487262141">2,540 B候補のCI記録</a></p>
+        <p><a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/development-log.md">開発ログ</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/blob/research/elf32-header-overlap/docs/size-measurement.md">サイズ測定方針</a> ・ <a href="https://github.com/yh192168/MINI-SHOGI/actions/runs/51487262141">2,508 B候補のCI記録</a></p>
       </div>
     </section>
 
@@ -286,7 +286,7 @@
         </div>
         <div class="event">
           <div class="date">2026-12-24</div>
-          <div><strong>初期局面の静的配置</strong><p>起動時の初期化処理を実行ファイル内のデータに置き換え、2,540バイトに削減。</p></div>
+          <div><strong>初期局面の静的配置</strong><p>起動時の初期化処理を実行ファイル内のデータに置き換え、2,508バイトに削減。</p></div>
         </div>
         <div class="event">
           <div class="date">2026-12-24</div>
