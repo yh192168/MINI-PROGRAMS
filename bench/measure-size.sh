@@ -1044,6 +1044,10 @@ build_freestanding_i386_lzss_profile()
     shift
     body_stage="$OUT_DIR/mini-shogi-$profile-body-stage"
     body_raw="$OUT_DIR/mini-shogi-$profile-body.raw"
+    body_linker_script=src/freestanding/i386-unpacked-body.ld
+    case "$profile" in
+        *RawBody*) body_linker_script=src/freestanding/i386-unpacked-raw-body.ld ;;
+    esac
     compressed="$OUT_DIR/mini-shogi-$profile.lzss"
     stub_obj="$OUT_DIR/mini-shogi-$profile-stub.o"
     stub_stage="$OUT_DIR/mini-shogi-$profile-stub-stage"
@@ -1205,7 +1209,7 @@ build_freestanding_i386_lzss_profile()
         "$@" \
         -nostdlib -static -no-pie -Wl,-m,elf_i386 \
         -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
-        -Wl,-T,src/freestanding/i386-unpacked-body.ld \
+        -Wl,-T,"$body_linker_script" \
         src/tiny_binary.c src/tiny_binary_i386_start.S \
         src/position.c src/movegen.c \
         -o "$body_stage" >"$build_log" 2>&1; then
