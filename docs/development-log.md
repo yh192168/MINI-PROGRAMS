@@ -3594,4 +3594,4 @@ The initialization routine already executes `mov si,board` before writing the fi
 
 ### Verification status
 
-The expected full COM size is 246 bytes. GitHub Actions must verify the standard-start path and all 69 independent Unicorn cases before acceptance.
+The first branch revision accidentally omitted the TEST_MODE `SI=board` setup; this was restored so externally supplied boards retain their original test contract. GitHub Actions Run #203 then produced a **246-byte** full COM image with SHA-256 `045e07b131f8967385bec19d565845bb9b54cadac7ab3f6d6f8faecb9a2ec675`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a standard-start/Black-to-move profile.
