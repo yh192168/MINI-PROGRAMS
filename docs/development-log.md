@@ -3625,3 +3625,18 @@ In the normal path, `0x0f` sentinels XORed with any Black piece code 1–14 rema
 ### Verification status
 
 GitHub Actions Run #209 produced a **235-byte** full COM image with SHA-256 `af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a standard-start/Black-to-move profile; TEST_MODE retains the generalized sentinel check.
+
+
+## 2026-12-24 — Write special pieces from the existing DI cursor
+
+### Objective
+
+Remove the three-byte `mov si, board` by addressing the four special pieces relative to DI immediately after the bottom back-rank copy.
+
+### Implementation
+
+The bottom `rep movsb` leaves DI at `board+120`. The four squares formerly addressed as `board+35`, `board+41`, `board+101`, and `board+107` are therefore written through `[di-85]`, `[di-79]`, `[di-19]`, and `[di-13]`. Each byte-store remains the same width on 8086, while the separate SI initialization is removed.
+
+### Verification status
+
+The expected full COM size is 232 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
