@@ -35,19 +35,19 @@ def empty_board() -> bytearray:
 
 def start_position() -> bytearray:
     b = empty_board()
-    b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(p | 128 for p in BACK)
-    b[3 * WIDTH + 2] = 135
-    b[3 * WIDTH + 8] = 134
-    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([129] * 9)
-    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([1] * 9)
-    b[9 * WIDTH + 2] = 6
-    b[9 * WIDTH + 8] = 7
-    b[10 * WIDTH + 1:10 * WIDTH + 10] = bytes(BACK)
+    b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(BACK)
+    b[3 * WIDTH + 2] = 7
+    b[3 * WIDTH + 8] = 6
+    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([1] * 9)
+    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([129] * 9)
+    b[9 * WIDTH + 2] = 134
+    b[9 * WIDTH + 8] = 135
+    b[10 * WIDTH + 1:10 * WIDTH + 10] = bytes(p | 128 for p in BACK)
     return b
 
 
 def move_vectors(kind: int, side: int):
-    f = 1 if side else -1
+    f = 1 if side == 0 else -1
     step = lambda dr, dc: (dr * f, dc, 1)
     ray = lambda dr, dc: (dr * f, dc, 9)
     gold = [
@@ -169,15 +169,15 @@ def main(full_path: str, test_path: str):
     full_program = Path(full_path).read_bytes()
     test_program = Path(test_path).read_bytes()
 
-    # Full COM: initialize the standard position, then generate Black's moves.
+    # Full COM: initialize the standard position, then generate Black's moves (side 1).
     emu, actual = run_program(full_program, None, 0)
     board = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
     state = bytes(emu.mem_read(STATE, 15))
     if board != start_position():
         raise AssertionError("8086 initializer produced an incorrect start board")
-    if state[:14] != bytes([0xA5]) * 14 or state[14] != 0:
-        raise AssertionError("8086 initializer must set only the side-to-move byte")
-    expected = expected_moves(board, 0)
+    if state != bytes([0x80]) * 15:
+        raise AssertionError("8086 initializer must fill all 15 state bytes with 0x80")
+    expected = expected_moves(board, 1)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
         raise AssertionError(f"start position: generated {len(actual)}, expected 30")
 
@@ -192,12 +192,12 @@ def main(full_path: str, test_path: str):
 
     # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
     b = empty_board()
-    b[6 * WIDTH + 5] = 7       # Black rook
+    b[6 * WIDTH + 5] = 7       # White rook
     b[6 * WIDTH + 7] = 1       # Friendly blocker
-    b[6 * WIDTH + 3] = 129      # White pawn: capturable, then ray stops
-    b[4 * WIDTH + 5] = 6       # Black bishop
-    b[8 * WIDTH + 5] = 134     # White bishop
-    b[5 * WIDTH + 4] = 3       # Black knight
+    b[6 * WIDTH + 3] = 129      # Black pawn: capturable, then ray stops
+    b[4 * WIDTH + 5] = 6       # White bishop
+    b[8 * WIDTH + 5] = 134     # Black bishop
+    b[5 * WIDTH + 4] = 3       # White knight
     check_case(test_program, b, 0, "mixed blockers and captures")
     cases += 1
 
