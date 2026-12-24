@@ -105,3 +105,24 @@ GitHub Actions Run #282 verified the relative-direction table optimization at 13
 - lighttransport/tinyshogi: https://github.com/lighttransport/tinyshogi
 
 The external measurements above are reproduced as published claims, not independently rebuilt measurements. No third-party implementation code is copied into MINI-SHOGI by this survey.
+
+
+## 2026-12-23 update — Stateless snapshot interfaces and compression trade-offs
+
+The latest CI size report (workflow run 51276775775, commit `affb7485ec5a45085d5b1452ba6b9af20e1bd12a`) tested additional interface and representation variants. The smallest result in this family is a 3,280-byte Linux x86-64 executable, but it is a stateless binary move service with a trusted-input contract, not a standalone USI player. The separate freestanding USI player measured 5,272 bytes in the same run.
+
+This experiment follows a broader embedded-systems design principle: moving responsibilities across an interface can reduce the executable, but the external contract must be counted and documented. The caller supplies a complete 96-byte position snapshot for each turn, guarantees its validity, and owns repetition/history and adjudication. The service returns a compact two-byte move. This moves state and validation obligations outside the measured program; it does not remove those obligations from the overall system.
+
+The same run compared:
+- a validated 96-byte snapshot service: 3,984 bytes;
+- a trusted generated-move variant: 3,648 bytes;
+- trusted snapshot plus trusted move generation: 3,288 bytes;
+- the latter with x86-64 `rep movsq` copying and packed `Move`: 3,280 bytes;
+- a plain three-byte `Move` variant: 3,464 bytes;
+- a 60-byte packed snapshot variant: 3,432 bytes in trusted mode;
+- an LZSS self-extractor: 3,744 bytes;
+- an LZ4 self-extractor: 3,960 bytes.
+
+These results reject two tempting assumptions. First, a smaller input packet does not guarantee a smaller executable: unpacking the 60-byte snapshot costs more code than it saves. Second, compressing the payload does not guarantee a smaller self-contained executable: the decompressor and extraction stub outweigh the saved payload bytes for both tested formats.
+
+The successful experiment is therefore the 96-byte snapshot service under an explicit trusted-input contract. It is useful as a size-oriented component when embedded in a larger trusted host, but its byte count must not be presented as the size of a self-contained, general-input Shogi program. See [size-measurement.md](size-measurement.md) for the full matrix and contract details.
