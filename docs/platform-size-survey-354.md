@@ -348,3 +348,12 @@ The ray walker now advances BX and uses 8086 `loop .ray` to decrement the 1-or-9
 GitHub Actions Tiny target assembler probes Run #141 (run ID `51567522504`) passed all 69 Unicorn differential cases. Full DOS COM: **279 bytes**, down 4 bytes / 1.41% from 283 bytes. SHA-256: `974c774938097daeb81f4e8cf191368f27eda38599055b288c75ecdaf0ea182a`.
 
 This relies on keeping the outer scan count below 256. The program remains a pseudo-legal move generator only.
+
+
+## 2026-12-24 — Capture the source pointer before LODSB
+
+The board scan now copies SI to BP before LODSB, while SI still points at the current mailbox square. Previously, it copied the incremented SI after LODSB and then decremented BP. Moving the copy earlier removes DEC BP.
+
+GitHub Actions Tiny target assembler probes Run #150 (run ID `51568737923`) passed the exact start-position check and all 69 Unicorn move-generation cases. Full DOS COM: **278 bytes**, down 1 byte / 0.36% from 279 bytes. SHA-256: `506956dfdbe30f252c9cd2fe6f64871a41b4572a48010ce2592f864d283c0c2a`.
+
+Nearby rejected alternatives were also recorded: INC/DEC square classification had no net size change, while SBB-based ray-length selection increased the image to 280 bytes.
