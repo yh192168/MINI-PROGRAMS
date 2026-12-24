@@ -156,20 +156,21 @@ back_rank:
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; Promoted minors use Gold's code; the value zero terminates each list.
 piece_offsets:
-    db 11, 13, 15, 18, 26, 37, 46, 24, 33, 42
+    db 27, 45, 11, 14, 22, 33, 42, 20, 29, 38
 
 directions:
-    db 0x75, 0                         ; Pawn: -11
-    db 0xF5, 0                         ; Lance: slide -11
-    db 0x69, 0x6B, 0                  ; Knight: -23, -21
-    db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0 ; Silver
-    ; King = two unique diagonal steps followed by Gold's six directions.
+    ; Knight and Silver retain their independent step lists.
+    db 0x69, 0x6B, 0
+    db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0
+    ; King uses a two-direction prefix followed by Gold's six directions.
     db 0x0A, 0x0C
-    db 0x74, 0x75, 0x76, 0x7F, 0x01, 0x0B, 0 ; Gold and promoted minors
-    ; Horse = four step directions followed by Bishop's four sliding directions.
+    ; Gold ends in the Pawn's forward step, so Pawn can point into this list.
+    db 0x74, 0x76, 0x7F, 0x01, 0x0B, 0x75, 0
+    ; Horse = four step directions followed by Bishop's sliding directions.
     db 0x75, 0x7F, 0x01, 0x0B
     db 0xF4, 0xF6, 0x8A, 0x8C, 0
-    ; Dragon = four step directions followed by Rook's four sliding directions.
+    ; Dragon = four step directions followed by Rook's sliding directions.
     db 0x74, 0x76, 0x0A, 0x0C
-    db 0xF5, 0xFF, 0x81, 0x8B, 0
+    ; Rook ends in Lance's forward ray.
+    db 0xFF, 0x81, 0x8B, 0xF5, 0
 
