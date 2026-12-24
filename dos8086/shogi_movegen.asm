@@ -172,19 +172,6 @@ back_rank:
 ; Each piece descriptor is a byte offset into a zero-terminated direction list.
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; The value zero terminates a list. Promoted minors share the Gold list.
-piece_offsets:
-    db (directions + 0) & 0xff, (directions + 2) & 0xff
-    db (directions + 4) & 0xff, (directions + 7) & 0xff
-    db (directions + 13) & 0xff, (directions + 20) & 0xff
-    db (directions + 25) & 0xff, (directions + 30) & 0xff
-    db (directions + 13) & 0xff, (directions + 13) & 0xff
-    db (directions + 13) & 0xff, (directions + 13) & 0xff
-    db (directions + 39) & 0xff, (directions + 48) & 0xff
-
-%if (directions >> 8) != ((directions + 48) >> 8)
-%error "direction table crosses a 256-byte page"
-%endif
-
 directions:
     db 0x75, 0                         ; Pawn: -11
     db 0xF5, 0                         ; Lance: slide -11
@@ -197,3 +184,14 @@ directions:
     db 0xF4, 0xF6, 0x8A, 0x8C, 0x75, 0x7F, 0x01, 0x0B, 0
     db 0xF5, 0xFF, 0x81, 0x8B, 0x74, 0x76, 0x0A, 0x0C, 0
 
+; Negative TIMES is a deliberate assembly-time error if the table crosses a page.
+times -((directions >> 8) != ((directions + 48) >> 8)) db 0
+
+piece_offsets:
+    db (directions + 0) & 0xff, (directions + 2) & 0xff
+    db (directions + 4) & 0xff, (directions + 7) & 0xff
+    db (directions + 13) & 0xff, (directions + 20) & 0xff
+    db (directions + 25) & 0xff, (directions + 30) & 0xff
+    db (directions + 13) & 0xff, (directions + 13) & 0xff
+    db (directions + 13) & 0xff, (directions + 13) & 0xff
+    db (directions + 39) & 0xff, (directions + 48) & 0xff
