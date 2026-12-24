@@ -3106,3 +3106,8 @@ The `experiment/dos8086-black-fixed` branch specializes the normal standard-star
 ## 2026-12-24 — Reuse the board pointer across initialization
 
 The `experiment/dos8086-reuse-si` branch removes the normal-path `mov si,board` from `generate_moves`. Initialization already sets SI to the mailbox base and does not change it afterward; TEST_MODE retains explicit SI setup. After correcting an initial test-path omission, GitHub Actions Run #203 produced a **246-byte** DOS COM image (`045e07b131f8967385bec19d565845bb9b54cadac7ab3f6d6f8faecb9a2ec675`) and passed the standard-position check plus 69 independent Unicorn differential cases.
+
+
+## 2026-12-24 — Elide White orientation for the fixed-Black profile
+
+The `experiment/dos8086-no-white-orientation` branch keeps White direction negation in TEST_MODE but removes it from the normal standard-start/Black-to-move path. GitHub Actions Run #206 produced a **239-byte** DOS COM image (`b29814064cfa1205e60419c1c0b6606dd2106f86fca55fe2eb4a176b4c4a8bae`) and passed the standard-position check plus 69 independent Unicorn differential cases.
