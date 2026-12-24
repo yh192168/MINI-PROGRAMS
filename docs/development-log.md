@@ -3165,3 +3165,8 @@ GitHub Actions Run #230 は標準初期局面30手・独立69ケースを通過�
 ### CI結果（不採用）
 
 GitHub Actions Run #233 は標準初期局面の前に独立ケースで失敗した。`piece=14, side=0` の移動が12手欠落し、末尾オフセット46が駒コード14（Dragon）に必要だった。したがって228バイト候補は機能要件を満たさず不採用とする。
+
+
+## 2026-12-24 — Move the outer cursor from SI to BP
+
+The outer board cursor was moved from SI to BP. Each scan iteration reconstructs SI before `LODSB`, and BP is incremented at the common scan continuation. This removes `PUSH SI`/`POP SI` from `gen_piece`. GitHub Actions Run #236 passed the standard-position check, generated 30 starting moves, and passed all 69 independent board cases. The full DOS COM measured **228 bytes**. SHA-256: `da79ab839fd5527d62990d47737e0e3358f009e9f93d308e19fd917375aafa42`. This is the new accepted baseline.
