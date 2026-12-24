@@ -3344,3 +3344,17 @@ For an empty destination, `test al,al` sets SF=0 and emits a move. For an enemy 
 GitHub Actions Tiny target assembler probes Run #121 (run ID `51565921449`) passed all 69 independent Unicorn differential cases, including blocker and capture positions.
 
 The complete DOS COM image is **287 bytes**, down from 290 bytes (3 bytes / 1.03%). SHA-256: `b48effdaad67d1051e71b5b0df7a0cb4493469252cddf49dc80cd17607d9996c`.
+
+
+## 2026-12-24 — Use BX for the source-square side test
+
+### Objective
+Use the shorter 8086 addressing form for checking the source square's side bit.
+
+### Implementation
+BX is initialized from BP before orientation is determined. The side-bit test now uses `[bx]` rather than `[bp]`. On 8086, `[bp]` requires an explicit displacement encoding even for offset zero, while `[bx]` can use the shorter zero-displacement form. BX is then advanced by the decoded direction as before.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #126 (run ID `51566323014`) passed the unchanged 69-case Unicorn differential suite.
+
+The complete DOS COM image is **286 bytes**, down from 287 bytes. SHA-256: `3b8215804283ab7462e4e486c5cdcb077de671fa8c8ed01df844b199221456f8`.
