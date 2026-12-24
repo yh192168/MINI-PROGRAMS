@@ -107,8 +107,8 @@ gen_piece:
     push cx
     push si
 
+    ; The caller has already matched the side bit, leaving DL = piece kind.
     mov al, dl
-    and al, 0x0f
     dec al
     mov bx, piece_offsets
     xlat
