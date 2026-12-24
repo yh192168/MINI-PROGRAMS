@@ -325,3 +325,18 @@ GitHub Actions Run #245 passed the standard board and all 69 TEST_MODE cases. Th
 ### CI結果（採用）
 
 GitHub Actions Run #245 は標準初期局面30手・独立69ケースを通過した。直後ジャンプはNASMで2バイトに符号化されていたため、実測された標準COMは**211バイト**（予想210ではなく2バイト削減）となった。SHA-256は `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06`。
+
+
+## 2026-12-24 — Encode direction deltas for a single SAR
+
+### Objective
+
+Remove the separate `SHL`/`SAR` pair used to detect sliding directions and restore signed deltas.
+
+### Implementation
+
+Each direction byte is re-encoded as the sign-extended 8-bit delta shifted left once, with the sliding marker in bit 0. `SAR AL,1` now restores the signed delta, sets CF from the marker, and sets ZF for the zero terminator. The existing `JZ` and CF-based count selection therefore remain valid while one two-byte `SAR`/`SHL` pair is removed.
+
+### Verification status
+
+The expected standard COM size is 209 bytes. GitHub Actions must verify the standard start board and all 69 independent TEST_MODE cases before acceptance.
