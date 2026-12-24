@@ -3489,3 +3489,35 @@ The local container can assemble and link ELF32/i386 objects, but its Linux kern
 - New direct-distance E8/E9 stub: 161 bytes including header.
 - Combined branch-aware/direct-distance stub: 178 bytes including header.
 - Final executable sizes for the sentinel, branch-aware, direct-distance, combined branch-aware/direct-distance, and matched uncompressed-control profiles remain pending a fresh CI size report.
+
+
+## 2026-12-24 — 2,557-byte direct-distance sentinel candidate
+
+### CI result
+
+GitHub Actions size-report job 646 measured the following matching static-start-board profiles from the same 2,961-byte decompressed body:
+
+| Profile | Stub | Compressed payload | Whole executable |
+|---|---:|---:|---:|
+| Existing BCJ + LZSS11 | 176 bytes | 2,395 bytes | 2,571 bytes |
+| Sentinel EOS + LZSS11 | 162 bytes | 2,396 bytes | 2,558 bytes |
+| Sentinel EOS + direct distance | 161 bytes | 2,396 bytes | **2,557 bytes** |
+
+The direct-distance profile is `BinaryProtocol-i386-LZSS-BCJ-Optimal-Sentinel-DirectDist-FastGenerated-RepStos-RepMovsb-StaticStartBoard-Strict-AtomicFrames`.
+
+For the 2,557-byte candidate, the CI log reports:
+- uncompressed game body: 2,961 bytes
+- unpacker stub: 161 bytes
+- compressed payload including one-byte EOS marker: 2,396 bytes
+- SHA-256: `e758ea80e8dcb43c787eb735af0784289d37f367259b7e1545c14dd667ffa9ee`
+- final-artifact binary protocol test: passed
+- rules test: passed
+- static start-board test: passed
+
+This is a 14-byte (about 0.54%) reduction from the prior 2,571-byte candidate. It is a CI-executed experimental candidate, not a Guinness record claim and not a general-purpose full-feature Shogi executable.
+
+### Why the full size-report job failed
+
+After the 2,557-byte candidate's tests passed, the size-report job reached the separate branch-aware BCJ scan test and stopped because `tests/x86_bcj32_branch_test.py` used the invalid Python literal `0xBCJ32` as its deterministic random seed. The seed was corrected to `0xBC132` in commit `f68f9c435261267bc88fbee88e831988289d9a80`. The branch-aware and combined branch-aware/direct-distance profiles remain pending a fresh CI run.
+
+Do not label the entire size-report matrix green based on run 646. The 2,557-byte candidate's own protocol and rule tests did pass before the unrelated later preflight failure.
