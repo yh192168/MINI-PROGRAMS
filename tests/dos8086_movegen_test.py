@@ -114,6 +114,7 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.mem_map(0, MEMORY_SIZE)
     emu.mem_write(LOAD, program)
     # DOS does not promise zero-filled memory after the COM image.
+    # This catches out-of-range table reads masked by a zeroed emulator.
     tail = LOAD + len(program)
     if tail < BOARD:
         emu.mem_write(tail, bytes([0xA5]) * (BOARD - tail))
