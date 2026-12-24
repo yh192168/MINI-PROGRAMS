@@ -110,7 +110,7 @@ gen_piece:
     ; AL already holds (piece kind - 1) from the validated board scan.
     mov bx, piece_offsets
     xlat
-    mov ah, directions >> 8
+    mov ah, (directions - $ + 0x100) >> 8
     mov si, ax
 
 .direction:
@@ -185,7 +185,7 @@ directions:
     db 0xF5, 0xFF, 0x81, 0x8B, 0x74, 0x76, 0x0A, 0x0C, 0
 
 ; Negative TIMES is a deliberate assembly-time error if the table crosses a page.
-times -((directions >> 8) != ((directions + 48) >> 8)) db 0
+times -(((directions - $ + 0x100) >> 8) != ((directions - $ + 0x100 + 48) >> 8)) db 0
 
 piece_offsets:
     db (directions - $ + 0x100 + 0) & 0xff, (directions - $ + 0x100 + 2) & 0xff
