@@ -137,20 +137,25 @@ gen_piece:
     dec al
     xor ah, ah
     mov bx, ax
-    shl bx, 1
-    mov al, [piece_meta + bx]
-    mov dh, [piece_meta + bx + 1]
+    mov al, [piece_offsets + bx]
     xor ah, ah
-    shl ax, 1
     mov di, directions
     add di, ax
 
 .direction:
     mov al, [di]
+    or al, al
+    jz .finished
+    inc di
+    mov cl, 1
+    test al, 0x80
+    jz .step
+    mov cl, 9
+.step:
+    and al, 0x7f
+    shl al, 1
+    sar al, 1
     cbw
-    inc di
-    mov cl, [di]
-    inc di
 
     ; Direction vectors are stored from Black's perspective. Mirror every
     ; rank-changing vector for White; horizontal +/-1 vectors stay unchanged.
@@ -204,9 +209,9 @@ gen_piece:
     jmp .ray
 
 .next_direction:
-    dec dh
-    jnz .direction
+    jmp short .direction
 
+.finished:
     pop di
     pop si
     pop dx
@@ -218,36 +223,23 @@ gen_piece:
 back_rank:
     db 2, 3, 4, 5, 8, 5, 4, 3, 2
 
-; Each piece descriptor is (direction-pair offset, direction count).
-; Each direction record is (signed mailbox delta, maximum ray length).
-; Length 1 is a step; length 9 is a slide, stopped by a sentinel or occupant.
-piece_meta:
-    db 0,1       ; 1 pawn
-    db 1,1       ; 2 lance
-    db 2,2       ; 3 knight
-    db 4,5       ; 4 silver
-    db 9,6       ; 5 gold
-    db 15,4      ; 6 bishop
-    db 19,4      ; 7 rook
-    db 23,8      ; 8 king
-    db 9,6       ; 9 promoted pawn
-    db 9,6       ; 10 promoted lance
-    db 9,6       ; 11 promoted knight
-    db 9,6       ; 12 promoted silver
-    db 31,8      ; 13 horse
-    db 39,8      ; 14 dragon
+; Each piece descriptor is a byte offset into a zero-terminated direction list.
+; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
+; The value zero terminates a list. Promoted minors share the Gold list.
+piece_offsets:
+    db 0, 2, 4, 7, 13, 20, 25, 30, 13, 13, 13, 13, 39, 48
 
 directions:
-    db -11,1
-    db -11,9
-    db -23,1, -21,1
-    db -12,1, -11,1, -10,1, 10,1, 12,1
-    db -12,1, -11,1, -10,1, -1,1, 1,1, 11,1
-    db -12,9, -10,9, 10,9, 12,9
-    db -11,9, -1,9, 1,9, 11,9
-    db -12,1, -11,1, -10,1, -1,1, 1,1, 10,1, 11,1, 12,1
-    db -12,9, -10,9, 10,9, 12,9, -11,1, -1,1, 1,1, 11,1
-    db -11,9, -1,9, 1,9, 11,9, -12,1, -10,1, 10,1, 12,1
+    db 0x75, 0                         ; Pawn: -11
+    db 0xF5, 0                         ; Lance: slide -11
+    db 0x69, 0x6B, 0                  ; Knight: -23, -21
+    db 0x74, 0x75, 0x76, 0x0A, 0x0C, 0
+    db 0x74, 0x75, 0x76, 0x7F, 0x01, 0x0B, 0
+    db 0xF4, 0xF6, 0x8A, 0x8C, 0
+    db 0xF5, 0xFF, 0x81, 0x8B, 0
+    db 0x74, 0x75, 0x76, 0x7F, 0x01, 0x0A, 0x0B, 0x0C, 0
+    db 0xF4, 0xF6, 0x8A, 0x8C, 0x75, 0x7F, 0x01, 0x0B, 0
+    db 0xF5, 0xFF, 0x81, 0x8B, 0x74, 0x76, 0x0A, 0x0C, 0
 
 out_ptr:
     dw moves
