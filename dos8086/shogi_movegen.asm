@@ -110,7 +110,7 @@ gen_piece:
     ; AL already holds (piece kind - 1) from the validated board scan.
     mov bx, piece_offsets
     xlat
-    xor ah, ah
+    cbw
     mov si, directions
     add si, ax
 
