@@ -259,3 +259,12 @@ After XLAT uses BX as the `piece_offsets` base, the generator now copies BX to S
 GitHub Actions Tiny target assembler probes Run #86 (run ID `51562764343`) passed all 69 Unicorn tests. The complete COM is **317 bytes**, down from 318 bytes. SHA-256: `5a95a086ed2c520f695d997d896dc765d3b6761e1eb57d83afeb4649f058cfa1`.
 
 A separate page-high-byte experiment was rejected because it failed the initial-position move-count test; this relative-base approach does not rely on page alignment.
+
+
+## 2026-12-24 — Share Horse/Bishop and Dragon/Rook direction suffixes
+
+The direction table now stores each Horse list as its four step moves followed by Bishop's four sliding moves, and each Dragon list as its four diagonal step moves followed by Rook's four sliding moves. Bishop and Rook lookup entries point into those suffixes, so the duplicated slider directions and separate terminators disappear.
+
+GitHub Actions Tiny target assembler probes Run #91 (run ID `51563167537`) passed the 69-case Unicorn differential suite. Full DOS COM: **307 bytes**, down 10 bytes / 3.15% from 317 bytes. SHA-256: `bfa8eae135efe0b898ae84e895c252899f180a9bb7b85ed68fd81c992447a869`.
+
+This is still pseudo-legal board-move generation, not a complete Shogi opponent.
