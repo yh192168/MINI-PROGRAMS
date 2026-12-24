@@ -1,4 +1,5 @@
 bits 16
+cpu 8086
 org 0x100
 
 ; DOS COM pseudo-legal board move generator.
@@ -96,13 +97,15 @@ generate_moves:
     je .scan_next
     test al, al
     jz .scan_next
-    mov ah, al
-    and ah, 16
-    mov dl, [state + 14]
-    shl dl, 4
-    cmp ah, dl
+    test al, 16
+    jnz .piece_white
+    cmp byte [state + 14], 0
     jne .scan_next
-
+    jmp .same_side
+.piece_white:
+    cmp byte [state + 14], 1
+    jne .scan_next
+.same_side:
     mov dl, al
     mov bp, si
     dec bp
