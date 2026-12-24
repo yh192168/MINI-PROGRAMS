@@ -93,7 +93,7 @@ generate_moves:
     call gen_piece
 .scan_next:
     loop .scan
-    xor ax, ax
+    xchg ax, cx
     stosw
     ret
 
