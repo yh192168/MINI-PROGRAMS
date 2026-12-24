@@ -3625,3 +3625,18 @@ In the normal path, `0x0f` sentinels XORed with any Black piece code 1–14 rema
 ### Verification status
 
 GitHub Actions Run #209 produced a **235-byte** full COM image with SHA-256 `af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a standard-start/Black-to-move profile; TEST_MODE retains the generalized sentinel check.
+
+
+## 2026-12-24 — Reuse the post-board DI as the output cursor
+
+### Objective
+
+Remove the normal-path output-buffer address load by arranging initialization to leave DI at the first byte after the 143-byte mailbox.
+
+### Implementation
+
+The new branch `experiment/dos8086-output-after-board` writes the nine Black pawns and then fills the 45 unused bytes between the final pawn row and `board + 143` with the same non-observable value. The final `rep stosb` therefore leaves DI exactly at the mailbox end, which is used as the normal output cursor. TEST_MODE retains its explicit `moves` output address. The full candidate no longer promises any state bytes after the board; those bytes are now the output area.
+
+### Verification status
+
+The expected full COM size is 232 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
