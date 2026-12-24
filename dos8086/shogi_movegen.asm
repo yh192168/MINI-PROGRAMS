@@ -170,7 +170,6 @@ back_rank:
 piece_offsets:
     db 0
     db 16, 18, 20, 23, 31, 42, 51, 29, 31, 31, 31, 31, 38, 47
-    db 0
 
 directions:
     db 0x75, 0                         ; Pawn: -11
