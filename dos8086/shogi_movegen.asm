@@ -111,7 +111,7 @@ gen_piece:
     mov bx, piece_offsets
     xlat
     cbw
-    mov si, directions
+    mov si, bx
     add si, ax
 
 .direction:
@@ -174,7 +174,7 @@ back_rank:
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; The value zero terminates a list. Promoted minors share the Gold list.
 piece_offsets:
-    db 0, 2, 4, 7, 13, 20, 25, 30, 13, 13, 13, 13, 39, 48
+    db 14, 16, 18, 21, 27, 34, 39, 44, 27, 27, 27, 27, 53, 62
 
 directions:
     db 0x75, 0                         ; Pawn: -11
