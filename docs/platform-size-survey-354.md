@@ -214,3 +214,12 @@ White-side orientation now negates every movement vector instead of preserving h
 GitHub Actions Tiny target assembler probes Run #46 (run ID `51559837295`) passed the same 69-case Unicorn differential suite. The full DOS COM is **339 bytes**, down from 349 bytes (10 bytes / 2.87%) and 127 bytes / 27.25% below the initial 466-byte prototype. SHA-256: `9cc9640bcd2909ef0127e108566a99a45f3a4716889e0dc8b1c13d05272a5d73`.
 
 This remains pseudo-legal board-move generation, not a complete playable Shogi engine; there is no record claim.
+
+
+## 2026-12-24 — Sign-bit side encoding
+
+Piece ownership is now encoded in bit 7 (0x80). The board scan XORs each piece with the side-to-move mask and uses the 8086 sign flag to reject the other side. Because matching XOR cancels the side bit, the remaining low value is the piece kind. Destination ownership is also classified by XOR and the sign flag, removing the prior mask-and-compare sequence.
+
+GitHub Actions Tiny target assembler probes Run #52 (run ID `51560224028`) passed all 69 Unicorn differential cases. The complete DOS COM is **325 bytes**, 14 bytes / 4.13% below the 339-byte predecessor and 141 bytes / 30.26% below the first 466-byte prototype. SHA-256: `e3406d4e453b484cded52525c0b39bfab65d81fe43390235bf907ef7d45e0641`.
+
+This remains pseudo-legal board-move generation, not a playable Shogi engine. Its being numerically smaller than the published 354-byte chess result is not a like-for-like comparison or a record claim.
