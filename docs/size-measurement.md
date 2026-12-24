@@ -362,3 +362,18 @@ The standard entry label falls through to `init_position`; TEST_MODE keeps its j
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal moves for the initialized standard position; DF=0 startup contract | **211** | `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06` |
 
 GitHub Actions Run #245 generated 30 starting moves and passed all 69 independent TEST_MODE board cases.
+
+
+## DOS 8086 fixed-start pseudo-legal move-generator experiment (Run #257)
+
+This is a deliberately separate measurement category from the Linux C11 USI executables above. It is a flat DOS COM image assembled for the 8086 instruction set, not a user-facing Shogi engine.
+
+| Target | Scope | File bytes | Runtime board workspace | SHA-256 |
+|---|---|---:|---:|---|
+| DOS 8086 COM | Standard initial position, Black to move, pseudo-legal board moves only; DF=0 startup contract | **210** | 140 bytes | `cc5c6c08796a051fd1cf4c3c1d21f538b2110e35244005a25023549d0f9271b9` |
+
+Run #257 (GitHub Actions Tiny target assembler probes) passed on 2026-12-24 UTC. The build assembles the normal COM and a separate TEST_MODE binary, then runs the normal image in Unicorn and compares TEST_MODE move generation against an independent Python movement oracle. Results: 30 starting-position moves and 69 independent board cases passed. The test memory is initialized to a nonzero poison pattern before the program is loaded, to catch accidental assumptions about zero-filled RAM. The C11 build/test workflow Run #1173 also passed.
+
+The 10×14 mailbox has nine playable files (columns 0–8), a sentinel column (column 9), three guard rows above the board, and two below it. This protects the maximum knight displacement at the edges. The COM file uses a fixed standard initial position and Black-to-move path. It does not generate drops, promotion variants, or mandatory promotions; it does not filter self-check, implement uchifuzume, checkmate, repetition, or game-end adjudication; and it has no input/output protocol or computer move selection. The 140-byte board workspace is runtime memory and is not included in the 210-byte file measurement. The move-output buffer also resides outside the COM image at a fixed address.
+
+Do not compare this 210-byte figure directly with the Linux freestanding player (13,000 bytes) or the full C11 engines: those builds support substantially more Shogi behavior and use different executable formats and runtime contracts. This is an engineering measurement of a restricted move generator, not an official Guinness record.

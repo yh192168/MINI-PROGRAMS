@@ -203,10 +203,10 @@
           <div class="hero-actions">
             <a class="button button-primary" href="https://github.com/yh192168/MINI-SHOGI">GitHub リポジトリを見る</a>
             <a class="button button-ghost" href="./play.html">ブラウザで対局してみる</a>
-            <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/pull/49">211 B 実験の詳細</a>
+            <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/tree/experiment/dos8086-210-byte">210 B 実験の詳細</a>
             <a class="button button-ghost" href="https://github.com/yh192168/MINI-SHOGI/actions">CI・検証履歴</a>
           </div>
-          <div class="hero-note">PROJECT UPDATE · 2026.12.24</div>
+          <div class="hero-note">PROJECT UPDATE · 2026.12.25</div>
         </div>
       </div>
     </header>
@@ -216,15 +216,15 @@
     <section id="results">
       <div class="section-head">
         <div><span class="kicker">MEASURED BUILDS</span><h2>サイズだけでなく、機能も並べて見る</h2></div>
-        <span class="section-note">2026年12月24日時点で確認できた候補</span>
+        <span class="section-note">2026年12月25日時点で確認できた候補</span>
       </div>
       <div class="cards">
         <article class="card featured">
           <div class="card-top"><span class="status">検証済み実験候補</span><span class="section-note">DOS / 8086</span></div>
-          <strong class="metric">211 <small>B</small></strong>
+          <strong class="metric">210 <small>B</small></strong>
           <div class="metric-sub">DOS COM・疑似合法手生成</div>
-          <p>盤上の駒の移動先を生成する小型実験。初期局面と69ケースの差分テストを通過しています。将棋を最後まで指せる完成プログラムではありません。</p>
-          <div class="inline-links"><a href="https://github.com/yh192168/MINI-SHOGI/pull/49">PR #49・測定値と制約</a></div>
+          <p>標準初期局面・先手固定の疑似合法な盤上移動生成器。初期局面30手と69ケースの差分テストを通過しています。持ち駒、成り、王手判定、入出力などを備えた対局可能な完成プログラムではありません。</p>
+          <div class="inline-links"><a href="https://github.com/yh192168/MINI-SHOGI/tree/experiment/dos8086-210-byte">ソース・測定値・検証テスト</a></div>
         </article>
         <article class="card">
           <div class="card-top"><span class="status neutral">縮小機能プロファイル</span><span class="section-note">Linux x86-64</span></div>

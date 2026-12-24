@@ -3185,3 +3185,20 @@ The standard-only layout now places the pawn direction list before the eight-ent
 ### CI結果（採用）
 
 GitHub Actions Run #245 は標準初期局面30手・独立69ケースを通過した。直後ジャンプはNASMで2バイトに符号化されていたため、実測された標準COMは**211バイト**（予想210ではなく2バイト削減）となった。SHA-256は `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06`。
+
+
+## 2026-12-25 — 210-byte DOS 8086 pseudo-legal move generator
+
+A separate DOS COM experiment reduced the fixed-standard-start pseudo-legal move generator from 211 to **210 bytes**. The candidate uses a 10-column × 14-row mailbox (140 bytes of board workspace), with nine playable files, three guard rows above, two guard rows below, and a sentinel file on the right. This asymmetric padding is sufficient for the full two-square knight offsets while avoiding a second sentinel file.
+
+The 8086 initializer removes one byte from its row-clearing loop by eliminating an unnecessary pointer increment. The standard-only direction table was rearranged so the sentinel piece code resolves to a zero terminator without reading uninitialized memory. The standard profile is Black-to-move only; the test profile handles both orientations and all fourteen piece types.
+
+GitHub Actions Tiny target assembler probes Run #257 and C11 build/test Run #1173 passed. The DOS test reports 30 pseudo-legal moves in the initial position and passes 69 independent differential board cases, including both orientations, all piece kinds, blockers, captures, and deterministic random boards. Emulator RAM is poisoned before execution to detect hidden zero-initialization assumptions.
+
+| Target | Scope | File bytes | Runtime board workspace | SHA-256 |
+|---|---|---:|---:|---|
+| DOS 8086 COM | Standard initial position, Black to move, pseudo-legal board moves only; DF=0 DOS startup contract | **210** | 140 bytes | `cc5c6c08796a051fd1cf4c3c1d21f538b2110e35244005a25023549d0f9271b9` |
+
+This is a move-generation prototype, not a complete Shogi-playing program. It does not implement drops, promotion choices or mandatory promotion, self-check filtering, uchifuzume, checkmate, repetition, I/O, or computer move selection. Its 210-byte COM file length is not comparable to the much larger Linux executable that implements legal move replay. The experiment remains separate from the main C11 engine and is not a Guinness record claim.
+
+Source and tests are maintained in `dos8086/shogi_movegen.asm` and `tests/dos8086_movegen_test.py`.
