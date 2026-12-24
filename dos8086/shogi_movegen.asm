@@ -110,9 +110,8 @@ gen_piece:
     ; AL already holds (piece kind - 1) from the validated board scan.
     mov bx, piece_offsets
     xlat
-    xor ah, ah
-    mov si, directions
-    add si, ax
+    mov ah, directions >> 8
+    mov si, ax
 
 .direction:
     mov al, [si]
@@ -174,7 +173,17 @@ back_rank:
 ; Direction bytes use signed 7-bit deltas; bit 7 marks a sliding ray.
 ; The value zero terminates a list. Promoted minors share the Gold list.
 piece_offsets:
-    db 0, 2, 4, 7, 13, 20, 25, 30, 13, 13, 13, 13, 39, 48
+    db (directions + 0) & 0xff, (directions + 2) & 0xff
+    db (directions + 4) & 0xff, (directions + 7) & 0xff
+    db (directions + 13) & 0xff, (directions + 20) & 0xff
+    db (directions + 25) & 0xff, (directions + 30) & 0xff
+    db (directions + 13) & 0xff, (directions + 13) & 0xff
+    db (directions + 13) & 0xff, (directions + 13) & 0xff
+    db (directions + 39) & 0xff, (directions + 48) & 0xff
+
+%if (directions >> 8) != ((directions + 48) >> 8)
+%error "direction table crosses a 256-byte page"
+%endif
 
 directions:
     db 0x75, 0                         ; Pawn: -11
