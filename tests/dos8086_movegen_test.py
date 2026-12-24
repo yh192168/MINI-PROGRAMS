@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Independent 16-bit emulation tests for the DOS COM pseudo-legal generator."""
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+import random
+import sys
+
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
+from unicorn.x86_const import (
+    UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES,
+    UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP,
+)
+
+LOAD = 0x0100
+MEMORY_SIZE = 0x10000
+BOARD = 0x1000
+WIDTH = 11
+ROWS = 13
+BOARD_BYTES = WIDTH * ROWS
+STATE = BOARD + BOARD_BYTES
+MOVE_COUNT = 0x1100
+MOVES = 0x1200
+SENTINEL = 0xFF
+BACK = [2, 3, 4, 5, 8, 5, 4, 3, 2]
+
+
+def empty_board() -> bytearray:
+    b = bytearray([SENTINEL] * BOARD_BYTES)
+    for row in range(2, 11):
+        for col in range(1, 10):
+            b[row * WIDTH + col] = 0
+    return b
+
+
+def start_position() -> bytearray:
+    b = empty_board()
+    b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(p | 16 for p in BACK)
+    b[3 * WIDTH + 2] = 23
+    b[3 * WIDTH + 8] = 22
+    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([17] * 9)
+    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([1] * 9)
+    b[9 * WIDTH + 2] = 6
+    b[9 * WIDTH + 8] = 7
+    b[10 * WIDTH + 1:10 * WIDTH + 10] = bytes(BACK)
+    return b
+
+
+def move_vectors(kind: int, side: int):
+    f = 1 if side else -1
+    step = lambda dr, dc: (dr * f, dc, 1)
+    ray = lambda dr, dc: (dr * f, dc, 9)
+    gold = [
+        step(1, -1), step(1, 0), step(1, 1),
+        step(0, -1), step(0, 1), step(-1, 0),
+    ]
+    if kind == 1:
+        return [step(1, 0)]
+    if kind == 2:
+        return [ray(1, 0)]
+    if kind == 3:
+        return [step(2, -1), step(2, 1)]
+    if kind == 4:
+        return [step(1, -1), step(1, 0), step(1, 1),
+                step(-1, -1), step(-1, 1)]
+    if kind in (5, 9, 10, 11, 12):
+        return gold
+    if kind == 6:
+        return [ray(-1, -1), ray(-1, 1), ray(1, -1), ray(1, 1)]
+    if kind == 7:
+        return [ray(-1, 0), ray(0, -1), ray(0, 1), ray(1, 0)]
+    if kind == 8:
+        return [step(dr, dc) for dr in (-1, 0, 1)
+                for dc in (-1, 0, 1) if (dr, dc) != (0, 0)]
+    if kind == 13:
+        return ([ray(-1, -1), ray(-1, 1), ray(1, -1), ray(1, 1)]
+                + [step(-1, 0), step(0, -1), step(0, 1), step(1, 0)])
+    if kind == 14:
+        return ([ray(-1, 0), ray(0, -1), ray(0, 1), ray(1, 0)]
+                + [step(-1, -1), step(-1, 1), step(1, -1), step(1, 1)])
+    raise AssertionError(f"invalid piece kind {kind}")
+
+
+def expected_moves(board: bytearray, side: int):
+    out = []
+    for row in range(2, 11):
+        for col in range(1, 10):
+            src = row * WIDTH + col
+            piece = board[src]
+            if piece in (0, SENTINEL) or ((piece >> 4) & 1) != side:
+                continue
+            kind = piece & 15
+            for dr, dc, limit in move_vectors(kind, side):
+                rr, cc = row, col
+                for _ in range(limit):
+                    rr += dr
+                    cc += dc
+                    dst = rr * WIDTH + cc
+                    occupant = board[dst]
+                    if occupant == SENTINEL:
+                        break
+                    if occupant:
+                        if ((occupant >> 4) & 1) != side:
+                            out.append((src, dst))
+                        break
+                    out.append((src, dst))
+    return out
+
+
+def run_program(program: bytes, board: bytearray | None, side: int):
+    if len(program) >= BOARD - LOAD:
+        raise SystemExit("COM image overlaps the reserved board workspace")
+    emu = Uc(UC_ARCH_X86, UC_MODE_16)
+    emu.mem_map(0, MEMORY_SIZE)
+    emu.mem_write(LOAD, program)
+    emu.mem_write(0, b"\xcd\x20")
+    emu.mem_write(0xFFFE, b"\x00\x00")
+    for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
+        emu.reg_write(reg, 0)
+    emu.reg_write(UC_X86_REG_SP, 0xFFFE)
+    emu.reg_write(UC_X86_REG_IP, LOAD)
+    if board is not None:
+        emu.mem_write(BOARD, bytes(board))
+        emu.mem_write(STATE, bytes(14) + bytes([side << 4]))
+    exits = []
+
+    def on_interrupt(machine, interrupt_number, _user_data):
+        exits.append(interrupt_number)
+        if interrupt_number == 0x20:
+            machine.emu_stop()
+        else:
+            raise RuntimeError(f"unexpected interrupt {interrupt_number:#x}")
+
+    emu.hook_add(UC_HOOK_INTR, on_interrupt)
+    emu.emu_start(LOAD, MEMORY_SIZE, timeout=1_000_000, count=200_000)
+    if exits != [0x20]:
+        raise AssertionError(f"COM program did not return to DOS: {exits!r}")
+    count = int.from_bytes(emu.mem_read(MOVE_COUNT, 2), "little")
+    raw = bytes(emu.mem_read(MOVES, count * 2))
+    generated = [(raw[i], raw[i + 1]) for i in range(0, len(raw), 2)]
+    return emu, generated
+
+
+def check_case(program: bytes, board: bytearray, side: int, label: str):
+    _emu, actual = run_program(program, board, side)
+    expected = expected_moves(board, side)
+    if Counter(actual) != Counter(expected):
+        missing = list((Counter(expected) - Counter(actual)).elements())[:12]
+        extra = list((Counter(actual) - Counter(expected)).elements())[:12]
+        raise AssertionError(f"{label}: missing={missing}, extra={extra}")
+    return len(actual)
+
+
+def main(full_path: str, test_path: str):
+    full_program = Path(full_path).read_bytes()
+    test_program = Path(test_path).read_bytes()
+
+    # Full COM: initialize the standard position, then generate Black's moves.
+    emu, actual = run_program(full_program, None, 0)
+    board = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
+    state = bytes(emu.mem_read(STATE, 15))
+    if board != start_position():
+        raise AssertionError("8086 initializer produced an incorrect start board")
+    if state != bytes(15):
+        raise AssertionError("8086 initializer did not clear hands/side")
+    expected = expected_moves(board, 0)
+    if Counter(actual) != Counter(expected) or len(actual) != 30:
+        raise AssertionError(f"start position: generated {len(actual)}, expected 30")
+
+    cases = 0
+    # Every piece kind and promotion class in both orientations, from open space.
+    for side in (0, 1):
+        for kind in range(1, 15):
+            b = empty_board()
+            b[6 * WIDTH + 5] = kind | (side << 4)
+            check_case(test_program, b, side, f"piece={kind}, side={side}")
+            cases += 1
+
+    # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
+    b = empty_board()
+    b[6 * WIDTH + 5] = 7       # Black rook
+    b[6 * WIDTH + 7] = 1       # Friendly blocker
+    b[6 * WIDTH + 3] = 17      # White pawn: capturable, then ray stops
+    b[4 * WIDTH + 5] = 6       # Black bishop
+    b[8 * WIDTH + 5] = 22      # White bishop
+    b[5 * WIDTH + 4] = 3       # Black knight
+    check_case(test_program, b, 0, "mixed blockers and captures")
+    cases += 1
+
+    # Deterministic random boards compare against a separately written model.
+    rng = random.Random(0x192)
+    for n in range(40):
+        b = empty_board()
+        for _ in range(rng.randrange(8, 42)):
+            row = rng.randrange(2, 11)
+            col = rng.randrange(1, 10)
+            kind = rng.randrange(1, 15)
+            side = rng.randrange(2)
+            b[row * WIDTH + col] = kind | (side << 4)
+        side = n & 1
+        check_case(test_program, b, side, f"random-{n}")
+        cases += 1
+
+    print(
+        f"DOS 8086 move generator passed: full COM {len(full_program)} bytes; "
+        f"start position 30 moves; {cases} independent board cases"
+    )
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com")
+    main(sys.argv[1], sys.argv[2])
