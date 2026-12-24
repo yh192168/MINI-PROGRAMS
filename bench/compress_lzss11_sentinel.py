@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """LZSS11 optimal parser with an explicit one-byte end marker.
 
-The maximum distance is capped at 1792 so no valid back-reference token can
-be 0xff. The runtime decoder can therefore stop without storing an output
-length or comparing an output pointer against a patched end address.
+The 0xff control token is reserved for end-of-stream. Matches may use the full
+2,048-byte window, but 18-byte matches beyond distance 1792 are shortened to
+17 bytes so no valid back-reference token can be 0xff.
 """
 from __future__ import annotations
 
