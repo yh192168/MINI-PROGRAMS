@@ -241,3 +241,14 @@ The normal DOS COM build now uses the lower byte of the zeroed `CX` register to 
 | DOS 8086 COM | Standard start, pseudo-legal board moves only, DF=0 startup contract | **259** | `37b5d19fc2126dc79a3b08471a8742312024e3625adbc5276b96545e706d126e` |
 
 GitHub Actions Run #191 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
+
+
+## DOS 8086 observable-state reduction (Run #194)
+
+The pseudo-legal generator reads only the side-to-move byte at `state + 14`; the other 14 state bytes are not part of its input contract. The reduced candidate initializes only that observable byte and updates the independent test accordingly.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, pseudo-legal board moves only, DF=0 startup contract | **255** | `e1e6e2cc4c0b1f3eaa715d80b5f12ce0660dbcbf7dfc20421e5d91491b04a35c` |
+
+GitHub Actions Run #194 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
