@@ -53,11 +53,11 @@ init_position:
     mov cl, 9
     rep movsb
 
-    mov si, board
-    mov byte [si + 35], 135
-    mov byte [si + 41], 134
-    mov byte [si + 101], 6
-    mov byte [si + 107], 7
+    mov bp, board
+    mov byte [bp + 35], 135
+    mov byte [bp + 41], 134
+    mov byte [bp + 101], 6
+    mov byte [bp + 107], 7
 
     mov al, 129
     mov di, board + 45
@@ -73,14 +73,14 @@ init_position:
 generate_moves:
     mov di, moves
 %ifdef TEST_MODE
-    mov si, board
+    mov bp, board
     mov cx, 143
 %else
-    ; init_position ends with CX=0, so only CL needs initialization.
+    ; init_position ends with BP=board and CX=0.
     mov cl, 143
 %endif
 .scan:
-    mov bp, si
+    mov si, bp
     lodsb
 %ifdef TEST_MODE
     xor al, [state + 14]
@@ -90,7 +90,8 @@ generate_moves:
 %endif
     js .scan_next
     call gen_piece
-.scan_next:
+ .scan_next:
+    inc bp
     loop .scan
     xchg ax, cx
     stosw
@@ -100,7 +101,6 @@ generate_moves:
 ; Preserve only SI/CX, the outer scan cursor/count. DI is the shared output cursor.
 gen_piece:
     push cx
-    push si
 
     ; AL already holds (piece kind - 1) from the validated board scan.
     mov bx, piece_offsets
@@ -157,7 +157,6 @@ gen_piece:
     jmp short .direction
 
 .finished:
-    pop si
     pop cx
     ret
 
