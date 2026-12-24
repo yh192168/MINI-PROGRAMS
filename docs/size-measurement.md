@@ -263,3 +263,14 @@ The standard-start candidate begins with Black to move. The normal build therefo
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **249** | `c677df6872a01ecce3ae33397f10fe59164c0115ed97af3130ae49a5c6cbea5f` |
 
 GitHub Actions Run #199 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases. An initial version failed because it removed the sign-flag-producing XOR without replacing it; the corrected version explicitly refreshes SF with `OR AL,AL`.
+
+
+## DOS 8086 board-pointer reuse (Run #203)
+
+The normal candidate reuses the `SI=board` value left by initialization when entering `generate_moves`; TEST_MODE retains explicit setup for externally supplied boards.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal board moves only, DF=0 startup contract | **246** | `045e07b131f8967385bec19d565845bb9b54cadac7ab3f6d6f8faecb9a2ec675` |
+
+GitHub Actions Run #203 passed the start-position check, generated 30 starting moves, and passed 69 independent board cases.
