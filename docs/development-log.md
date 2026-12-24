@@ -3081,3 +3081,8 @@ A Shogi-adapted sentinel/mailbox representation is the next source-level experim
 ## 2026-12-24 — No-CLD DOS startup contract experiment verified
 
 The `experiment/dos8086-no-cld` branch removed the startup `CLD` instruction from the DOS 8086 pseudo-legal move-generator candidate, under an explicit contract that DOS enters with the direction flag clear. GitHub Actions Run #185 assembled a **266-byte** COM image and passed the standard-position check plus 69 independent Unicorn differential cases. The existing C11 build-and-test workflow also passed in Run #1009. The 266-byte result is retained as a separately scoped DOS/8086 pseudo-legal-generator experiment; the self-contained 268-byte candidate remains the conservative baseline because the former depends on the startup-state contract.
+
+
+## 2026-12-24 — DOS startup fall-through experiment verified
+
+The `experiment/dos8086-start-fallthrough` branch replaced the startup `call`/`ret` sequence with a short jump and allowed initialization to fall through into move generation. GitHub Actions Run #188 produced a **260-byte** DOS COM image (`c1e76b3af6799f0daaea68da742505da23daed9150c6a3785a74f2129a03cb14`) and passed the standard-position check plus 69 independent Unicorn differential cases. This is a separately scoped DOS/8086 pseudo-legal-generator experiment and remains distinct from the rules-complete C11 engine and the 268-byte conservative baseline.
