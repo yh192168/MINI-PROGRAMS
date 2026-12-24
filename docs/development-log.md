@@ -3416,3 +3416,19 @@ The complete DOS COM image is **278 bytes**, down from 279 bytes (1 byte / 0.36%
 ### Rejected nearby experiments
 - Replacing the sentinel/empty checks with INC/DEC wraparound preserved all 69 cases but remained 279 bytes; the 8-bit INC/DEC instructions are two bytes each on 8086.
 - Deriving the 1-or-9 ray count using SBB/AND/INC passed all tests but produced 280 bytes, one byte larger than the 279-byte reference.
+
+
+## 2026-12-24 — XOR side-to-move before piece-kind validation
+
+### Objective
+Remove redundant copy and mask operations from the outer board scan.
+
+### Implementation
+The board scan now XORs the loaded square byte directly in AL with the side-to-move state byte. For a piece belonging to the moving side, bit 7 cancels and AL becomes the raw piece kind; the sign flag is clear. For the opposing side, the sign flag is set and the scan skips it. Empty/sentinel squares of the matching sign are then rejected by decrementing AL and checking whether the result is in 0–13. This removes `mov dl,al` and `and al,0x0f`; AL is already the direction-table index expected by XLAT.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #155 (run ID `51569069975`) passed the exact start-position/state test and all 69 independent Unicorn move-generation cases.
+
+The complete DOS COM image is **274 bytes**, down from 278 bytes (4 bytes / 1.44%). SHA-256: `0e9c7f7a61e480abe8fa0d38706521c9d6bba30cc67d660fee600481722a2d4c`.
+
+This remains pseudo-legal board-move generation only.
