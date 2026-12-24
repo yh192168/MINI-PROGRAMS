@@ -387,3 +387,10 @@ GitHub Actions Tiny target assembler probes Run #165 (run ID `51569768406`) pass
 The side-XOR scan now masks AL to its low nibble and uses a 16-byte piece-offset table. Entries 0 and 15 both contain zero: an empty Black-side square maps to 0, while a White-side sentinel maps to 15. Both enter a zero-terminated direction list and return no moves. Opposite-side pieces and the remaining empty/sentinel cases are still rejected by the sign flag.
 
 GitHub Actions Tiny target assembler probes Run #170 (run ID `51570094432`) passed the start-position test and all 69 Unicorn differential cases. The full DOS COM is **270 bytes**, down 2 bytes / 0.74% from 272. SHA-256: `0ae724e4a66ab61a04c6c1c819f5fa7f8131ed30a8f767b89362c95ebad8b3ea`.
+
+
+## 2026-12-24 — 0x0f mailbox sentinel encoding
+
+Mailbox sentinels now use 0x0f rather than 0xff. This value lets the side-XOR scan map a Black-side sentinel to lookup index 15, whose table entry is zero; a White-side sentinel becomes 0x8f and is skipped by the sign check. Empty cells similarly map to zero entry 0 or are skipped. Valid own pieces become 1–14 and index their movement lists directly. The scan's AND AL,0x0f is removed. The ray walker compares against the new 0x0f sentinel.
+
+GitHub Actions Tiny target assembler probes Run #175 (run ID `51570484179`) passed the exact initial-position test and all 69 Unicorn differential cases. Full DOS COM: **268 bytes**, down 2 bytes / 0.74% from 270. SHA-256: `013c9d3866d1a36649d0c734aa037daaf2c1218aa860b50a67df8c78616336e8`.
