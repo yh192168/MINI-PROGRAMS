@@ -3480,3 +3480,25 @@ This replaces DEC/CMP/JA with AND; the two extra table bytes are offset by the s
 GitHub Actions Tiny target assembler probes Run #170 (run ID `51570094432`) passed the exact initial-position/state test and all 69 independent Unicorn differential cases.
 
 The complete DOS COM image is **270 bytes**, down from 272 bytes (2 bytes / 0.74%). SHA-256: `0ae724e4a66ab61a04c6c1c819f5fa7f8131ed30a8f767b89362c95ebad8b3ea`.
+
+
+## 2026-12-24 — Encode mailbox sentinels as 0x0f
+
+### Objective
+Remove the low-nibble mask from the outer board scan by selecting a sentinel value that naturally indexes the zero direction-list entry.
+
+### Implementation
+Mailbox sentinels change from 0xff to 0x0f. The ray walker compares against 0x0f to stop at borders. In the outer scan:
+- Own pieces XOR the side mask to values 1–14 and index the corresponding movement list directly.
+- An empty square on Black's turn remains 0 and selects zero table entry 0.
+- An empty square on White's turn becomes 0x80 and is skipped by JS.
+- A sentinel on Black's turn is 0x0f and selects zero table entry 15.
+- A sentinel on White's turn becomes 0x8f and is skipped by JS.
+- Opposing pieces remain negative after XOR and are skipped.
+
+The AND AL,0x0f operation can therefore be removed. The 0/15 table entries both lead to an immediate zero terminator.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #175 (run ID `51570484179`) passed the exact standard-position test and all 69 independent Unicorn differential cases.
+
+The complete DOS COM image is **268 bytes**, down from 270 bytes (2 bytes / 0.74%). SHA-256: `013c9d3866d1a36649d0c734aa037daaf2c1218aa860b50a67df8c78616336e8`.
