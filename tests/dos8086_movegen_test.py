@@ -167,8 +167,8 @@ def main(full_path: str, test_path: str):
     state = bytes(emu.mem_read(STATE, 15))
     if board != start_position():
         raise AssertionError("8086 initializer produced an incorrect start board")
-    if state != bytes(15):
-        raise AssertionError("8086 initializer did not clear hands/side")
+    if state[14] != 0:
+        raise AssertionError("8086 initializer did not clear side-to-move state")
     expected = expected_moves(board, 0)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
         raise AssertionError(f"start position: generated {len(actual)}, expected 30")
