@@ -7,6 +7,7 @@ reserved 0xff match token unreachable, including 18-byte matches.
 """
 from __future__ import annotations
 
+import collections
 import hashlib
 import pathlib
 import sys
@@ -19,7 +20,7 @@ WINDOW = 2047
 
 def find_matches_without_reserved_ff(data: bytes):
     """Avoid the one distance/length combination reserved for EOS."""
-    positions: dict[bytes, list[int]] = lzss.collections.defaultdict(list)
+    positions: dict[bytes, list[int]] = collections.defaultdict(list)
     best_length = [0] * len(data)
     best_distance = [0] * len(data)
 
@@ -41,7 +42,7 @@ def find_matches_without_reserved_ff(data: bytes):
                 if length > best:
                     best = length
                     best_distance_at_pos = distance
-                if length == maximum and distance < 1792:
+                if length == allowed:
                     break
 
             best_length[pos] = best
