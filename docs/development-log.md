@@ -3577,3 +3577,6 @@ The new branch `experiment/dos8086-black-fixed` removes initialization of the si
 ### Verification status
 
 The expected full COM size is 249 bytes. GitHub Actions must verify the standard-start path and all 69 independent Unicorn cases before acceptance. This is explicitly a standard-start/Black-to-move profile, not an arbitrary-position engine.
+
+
+The first Run #197 attempt failed with zero generated moves because removing the XOR also removed the instruction that refreshed the sign flag before `JS`. The normal path now uses `OR AL,AL`, which preserves the raw Black-side piece code while explicitly setting the sign flag; TEST_MODE retains the state XOR. The corrected candidate is expected to be 249 bytes.
