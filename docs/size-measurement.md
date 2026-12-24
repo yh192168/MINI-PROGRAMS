@@ -351,3 +351,14 @@ The standard-only build reuses the pawn direction terminator as the empty-square
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal moves for the initialized standard position; DF=0 startup contract | **213** | `5bba61399bb2b3f41ed18b48ff09bb4558f014ffcbc6cb7d9ba18091fab6421c` |
 
 GitHub Actions Run #242 generated 30 starting moves and passed all 69 independent TEST_MODE board cases.
+
+
+## DOS 8086 standard fall-through reduction (Run #245)
+
+The standard entry label falls through to `init_position`; TEST_MODE keeps its jump to `generate_moves`. NASM's original jump to the immediately following instruction was 2 bytes, not 3.
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Standard start, Black to move, pseudo-legal moves for the initialized standard position; DF=0 startup contract | **211** | `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06` |
+
+GitHub Actions Run #245 generated 30 starting moves and passed all 69 independent TEST_MODE board cases.
