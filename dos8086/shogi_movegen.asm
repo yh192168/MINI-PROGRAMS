@@ -5,8 +5,8 @@ org 0x100
 ; DOS COM pseudo-legal board move generator.
 ; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 use 0x80 sentinels.
 ; Piece low nibble: 1..8 normal pieces, 9..12 promoted minors, 13 horse, 14 dragon.
-; Bit 7 marks White; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
-; 0x80 sentinels are negative for Black and map to empty-kind zero for White.
+; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
+; 0x80 sentinels are negative for White and map to empty-kind zero for Black.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
@@ -26,8 +26,8 @@ start:
 init_position:
     mov di, board
     mov al, 0x80
-    mov cl, 143
-    rep stosb                        ; CH=0 at DOS entry; REP leaves CX=0 for later CL counts
+    mov cl, 158
+    rep stosb                        ; board and state start as 0x80; CH=0 at DOS entry
 
     xor ax, ax
     mov di, board + 22
@@ -39,33 +39,31 @@ init_position:
     inc di
     dec bp
     jnz .zero_rows
-    mov [di + 36], al
-
     mov si, back_rank
     mov di, board + 23
     mov cl, 9
-.top_back:
-    lodsb
-    or al, 0x80
-    stosb
-    loop .top_back
+    rep movsb
 
     mov si, back_rank
     mov di, board + 111
     mov cl, 9
-    rep movsb
+.bottom_back:
+    lodsb
+    or al, 0x80
+    stosb
+    loop .bottom_back
 
     mov si, board
-    mov byte [si + 35], 135
-    mov byte [si + 41], 134
-    mov byte [si + 101], 6
-    mov byte [si + 107], 7
+    mov byte [si + 35], 7
+    mov byte [si + 41], 6
+    mov byte [si + 101], 134
+    mov byte [si + 107], 135
 
-    mov al, 129
+    mov al, 1
     mov di, board + 45
     mov cl, 9
     rep stosb
-    mov al, 1
+    mov al, 129
     mov di, board + 89
     mov cl, 9
     rep stosb
@@ -113,11 +111,11 @@ gen_piece:
     sar al, 1
     cbw
 
-    ; All movement lists are left/right symmetric. Negating every
-    ; vector for White mirrors forward/backward and only swaps symmetric sides.
+    ; All movement lists are left/right symmetric. Negating vectors
+    ; for White mirrors forward/backward and only swaps symmetric sides.
     mov bx, bp
     test byte [bx], 0x80
-    jz .oriented
+    jnz .oriented
     neg ax
 .oriented:
     xchg ax, dx
