@@ -3610,3 +3610,18 @@ The new branch `experiment/dos8086-no-white-orientation` keeps the White/Black d
 ### Verification status
 
 GitHub Actions Run #206 produced a **239-byte** full COM image with SHA-256 `b29814064cfa1205e60419c1c0b6606dd2106f86fca55fe2eb4a176b4c4a8bae`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a standard-start/Black-to-move profile; TEST_MODE still exercises White orientation.
+
+
+## 2026-12-24 — Elide the sentinel comparison in the fixed-Black path
+
+### Objective
+
+Remove the explicit sentinel `CMP/JE` from the black-only standard-start candidate while preserving the independent generalized TEST_MODE path.
+
+### Implementation
+
+In the normal path, `0x0f` sentinels XORed with any Black piece code 1–14 remain non-negative, so they naturally take the friendly-blocker branch and end the current direction. Only empty squares require the explicit zero test. TEST_MODE retains the sentinel comparison because it supports both side orientations.
+
+### Verification status
+
+The expected full COM size is 235 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
