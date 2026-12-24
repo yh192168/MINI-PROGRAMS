@@ -62,6 +62,9 @@ __payload_delta_patch:
     je .Lbcj_fix
     cmpb $0x0f, %al
     jne .Lbcj_scan
+    /* A two-byte opcode needs four complete displacement bytes after it. */
+    cmpl %edi, %esi
+    jae .Lbcj_scan
     lodsb
     cmpb $0x80, %al
     jb .Lbcj_scan
