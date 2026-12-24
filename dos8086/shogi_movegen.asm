@@ -107,7 +107,7 @@ gen_piece:
     xlat
     cbw
     xchg ax, si
-    lea si, [bx + si]
+    add si, bx
 
 .direction:
     lodsb
