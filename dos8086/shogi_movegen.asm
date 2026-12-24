@@ -29,9 +29,8 @@ init_position:
     rep stosb
 
     xor ax, ax
-    mov di, state
-    mov cx, 15
-    rep stosb
+    mov di, state + 14
+    stosb
     mov di, board + 22
     mov bp, 9
 .zero_rows:
