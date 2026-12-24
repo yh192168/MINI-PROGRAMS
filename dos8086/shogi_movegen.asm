@@ -13,12 +13,12 @@ moves       equ 0x1200
 
 %ifdef TEST_MODE
 start:
-    cld
+    ; Contract: DOS startup enters with DF=0; omitting CLD saves one byte.
     call generate_moves
     ret
 %else
 start:
-    cld
+    ; Contract: DOS startup enters with DF=0; omitting CLD saves one byte.
     call init_position
     call generate_moves
     ret
