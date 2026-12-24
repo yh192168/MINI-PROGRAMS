@@ -185,8 +185,8 @@ def main(full_path: str, test_path: str):
     state = bytes(emu.mem_read(STATE, 15))
     if board != start_position():
         raise AssertionError("8086 initializer produced an incorrect start board")
-    if state != bytes([0x80]) * 15:
-        raise AssertionError("8086 initializer must fill all 15 state bytes with 0x80")
+    if state != bytes([0xA5]) * 15:
+        raise AssertionError("specialized initializer must leave unused state RAM untouched")
     expected = expected_moves(board, 1)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
         missing = list((Counter(expected) - Counter(actual)).elements())[:12]
