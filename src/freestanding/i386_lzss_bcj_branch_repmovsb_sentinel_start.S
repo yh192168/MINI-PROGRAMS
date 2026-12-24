@@ -56,8 +56,9 @@ __payload_delta_patch:
     cmpl %edi, %esi
     jae .Lfinished
     lodsb
-    andb $0xfe, %al
     cmpb $0xe8, %al
+    je .Lbcj_fix
+    cmpb $0xe9, %al
     je .Lbcj_fix
     cmpb $0x0f, %al
     jne .Lbcj_scan
