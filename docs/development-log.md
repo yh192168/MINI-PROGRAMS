@@ -3562,3 +3562,18 @@ The new branch `experiment/dos8086-side-byte-only` replaces the 15-byte `state` 
 ### Verification status
 
 GitHub Actions Run #194 produced a **255-byte** full COM image with SHA-256 `e1e6e2cc4c0b1f3eaa715d80b5f12ce0660dbcbf7dfc20421e5d91491b04a35c`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a separately scoped DOS/8086 pseudo-legal-generator reduction; only the observable side-to-move byte is initialized.
+
+
+## 2026-12-24 — Fixed Black-to-move full candidate
+
+### Objective
+
+Remove handoff state overhead from the standard-start DOS candidate by using the fact that a new standard Shogi game always begins with Black to move.
+
+### Implementation
+
+The new branch `experiment/dos8086-black-fixed` removes initialization of the side-state byte from the normal path and omits the per-square side XOR in the normal build. Empty squares and 0x0f sentinels already map to zero direction descriptors, so the sign test safely skips White pieces while Black pieces retain their direct piece-kind indices. `TEST_MODE` still performs the state XOR and continues to test both sides independently.
+
+### Verification status
+
+The expected full COM size is 249 bytes. GitHub Actions must verify the standard-start path and all 69 independent Unicorn cases before acceptance. This is explicitly a standard-start/Black-to-move profile, not an arbitrary-position engine.
