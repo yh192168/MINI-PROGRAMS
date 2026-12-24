@@ -53,11 +53,10 @@ init_position:
     mov cx, 9
     rep movsb
 
-    mov si, board
-    mov byte [si + 35], 135
-    mov byte [si + 41], 134
-    mov byte [si + 101], 6
-    mov byte [si + 107], 7
+    mov byte [di - 85], 135
+    mov byte [di - 79], 134
+    mov byte [di - 19], 6
+    mov byte [di - 13], 7
 
     mov al, 129
     mov di, board + 45
