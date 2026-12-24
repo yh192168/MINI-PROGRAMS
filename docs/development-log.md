@@ -3595,3 +3595,18 @@ The initialization routine already executes `mov si,board` before writing the fi
 ### Verification status
 
 The first branch revision accidentally omitted the TEST_MODE `SI=board` setup; this was restored so externally supplied boards retain their original test contract. GitHub Actions Run #203 then produced a **246-byte** full COM image with SHA-256 `045e07b131f8967385bec19d565845bb9b54cadac7ab3f6d6f8faecb9a2ec675`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a standard-start/Black-to-move profile.
+
+
+## 2026-12-24 — Elide White orientation for the fixed-Black profile
+
+### Objective
+
+Remove orientation-mirroring instructions from the standard-start candidate, whose normal path generates moves only for Black pieces.
+
+### Implementation
+
+The new branch `experiment/dos8086-no-white-orientation` keeps the White/Black direction negation in `TEST_MODE`, which exercises both sides. The normal build retains the source pointer and direction traversal but omits `TEST byte [bx],0x80`, the conditional branch, and `NEG AX`; every generated piece is Black in the declared standard-start scope.
+
+### Verification status
+
+The expected full COM size is 239 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
