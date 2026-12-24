@@ -15,7 +15,7 @@ __payload_delta_patch:
     movl %edi, %ebx
 
 .Lnext_token:
-    /* 0xff is reserved as the end marker; compressor window is <= 1792. */
+    /* 0xff is reserved as EOS; 18-byte matches beyond distance 1792 are forbidden. */
     lodsb
     cmpb $0xff, %al
     je .Lbcj_start
@@ -29,7 +29,7 @@ __payload_delta_patch:
     jmp .Lnext_token
 
 .Lback_reference:
-    /* 11-bit distance (1..1792), 4-bit length (3..18). */
+    /* 11-bit distance (1..2048), 4-bit length (3..18); 0xff is reserved. */
     movzbl %al, %eax
     movl %eax, %edx
     andl $0x0f, %edx
