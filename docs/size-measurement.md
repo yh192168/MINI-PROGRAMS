@@ -219,3 +219,97 @@ GWR's public measurement guidance states that an accepted proposal receives its 
 - The full tournament adjudication scope is not complete.
 - Dynamic runtime libraries are dependencies and are listed by the report; the executable byte count alone does not describe the complete installed footprint.
 - A Guinness title must be accepted and its evidence/measurement guidelines issued before a result can be represented as an official record attempt. The proposed Shogi title remains unapproved.
+
+## i386 freestanding players and minimal ELF experiments (2026-12-23)
+
+The following are additional Linux x86-64-hosted CI measurements using GCC 15.2.0. The i386 programs are actual ELF32/i386 executables that run on the x86-64 Ubuntu CI host's i386 compatibility mode. They are statically linked, have no dynamic dependencies, and report no undefined symbols.
+
+### Like-for-like two-byte player protocol comparison
+
+The binary-protocol player starts from the standard Shogi position, generates and applies legal moves, accepts the opponent's two-byte move/drop encoding, and returns a legal reply. One process represents one game. The GUI/referee manages clocks, repetition, resignation/agreement and tournament adjudication; this is not a full tournament arbiter. The program currently starts as Black. It retains standard move generation and legality checks, including promotions, drops, king safety, nifu, dead-rank drops, and uchifuzume.
+
+| Target | Executable format | Profile | Unstripped | Stripped | Final no-section-header image | SHA-256 of final image |
+|---|---|---|---:|---:|---:|---|
+| Linux x86-64 | ELF64 | BinaryProtocol-x86_64-MinELF-Oz | 5,360 | 4,016 | 3,665 bytes | 00c3703445f9bad7ae092c077178098dd4a198d9315486239dd3a9b9395bb681 |
+| Linux i386 | ELF32 | BinaryProtocol-i386-MinELF-Oz | 4,760 | 3,692 | 3,461 bytes | 0803983b5697305bef1871539a68bd5ab4d0f6689b0d3c3689dc6181443236f5 |
+| Linux i386 | ELF32 | BinaryProtocol-i386-MinELF-RegABI | 4,756 | 3,688 | **3,457 bytes** | aa4e92ffb546fbdfe23076e246c4236e35137e7d26a6997c82ab120ec253fd83 |
+
+The RegABI profile adds -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 and one-byte function/jump/label/loop alignment. Its 3,457-byte output is four bytes smaller than the first i386 minimal ELF profile. The internal C calling convention is changed consistently for the whole program; no external C runtime is linked. The custom i386 linker script creates one PT_LOAD segment. objcopy --strip-section-headers removes the section-header table after stripping, and the resulting file is executed by tests/binary_protocol_test.py.
+
+The same protocol/profile family therefore measures 208 bytes (about 5.7%) smaller on i386 than the x86-64 build after both use one-segment linker layouts and no section-header table. This is a compiler/ABI-specific comparison, not a universal property of 32-bit code.
+
+### Separate USI and snapshot profiles
+
+| Target | Scope | Stripped bytes | SHA-256 |
+|---|---|---:|---|
+| Linux x86-64 | Freestanding USI player, standard start only, no SFEN/history/move counter | 5,272 | Existing x86-64 benchmark baseline |
+| Linux i386 | Freestanding USI player, standard start only, no SFEN/history/move counter | **4,856** | f0c4fcc7dbcc031935c2e021a1ea6cd7a9c43e55b5c6f0f41c2794621a5971a9 |
+| Linux x86-64 | Stateless service receiving 96-byte valid Position snapshots; trusted input; caller owns game history | 3,280 | Existing x86-64 snapshot baseline |
+| Linux i386 | Same stateless 96-byte trusted-snapshot service | **3,048** | 9cfbb608677cc7bc2fb5541943c83091c5db52064d7f70dfd886652cf4d22a04 |
+
+Do not compare the 3,048-byte snapshot service with either standalone player. It receives the complete position from its caller for each request, trusts the supplied snapshot and generated-move contract, and returns one action. It is a useful lower-bound/architecture experiment, not the proposed standalone Shogi player.
+
+The 4,856-byte i386 USI player is a more conventional text-protocol candidate than the custom two-byte 3,457-byte player, but its feature scope remains reduced: no arbitrary SFEN input, no in-process repetition history, and no move-counter tracking. The GUI/referee must manage those omitted responsibilities.
+
+### Build and verification details
+
+- i386 system calls use Linux int $0x80; x86-64 uses syscall.
+- The 96-byte snapshot-copy routine selects rep movsl for i386 and rep movsq for x86-64.
+- src/freestanding/i386-minimal.ld and src/freestanding/x86_64-minimal.ld define one-load-segment ELF layouts for the player comparison.
+- The i386 no-section-header image is accepted and executed by the Linux kernel; the protocol test runs against the ordinary stripped binary and again against the no-section-header image.
+- The i386 USI, binary-player, and snapshot-player profiles are built with -ffreestanding -nostdlib -static, have no dynamic dependencies, and are checked with nm -u.
+- GitHub Actions run #388 (51294957308) completed successfully and verified the i386 no-section-header profile at 3,461 bytes.
+- Run #390 (51295331020) completed successfully and verified the x86-64 one-segment/no-section-header counterpart at 3,665 bytes.
+- Run #391 (51295562138) completed successfully with all 19 jobs passing, including Ubuntu/macOS build and test, mailbox, compact-buffer, packed-move, relative-direction, in-place move, direct-attack, snapshot and binary-protocol tests, both size reports, and Linux ASan/UBSan. It verified the 3,457-byte i386 RegABI image.
+
+These are reproducible CI engineering measurements, not Guinness-approved measurements. The final 3,457-byte image is a custom ELF32 executable with no section-header table; GWR must explicitly decide whether this is an eligible artifact and what its measurement rules require.
+
+## Referee-assisted profiles and additional format/compiler comparisons (2026-12-23)
+
+### Standalone two-byte protocol player: input-validation contracts
+
+All three ELF32 candidates below are statically linked Linux i386 executables, have one `PT_LOAD` segment, omit the ELF section-header table, have no dynamic dependencies/undefined symbols, and are executed by the binary-protocol test after the section-header table is removed.
+
+| Profile | Size | SHA-256 | Incoming opponent move contract |
+|---|---:|---|---|
+| `BinaryProtocol-i386-MinELF-RegABI` | **3,457 bytes** | `aa4e92ffb546fbdfe23076e246c4236e35137e7d26a6997c82ab120ec253fd83` | Engine independently validates incoming board moves and drops. |
+| `BinaryProtocol-i386-MinELF-RegABI-TrustedOpponent` | **3,145 bytes** | `77c15afa3fa23ffc66ad26ef9244b77c5209919d826cc570d961b7723f46a03e` | External referee guarantees incoming board moves are legal; drop input is still validated by the engine. |
+| `BinaryProtocol-i386-MinELF-RegABI-TrustedOpponentAndDrop` | **3,105 bytes** | `c8aa3b574a1f0227603447eccf3d23f738b6dc1da8ea9eedf9d61ea985d5e4f3` | External referee guarantees all incoming board moves and drops are legal; engine retains range checks, generates its own replies and checks its own king safety. |
+
+The 3,105-byte build uses `MINI_SHOGI_TRUST_GENERATED_MOVES` and `MINI_SHOGI_TRUST_GENERATED_DROPS`. The referee contract must cover board ownership, piece movement geometry, path obstruction, promotion validity, hand-piece availability, empty drop squares, nifu, dead-rank restrictions, and all other incoming-move legality. The engine still generates its own legal candidate moves, applies self-check filtering, and enforces uchifuzume for its own pawn drops. It is **not** equivalent to the 3,457-byte self-validating input profile.
+
+The dedicated trusted-referee protocol test is deliberately supplied only referee-approved board moves. It verifies the two-byte request/reply exchange and runs against the original, stripped and no-section-header binaries. It does not independently prove the referee's legality checker; that must be supplied and tested by the enclosing referee. The generic engine unit/rule suites remain separately tested.
+
+### Architecture and code-generation controls
+
+| Experiment | Final file size | Result |
+|---|---:|---|
+| i386 RegABI baseline | 3,457 bytes | Best self-validating incoming-input ELF profile. |
+| i386 without shared direction tables | 3,497 bytes | 40 bytes larger. |
+| i386 without mailbox board | 3,489 bytes | 32 bytes larger. |
+| i386 without in-place move/drop update | 3,545 bytes | 88 bytes larger. |
+| i386 no-inline-functions profile | 3,621 bytes | 164 bytes larger. |
+| i386 short-enum / constant-merge profile | 3,457 bytes | No change. |
+| Clang 21.1.8 i386 `-Oz` | 4,288 bytes | Larger than GCC. |
+| Clang 21.1.8 i386 `-Oz -flto` | 3,696 bytes | Still 239 bytes larger than GCC RegABI. |
+| GCC i386 RegABI `-O1` | 5,157 bytes | Larger. |
+| GCC i386 RegABI `-O2` | 4,269 bytes | Larger. |
+| GCC i386 RegABI `-Os` | 3,577 bytes | 120 bytes larger. |
+| GCC i386 RegABI with switch conversion disabled | 3,565 bytes | 108 bytes larger. |
+| GCC i386 RegABI with IPA constant propagation/SRA/partial inlining disabled | 3,601 bytes | 144 bytes larger. |
+
+The no-mailbox/no-shared/no-in-place profiles were rerun after fixing the benchmark's command-line macro override ordering. The override options now occur after the default feature defines, so those comparison rows represent the intended configurations. The results support retaining the mailbox, shared direction tables, and in-place legal-move/drop paths in the GCC RegABI baseline.
+
+### 16-bit DOS COM control
+
+The IA-16 GCC 6.3.0 DOS COM profile at `-O1` measures **6,498 bytes**, SHA-256 `84e3ada51d700ea5eba43c9e090b8164f10f12106c1457241f3bb066a48650d1`. The exact COM file was launched under DOSBox and passed the protocol smoke tests, including two legal opponent moves and rejection of an illegal pawn drop. This is a useful proof that the 16-bit COM backend runs, but it is larger than the 3,105/3,145/3,457-byte ELF variants and is not the current minimum.
+
+The `-O0` debug COM build also ran under DOSBox at 9,672 bytes. The experimental `-Os` COM mailbox build measured 5,188 bytes but failed the protocol test (it emitted only two zero bytes instead of the expected three replies); it is therefore excluded from the valid-size table. The `-O1` standard-board COM build is retained as the CI-tested DOS target. These measurements are format-specific and must not be compared as though COM and ELF had identical loading/runtime conditions.
+
+### Verification chronology
+
+- Run #394 verified the no-inline (3,621-byte) and enum/constant-merge (3,457-byte) GCC comparisons.
+- Run #404/407 verified Clang i386 `-Oz` and LTO builds, with the later rerun at 4,288 and 3,696 bytes respectively.
+- Run #406 verified the 9,672-byte DOS COM debug profile under DOSBox.
+- Run #417 verified the 3,105-byte trusted-board-and-drop ELF profile, including the no-section-header executable test; its DOS COM `-O1` and `-Os` mailbox experiments were also measured, with only the `-O1` COM test passing.
+- These are reproducible CI byte counts under the declared build scripts, not Guinness-approved measurements.

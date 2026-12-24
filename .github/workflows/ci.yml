@@ -112,8 +112,8 @@ jobs:
       - name: Verify rollback preserves failed positions
         run: |
           make clean
-          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
-          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_INPLACE_LEGAL_DROP -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_INPLACE_LEGAL_DROP -DSHOGI_MAX_MOVES=523"
 
   direct-attack-test:
     strategy:
@@ -287,3 +287,39 @@ jobs:
         run: |
           make clean
           make test CFLAGS="-std=c11 -O1 -g -Wall -Wextra -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DSHOGI_MAX_MOVES=523"
+
+  dos-com-size:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install IA-16 compiler and DOS emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y software-properties-common dosbox xvfb
+          sudo add-apt-repository -y ppa:tkchia/build-ia16
+          sudo apt-get update
+          sudo apt-get install -y gcc-ia16-elf
+      - name: Build 16-bit DOS COM player (IA-16 GCC -O1)
+        run: |
+          set -euxo pipefail
+          ia16-elf-gcc --version
+          ia16-elf-gcc -std=gnu11 -O1 -march=i8086 -mcmodel=tiny \
+            -fno-builtin -fno-stack-protector -fno-jump-tables \
+            -fomit-frame-pointer -fdata-sections -ffunction-sections \
+            -DMINI_SHOGI_DOS -DMINI_SHOGI_TINY \
+            -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DSHOGI_MAX_MOVES=523 \
+            src/tiny_binary.c src/position.c src/movegen.c \
+            -o mini-shogi-dos.com
+          file mini-shogi-dos.com
+          file mini-shogi-dos.com | grep -qi 'COM executable'
+          bytes=$(wc -c < mini-shogi-dos.com)
+          test "$bytes" -gt 0
+          test "$bytes" -lt 65536
+          echo "DOS_COM_BYTES: $bytes"
+          sha256sum mini-shogi-dos.com
+      - name: Run DOS COM protocol tests under DOSBox
+        run: |
+          python3 tests/dos_binary_protocol_test.py ./mini-shogi-dos.com

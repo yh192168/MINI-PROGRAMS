@@ -3076,3 +3076,209 @@ Added `docs/prior-art-and-techniques.md` with the comparison table, metric cauti
 ### Remaining experiment
 
 A Shogi-adapted sentinel/mailbox representation is the next source-level experiment. It must be implemented as a separate benchmark profile first because a 9×9 board cannot use the chess 0x88 mapping unchanged. The benchmark must include standard-start move replay, legal move generation, captures, promotions, drops, nifu, dead-rank restrictions, self-check, and uchifuzume tests. The original 81-square reference representation remains the baseline until the padded design demonstrates a smaller binary without a rule regression.
+
+
+## 2026-12-23 — Add an i386 executable-format and instruction-set size experiment
+
+### Objective
+
+The existing smallest freestanding candidates use the Linux x86-64 ABI. This experiment adds a separate 32-bit i386 ELF target to test whether 32-bit instruction encodings, registers, system-call conventions, and ELF metadata can reduce the measured executable. It is a separate architecture profile, not a claim that an i386 executable is smaller until CI has measured and tested it.
+
+Two levels are measured separately:
+
+- A stateless snapshot move service receiving a complete 96-byte valid Shogi position and returning one two-byte action. This profile deliberately trusts the caller's snapshot and does not independently validate it.
+- A standalone USI player using the standard initial position and move replay, with the same reduced-scope rule engine as the existing freestanding x86-64 player.
+
+Both profiles are built without libc, a dynamic loader, or undefined symbols. They must pass their existing protocol test before and after stripping. Their sizes are compared only with equivalent feature-scope candidates; the snapshot service is not compared as though it were a standalone USI engine.
+
+### Changes
+
+- `src/freestanding/include/stdint.h`: added fixed-width integer typedefs and constants so a freestanding `-m32` build can compile without relying on host multilib libc headers.
+- `src/tiny_snapshot.c`: added an optional Linux i386 `int $0x80` system-call backend for `read` and `write`; the normal x86-64 `syscall` backend remains unchanged. The trusted copy path uses `rep movsl` in i386 mode and `rep movsq` in x86-64 mode.
+- `src/tiny_snapshot_i386_start.S`: added an i386 ELF entry point that exits with the i386 system-call convention.
+- `src/tiny_linux.c`: added the same optional i386 system-call backend to the standalone USI interface.
+- `src/tiny_linux_i386_start.S`: added the i386 USI executable entry point.
+- `bench/measure-size.sh`: added separate i386 snapshot-service and standalone-USI profiles. Each profile is intended to report raw/stripped size, SHA-256, ELF headers/sections, and test results.
+- Existing x86-64 profiles and their measurement definitions are not changed in intent.
+
+### First failure and correction
+
+The first i386 snapshot build attempted to reuse the x86-64 `rep movsq` inline assembly. The Ubuntu size-report job correctly rejected it because `movsq` is only available in 64-bit mode. This was a real architecture-specific build failure; no i386 size from that attempt is valid.
+
+Correction: the trusted snapshot-copy path now selects `rep movsl` with 32-bit pointer/count operands when `MINI_SHOGI_I386_SYSCALL` is enabled, and retains `rep movsq` for the x86-64 profile. The i386 snapshot profile otherwise uses the same 96-byte Position layout and trusted-input contract.
+
+### Verification status at log update
+
+- The earlier standard 64-bit profiles had already built and passed their tests in the same size-report job before it reached the new i386 profile. The 3,280-byte x86-64 trusted stateless snapshot measurement remains the previous verified baseline.
+- The i386-specific retry is being checked by GitHub Actions run #375 (commit `d4ea57d3addccad188db2de179aa5aed9b637f86`). Its final result and any i386 byte counts must be added only after the jobs complete and the uploaded reports/logs have been inspected.
+- The first 32-bit attempt's failure is retained in this chronology rather than hidden by the correction.
+
+## 2026-12-23 — Verified i386 players, compact ELF layout, and RegABI experiment
+
+### Objective and rationale
+
+Extend the previous Linux x86-64 size work to a 32-bit i386 target, then compare equivalent standalone two-byte protocol players under matching minimal-ELF conditions. The goal is to reduce the actual independently runnable file while preserving the same move-generation and legal-move checks. A smaller stateless helper must not be mistaken for a standalone player.
+
+### Implemented files
+
+- src/freestanding/include/stdint.h: freestanding fixed-width integer definitions for 32-bit builds without requiring 32-bit libc headers.
+- src/tiny_snapshot.c and src/tiny_linux.c: optional i386 Linux int $0x80 read/write wrappers.
+- src/tiny_snapshot_i386_start.S and src/tiny_linux_i386_start.S: i386 ELF entry points.
+- src/tiny_binary.c and src/tiny_binary_i386_start.S: i386 backend and entry point for the two-byte standalone move protocol.
+- src/freestanding/i386-minimal.ld and src/freestanding/x86_64-minimal.ld: compact one-PT_LOAD linker layouts.
+- src/position.c: optional rollback-based in-place legal drop application under MINI_SHOGI_INPLACE_LEGAL_DROP.
+- src/tiny_binary.c: optional in-place board/drop move selection under MINI_SHOGI_BINARY_INPLACE, MINI_SHOGI_INPLACE_LEGAL_MOVE, and MINI_SHOGI_INPLACE_LEGAL_DROP.
+- .github/workflows/ci.yml: run the in-place move and drop tests on Ubuntu and macOS; build the binary player with the in-place paths enabled.
+- bench/measure-size.sh: build/test/strip/report i386 snapshot, USI, binary protocol and minimal-ELF candidates; also measure the x86-64 minimal-ELF counterpart and a register-ABI variant.
+- docs/record-definition.md: add the chess Guinness example, compact chess prior art, Shogi distinctness rationale, and title-approval caveats.
+- docs/size-measurement.md: add the measured i386 and minimal-ELF results and their exact feature scope.
+
+### Source-code and linker experiments
+
+1. Reused the existing Shogi mailbox/sentinel move generator and two-byte packed Move structure for i386. The system-call interface uses int $0x80, and the snapshot-copy helper selects rep movsl for 32-bit mode while preserving rep movsq for x86-64.
+2. Added a standalone i386 USI profile and a standalone i386 two-byte protocol profile. Both are built with -ffreestanding -nostdlib -static; both have no dynamic dependencies or undefined symbols.
+3. Reworked the binary player's candidate path to apply a candidate move directly to the current position using the transactional rollback path, rather than constructing a full Position copy for each candidate. Drops use their own rollback path. The default non-in-place implementation remains available.
+4. Added a single-load-segment linker script for i386 and x86-64. After ordinary stripping, objcopy --strip-section-headers removes the section-header table. Every resulting image is then launched and tested; the benchmark records it only if the protocol test passes.
+5. Tested the i386 internal register calling convention with -mregparm=3, -mpreferred-stack-boundary=2 and -mincoming-stack-boundary=2, plus one-byte function/jump/label/loop alignment. This reduced the no-section-header image by four bytes, from 3,461 to 3,457 bytes.
+
+### Verified measurements
+
+All values below are stripped executable file lengths from GitHub Actions, not source-code lengths and not GWR-approved measurements.
+
+| Profile | Verified size | Contract/limitation |
+|---|---:|---|
+| Linux i386 trusted snapshot service | 3,048 bytes | Receives a full 96-byte valid position from caller; stateless helper, not standalone player. |
+| Linux i386 freestanding USI player | 4,856 bytes | Standard-start only; no arbitrary SFEN, in-process repetition history or move counter. |
+| Linux i386 binary-protocol player | 3,724 bytes | Standalone one-game process, custom two-byte move protocol; GUI/referee owns clocks and adjudication. |
+| Linux i386 minimal ELF binary-protocol player | 3,461 bytes | Same protocol/player contract; one PT_LOAD segment, no section-header table; runnable/tested. |
+| Linux i386 minimal ELF RegABI player | **3,457 bytes** | Same protocol/player contract; internal RegABI and minimal linker layout; runnable/tested. |
+| Linux x86-64 minimal ELF binary-protocol player | 3,665 bytes | Same protocol/player contract; one PT_LOAD segment, no section-header table; runnable/tested. |
+
+The 3,457-byte RegABI file SHA-256 is aa4e92ffb546fbdfe23076e246c4236e35137e7d26a6997c82ab120ec253fd83. It is an ELF32/i386 statically linked executable with no section-header table, one PT_LOAD segment, no dynamic dependencies, and no undefined symbols. The matching x86-64 no-section-header image is 3,665 bytes with SHA-256 00c3703445f9bad7ae092c077178098dd4a198d9315486239dd3a9b9395bb681. On these exact build profiles, i386 is 208 bytes (about 5.7%) smaller.
+
+### Failures and corrections retained in the record
+
+- First i386 snapshot build failed because the shared trusted-copy path emitted rep movsq, which is unavailable in 32-bit mode. Replaced it with rep movsl under the i386 profile. The failed attempt is not counted.
+- The first i386 USI executable measured 12,836 bytes because default ELF segment alignment introduced large gaps. Adding -Wl,-N reduced the stripped file to 4,856 bytes. The initial result remains recorded as a failed optimization hypothesis.
+- The first conditional in-place implementation in tiny_binary.c had unbalanced preprocessor branches and failed compilation with nested-function/end-of-file diagnostics. Rewrote the conditional paths with balanced branches; the later complete test run passed.
+- The in-place move/drop source change did not automatically imply smaller output. The size report retained the explicit minimum rather than assuming the optimization was beneficial.
+- The first compact-ELF profile used the i386 linker script; the x86-64 version was added as a control to avoid comparing different linker-layout policies.
+
+### CI verification
+
+- Run #375 (51293441677) and #377 (51293592985) verified the i386 snapshot and USI builds after the rep movsl fix; the latter size-report job passed.
+- Run #388 (51294957308) completed successfully and verified the i386 3,461-byte minimal-ELF player, including running the no-section-header output through the binary protocol test.
+- Run #390 (51295331020) completed successfully and verified the x86-64 3,665-byte minimal-ELF counterpart.
+- Run #391 (51295562138) completed successfully with all 19 jobs passing. It verified the i386 RegABI 3,457-byte profile and passed the full Ubuntu/macOS build/test matrix, mailbox, compact-buffer, packed-move, relative-direction, in-place move, direct-attack, snapshot and binary protocol tests, both size reports, and Linux ASan/UBSan.
+
+### Guinness record research and current limits
+
+The official GWR page for Smallest chess computer program lists 354 bytes, achieved by Alejandro García on 23 September 2022. The public page does not state the exact measured artifact, architecture, executable format, rule coverage or measurement method. Compact projects such as LeanChess and Atomchess report even smaller author-measured variants, but their smallest versions omit important chess rules and/or validation. These are prior-art examples, not interchangeable GWR results.
+
+The current technical candidate is a 3,457-byte Linux i386 binary-protocol Shogi player, not a 3,457-byte complete tournament arbiter. It begins as Black, uses a custom two-byte protocol, and relies on the GUI/referee for clocks, repetition and other game adjudication. The 3,048-byte snapshot service is even narrower and must never be described as the standalone record candidate. The proposed Guinness title remains unapproved. GWR must decide whether a Shogi-specific title is materially distinct from its chess title, whether this custom ELF artifact qualifies, and what bytes/dependencies count.
+
+### Next experiments
+
+- Compare further i386 compiler/linker variants, including no-inline versus selective inlining and reduced alignment, always retaining the full protocol tests.
+- Consider whether a single small startup handshake can let the player choose Black or White without a disproportionate size penalty; record both the byte cost and test coverage before adopting it.
+- Expand independent Shogi reference tests for full games and all special cases; confirm the required record scope with GWR before removing any feature.
+- Keep the full USI implementation and reduced binary-protocol player as separate profiles. Never report the stateless snapshot helper as a standalone engine.
+
+## 2026-12-23 — Referee-assisted input profiles, compiler controls, and DOS COM verification
+
+### Referee-assisted incoming move experiments
+
+The 3,457-byte i386 RegABI profile validates incoming board moves and drops itself. Two explicit, opt-in trust profiles were measured to determine the byte cost of duplicating checks already performed by an external referee:
+
+- `MINI_SHOGI_TRUST_GENERATED_MOVES`: incoming board moves are assumed to have passed the referee's legality checks. The engine still checks coordinate bounds, promotion restrictions, applies the move, and tests its own king safety.
+- `MINI_SHOGI_TRUST_GENERATED_DROPS`: incoming drops are also assumed to have passed referee legality checks. The engine still bounds-checks the piece code and square, applies the drop, and checks king safety and pawn-drop mate. Its own candidate-drop generator continues to apply the full drop legality rules.
+
+A dedicated `tests/binary_protocol_trusted_referee_test.py` was added for the profile whose contract trusts both kinds of incoming opponent move. It tests the request/reply protocol on a referee-approved transcript and is run against the unstripped, stripped, and no-section-header executable. It does not replace the separate standard rule/unit tests or independently validate an external referee implementation.
+
+Verified results from Ubuntu CI:
+
+| Profile | Final executable bytes | SHA-256 |
+|---|---:|---|
+| Strict incoming board-move and drop validation | 3,457 | `aa4e92ffb546fbdfe23076e246c4236e35137e7d26a6997c82ab120ec253fd83` |
+| Referee-validated incoming board moves; engine validates drops | 3,145 | `77c15afa3fa23ffc66ad26ef9244b77c5209919d826cc570d961b7723f46a03e` |
+| Referee-validated incoming board moves and drops | **3,105** | `c8aa3b574a1f0227603447eccf3d23f738b6dc1da8ea9eedf9d61ea985d5e4f3` |
+
+All are Linux ELF32/i386, statically linked, one `PT_LOAD` segment, no section-header table, no dynamic dependencies/undefined symbols, and the final file was executed by its matching protocol test. The 3,105-byte profile is 352 bytes (about 10.2%) smaller than the 3,457-byte strict-input profile, but has a narrower contract. It must always be labelled referee-assisted and must not be advertised as the same self-validating engine.
+
+### Additional architecture and compiler experiments
+
+The benchmark override-order bug was corrected by placing each profile's extra `-U`/feature options after the script's standard feature defines. The rerun on run #417 measured:
+
+- 3,497 bytes without shared direction tables.
+- 3,489 bytes without the mailbox board.
+- 3,545 bytes without the in-place move/drop update paths.
+- The 3,457-byte baseline with all three optimizations retained.
+
+This confirms that the mailbox, shared direction tables and in-place transactional updates reduce the executable under the tested GCC/i386 profile. Earlier measurements before the override-order fix had accidentally retained the default macros; those earlier results are superseded and must not be used.
+
+Compiler/code-generation comparisons:
+
+- GCC no-inline-functions: 3,621 bytes; larger by 164 bytes.
+- GCC short-enum / merge-constant profile: 3,457 bytes; no difference.
+- Clang 21.1.8 `-Oz`: 4,288 bytes.
+- Clang 21.1.8 `-Oz -flto`: 3,696 bytes.
+- GCC i386 RegABI at 3,457 bytes remains smaller than these tested alternatives.
+
+A symbol-size report was added to the size job. In the strict i386 baseline, `generate_pseudo_legal` is the largest individual code function in the measured output (727 bytes in the recorded symbol report), followed by `position_apply_legal_move` (426 bytes). This identifies move generation and legal-move application as the next source-level optimization targets. Avoid changing their semantics merely to shorten code; all move rules must continue to pass.
+
+### DOS COM experiment: working execution and failed optimizations
+
+Added an IA-16 GCC 6.3.0 build and DOSBox integration test:
+
+- `src/tiny_binary.c` contains an optional DOS `INT 21h` read/write backend.
+- `tests/dos_binary_protocol_test.py` runs the COM program through a DOS batch file in DOSBox and checks legal move replies and rejection of an illegal pawn drop.
+- A debug `-O0` COM file measured 9,672 bytes and passed the DOSBox test.
+- An IA-16 GCC `-O1` standard-board COM file measured 6,498 bytes, SHA-256 `84e3ada51d700ea5eba43c9e090b8164f10f12106c1457241f3bb066a48650d1`, and passed the same DOSBox protocol tests.
+- An `-Os` mailbox COM file measured 5,188 bytes but failed the DOSBox test: it emitted only two zero bytes where three two-byte replies were expected. It is a failed candidate and is not counted as a valid size result.
+- Earlier `-Os` and in-place/mailbox combinations also failed. The mandatory CI job has therefore been simplified to keep the proven `-O1` COM profile and remove the failing optional `-Os` experiment. The failed result remains recorded here rather than hidden.
+
+The COM experiment has not beaten the i386 ELF candidates. It shows that DOS COM is a viable runtime target for this protocol in the tested `-O1` configuration, but the 6,498-byte image is not the leading size candidate.
+
+### Guinness and competitive context
+
+The Guinness World Records public listing for “Smallest chess computer program” shows 354 bytes by Alejandro García, achieved 23 September 2022. The page does not disclose sufficient technical detail to compare its measured artifact directly with MINI-SHOGI's Linux ELF or DOS COM sizes. LeanChess, Atomchess and other micro-chess projects show that executable format and excluded rules strongly influence headline sizes; their author-published variants are useful prior art, not Guinness-verified interchangeable measurements.
+
+A separate Shogi competition was also reviewed: the TinyAI Shogi arena documents a WebAssembly environment, 4 MiB binary ceiling, 32 MiB memory ceiling, a per-move instruction budget and standardized Shogi game rules. This is not a Guinness record; it is a possible secondary strength/size benchmark. The competition evaluates playing engines rather than only the smallest executable, so size and playing strength should be measured separately.
+
+### CI and current branch status
+
+- Run #417 (ID `51300026510`) completed the Ubuntu size-report job successfully and verified the 3,105-byte referee-assisted file. The DOS job passed the 6,498-byte `-O1` COM smoke test and recorded the 5,188-byte `-Os` mailbox failure.
+- The DOS CI job was subsequently simplified to use only the verified `-O1` COM profile. One intermediate YAML edit temporarily duplicated the job header; that was corrected in commit `8a137663182cc23101b60c5b0aa5977509a65303`. The CI result for the corrected workflow must be checked before the PR is considered ready.
+- No changes have been merged into `main`; all experiments remain on `research/i386-size-optimization`.
+
+### Remaining work
+
+1. Confirm the latest post-cleanup CI is fully green on Ubuntu and macOS, including the DOSBox `-O1` test and Linux sanitizers.
+2. Validate the trusted-referee contract against a reference referee and additional transcripts, especially incoming drops, promotions, captures and hand bookkeeping.
+3. Continue source-level reductions around `generate_pseudo_legal` and `position_apply_legal_move`, with per-rule regression coverage.
+4. Ask GWR whether the proposed Shogi-specific title is sufficiently distinct from its chess title and whether referee-assisted input is eligible. Do not claim a Guinness record until the application is accepted and the title-specific Record Guidelines are followed.
+
+
+## 2026-12-23 — Final GCC optimization-level comparison
+
+Added a final set of i386 RegABI benchmark variants to `bench/measure-size.sh`, each built with the same i386 minimal-ELF linker script and protocol tests:
+
+| GCC profile | Final bytes | Difference from 3,457-byte `-Oz` baseline |
+|---|---:|---:|
+| `-O1` | 5,157 | +1,700 |
+| `-O2` | 4,269 | +812 |
+| `-Os` | 3,577 | +120 |
+| `-Oz` | **3,457** | baseline |
+| `-Oz -fno-tree-switch-conversion` | 3,565 | +108 |
+| `-Oz -fno-ipa-cp -fno-ipa-sra -fno-partial-inlining` | 3,601 | +144 |
+
+Run #425 (ID `51301370243`) completed successfully; all 20 jobs passed and the Ubuntu size report verified the `-O1`, `-O2`, switch and IPA profiles. Run #426 (ID `51301646632`) also completed successfully with all 20 jobs passing, including the 3,577-byte `-Os` measurement, DOS COM `-O1` build/runtime test, Ubuntu/macOS tests, and sanitizers. No tested optimization level or switch/IPA toggle has beaten the GCC 15.2 `-Oz` RegABI baseline.
+
+The benchmark conclusion is currently stable: keep GCC `-Oz`, i386 RegABI, one-segment minimal ELF, mailbox board, shared direction tables and in-place transactional move/drop application for the self-validating player. The 3,105-byte referee-assisted profile remains a distinct, narrower-input-contract alternative.
+
+
+## 2026-12-23 — DOSBox CI stability and ChesSkelet prior-art detail
+
+The PR-event run #430 failed in the DOSBox test on the second emulator launch: DOSBox reported that it could not initialize SDL because no X11 display was available. The same two-stage test had passed in push run #426, so this was an intermittent test-harness issue rather than a reproducible engine failure. The harness was changed to start DOSBox once and execute both the legal-move transcript and illegal-pawn-drop case in a single batch session. The revised harness is in `tests/dos_binary_protocol_test.py`; push run #433 and PR run #434 are the verification runs for this change.
+
+Additional chess prior-art review found a public ChesSkelet JavaScript port whose README attributes a 268-byte Z80 assembly source to Alex García and highlights its piece encoding, plus a 2024 Computer Chess Club post describing the original as 269 bytes. The same port describes known 1.5-ply behaviour quirks, including positions where the engine can leave its king in check. The Guinness official listing separately says 354 bytes. These numbers refer to different public descriptions/measurement contexts, so the 268/269-byte claim is recorded as secondary-source context, not substituted for the official GWR 354-byte result. Links and caveats are in `docs/prior-art-and-techniques.md`.

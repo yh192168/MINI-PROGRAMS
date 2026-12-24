@@ -2,27 +2,73 @@
 
 static Position current_position;
 
-static long linux_read(void *buffer, unsigned long length)
+static long platform_read(void *buffer, unsigned long length)
 {
     long result;
+#ifdef MINI_SHOGI_DOS
+    uint16_t ax = 0x3f00u;
+    uint16_t cx = (uint16_t)length;
+    uint16_t dx = (uint16_t)(uintptr_t)buffer;
+    __asm__ volatile (
+        "int $0x21\n\t"
+        "jnc 1f\n\t"
+        "xor %%ax, %%ax\n"
+        "1:"
+        : "+a"(ax)
+        : "b"((uint16_t)0), "c"(cx), "d"(dx)
+        : "memory", "cc"
+    );
+    result = (unsigned int)ax;
+#elif defined(MINI_SHOGI_I386_SYSCALL)
+    __asm__ volatile (
+        "int $0x80"
+        : "=a"(result)
+        : "0"(3L), "b"(0L), "c"(buffer), "d"(length)
+        : "memory"
+    );
+#else
     __asm__ volatile (
         "syscall"
         : "=a"(result)
         : "0"(0L), "D"(0L), "S"(buffer), "d"(length)
         : "rcx", "r11", "memory"
     );
+#endif
     return result;
 }
 
-static long linux_write(const void *buffer, unsigned long length)
+static long platform_write(const void *buffer, unsigned long length)
 {
     long result;
+#ifdef MINI_SHOGI_DOS
+    uint16_t ax = 0x4000u;
+    uint16_t cx = (uint16_t)length;
+    uint16_t dx = (uint16_t)(uintptr_t)buffer;
+    __asm__ volatile (
+        "int $0x21\n\t"
+        "jnc 1f\n\t"
+        "xor %%ax, %%ax\n"
+        "1:"
+        : "+a"(ax)
+        : "b"((uint16_t)1), "c"(cx), "d"(dx)
+        : "memory", "cc"
+    );
+    result = (unsigned int)ax;
+#elif defined(MINI_SHOGI_I386_SYSCALL)
+    __asm__ volatile (
+        "int $0x80"
+        : "=a"(result)
+        : "0"(4L), "b"(1L), "c"(buffer), "d"(length)
+        : "memory"
+    );
+#else
     __asm__ volatile (
         "syscall"
         : "=a"(result)
         : "0"(1L), "D"(1L), "S"(buffer), "d"(length)
         : "rcx", "r11", "memory"
     );
+#endif
     return result;
 }
 
@@ -31,7 +77,7 @@ static int read_pair(uint8_t pair[2])
     unsigned long received = 0;
 
     while (received < 2) {
-        long count = linux_read(pair + received, 2 - received);
+        long count = platform_read(pair + received, 2 - received);
         if (count == 0)
             return received == 0 ? 0 : -1;
         if (count < 0)
@@ -46,7 +92,7 @@ static int write_pair(const uint8_t pair[2])
     unsigned long sent = 0;
 
     while (sent < 2) {
-        long count = linux_write(pair + sent, 2 - sent);
+        long count = platform_write(pair + sent, 2 - sent);
         if (count <= 0)
             return 0;
         sent += (unsigned long)count;
@@ -74,10 +120,10 @@ static int apply_opponent_move(const uint8_t pair[2])
 
     if (first & 0x80u) {
         Drop drop;
+        if (first > 0x86u || second > 80u)
+            return 0;
         drop.kind = (uint8_t)(first - 0x80u + PAWN);
         drop.to = (uint8_t)second;
-        if (second > 80u)
-            return 0;
         return position_apply_drop_if_king_safe(&current_position, drop);
     }
 
@@ -104,25 +150,45 @@ static int choose_move(uint8_t pair[2])
         return 0;
 
     for (int i = 0; i < count; ++i) {
-        Position next = current_position;
         Move move = moves[i];
 
         move.promote = 0;
-        if (position_apply_legal_move(&next, move)) {
-            current_position = next;
+#ifdef MINI_SHOGI_BINARY_INPLACE
+        if (position_apply_legal_move(&current_position, move)) {
             pair[0] = move.from;
             pair[1] = move.to;
             return 1;
         }
+#else
+        {
+            Position next = current_position;
+            if (position_apply_legal_move(&next, move)) {
+                current_position = next;
+                pair[0] = move.from;
+                pair[1] = move.to;
+                return 1;
+            }
+        }
+#endif
 
-        next = current_position;
         move.promote = 1;
-        if (position_apply_legal_move(&next, move)) {
-            current_position = next;
+#ifdef MINI_SHOGI_BINARY_INPLACE
+        if (position_apply_legal_move(&current_position, move)) {
             pair[0] = move.from;
             pair[1] = (uint8_t)(move.to | 0x80u);
             return 1;
         }
+#else
+        {
+            Position next = current_position;
+            if (position_apply_legal_move(&next, move)) {
+                current_position = next;
+                pair[0] = move.from;
+                pair[1] = (uint8_t)(move.to | 0x80u);
+                return 1;
+            }
+        }
+#endif
     }
 
     count = generate_pseudo_legal_drops(&current_position, drops,
@@ -131,13 +197,23 @@ static int choose_move(uint8_t pair[2])
         return 0;
 
     for (int i = 0; i < count; ++i) {
-        Position next = current_position;
-        if (position_apply_drop_if_king_safe(&next, drops[i])) {
-            current_position = next;
+#ifdef MINI_SHOGI_BINARY_INPLACE
+        if (position_apply_drop_if_king_safe(&current_position, drops[i])) {
             pair[0] = (uint8_t)(0x80u + drops[i].kind - PAWN);
             pair[1] = drops[i].to;
             return 1;
         }
+#else
+        {
+            Position next = current_position;
+            if (position_apply_drop_if_king_safe(&next, drops[i])) {
+                current_position = next;
+                pair[0] = (uint8_t)(0x80u + drops[i].kind - PAWN);
+                pair[1] = drops[i].to;
+                return 1;
+            }
+        }
+#endif
     }
 
     pair[0] = 0xff;
@@ -147,7 +223,9 @@ static int choose_move(uint8_t pair[2])
 
 int tiny_binary_main(void)
 {
-    uint8_t pair[2];
+    /* DOS INT 21h transfers through DS:DX. A static buffer guarantees the
+       protocol bytes reside in the COM program's data segment, not SS. */
+    static uint8_t pair[2];
 
     position_start(&current_position);
 
@@ -184,3 +262,11 @@ void *memset(void *destination, int value, size_t length)
         out[i] = (unsigned char)value;
     return destination;
 }
+
+#ifdef MINI_SHOGI_DOS
+int main(void)
+{
+    return tiny_binary_main();
+}
+#endif
+

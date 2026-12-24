@@ -12,24 +12,42 @@ _Static_assert(sizeof(Position) == 96,
 static long linux_read(void *buffer, unsigned long length)
 {
     long result;
+#ifdef MINI_SHOGI_I386_SYSCALL
+    __asm__ volatile (
+        "int $0x80"
+        : "=a"(result)
+        : "0"(3L), "b"(0L), "c"(buffer), "d"(length)
+        : "memory"
+    );
+#else
     __asm__ volatile (
         "syscall"
         : "=a"(result)
         : "0"(0L), "D"(0L), "S"(buffer), "d"(length)
         : "rcx", "r11", "memory"
     );
+#endif
     return result;
 }
 
 static long linux_write(const void *buffer, unsigned long length)
 {
     long result;
+#ifdef MINI_SHOGI_I386_SYSCALL
+    __asm__ volatile (
+        "int $0x80"
+        : "=a"(result)
+        : "0"(4L), "b"(1L), "c"(buffer), "d"(length)
+        : "memory"
+    );
+#else
     __asm__ volatile (
         "syscall"
         : "=a"(result)
         : "0"(1L), "D"(1L), "S"(buffer), "d"(length)
         : "rcx", "r11", "memory"
     );
+#endif
     return result;
 }
 
@@ -132,6 +150,17 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
     /* Caller guarantees a valid 96-byte Position snapshot. */
     uint8_t *destination = (uint8_t *)position;
 #ifdef MINI_SHOGI_TRUSTED_COPY_REP
+#ifdef MINI_SHOGI_I386_SYSCALL
+    uint32_t *destination_words = (uint32_t *)destination;
+    const uint32_t *source_words = (const uint32_t *)input;
+    unsigned long words = sizeof(*position) / sizeof(uint32_t);
+    __asm__ volatile (
+        "rep movsl"
+        : "+D"(destination_words), "+S"(source_words), "+c"(words)
+        :
+        : "memory"
+    );
+#else
     const uint8_t *source = input;
     unsigned long words = sizeof(*position) / 8u;
     __asm__ volatile (
@@ -140,6 +169,7 @@ static int decode_snapshot(Position *position, const uint8_t input[SNAPSHOT_BYTE
         :
         : "memory"
     );
+#endif
 #else
     for (int i = 0; i < SNAPSHOT_BYTES; ++i)
         destination[i] = input[i];

@@ -484,6 +484,486 @@ build_freestanding_snapshot_profile()
     fi
 }
 
+build_freestanding_i386_snapshot_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=SnapshotProtocol-i386-Oz-OMagic
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
+        -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+        -DMINI_SHOGI_TRUST_VALID_SNAPSHOT -DMINI_SHOGI_TRUSTED_COPY_REP \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
+        src/tiny_snapshot.c src/tiny_snapshot_i386_start.S \
+        src/position.c src/movegen.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "I386_SNAPSHOT_PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 tests/snapshot_trusted_input_test.py "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "I386_SNAPSHOT_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$binary" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "I386_SNAPSHOT_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! python3 tests/snapshot_trusted_input_test.py "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "I386_SNAPSHOT_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "I386_SNAPSHOT_PROFILE: $profile"
+    say "  scope: Linux i386 ABI on x86-64; freestanding; 96-byte trusted snapshots; no input validation, history, or move counter"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    say "  section_breakdown:"
+    size -A "$stripped" 2>&1 | tee -a "$REPORT"
+    say "  program_headers:"
+    readelf -lW "$binary" 2>&1 | tee -a "$REPORT"
+    say ""
+}
+
+build_freestanding_i386_usi_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=Freestanding-USI-i386-Oz
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
+        -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DSHOGI_MAX_MOVES=523 "$@" \
+        -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
+        src/tiny_linux.c src/tiny_linux_i386_start.S \
+        src/position.c src/movegen.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "I386_USI_PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! sh tests/freestanding_test.sh "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "I386_USI_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$binary" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "I386_USI_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! sh tests/freestanding_test.sh "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "I386_USI_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "I386_USI_PROFILE: $profile"
+    say "  scope: standalone Linux i386 USI player; standard-start only; no libc, SFEN, history, or move counter"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    say "  section_breakdown:"
+    size -A "$stripped" 2>&1 | tee -a "$REPORT"
+    say "  program_headers:"
+    readelf -lW "$binary" 2>&1 | tee -a "$REPORT"
+    say ""
+}
+
+build_freestanding_i386_binary_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=BinaryProtocol-i386-Oz-OMagic
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
+        -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+        -DMINI_SHOGI_INPLACE_LEGAL_DROP \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
+        src/tiny_binary.c src/tiny_binary_i386_start.S \
+        src/position.c src/movegen.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "I386_BINARY_PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 tests/binary_protocol_test.py "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "I386_BINARY_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$binary" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "I386_BINARY_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! python3 tests/binary_protocol_test.py "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "I386_BINARY_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "I386_BINARY_PROFILE: $profile"
+    say "  scope: Linux i386 ABI; freestanding; 2-byte binary move protocol; standard start; no history or move counter"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    say "  section_breakdown:"
+    size -A "$stripped" 2>&1 | tee -a "$REPORT"
+    say "  program_headers:"
+    readelf -lW "$binary" 2>&1 | tee -a "$REPORT"
+    say ""
+}
+
+build_freestanding_i386_binary_minelf_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=$1
+    shift
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    no_sections="$OUT_DIR/mini-shogi-$profile-no-sections"
+    build_log="$OUT_DIR/$profile.build.log"
+    test_script=tests/binary_protocol_test.py
+    case "$profile" in
+        *TrustedOpponentAndDrop*) test_script=tests/binary_protocol_trusted_referee_test.py ;;
+    esac
+
+    if ! "$CC" -m32 -march=i386 -Isrc/freestanding/include -Isrc \
+        -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden "$@" \
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+        -DMINI_SHOGI_INPLACE_LEGAL_DROP \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DSHOGI_MAX_MOVES=523 "$@" \
+        -nostdlib -static -no-pie -Wl,-m,elf_i386 \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-T,src/freestanding/i386-minimal.ld \
+        src/tiny_binary.c src/tiny_binary_i386_start.S \
+        src/position.c src/movegen.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "I386_MINELF_BUILD_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 "$test_script" "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "I386_MINELF_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$binary" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "I386_MINELF_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! python3 "$test_script" "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "I386_MINELF_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$stripped" "$no_sections"
+    if ! objcopy --strip-section-headers "$no_sections" \
+        >"$OUT_DIR/$profile-objcopy.log" 2>&1; then
+        say "I386_MINELF_SECTION_STRIP_FAILED: $profile"
+        cat "$OUT_DIR/$profile-objcopy.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! python3 "$test_script" "$no_sections" \
+        >"$OUT_DIR/$profile-no-sections.test.log" 2>&1; then
+        say "I386_MINELF_SECTION_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-no-sections.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "I386_MINELF_PROFILE: $profile"
+    say "  scope: Linux i386 ABI; one PT_LOAD segment; no section-header table; standalone two-byte Shogi protocol"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  no_section_headers_bytes: $(bytes "$no_sections")"
+    say "  format: $(file -b "$no_sections" 2>/dev/null || printf 'unknown')"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  no_section_headers_sha256: $(sha256sum "$no_sections" | awk '{print $1}')"
+    say "  largest_symbols_before_strip:"
+    nm -S --size-sort "$binary" 2>/dev/null | tail -n 25 | tee -a "$REPORT" || true
+    say "  program_headers:"
+    readelf -lW "$no_sections" 2>&1 | tee -a "$REPORT"
+    say ""
+}
+
+build_freestanding_x86_64_binary_minelf_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+        return 0
+    fi
+
+    profile=BinaryProtocol-x86_64-MinELF-Oz
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    no_sections="$OUT_DIR/mini-shogi-$profile-no-sections"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -Isrc -std=c11 -Oz -flto -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -DMINI_SHOGI_TINY -DMINI_SHOGI_STARTPOS_ONLY \
+        -DMINI_SHOGI_NO_HISTORY -DMINI_SHOGI_NO_MOVE_NUMBER \
+        -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_BINARY_INPLACE \
+        -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_INPLACE_LEGAL_DROP \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -no-pie -Wl,-e,_start \
+        -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-T,src/freestanding/x86_64-minimal.ld \
+        src/tiny_binary.c src/tiny_binary_start.S \
+        src/position.c src/movegen.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "X86_64_MINELF_BUILD_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 tests/binary_protocol_test.py "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "X86_64_MINELF_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$binary" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "X86_64_MINELF_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! python3 tests/binary_protocol_test.py "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "X86_64_MINELF_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$stripped" "$no_sections"
+    if ! objcopy --strip-section-headers "$no_sections" \
+        >"$OUT_DIR/$profile-objcopy.log" 2>&1; then
+        say "X86_64_MINELF_SECTION_STRIP_FAILED: $profile"
+        cat "$OUT_DIR/$profile-objcopy.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! python3 tests/binary_protocol_test.py "$no_sections" \
+        >"$OUT_DIR/$profile-no-sections.test.log" 2>&1; then
+        say "X86_64_MINELF_SECTION_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-no-sections.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "X86_64_MINELF_PROFILE: $profile"
+    say "  scope: Linux x86-64 ABI; one PT_LOAD segment; no section-header table; standalone two-byte Shogi protocol"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $(bytes "$stripped")"
+    say "  no_section_headers_bytes: $(bytes "$no_sections")"
+    say "  format: $(file -b "$no_sections" 2>/dev/null || printf 'unknown')"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  no_section_headers_sha256: $(sha256sum "$no_sections" | awk '{print $1}')"
+    say "  program_headers:"
+    readelf -lW "$no_sections" 2>&1 | tee -a "$REPORT"
+    say ""
+}
+
+build_freestanding_i386_clang_minelf_profile()
+{
+    if [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ] ||
+       ! command -v clang >/dev/null 2>&1 ||
+       ! clang --print-prog-name=ld.lld 2>/dev/null | grep -q 'ld.lld'; then
+        return 0
+    fi
+
+    profile=$1
+    shift
+    binary="$OUT_DIR/mini-shogi-$profile"
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    no_sections="$OUT_DIR/mini-shogi-$profile-no-sections"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! clang --target=i386-linux-gnu -m32 -march=i386 -Isrc/freestanding/include -Isrc \
+        -std=c11 -Oz -Wall -Wextra -Wpedantic \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden "$@" \
+        -DMINI_SHOGI_I386_SYSCALL -DMINI_SHOGI_TINY \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+        -DMINI_SHOGI_INPLACE_LEGAL_DROP \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -fuse-ld=lld \
+        -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-T,src/freestanding/i386-minimal.ld \
+        src/tiny_binary.c src/tiny_binary_i386_start.S \
+        src/position.c src/movegen.c \
+        -o "$binary" >"$build_log" 2>&1; then
+        say "I386_CLANG_BUILD_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! python3 tests/binary_protocol_test.py "$binary" \
+        >"$OUT_DIR/$profile.test.log" 2>&1; then
+        say "I386_CLANG_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    undefined=$(nm -u "$binary" 2>/dev/null || true)
+    if [ -n "$undefined" ]; then
+        say "I386_CLANG_UNDEFINED_SYMBOLS: $profile"
+        printf '%s\n' "$undefined" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$binary" "$stripped"
+    strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    if ! python3 tests/binary_protocol_test.py "$stripped" \
+        >"$OUT_DIR/$profile-stripped.test.log" 2>&1; then
+        say "I386_CLANG_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    cp "$stripped" "$no_sections"
+    if ! objcopy --strip-section-headers "$no_sections" \
+        >"$OUT_DIR/$profile-objcopy.log" 2>&1; then
+        say "I386_CLANG_SECTION_STRIP_FAILED: $profile"
+        cat "$OUT_DIR/$profile-objcopy.log" | tee -a "$REPORT"
+        return 1
+    fi
+    if ! python3 tests/binary_protocol_test.py "$no_sections" \
+        >"$OUT_DIR/$profile-no-sections.test.log" 2>&1; then
+        say "I386_CLANG_NO_SECTIONS_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-no-sections.test.log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    say "I386_CLANG_PROFILE: $profile"
+    say "  scope: Linux i386; Clang/LLD; one PT_LOAD; no section-header table; standalone two-byte Shogi protocol"
+    say "  clang_version: $(clang --version | head -n 1)"
+    say "  stripped_bytes: $(bytes "$stripped")"
+    say "  no_section_headers_bytes: $(bytes "$no_sections")"
+    say "  dynamic_dependencies: none"
+    say "  undefined_symbols: none"
+    say "  sha256: $(sha256sum "$no_sections" | awk '{print $1}')"
+    say "  program_headers:"
+    readelf -lW "$no_sections" 2>&1 | tee -a "$REPORT"
+    say ""
+}
+
 build_profile()
 {
     profile=$1
@@ -823,6 +1303,11 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-OM
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
 build_freestanding_binary_profile BinaryProtocol-Linux-Oz-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wl,-N
+build_freestanding_binary_profile BinaryProtocol-Inplace-Linux-Oz-OMagic -Oz -flto \
+    -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_BINARY_INPLACE -DMINI_SHOGI_INPLACE_LEGAL_MOVE \
+    -DMINI_SHOGI_INPLACE_LEGAL_DROP -Wl,-N
+build_freestanding_x86_64_binary_minelf_profile
 build_freestanding_snapshot_profile SnapshotProtocol-Linux-Oz-OMagic -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wl,-N
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedGen-Linux-Oz-OMagic -Oz -flto \
@@ -843,6 +1328,61 @@ build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-Linux-
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
     -DMINI_SHOGI_TRUSTED_COPY_REP -Wl,-N
+build_freestanding_i386_snapshot_profile
+build_freestanding_i386_usi_profile
+build_freestanding_i386_binary_profile
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-Oz
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInline \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -fno-inline-functions -fno-inline-small-functions -fno-inline-functions-called-once
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-EnumMerge \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -fshort-enums -fmerge-all-constants -fno-tree-loop-distribute-patterns
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-O1 \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -O1
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-Os \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -Os
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-O2 \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -O2
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoSwitchConversion \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -fno-tree-switch-conversion
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoIPA \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -fno-ipa-cp -fno-ipa-sra -fno-partial-inlining
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoSharedDirs \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -UMINI_SHOGI_MAILBOX_SHARED_DIRS
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoMailbox \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -UMINI_SHOGI_MAILBOX -UMINI_SHOGI_MAILBOX_SHARED_DIRS
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-NoInplace \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -UMINI_SHOGI_BINARY_INPLACE -UMINI_SHOGI_INPLACE_LEGAL_MOVE \
+    -UMINI_SHOGI_INPLACE_LEGAL_DROP
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-TrustedOpponent \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_freestanding_i386_binary_minelf_profile BinaryProtocol-i386-MinELF-RegABI-TrustedOpponentAndDrop \
+    -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+    -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_GENERATED_DROPS
+build_freestanding_i386_clang_minelf_profile BinaryProtocol-i386-Clang-Oz
+build_freestanding_i386_clang_minelf_profile BinaryProtocol-i386-Clang-LTO -flto -fuse-ld=lld
 build_freestanding_snapshot_profile SnapshotProtocol-TrustedInput-RepMovs-PlainMove-Linux-Oz-OMagic --trusted-input-test --plain-move -Oz -flto \
     -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_VALID_SNAPSHOT \
