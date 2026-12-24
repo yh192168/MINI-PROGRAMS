@@ -3625,3 +3625,18 @@ In the normal path, `0x0f` sentinels XORed with any Black piece code 1–14 rema
 ### Verification status
 
 GitHub Actions Run #209 produced a **235-byte** full COM image with SHA-256 `af48b4fcf78b34a3def1b317782019ab6ca8707e31fdabff4e2aa452f61418a5`. The standard-position check generated 30 moves and all 69 independent Unicorn differential cases passed. The result is retained as a standard-start/Black-to-move profile; TEST_MODE retains the generalized sentinel check.
+
+
+## 2026-12-24 — Replace LEA pointer formation with ADD
+
+### Objective
+
+Remove one byte from direction-list pointer formation without changing the computed address.
+
+### Implementation
+
+The new branch `experiment/dos8086-add-pointer` replaces `LEA SI,[BX+SI]` with `ADD SI,BX`. At this point SI contains the non-negative table offset and BX contains the table base; the flags written by ADD are overwritten before any conditional branch, so the address and control flow are equivalent on 8086.
+
+### Verification status
+
+The expected full COM size is 234 bytes. GitHub Actions must verify the standard-position path and all 69 independent Unicorn cases before acceptance.
