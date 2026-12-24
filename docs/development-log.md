@@ -3398,3 +3398,21 @@ GitHub Actions Tiny target assembler probes Run #141 (run ID `51567522504`) pass
 The complete DOS COM image is **279 bytes**, down from 283 bytes (4 bytes / 1.41%). SHA-256: `974c774938097daeb81f4e8cf191368f27eda38599055b288c75ecdaf0ea182a`.
 
 The optimization relies on the board scan count staying below 256 so CH remains zero when the piece routine begins.
+
+
+## 2026-12-24 — Save the source-square address before LODSB
+
+### Objective
+Remove the decrement needed to recover the source square after loading its piece code.
+
+### Implementation
+Before LODSB, SI still points at the current board square. The scan now copies SI to BP before LODSB. The prior arrangement copied the incremented SI to BP and then decremented BP. Moving the copy earlier removes the one-byte DEC BP without changing the source address passed to the piece generator.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #150 (run ID `51568737923`) passed the exact initial-position check and all 69 independent Unicorn move-generation cases.
+
+The complete DOS COM image is **278 bytes**, down from 279 bytes (1 byte / 0.36%). SHA-256: `506956dfdbe30f252c9cd2fe6f64871a41b4572a48010ce2592f864d283c0c2a`.
+
+### Rejected nearby experiments
+- Replacing the sentinel/empty checks with INC/DEC wraparound preserved all 69 cases but remained 279 bytes; the 8-bit INC/DEC instructions are two bytes each on 8086.
+- Deriving the 1-or-9 ray count using SBB/AND/INC passed all tests but produced 280 bytes, one byte larger than the 279-byte reference.
