@@ -325,3 +325,18 @@ GitHub Actions Run #242 passed the shared-data layout: standard COM 213 bytes, s
 ## 2026-12-24 — Share the pawn terminator with the empty-square table entry
 
 The standard-only layout now places the pawn direction list before the eight-entry piece table. Its zero terminator is reused as the empty-square `XLAT` entry; the pawn offset is signed `-2`. TEST_MODE retains the generalized layout. GitHub Actions Run #242 measured the standard COM at **213 bytes**, generated 30 starting moves, and passed all 69 TEST_MODE cases. SHA-256: `5bba61399bb2b3f41ed18b48ff09bb4558f014ffcbc6cb7d9ba18091fab6421c`.
+
+
+## 2026-12-24 — Remove the standard-path jump to the next instruction
+
+### Objective
+
+Remove the standard COM entry jump because `init_position` immediately follows the `start` label.
+
+### Implementation
+
+The non-TEST_MODE `start` label now falls through directly into `init_position`. TEST_MODE retains its jump to `generate_moves`, because it must bypass initialization. This changes only the standard-start candidate and removes the three-byte near jump.
+
+### Verification status
+
+The expected standard COM size is 210 bytes. GitHub Actions must verify the standard start board and all 69 independent TEST_MODE cases before acceptance.
