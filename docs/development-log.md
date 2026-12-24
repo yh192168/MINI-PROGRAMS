@@ -3148,3 +3148,19 @@ GitHub Actions Tiny target assembler probes Run #42 (run ID `51559503325`) passe
 The full DOS COM image is **349 bytes**, down from 388 bytes (39 bytes / 10.05%). Relative to the initial 466-byte prototype, it is 117 bytes smaller (25.11%). SHA-256: `2dbf5aebfb980c3d3ab001e2444c549cf6fc91e2ec46eee443a619db7eac8680`.
 
 The byte count happens to be below the published 354-byte chess-program number, but the artifacts do not have equivalent scope: this 349-byte file is only a pseudo-legal Shogi board-move generator and is not a playable Shogi program. No record comparison or claim is justified.
+
+
+## 2026-12-24 — Simplify White-side movement mirroring
+
+### Objective
+Reduce the orientation logic by exploiting left/right symmetry in every Shogi piece's movement set.
+
+### Implementation
+The previous routine negated movement deltas for White except for the horizontal ±1 vectors, which were explicitly detected and preserved. Every piece's movement set contains horizontal/diagonal moves in left/right symmetric pairs. Therefore negating the entire vector set for White reverses forward/backward direction and merely swaps symmetric left/right members. The two explicit comparisons and branches were removed.
+
+### Verification and measured result
+GitHub Actions Tiny target assembler probes Run #46 (run ID `51559837295`) passed. The unchanged independent Unicorn differential suite verified 69 cases, including every piece code for both sides, initial position, mixed blockers/captures, and forty deterministic random boards.
+
+The full DOS COM image is **339 bytes**, down from 349 bytes (10 bytes / 2.87%). Relative to the initial 466-byte prototype, the reduction is 127 bytes (27.25%). SHA-256: `9cc9640bcd2909ef0127e108566a99a45f3a4716889e0dc8b1c13d05272a5d73`.
+
+The image is still only a pseudo-legal board-move generator. Its numeric length being below the published 354-byte chess-program result is not a comparable achievement or a Guinness record claim.
