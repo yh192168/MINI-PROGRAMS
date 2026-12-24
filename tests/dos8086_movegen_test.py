@@ -189,7 +189,12 @@ def main(full_path: str, test_path: str):
         raise AssertionError("8086 initializer must fill all 15 state bytes with 0x80")
     expected = expected_moves(board, 1)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
-        raise AssertionError(f"start position: generated {len(actual)}, expected 30")
+        missing = list((Counter(expected) - Counter(actual)).elements())[:12]
+        extra = list((Counter(actual) - Counter(expected)).elements())[:12]
+        raise AssertionError(
+            f"start position: generated {len(actual)}, expected {len(expected)}; "
+            f"missing={missing}, extra={extra}"
+        )
 
     cases = 0
     # Every piece kind and promotion class in both orientations, from open space.
