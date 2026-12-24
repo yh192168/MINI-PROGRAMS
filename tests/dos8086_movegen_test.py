@@ -48,7 +48,7 @@ def start_position() -> bytearray:
 
 def compact_kind(logical_kind: int) -> int:
     if logical_kind in (9, 10, 11, 12):
-        return 5  # All promoted minors move as Gold.
+        return 5  # Movement-only encoding; full engines must retain original identity.
     if logical_kind == 13:
         return 9  # Horse.
     if logical_kind == 14:
