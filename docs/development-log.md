@@ -3595,3 +3595,8 @@ Added `src/freestanding/i386-unpacked-raw-body.ld`, which links raw-control bodi
 - Direct-distance LZSS and branch-aware BCJ remain decoder-only or whole-file experimental candidates until a new size-report run verifies them.
 
 The 2,552-byte candidate is retained as the current verified experimental minimum. It remains a Linux/i386, standard-start-only, private two-byte protocol build, not a complete tournament arbiter or an approved Guinness record.
+
+
+### Raw-control layout validation fix — 2026-12-24
+
+The first page-congruent raw-body linker revision correctly placed the code at `0x00200040`, but the common LZSS builder still required `__image_start == 0x00204000`. This caused the raw control to stop at the build-layout assertion before the new ELF packer could be exercised. The assertion is now profile-aware: compressed bodies still require `0x00204000`, while `RawBody` controls require `0x00200040`. The new CI run must still verify that the resulting raw ELF is accepted by the Linux loader and passes the binary protocol test; this change alone is not evidence of a successful raw control.
