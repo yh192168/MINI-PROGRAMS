@@ -188,10 +188,10 @@ directions:
 times -((directions >> 8) != ((directions + 48) >> 8)) db 0
 
 piece_offsets:
-    db (directions + 0) & 0xff, (directions + 2) & 0xff
-    db (directions + 4) & 0xff, (directions + 7) & 0xff
-    db (directions + 13) & 0xff, (directions + 20) & 0xff
-    db (directions + 25) & 0xff, (directions + 30) & 0xff
-    db (directions + 13) & 0xff, (directions + 13) & 0xff
-    db (directions + 13) & 0xff, (directions + 13) & 0xff
-    db (directions + 39) & 0xff, (directions + 48) & 0xff
+    db (directions - $ + 0x100 + 0) & 0xff, (directions - $ + 0x100 + 2) & 0xff
+    db (directions - $ + 0x100 + 4) & 0xff, (directions - $ + 0x100 + 7) & 0xff
+    db (directions - $ + 0x100 + 13) & 0xff, (directions - $ + 0x100 + 20) & 0xff
+    db (directions - $ + 0x100 + 25) & 0xff, (directions - $ + 0x100 + 30) & 0xff
+    db (directions - $ + 0x100 + 13) & 0xff, (directions - $ + 0x100 + 13) & 0xff
+    db (directions - $ + 0x100 + 13) & 0xff, (directions - $ + 0x100 + 13) & 0xff
+    db (directions - $ + 0x100 + 39) & 0xff, (directions - $ + 0x100 + 48) & 0xff
