@@ -3128,3 +3128,23 @@ GitHub Actions Tiny target assembler probes Run #33 (run ID `51559096576`) passe
 The complete DOS COM image decreased from 420 bytes to **388 bytes**, a further 32-byte reduction (7.62%). Compared with the original 466-byte prototype, the combined reduction is 78 bytes (16.74%). SHA-256: `9c449bb6a6322b475f443fc7516e2beb7ee5528e96e9960b821765d5ba0dd25c`.
 
 This is still a pseudo-legal board-move generator only. It does not add drops, promotion choices, self-check filtering, uchifuzume, checkmate, repetition, I/O, or move selection.
+
+
+## 2026-12-24 — Keep one output pointer for the whole DOS move scan
+
+### Objective
+Remove the remaining per-piece output-pointer save/restore and reduce register preservation in the internal move-generation routines.
+
+### Implementation
+- DI is initialized once by the top-level generator and retained as the output pointer across all pieces.
+- The top-level generator is an internal entry path and no longer saves registers that are not needed after returning to the DOS COM caller.
+- The piece routine preserves only SI and CX, which are the outer scan cursor and remaining-cell count.
+- Removed the out_ptr RAM variable and per-piece pointer load/store.
+- Replaced indexed table access with 8086 XLAT for the piece-to-direction-list offset.
+
+### Verification and size
+GitHub Actions Tiny target assembler probes Run #42 (run ID `51559503325`) passed. The unchanged independent Unicorn differential suite verified 69 cases: all fourteen piece types for both sides, the standard starting position, mixed blockers/captures, and forty deterministic random boards.
+
+The full DOS COM image is **349 bytes**, down from 388 bytes (39 bytes / 10.05%). Relative to the initial 466-byte prototype, it is 117 bytes smaller (25.11%). SHA-256: `2dbf5aebfb980c3d3ab001e2444c549cf6fc91e2ec46eee443a619db7eac8680`.
+
+The byte count happens to be below the published 354-byte chess-program number, but the artifacts do not have equivalent scope: this 349-byte file is only a pseudo-legal Shogi board-move generator and is not a playable Shogi program. No record comparison or claim is justified.
