@@ -19,7 +19,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Othello | [programs/othello](programs/othello/README.md) | 1,000-byte freestanding Linux move-selector prototype |
 | Chess | [programs/chess](programs/chess/README.md) | Legal-move opponent and executable minimization |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Complete terminal game and tiny runtime experiments |
-| Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | BIOS boot-sector with no host OS or language runtime |
+| Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS-teletype alternative |
 
 ## Common engineering policy
 
