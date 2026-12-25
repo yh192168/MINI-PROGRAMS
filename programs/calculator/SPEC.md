@@ -23,3 +23,14 @@ Measure the complete stripped ELF file. Record compiler version, flags, linker s
 2. Reduce parser and decimal-output code while preserving all tests.
 3. Compare a raw bootable image and DOS COM profile under separately defined input/output contracts.
 4. Minimize the build command and dependencies without weakening the test oracle.
+
+
+## First measured candidate (2026-12-26)
+
+- Size: **880 bytes**
+- Format: static Linux x86-64 ELF
+- Runtime: Linux x86-64 `read`, `write`, and `exit` syscalls; no C library or dynamic loader
+- SHA-256: `e14942f01a5eab236484fedeb0b08266ea633e0f06fa83676a0f3f434f026400`
+- Verification: 13 protocol cases passed in GitHub Actions run [#51848767969](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51848767969); no undefined symbols
+
+This is the first verified implementation baseline, not a record claim. Subsequent reductions must preserve the same contract and test suite.
