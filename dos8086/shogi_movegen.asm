@@ -32,13 +32,13 @@ init_position:
     mov di, board + 61
     mov cl, 29
     rep stosb                        ; clear rows 6..8 as one contiguous span
-    mov al, 155
+    mov al, 152
     mov di, board + 71
     mov cl, 9
     rep stosb                        ; Black pawn wall
     ; Keep the initial 0x80 sentinel at the blocked bishop square.
     mov byte [bp + 82], 0x80         ; retain the bishop's blocking square
-    mov byte [bp + 88], 157          ; compact-code rook
+    mov byte [bp + 88], 154          ; compact-code rook
     mov si, back_rank
     mov di, board + 91
     mov cl, 9
@@ -128,7 +128,7 @@ gen_piece:
     ret
 
 back_rank:
-    db 160, 139, 142, 150, 148, 150, 142, 139, 160
+    db 157, 128, 139, 147, 145, 147, 139, 128, 157
 
 ; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
 ; Each piece code stores its list's byte offset from directions, plus 11.
@@ -145,8 +145,7 @@ directions:
     db 0xFF, 0x03, 0x15, 0xED, 0
 %else
 directions:
-    ; Black standard-start pieces only: Knight, Silver, King, Gold/Pawn, Rook/Lance.
-    db 0xD6, 0xDA, 0
+    ; Black standard-start pieces only: Silver, King, Gold/Pawn, Rook/Lance; Knights are blockers.
     db 0xEA, 0xEC, 0xEE, 0x12, 0x16, 0
     db 0x12, 0x16
     db 0xEA, 0xEE, 0xFE, 0x02, 0x14, 0xEC, 0
