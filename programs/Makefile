@@ -15,11 +15,13 @@ test:
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
 	/tmp/pong-test
 	$(CC) $(CFLAGS) othello/tiny/main.c -o /tmp/othello-tiny-test
+	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o /tmp/othello-reference-test
 	python3 othello/tests/differential.py /tmp/othello-tiny-test
-	python3 othello/tests/differential.py othello/reference/othello
+	python3 othello/tests/differential.py /tmp/othello-reference-test
 
 size:
 	./bench/measure-size.sh
 
 clean:
 	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong
+	rm -rf build/size

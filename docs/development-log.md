@@ -3185,3 +3185,12 @@ The standard-only layout now places the pawn direction list before the eight-ent
 ### CI結果（採用）
 
 GitHub Actions Run #245 は標準初期局面30手・独立69ケースを通過した。直後ジャンプはNASMで2バイトに符号化されていたため、実測された標準COMは**211バイト**（予想210ではなく2バイト削減）となった。SHA-256は `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06`。
+
+
+## 2026-12-25 — Rename repository and begin measured multi-project candidates
+
+The repository was renamed to `MINI-PROGRAMS`. The Pages landing page and legacy Shogi demo links were updated to the new repository URL and the merged `main` branch. The series workflow now runs on pushes to `main`; previously its push trigger watched only the temporary restructuring branch.
+
+Added the first independent Othello tiny candidate in `programs/othello/tiny/main.c`. It uses masked 64-bit shifts and bounded ray propagation to select the lowest-index legal move, while preserving the reference CLI protocol. The independent Python oracle compared it over 737 positions across deterministic random games with no mismatches.
+
+Added a reproducible Linux size-candidate build script. It builds the Othello tiny selector, the full Chess legal-move protocol executable, and the complete POSIX terminal Pong game with the same size-oriented compiler/linker flags, then records exact executable bytes and SHA-256 values. These first numbers are platform-specific development baselines, not official records and not directly comparable with targets that use different loaders or runtime services.
