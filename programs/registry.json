@@ -278,7 +278,7 @@
       "id": "standalone-executable",
       "name": "Smallest standalone executable program",
       "category": "bare-metal",
-      "status": "implementation-awaiting-ci",
+      "status": "candidate-verified-512B-bios-boot",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/standalone-executable",
       "minimal_contract": "Boot from firmware and perform one observable task without a host OS, interpreter, dynamic loader, or language runtime; firmware and hardware assumptions must be declared.",
@@ -286,7 +286,30 @@
       "readme": "programs/standalone-executable/README.md",
       "source": "programs/standalone-executable/boot.asm",
       "tests": "programs/standalone-executable/tests",
-      "build": "programs/standalone-executable/Makefile"
+      "build": "programs/standalone-executable/Makefile",
+      "verified_candidate": {
+        "bytes": 512,
+        "code_bytes": 14,
+        "platform": "IBM PC-compatible BIOS; Intel 8086 real mode; VGA text mode",
+        "format": "512-byte BIOS boot sector with 55AA signature",
+        "profile": "direct VGA memory-mapped text output; write character 0x21 and attribute 0x0e to the first text cell, then loop",
+        "sha256": "411a290aa089b7e8a5665cdcb36f65ee7bff92f9a040ff37dd2aa88fe9e0bad3",
+        "toolchain": "NASM 3.01",
+        "verification": "16-bit Unicorn execution; 512-byte length, boot signature, code bytes, zero padding, and VGA cell checked; GitHub Actions run 51865200964",
+        "dependencies": "BIOS boot transfer and VGA text-mode initialization; no host OS, DOS, dynamic loader, C runtime, or BIOS video interrupt"
+      },
+      "other_verified_candidates": [
+        {
+          "bytes": 512,
+          "code_bytes": 9,
+          "platform": "IBM PC-compatible BIOS; Intel 8086 real mode",
+          "format": "512-byte BIOS boot sector with 55AA signature",
+          "profile": "BIOS INT 10h AH=0Eh teletype output to active page-zero cursor",
+          "sha256": "ffcbe5ee47904ee9fa596dd7119faf9ce06352411cdb12db19369e28a33de004",
+          "verification": "INT 10h register contract and modeled video output checked in 16-bit Unicorn; GitHub Actions run 51865200964",
+          "dependencies": "BIOS video teletype service and an initialized text mode/page-zero cursor"
+        }
+      ]
     }
   ]
 }
