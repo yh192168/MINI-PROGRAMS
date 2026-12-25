@@ -45,6 +45,7 @@ init_position:
     mov cl, 9
     rep stosb
 
+%ifdef TEST_MODE
     inc di
     xor al, al
     mov cl, 9
@@ -54,13 +55,13 @@ init_position:
     inc di
     mov cl, 9
     rep movsb
-
-%ifdef TEST_MODE
     mov byte [bp + 24], 150
     mov byte [bp + 30], 159
 %else
-    mov byte [bp + 21], 131
-    mov byte [bp + 27], 132
+    inc di
+    mov si, back_rows
+    mov cl, 19
+    rep movsb
 %endif
 
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds direction offset+11.
@@ -153,10 +154,12 @@ generate_moves:
     stosw
     ret
 
-back_rank:
 %ifdef TEST_MODE
+back_rank:
     db 162, 128, 131, 139, 137, 139, 131, 128, 162
 %else
+back_rows:
+    db 0, 131, 0, 0, 0, 0, 0, 132, 0, 0x83
     db 130, 131, 128, 128, 128, 128, 128, 131, 130
 %endif
 
