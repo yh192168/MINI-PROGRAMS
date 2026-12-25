@@ -67,26 +67,32 @@ def play(b, side, q):
     return b
 
 
-def mailbox(b, side, signed_encoding=False):
-    raw = bytearray(100) if signed_encoding else bytearray([SENTINEL] * 100)
+def mailbox(b, side, signed_encoding=False, negative_opponent=False):
+    if negative_opponent:
+        raw = bytearray([2] * 100)
+    else:
+        raw = bytearray(100) if signed_encoding else bytearray([SENTINEL] * 100)
     for r in range(8):
         for c in range(8):
             cell = b[r*8+c]
-            if signed_encoding:
-                raw[(r+1)*10+c+1] = 0 if cell == '.' else (0x80 if cell == side else 1)
+            if negative_opponent:
+                value = 1 if cell == '.' else (0 if cell == side else 0x80)
+            elif signed_encoding:
+                value = 0 if cell == '.' else (0x80 if cell == side else 1)
             else:
-                raw[(r+1)*10+c+1] = 0 if cell == '.' else (1 if cell == side else 2)
+                value = 0 if cell == '.' else (1 if cell == side else 2)
+            raw[(r+1)*10+c+1] = value
     return raw
 
 
-def execute(program, b, side, signed_encoding=False):
+def execute(program, b, side, signed_encoding=False, negative_opponent=False):
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
     emu.mem_write(LOAD, program)
     emu.mem_write(0, bytes((0xCD, 0x20)))
     emu.mem_write(0xFFFE, bytes((0x00, 0x00)))
-    emu.mem_write(BOARD, bytes(mailbox(b, side, signed_encoding)))
+    emu.mem_write(BOARD, bytes(mailbox(b, side, signed_encoding, negative_opponent)))
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
@@ -124,7 +130,7 @@ def expected(b, side, single_no_move=False):
     return 64 if legal(b, other) else 65
 
 
-def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False, mailbox_no_move=0):
+def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False, mailbox_no_move=0, negative_opponent=False):
     program = Path(path).read_bytes()
     if not program or len(program) >= BOARD - LOAD:
         raise SystemExit(f"invalid COM image length: {len(program)}")
@@ -140,7 +146,7 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False,
                 b[(r + step * dr) * 8 + c + step * dc] = 'O'
             b[(r + (length + 1) * dr) * 8 + c + (length + 1) * dc] = 'X'
             want = ((r + 1) * 10 + c + 1) if mailbox_index else (r * 8 + c)
-            got = execute(program, b, 'X', signed_encoding)
+            got = execute(program, b, 'X', signed_encoding, negative_opponent)
             if got != want:
                 raise AssertionError(
                     f"direction={(dr, dc)} length={length} want={want} got={got}"
@@ -156,7 +162,7 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False,
         for turn in range(130):
             moves_now = legal(b, side)
             want = ((moves_now[0] // 8 + 1) * 10 + (moves_now[0] % 8) + 1) if mailbox_index and moves_now else (mailbox_no_move if mailbox_index else expected(b, side, single_no_move))
-            got = execute(program, b, side, signed_encoding)
+            got = execute(program, b, side, signed_encoding, negative_opponent)
             if got != want:
                 raise AssertionError(
                     f"seed={seed} turn={turn} want={want} got={got} board={''.join(b)}"
@@ -196,11 +202,12 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False,
 
 if __name__ == "__main__":
     modes = {
-        "full": (False, False, False, 0),
-        "single": (True, False, False, 0),
-        "single-signed": (True, True, False, 0),
-        "single-mailbox": (True, False, True, 0),
-        "single-mailbox-100": (True, False, True, 100),
+        "full": (False, False, False, 0, False),
+        "single": (True, False, False, 0, False),
+        "single-signed": (True, True, False, 0, False),
+        "single-mailbox": (True, False, True, 0, False),
+        "single-mailbox-100": (True, False, True, 100, False),
+        "single-mailbox-100-neg": (True, False, True, 100, True),
     }
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in modes):
         raise SystemExit("usage: dos8086_test.py PROGRAM.COM [full|single|single-signed]")
