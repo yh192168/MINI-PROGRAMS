@@ -2,7 +2,7 @@
 
 MINI-PROGRAMS is a collection of small, independently verifiable software projects. **The final objective is to submit each project separately to Guinness World Records and seek official recognition for each one.**
 
-The series includes Shogi, Othello, Chess, and computer games such as Pong. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
+The series includes Shogi, Othello, Chess, computer games such as Pong, and independent BIOS-bootable programs. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
 
 ## Project website
 
@@ -19,6 +19,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Othello | [programs/othello](programs/othello/README.md) | 57 B DOS COM position selector; 520 B compact Linux ELF profile |
 | Chess | [programs/chess](programs/chess/README.md) | Legal-move opponent and executable minimization |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Complete terminal game and tiny runtime experiments |
+| Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
 ## Common engineering policy
 
@@ -40,6 +41,9 @@ make shogi-test     # Run the Shogi correctness suite
 make shogi-size     # Measure Shogi executable profiles
 make programs-test  # Test all active projects
 make programs-size  # Measure active project baselines
+make standalone-build # Build BIOS boot-sector profiles
+make standalone-test  # Test both standalone profiles
+make standalone-size  # Report full image and code sizes
 ```
 
 See [the record strategy](docs/record-strategy.md), [measurement policy](docs/measurement-policy.md), and [project registry](programs/registry.json).
