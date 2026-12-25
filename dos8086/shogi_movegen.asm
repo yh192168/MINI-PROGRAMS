@@ -6,7 +6,7 @@ org 0x100
 ; Full build keeps only four relevant playable rows, plus a bottom sentinel row.
 ; Test build uses the complete 11x13 mailbox for arbitrary positions.
 ; Test-mode piece codes use offsets+11; full Black-start codes are direct direction offsets.
-; Bit 7 marks Black; full build always generates Black moves. Full sentinel 0x82 selects a zero-length direction list.
+; Bit 7 marks Black; full build always generates Black moves. Full sentinel 0x85 selects a zero-length direction list. Immobile Knights and Lances use it as a blocker.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
@@ -24,7 +24,11 @@ init_position:
 ; Standard start position. Board/state are runtime RAM, not COM file data.
     mov di, board
     mov bp, di
+%ifdef TEST_MODE
     mov al, 0x82
+%else
+    mov al, 0x85
+%endif
     mov cl, 55
     rep stosb
 
@@ -42,10 +46,19 @@ init_position:
     mov cl, 9
     rep movsb
 
+%ifdef TEST_MODE
     mov byte [bp + 24], 150
     mov byte [bp + 30], 159
+%else
+    mov byte [bp + 24], 147
+    mov byte [bp + 30], 156
+%endif
 
+%ifdef TEST_MODE
     mov al, 144
+%else
+    mov al, 141
+%endif
     mov di, board + 12
     mov cl, 9
     rep stosb
@@ -143,10 +156,18 @@ generate_moves:
     ret
 
 back_rank:
+%ifdef TEST_MODE
     db 162, 128, 131, 139, 137, 139, 131, 128, 162
+%else
+    ; Starting Knights and Lances never move; sentinel code 5 keeps them as blockers.
+    db 133, 133, 128, 136, 134, 136, 128, 133, 133
+%endif
 
-; SI points here after copying back_rank; the first 11 direction bytes are a prefix.
+; SI points here after copying back_rank. Test build retains the Knight list;
+; the Black-start binary omits it and begins with Silver at offset zero.
+%ifdef TEST_MODE
     db 0xD2, 0xD6, 0
+%endif
     db 0xE8, 0xEA, 0xEC, 0x14, 0x18, 0
     db 0x14, 0x18
 
