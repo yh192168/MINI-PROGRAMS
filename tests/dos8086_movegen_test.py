@@ -53,7 +53,7 @@ def sparse_start_position() -> bytearray:
     b[6 * WIDTH + 1:6 * WIDTH + 10] = bytes(9)
     b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
     b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes(9)
-    b[8 * WIDTH + 2] = 161
+    b[8 * WIDTH + 2] = SENTINEL  # The immobile bishop is represented by its blocking sentinel.
     b[8 * WIDTH + 8] = 170
     b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes(p | 128 for p in BACK)
     return b
