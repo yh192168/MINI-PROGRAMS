@@ -1,6 +1,5 @@
 /* Minimal Linux x86-64 integer calculator. No libc or dynamic loader. */
 typedef unsigned long ulong;
-static char in[64], out[24];
 
 static long call3(long n, long a, long b, long c) {
     register long rax __asm__("rax") = n;
@@ -36,7 +35,7 @@ static int number(char **p, long *v) {
     *p = s;
     return 1;
 }
-static int output(long v) {
+static int output(long v, char *out) {
     char *p = out + sizeof out;
     ulong n = v < 0 ? 0UL - (ulong)v : (ulong)v;
     do { *--p = (char)('0' + n % 10); n /= 10; } while (n);
@@ -50,6 +49,7 @@ static int output(long v) {
     }
 }
 void _start(void) {
+    char in[64], out[24];
     long n = call3(0, 0, (long)in, sizeof in - 1);
     if (n <= 0 || n >= (long)sizeof in) fail();
     in[n] = 0;
@@ -69,7 +69,7 @@ void _start(void) {
         if (!b) fail();
         r = a / b;
     }
-    int len = output(r);
+    int len = output(r, out);
     call3(1, 1, (long)out, len);
     call3(60, 0, 0, 0);
     __builtin_unreachable();
