@@ -32,3 +32,12 @@ The emulator and Python test harness are verification dependencies only. They ar
 ## Status
 
 Initial engineering candidate only. No Guinness title has been approved and no record has been certified. The 512-byte image size is specific to the chosen single-sector boot format; it is not a claim that 512 bytes is the smallest possible independent executable across all architectures and formats.
+
+
+## Second profile: BIOS teletype
+
+The alternative `boot_bios_tty.asm` uses BIOS video interrupt 10h, function AH=0Eh, after clearing BH to select page zero. Its instruction payload is 9 bytes, compared with 14 bytes for the direct-VGA profile. Both images are exactly 512 bytes because the BIOS boot-sector format requires a complete 512-byte sector with the 55 AA signature.
+
+This is a separate execution contract: it depends on the BIOS teletype service and an initialized text mode/current cursor. The 14-byte direct-VGA profile avoids that video interrupt and writes the VGA text cell directly; its output location is fixed. The 9-byte code payload is therefore not automatically the more independent candidate. Both profiles are tested separately, and the full 512-byte sector is the measured executable.
+
+The BIOS profile's Unicorn test checks the INT 10h function number and register arguments and models the documented teletype write to the active cursor. It verifies the caller's BIOS interface, not a specific vendor BIOS implementation. The direct-VGA test executes the actual store instruction in the emulator.
