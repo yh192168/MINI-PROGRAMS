@@ -1,12 +1,13 @@
 # Othello / Reversi
 
-Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest current DOS COM candidate is **67 bytes** (v10), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). None is a complete interactive game or a Guinness-recognized record.
+Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate is **58 bytes** (v17; requires DF=0), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. None is a complete interactive game or a Guinness-recognized record.
 
 ## Minimum-size candidates
 
 | Candidate | Bytes | Contract | SHA-256 |
 |---|---:|---|---|
-| DOS 8086 COM v10 | **67** | 10×10 normalized mailbox; returns mailbox offset for a legal move or 100 for NO_MOVE; no PASS/END distinction | `4d5357d4f9d1e820c0e2d7277ff044e8369bac9f40535de5e8c7f5107cdbbd7e` |
+| DOS 8086 COM v17 | **58** | Standalone COM; DF=0 required; 10×10 signed mailbox; mailbox offset or 100 for NO_MOVE | `f040877740cf69bc55fe39ac8ce3ab3c26d65c47b2d00bb25dd286afd91e9277` |
+| DOS 8086 COM v10 | 67 | 10×10 normalized mailbox; returns mailbox offset for a legal move or 100 for NO_MOVE; no PASS/END distinction | `4d5357d4f9d1e820c0e2d7277ff044e8369bac9f40535de5e8c7f5107cdbbd7e` |
 | DOS 8086 COM v9 | 69 | 10×10 mailbox; mailbox offset or 100 for NO_MOVE; counted direction loop | `0bf8e6d71bf9c171073b12db9949d73219d9a94bb80cc27fa7de93f4f27ee799` |
 | DOS 8086 COM v8 | 70 | 10×10 mailbox; mailbox offset or 100 for NO_MOVE; end-of-scan pointer is the NO_MOVE code | `df827e34876bbea6fd6d7a23689dccac271706951c646bd36dac9a5a75168e49` |
 | DOS 8086 COM v7 | 71 | Linear 100-byte mailbox scan; mailbox offset or 0 for NO_MOVE | `b954a9be92df865e3b7f15ee3397d45823952fb447cd59e9b276d792923ff03c` |
@@ -19,11 +20,11 @@ Status: readable reference engine plus independently tested size candidates. The
 | Linux x86-64 compact binary selector | 520 | Static ELF; 16-byte two-bitboard input; one-byte move/PASS/END output | `3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927` |
 | Original Linux text protocol | 1,000 | Static ELF; 64 ASCII cells plus side; coordinate/PASS/END output | `a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba` |
 
-The 67-byte v10 candidate uses Intel 8086 instructions only, a flat DOS COM image, no runtime library, and a caller-supplied RAM board. Its board encoding is: empty=1, current player=0, opponent=0x80, border=2. The COM scans 100 mailbox cells linearly, checks all eight rays, and writes the first row-major legal move's mailbox offset (11–88) to DS:1200h. If no legal move exists, the pointer reaches the end of the mailbox and the output becomes 100. The caller is responsible for distinguishing PASS from END.
+The 58-byte v17 candidate uses Intel 8086 instructions only, a flat DOS COM image, no runtime library, and a caller-supplied RAM board. It assumes DF=0 on entry; the caller must clear the direction flag before launching it. It scans the 10×10 mailbox and returns a mailbox offset or 100 for NO_MOVE. Its board encoding is: empty=1, current player=0, opponent=0x80, border=2. The COM scans 100 mailbox cells linearly, checks all eight rays, and writes the first row-major legal move's mailbox offset (11–88) to DS:1200h. If no legal move exists, the pointer reaches the end of the mailbox and the output becomes 100. The caller is responsible for distinguishing PASS from END.
 
-The 115-byte v2 candidate is larger, but preserves a more informative interface: board cells empty=0, current player=1, opponent=2, border=0x0F; output 0–63 is a move, 64 PASS, 65 END. This is the smallest currently verified DOS candidate with explicit PASS/END differentiation.
+The 67-byte v10 and earlier candidates remain in the experiment history. The 115-byte v2 candidate is larger, but preserves a more informative interface: board cells empty=0, current player=1, opponent=2, border=0x0F; output 0–63 is a move, 64 PASS, 65 END. This is the smallest currently verified DOS candidate with explicit PASS/END differentiation.
 
-The 520-byte Linux ELF and DOS COM candidates use different architectures, executable formats, input representations, and calling conventions. Their byte counts are not a like-for-like ranking. The 67-byte candidate is also not a directly comparable version of the Shogi 145-byte COM: Shogi emits pseudo-legal move pairs, while this Othello program returns one fully legal move index or NO_MOVE from a differently encoded board.
+The 520-byte Linux ELF and DOS COM candidates use different architectures, executable formats, input representations, and calling conventions. Their byte counts are not a like-for-like ranking. The 58-byte v17 candidate is also not a directly comparable version of the Shogi 145-byte COM: Shogi emits pseudo-legal move pairs, while this Othello program returns one fully legal move index or NO_MOVE from a differently encoded board.
 
 ## Behavior
 
