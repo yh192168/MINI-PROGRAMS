@@ -10,7 +10,12 @@ mkdir -p "$OUT_DIR"
 
 # Deliberate word splitting permits callers to override compiler flags.
 # shellcheck disable=SC2086
-$CC $CFLAGS "$ROOT/othello/tiny/main.c" $LDFLAGS -o "$OUT_DIR/othello-tiny"
+$CC $CFLAGS "$ROOT/othello/tiny/main.c" $LDFLAGS -o "$OUT_DIR/othello-tiny-libc"
+# shellcheck disable=SC2086
+$CC $CFLAGS -ffreestanding -fno-builtin -nostdlib -static -no-pie \
+    -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+    -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
+    "$ROOT/othello/tiny/linux_x86_64.c" -o "$OUT_DIR/othello-linux-x86_64"
 # shellcheck disable=SC2086
 $CC $CFLAGS "$ROOT/chess/reference/chess.c" "$ROOT/chess/reference/main.c" $LDFLAGS -o "$OUT_DIR/chess-legal-opponent"
 # shellcheck disable=SC2086
@@ -24,7 +29,8 @@ fi
 
 printf 'profile\tbytes\tsha256\tartifact\n' > "$OUT_DIR/sizes.tsv"
 for item in \
-    "othello-tiny:$OUT_DIR/othello-tiny" \
+    "othello-tiny-libc:$OUT_DIR/othello-tiny-libc" \
+    "othello-linux-x86_64:$OUT_DIR/othello-linux-x86_64" \
     "chess-legal-opponent:$OUT_DIR/chess-legal-opponent" \
     "pong-terminal:$OUT_DIR/pong-terminal"
 do
@@ -44,6 +50,11 @@ done
     uname -sm
     printf '\n'
     cat "$OUT_DIR/sizes.tsv"
+    printf '\nExecutable formats and load segments:\n'
+    for path in "$OUT_DIR"/othello-* "$OUT_DIR"/chess-* "$OUT_DIR"/pong-*; do
+        file "$path"
+        readelf -l "$path" 2>/dev/null | grep -E 'LOAD|INTERP' || true
+    done
 } > "$OUT_DIR/measurement.txt"
 
 cat "$OUT_DIR/measurement.txt"

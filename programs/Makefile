@@ -16,8 +16,10 @@ test:
 	/tmp/pong-test
 	$(CC) $(CFLAGS) othello/tiny/main.c -o /tmp/othello-tiny-test
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o /tmp/othello-reference-test
+	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s othello/tiny/linux_x86_64.c -o /tmp/othello-linux-tiny-test
 	python3 othello/tests/differential.py /tmp/othello-tiny-test
 	python3 othello/tests/differential.py /tmp/othello-reference-test
+	python3 othello/tests/differential.py /tmp/othello-linux-tiny-test
 
 size:
 	./bench/measure-size.sh
