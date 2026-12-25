@@ -42,8 +42,8 @@ def start_position() -> bytearray:
     b[3 * WIDTH + 1:3 * WIDTH + 10] = bytes([27] * 9)
     b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
     b[8 * WIDTH + 2] = SENTINEL  # Blocking square for the rook; the bishop itself is omitted.
-    b[8 * WIDTH + 8] = 170
-    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes(p | 128 for p in BACK)
+    b[8 * WIDTH + 8] = 157
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([161, 139, 142, 150, 148, 150, 142, 139, 161])
     return b
 
 
