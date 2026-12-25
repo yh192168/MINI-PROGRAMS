@@ -67,23 +67,26 @@ def play(b, side, q):
     return b
 
 
-def mailbox(b, side):
-    raw = bytearray([SENTINEL] * 100)
+def mailbox(b, side, signed_encoding=False):
+    raw = bytearray(100) if signed_encoding else bytearray([SENTINEL] * 100)
     for r in range(8):
         for c in range(8):
             cell = b[r*8+c]
-            raw[(r+1)*10+c+1] = 0 if cell == '.' else (1 if cell == side else 2)
+            if signed_encoding:
+                raw[(r+1)*10+c+1] = 0 if cell == '.' else (0x80 if cell == side else 1)
+            else:
+                raw[(r+1)*10+c+1] = 0 if cell == '.' else (1 if cell == side else 2)
     return raw
 
 
-def execute(program, b, side):
+def execute(program, b, side, signed_encoding=False):
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
     emu.mem_write(LOAD, program)
     emu.mem_write(0, bytes((0xCD, 0x20)))
     emu.mem_write(0xFFFE, bytes((0x00, 0x00)))
-    emu.mem_write(BOARD, bytes(mailbox(b, side)))
+    emu.mem_write(BOARD, bytes(mailbox(b, side, signed_encoding)))
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
@@ -121,7 +124,7 @@ def expected(b, side, single_no_move=False):
     return 64 if legal(b, other) else 65
 
 
-def main(path, single_no_move=False):
+def main(path, single_no_move=False, signed_encoding=False):
     program = Path(path).read_bytes()
     if not program or len(program) >= BOARD - LOAD:
         raise SystemExit(f"invalid COM image length: {len(program)}")
@@ -137,7 +140,7 @@ def main(path, single_no_move=False):
                 b[(r + step * dr) * 8 + c + step * dc] = 'O'
             b[(r + (length + 1) * dr) * 8 + c + (length + 1) * dc] = 'X'
             want = (r * 8 + c)
-            got = execute(program, b, 'X')
+            got = execute(program, b, 'X', signed_encoding)
             if got != want:
                 raise AssertionError(
                     f"direction={(dr, dc)} length={length} want={want} got={got}"
@@ -152,7 +155,7 @@ def main(path, single_no_move=False):
         passes = 0
         for turn in range(130):
             want = expected(b, side, single_no_move)
-            got = execute(program, b, side)
+            got = execute(program, b, side, signed_encoding)
             if got != want:
                 raise AssertionError(
                     f"seed={seed} turn={turn} want={want} got={got} board={''.join(b)}"
@@ -182,6 +185,8 @@ def main(path, single_no_move=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "single"):
-        raise SystemExit("usage: dos8086_test.py PROGRAM.COM [single]")
-    main(sys.argv[1], len(sys.argv) == 3)
+    modes = {"full": (False, False), "single": (True, False), "single-signed": (True, True)}
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in modes):
+        raise SystemExit("usage: dos8086_test.py PROGRAM.COM [full|single|single-signed]")
+    mode = "full" if len(sys.argv) == 2 else sys.argv[2]
+    main(sys.argv[1], *modes[mode])
