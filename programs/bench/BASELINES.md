@@ -115,3 +115,25 @@ The files below are position selectors over caller-supplied RAM. These byte coun
 | Othello DOS COM v10 | **67** | Mailbox offset; 100 NO_MOVE; signed-cell classification | `4d5357d4f9d1e820c0e2d7277ff044e8369bac9f40535de5e8c7f5107cdbbd7e` |
 
 v2 is the smallest profile in this table that explicitly reports PASS separately from END. v10 is the smallest raw file, but requires the caller to infer PASS/END and uses a different cell encoding. Its 711 game-position checks and 19 directional-ray cases passed in the 16-bit emulator. NASM default and `-Ox` generated identical 67-byte images.
+
+
+## Othello 8086 DOS COM progression — verified CI measurements
+
+Standalone DOS COM profiles:
+| Revision | Bytes | Contract note | SHA-256 |
+|---|---:|---|---|
+| v11 | 62 | Signed mailbox; move offset or NO_MOVE; shared exit | `67a9860b7bc0a748f644884610a1dcbc2b953d66fd68abd310ccc6af9b648592` |
+| v12 | 60 | Same profile; LEA pointer setup | `bd325f3059caff0fd06fb2ca030dd289d75b9e267100b541ed12ea2fd2b7f48e` |
+| v13 | 59 | 16-bit pointer result; separate contract | `226fd11959b0619eb14d30385b38d5b69784b3d4068716b070d3a98b0b8f1f20` |
+| v14 | 59 | Byte mailbox offset result | `56c814d35d1526872aa9602583590a6990605b86e3269577e0f786b056ebab7d` |
+| v15 | 60 | Sentinel direction list; no win | `b5af0e94b4c48cf10b47ad4ae0437f1a5d8fe96e9c7e1fabae86ab6fdf6c10c8` |
+| v16 | 62 | Branch layout; larger | `8202b15cc5755418c67033483e1a5b51e7026c79841a75039bcc9d922fef05cd` |
+| v17 | **58** | Standalone COM, DF=0 precondition, mailbox offset or 100 NO_MOVE | `f040877740cf69bc55fe39ac8ce3ab3c26d65c47b2d00bb25dd286afd91e9277` |
+
+Verified payloads (caller-prepared code, not standalone executables):
+| Revision | Bytes | Output | SHA-256 |
+|---|---:|---|---|
+| v18 | 52 | Move mailbox offset or NO_MOVE in caller RAM | `c35afd92ca1a5838d1ef6d435918ae6b58b2e395f3df3c2c14f2d9e15d14f2ec` |
+| v19 | **48** | Move mailbox offset or NO_MOVE in BL | `5b587908a8fa99dcfdea637d30f6c2b1299fa29ae20272e8004651ac112d0865` |
+
+All standalone v11–v17 candidates passed their documented 16-bit emulator oracle tests. v18 and v19 passed 711 randomized positions and 19 directional cases each. NASM default and `-Ox` builds matched size and SHA for all verified profiles. v20 is pending and not yet included in the baseline.
