@@ -42,6 +42,12 @@ test: shogi-test
 	printf "Othello binary-protocol ELF bytes: "; wc -c < /tmp/othello-binary-tiny-test
 	sha256sum /tmp/othello-binary-tiny-test
 
+	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s othello/tiny/linux_binary_unrolled.c -o /tmp/othello-binary-unrolled-test
+	python3 othello/tests/binary_differential.py /tmp/othello-binary-unrolled-test
+	test -z "$(nm -u /tmp/othello-binary-unrolled-test)"
+	printf "Othello unrolled binary-protocol ELF bytes: "; wc -c < /tmp/othello-binary-unrolled-test
+	sha256sum /tmp/othello-binary-unrolled-test
+
 	$(CC) -std=c11 -Os -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o /tmp/calculator-linux-tiny-test
 	python3 calculator/tests/test.py /tmp/calculator-linux-tiny-test
 	test -z "$(nm -u /tmp/calculator-linux-tiny-test)"
