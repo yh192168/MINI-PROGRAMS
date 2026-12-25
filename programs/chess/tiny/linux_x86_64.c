@@ -18,13 +18,14 @@ __attribute__((noreturn,used)) void _start(void){
     if(n<=0)finish(2);
     fen[n]=0;
     if(!chess_parse_fen(&p,fen))finish(2);
+    long outlen;
     if(!chess_bestmove(&p,&m)){
-        out[0]='0';out[1]='0';out[2]='0';out[3]='0';out[4]='\n';out[5]=0;
+        out[0]='0';out[1]='0';out[2]='0';out[3]='0';out[4]='\n';outlen=5;
     }else{
         chess_format_uci(m,out);
-        out[length(out)]='\n';
-        out[length(out)+1]=0;
+        outlen=length(out);
+        out[outlen++]='\n';
     }
-    sys_write(1,out,length(out));
+    sys_write(1,out,outlen);
     finish(0);
 }
