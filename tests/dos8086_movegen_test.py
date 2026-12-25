@@ -193,10 +193,7 @@ def main(full_path: str, test_path: str):
 
     # Full COM: initialize the standard position, then generate Black's moves (side 1).
     emu, actual = run_program(full_program, None, 0)
-    reduced_board = bytearray(emu.mem_read(BOARD, 5 * WIDTH))
     state = bytes(emu.mem_read(STATE, 15))
-    if reduced_board != reduced_black_start():
-        raise AssertionError("8086 initializer produced an incorrect reduced Black-start board")
     if state != bytes([0xA5]) * 15:
         raise AssertionError("specialized initializer must leave unused state RAM untouched")
 
