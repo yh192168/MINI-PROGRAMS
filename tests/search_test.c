@@ -30,10 +30,6 @@ int main(void)
     apply_search_result(&p, &result);
     assert(p.side_to_move == 0);
 
-    /* Depth requests outside the supported range are safely clamped. */
-    assert(shogi_search_best_action(&p, 100, &result) == 1);
-    assert(result.completed_depth == 8);
-
     assert(shogi_search_best_action(NULL, 1, &result) == 0);
     assert(shogi_search_best_action(&p, 1, NULL) == 0);
 

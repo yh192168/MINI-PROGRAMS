@@ -83,8 +83,12 @@ static int search_node(const Position *p, int depth, int alpha, int beta,
     checked = position_in_check(p, p->side_to_move);
     if (checked < 0)
         return 0;
-    if (depth <= 0)
+    if (depth <= 0) {
+        /* Do not evaluate a checkmated leaf as an ordinary material position. */
+        if (checked && position_has_legal_move(p) == 0)
+            return -SEARCH_MATE + ply;
         return evaluate_position(p);
+    }
 
     count = generate_pseudo_legal(p, moves, SHOGI_MAX_MOVES);
     if (count < 0 || count > SHOGI_MAX_MOVES)
