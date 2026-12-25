@@ -22,20 +22,21 @@ init_position:
 %endif
 
 ; Standard start position. Board/state are runtime RAM, not COM file data.
-    mov di, board
+    mov bp, board
+    mov di, bp
     mov al, 0x80
     mov cl, 143
     rep stosb                        ; board and state start as 0x80; CH=0 at DOS entry
 
     xor ax, ax
     mov di, board + 22
-    mov bp, 9
+    mov dx, 9
 .zero_rows:
     inc di
     mov cl, 9
     rep stosb
     inc di
-    dec bp
+    dec dx
     jnz .zero_rows
     mov si, back_rank
     mov di, board + 23
@@ -52,7 +53,6 @@ init_position:
     stosb
     loop .bottom_back
 
-    mov bp, board
     mov byte [bp + 35], 42
     mov byte [bp + 41], 33
     mov byte [bp + 101], 161
