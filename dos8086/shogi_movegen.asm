@@ -75,7 +75,7 @@ generate_moves:
     xor ah, ah
 %endif
     mov di, moves
-    mov cl, 130
+    mov cl, 110
 .scan:
     mov al, [bp]
 %ifdef TEST_MODE
