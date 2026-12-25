@@ -76,9 +76,9 @@ generate_moves:
     xor ah, ah
 %endif
     mov di, moves
+    mov bp, si
     mov cl, 143
 .scan:
-    mov bp, si
     lodsb
 %ifdef TEST_MODE
     xor al, [state + 14]
@@ -88,6 +88,7 @@ generate_moves:
     jle .scan_next
     call gen_piece
 .scan_next:
+    inc bp
     loop .scan
     xchg ax, cx
     stosw
