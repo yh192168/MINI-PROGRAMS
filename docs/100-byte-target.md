@@ -2,18 +2,15 @@
 
 ## Decision
 
-The primary size-code target is:
+There is not yet enough Shogi-specific evidence to declare one instruction set the global winner. The work therefore uses two directly comparable tracks:
 
-- **Runtime:** MS-DOS, real mode
-- **Executable format:** DOS COM flat binary, loaded at offset 0100h
-- **CPU:** 80186-compatible x86 as the size-optimized target; keep a strict 8086-compatible build as a comparison
-- **Implementation language:** x86 assembly
-- **Assembler:** NASM, using its raw-binary output mode so no object-file or linker wrapper is added
-- **Metric:** exact byte length of the emitted COM file; report runtime RAM separately
+- **Verified baseline:** MS-DOS, real mode, DOS COM flat binary, 80186-compatible x86 assembly, NASM raw-binary output. Keep a strict 8086-compatible build as a comparator.
+- **Top challenger:** Z80 assembly in a flat-binary environment (CP/M or a clearly specified bare-metal loader). The same test contract must be implemented before byte counts are compared.
+- **Metric:** exact byte length of the runnable binary; report runtime RAM, loader assumptions, and external services separately.
 
 The 80186-compatible path is allowed because the objective is minimum executable size, not compatibility with the original 8086. The strict 8086 version remains useful as a compatibility baseline. No C runtime, standard library, ELF header, PE header, or general-purpose linker is part of the selected runtime.
 
-## Why this is the best first target
+## Why DOS COM is the best starting baseline
 
 A DOS COM program is already a flat code/data image. A documented NASM-oriented DOS COM runtime can produce a one-byte program that simply returns to DOS; the same reference gives 31 bytes for a minimal DOS EXE and 91 bytes for a minimal Linux i386 ELF without header-overlap tricks. These are empty-program format baselines, not Shogi-engine measurements, but they show why COM is attractive for a 100-byte objective.
 
@@ -31,7 +28,7 @@ These are chess projects, not Shogi equivalents. Their file sizes cannot be used
 |---|---|---|
 | DOS COM, x86 assembly, NASM | **Primary** | Flat executable, almost no loader/runtime overhead, prior 288-byte DOS chess example, and an existing independently tested Shogi assembly baseline |
 | DOS COM, strict 8086 | Retain as comparator | Better compatibility, but excludes 80186 instructions that can shorten code |
-| CP/M or ZX Spectrum, Z80 assembly | Secondary experiment only | An 8-bit ISA may have compact encodings, but there is no verified Shogi-size advantage yet; ZX81 chess examples are still hundreds of bytes |
+| Z80 flat binary, CP/M or bare-metal loader | **Top challenger** | An 8-bit ISA may yield denser code; LeanChess explicitly suggests an 8-bit port could be smaller, but no comparable Shogi measurement exists yet |
 | 6502 bare-metal | Not selected initially | Potentially compact instruction encoding, but the runtime, loader, and input/output contract would need a new independent harness |
 | C, Linux ELF, or macOS Mach-O | Not the 100-byte target | The executable/runtime format and system interface add a substantial fixed cost before Shogi logic is included |
 
@@ -55,9 +52,10 @@ A smaller result is accepted only when its exact input, output, CPU, RAM assumpt
 
 1. Keep the existing strict 8086 candidate as the verified baseline.
 2. Build an 80186-compatible variant and test whether PUSHA/POPA or other instructions reduce the emitted byte count.
-3. Stop generating all 30 moves when the interface only needs one candidate; measure the additional cost of selecting and emitting that move.
-4. Reuse state initialization, board sentinels, direction tables, loop counters, and output storage only where the emulator proves the behavior equivalent.
-5. Evaluate Z80 or 6502 only after a directly comparable executable and emulator test exist.
+3. Port the same fixed-start move-generation contract to Z80 assembly and compare the actual binary size, not instruction-count intuition.
+4. Stop generating all 30 moves when the interface only needs one candidate; measure the additional cost of selecting and emitting that move.
+5. Reuse state initialization, board sentinels, direction tables, loop counters, and output storage only where the emulator proves the behavior equivalent.
+6. Compare the best x86 and Z80 versions under identical input/output and rule assumptions before selecting the final platform.
 
 Every candidate is tested before its byte count is accepted. The test binary may contain a generalized test mode; its size is reported separately from the optimized candidate.
 

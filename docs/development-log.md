@@ -3249,3 +3249,15 @@ The starting 209-byte artifact is a fixed-start pseudo-legal move generator only
 ### Verification status
 
 No new binary was assembled in this selection commit. The inherited 209-byte source and its independent 69-case TEST_MODE harness remain the baseline; the first branch CI run must reassemble and verify them before any new optimization is accepted.
+
+
+## 2026-12-25 — Keep Z80 as the leading architecture challenger
+
+A review of LeanChess's platform notes found an explicit observation by its author: an 8-bit port was expected to produce a noticeably smaller binary than the x86 edition. That is a useful architecture hypothesis, not a measured Shogi result. The 288-byte LeanChess DOS COM itself uses 80186-era PUSHA/POPA instructions and omits several chess rules.
+
+The platform plan was refined:
+- DOS COM / 80186+ remains the working baseline because this repository already has a reproducible 209-byte Shogi assembly prototype and an independent Unicorn harness.
+- Z80 flat binary is promoted to the top competing target. It must implement the same move-generation contract and be measured with an equivalent emulator test before any winner is declared.
+- No absolute claim that x86 or Z80 is inherently smallest is made without a direct Shogi comparison.
+
+This avoids mistaking the easiest existing toolchain for the globally smallest execution target.
