@@ -1,17 +1,29 @@
 # Othello / Reversi
 
-Status: readable reference engine plus independently tested minimum-size candidates. The original Linux text-protocol selector measured 1,000 bytes. The current smallest measured candidates are 520 bytes (Linux x86-64 ELF) and 115 bytes (8086 DOS COM, normalized one-move profile). Neither is a complete interactive game or a Guinness-recognized record.
+Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest current DOS COM candidate is **67 bytes** (v10), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). None is a complete interactive game or a Guinness-recognized record.
 
 ## Minimum-size candidates
 
-| Candidate | Bytes | Interface and execution contract | SHA-256 |
+| Candidate | Bytes | Contract | SHA-256 |
 |---|---:|---|---|
-| Linux x86-64 compact binary selector | **520** | Static ELF; Linux syscalls only; 16-byte two-bitboard input and one-byte move/PASS/END output; section-header table removed | `3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927` |
-| 8086 DOS COM RAM-input selector v2 | **115** | Flat COM; caller supplies a sentinel-bordered 10×10 mailbox; one-byte move/PASS/END output in RAM | `ba39e2d4e18273f5c1636c7cd041c31c187652371fcb255972bf6891d9188af7` |
-| 8086 DOS COM RAM-input selector v1 | 124 | Original normalized-input profile; same one-byte move/PASS/END interface | `569c275d0984f65dd4a43859bac8efcc016de808ef10b207c5790f734135a737` |
-| Original Linux text protocol | 1,000 | Static x86-64 ELF; 64 ASCII cells plus side to move; coordinate/PASS/END output | `a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba` |
+| DOS 8086 COM v10 | **67** | 10×10 normalized mailbox; returns mailbox offset for a legal move or 100 for NO_MOVE; no PASS/END distinction | `4d5357d4f9d1e820c0e2d7277ff044e8369bac9f40535de5e8c7f5107cdbbd7e` |
+| DOS 8086 COM v9 | 69 | 10×10 mailbox; mailbox offset or 100 for NO_MOVE; counted direction loop | `0bf8e6d71bf9c171073b12db9949d73219d9a94bb80cc27fa7de93f4f27ee799` |
+| DOS 8086 COM v8 | 70 | 10×10 mailbox; mailbox offset or 100 for NO_MOVE; end-of-scan pointer is the NO_MOVE code | `df827e34876bbea6fd6d7a23689dccac271706951c646bd36dac9a5a75168e49` |
+| DOS 8086 COM v7 | 71 | Linear 100-byte mailbox scan; mailbox offset or 0 for NO_MOVE | `b954a9be92df865e3b7f15ee3397d45823952fb447cd59e9b276d792923ff03c` |
+| DOS 8086 COM v6 | 82 | 8×8 scan; mailbox offset or 0 for NO_MOVE | `6b59a68c007be606c8c923272d09ebf11995e76af4f3c2ca3579ef33bcca4bf0` |
+| DOS 8086 COM v3 | 83 | 0–63 legal square; 64 for NO_MOVE | `18f274f2cc6a0a1416f60f9e593d19678107628484f4a680008f85686efbf287` |
+| DOS 8086 COM v5 | 83 | Signed-cell encoding; 0–63 legal square; 64 for NO_MOVE | `da4bcfa7b9960f85f01000fa68b39539165dcb5dbbc162a0be562fb9a24fdd81` |
+| DOS 8086 COM v4 | 85 | Nested row/column scan; v3 contract | `6611783b4bf1b392881b7e5a911c60e800e6f78a5bd0227f28fc3a6ded8fa170` |
+| DOS 8086 COM v2 | **115** | 0–63 legal square; 64 PASS; 65 END | `ba39e2d4e18273f5c1636c7cd041c31c187652371fcb255972bf6891d9188af7` |
+| DOS 8086 COM v1 | 124 | 0–63 legal square; 64 PASS; 65 END | `569c275d0984f65dd4a43859bac8efcc016de808ef10b207c5790f734135a737` |
+| Linux x86-64 compact binary selector | 520 | Static ELF; 16-byte two-bitboard input; one-byte move/PASS/END output | `3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927` |
+| Original Linux text protocol | 1,000 | Static ELF; 64 ASCII cells plus side; coordinate/PASS/END output | `a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba` |
 
-The 520-byte ELF and 115-byte COM counts use different executable formats, CPU architectures, input representations, and caller contracts. Their byte counts must not be interpreted as a like-for-like ranking. The 115-byte COM is the most compact currently verified DOS candidate by raw file size; it relies on a preformatted caller-supplied RAM board.
+The 67-byte v10 candidate uses Intel 8086 instructions only, a flat DOS COM image, no runtime library, and a caller-supplied RAM board. Its board encoding is: empty=1, current player=0, opponent=0x80, border=2. The COM scans 100 mailbox cells linearly, checks all eight rays, and writes the first row-major legal move's mailbox offset (11–88) to DS:1200h. If no legal move exists, the pointer reaches the end of the mailbox and the output becomes 100. The caller is responsible for distinguishing PASS from END.
+
+The 115-byte v2 candidate is larger, but preserves a more informative interface: board cells empty=0, current player=1, opponent=2, border=0x0F; output 0–63 is a move, 64 PASS, 65 END. This is the smallest currently verified DOS candidate with explicit PASS/END differentiation.
+
+The 520-byte Linux ELF and DOS COM candidates use different architectures, executable formats, input representations, and calling conventions. Their byte counts are not a like-for-like ranking. The 67-byte candidate is also not a directly comparable version of the Shogi 145-byte COM: Shogi emits pseudo-legal move pairs, while this Othello program returns one fully legal move index or NO_MOVE from a differently encoded board.
 
 ## Behavior
 
@@ -19,13 +31,15 @@ The readable reference implementation uses two 64-bit bitboards, checks all eigh
 
 The compact Linux binary profile accepts exactly 16 bytes: two little-endian 64-bit bitboards (side to move first, opponent second). It returns one byte: 0–63 for the lowest-index legal square, 64 for PASS, or 65 for END. It uses Linux x86-64 syscalls and no C library or dynamic loader. The final candidate has no ELF section-header table; the ELF header and program header remain so the Linux kernel can load it.
 
-The DOS COM profile uses an 8×8 board inside a 10×10 sentinel-bordered mailbox. Empty, own, opponent, and border cells are 0, 1, 2, and 0x0F. The caller normalizes the side to move as code 1. The program returns the lowest row-major legal index, PASS, or END in caller RAM. It does not apply flips or manage an entire match.
+The DOS COM profiles are position selectors only. They do not flip discs, retain match history, render a board, or read files. The caller supplies a normalized mailbox board and consumes a one-byte or one-byte-in-RAM result.
 
 ## Verification
 
-- Linux binary selector: independent Python oracle passed 737 positions in GitHub Actions.
-- DOS COM: NASM 3.01 output passed 737 random-game positions and 19 explicit directional-ray tests in a 16-bit x86 emulator. For the v2 profile, NASM's `-Ox` build produced the same 115-byte file and hash (v1 remains 124 bytes).
-- The complete DOS COM byte count includes all executable code and embedded data. The Python harness and emulator are test dependencies only.
-- The Shogi 145-byte COM is a pseudo-legal move generator over a mailbox board and emits move pairs. The Othello v2 115-byte COM is a one-byte legal-move selector over a padded Othello board. These contracts differ; raw byte counts alone do not establish that one is a smaller implementation of the same task.
+- Linux binary selector: independent Python oracle passed 737 positions.
+- DOS v1/v2 full-result profiles: 737 deterministic game-position checks and 19 explicit direction/ray-length cases passed.
+- DOS v3–v5 narrowed profiles: 737 game-position checks and 19 directional cases passed.
+- DOS v6–v10 mailbox-offset profiles: 711 game-position checks and 19 directional cases passed. These profiles stop after the first NO_MOVE result if the other side also has no move; they therefore do not make the second terminal-side query used by the PASS/END profiles.
+- For all recorded DOS revisions, NASM 3.01 default and `-Ox` builds produced identical sizes and hashes.
+- The complete DOS COM file size includes executable code and embedded data. The Python test harness and Unicorn emulator are not part of the measured image.
 
-See [the binary protocol](SPEC-BINARY.md), [the DOS COM contract](dos8086/README.md), and the [chronological optimization log](DEVELOPMENT-LOG.md). This repository does not claim an official Guinness record.
+This repository does not claim an official Guinness record. See [the binary protocol](SPEC-BINARY.md), [the DOS COM contract](dos8086/README.md), and the [chronological optimization log](DEVELOPMENT-LOG.md).
