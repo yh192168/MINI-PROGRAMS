@@ -24,16 +24,26 @@ jobs:
           python3 -m venv build/venv
           build/venv/bin/python -m pip install --upgrade pip
           build/venv/bin/python -m pip install unicorn
-      - name: Assemble and verify DOS COM candidates
+      - name: Assemble all size candidates
         run: |
           mkdir -p build
           nasm -f bin dos8086/shogi_movegen.asm -o build/shogi-movegen.com
           nasm -f bin dos8086/shogi_ram_movegen.asm -o build/shogi-ram.com
+          nasm -Ox -f bin dos8086/shogi_movegen.asm -o build/shogi-movegen-opt.com
+          nasm -Ox -f bin dos8086/shogi_ram_movegen.asm -o build/shogi-ram-opt.com
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
-          echo "RAM-input candidate size: $(wc -c < build/shogi-ram.com) bytes"
+          test "$(wc -c < build/shogi-ram.com)" -eq 152
+          echo "Size comparison:"
+          wc -c build/shogi-movegen.com build/shogi-ram.com \
+            build/shogi-movegen-opt.com build/shogi-ram-opt.com
+      - name: Verify all candidates against the independent move oracle
+        run: |
           build/venv/bin/python tests/dos8086_movegen_test.py \
             build/shogi-movegen.com build/shogi-ram.com
-          sha256sum build/shogi-movegen.com build/shogi-ram.com
+          build/venv/bin/python tests/dos8086_movegen_test.py \
+            build/shogi-movegen-opt.com build/shogi-ram-opt.com
+          sha256sum build/shogi-movegen.com build/shogi-ram.com \
+            build/shogi-movegen-opt.com build/shogi-ram-opt.com
       - name: Upload measured binaries
         uses: actions/upload-artifact@v4
         with:
@@ -41,4 +51,6 @@ jobs:
           path: |
             build/shogi-movegen.com
             build/shogi-ram.com
+            build/shogi-movegen-opt.com
+            build/shogi-ram-opt.com
           if-no-files-found: error
