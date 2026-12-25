@@ -196,7 +196,10 @@ def main(full_path: str, test_path: str):
     reduced_board = bytearray(emu.mem_read(BOARD, 39))
     state = bytes(emu.mem_read(STATE, 15))
     if reduced_board != reduced_black_start()[:39]:
-        raise AssertionError("8086 initializer produced an incorrect reduced Black-start board")
+        expected_board = reduced_black_start()[:39]
+        mismatches = [(i, reduced_board[i], expected_board[i]) for i in range(39)
+                      if reduced_board[i] != expected_board[i]]
+        raise AssertionError(f"incorrect reduced board; mismatches={mismatches}")
     if state != bytes([0xA5]) * 15:
         raise AssertionError("specialized initializer must leave unused state RAM untouched")
 
