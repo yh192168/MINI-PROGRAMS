@@ -7,7 +7,7 @@ org 0x100
 ; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; One guard row is sufficient for the Black standard-start position; the sentinel column blocks horizontal wrap.
-; Full COM overlays output at board+20; TEST_MODE writes at 1200h; DI is the end pointer.
+; Output: move byte pairs at 1200h; DI returns one byte past the final pair.
 board       equ 0x1000
 state       equ board + 110
 moves       equ 0x1200
@@ -26,43 +26,20 @@ init_position:
     mov di, bp
     mov al, 0x80
     mov cl, 110
-    rep stosb                        ; board and state start as 0x80; CH=0 at DOS entry
+    rep stosb                        ; initialize compact mailbox guards
 
     xor ax, ax
-    mov di, board + 10
-    mov dx, 9
-.zero_rows:
-    inc di
-    mov cl, 9
-    rep stosb
-    dec dx
-    jnz .zero_rows
-    mov si, back_rank
-    push si
-    mov di, board + 91
-    mov cl, 9
-.bottom_back:
-    lodsb
-    or al, 0x80
-    stosb
-    loop .bottom_back
-
-    mov byte [bp + 22], 42
-    mov byte [bp + 28], 33
-    mov byte [bp + 82], 161
-    mov byte [bp + 88], 170
-
-    mov al, 27
-    mov di, board + 31
-    mov cl, 9
-    rep stosb
+    mov di, board + 60
+    mov cl, 30
+    rep stosb                        ; clear Black's empty rows 6..8
     mov al, 155
-    mov di, board + 71
+    mov di, board + 70
     mov cl, 9
-    rep stosb
-
-    pop si
-    mov di, board + 11
+    rep stosb                        ; Black pawn wall
+    mov byte [bp + 82], 161          ; bishop
+    mov byte [bp + 88], 170          ; rook
+    mov si, back_rank
+    mov di, board + 91
     mov cl, 9
     rep movsb
 
@@ -73,8 +50,8 @@ generate_moves:
 %ifdef TEST_MODE
     mov bp, board
     xor ah, ah
-    mov di, moves
 %endif
+    mov di, moves
     mov cl, 110
 .scan:
     mov al, [bp]
@@ -150,7 +127,7 @@ gen_piece:
     ret
 
 back_rank:
-    db 45, 11, 14, 22, 20, 22, 14, 11, 45
+    db 173, 139, 142, 150, 148, 150, 142, 139, 173
 
 ; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
 ; Each piece code stores its list's byte offset from directions, plus 11.
