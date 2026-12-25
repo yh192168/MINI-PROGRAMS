@@ -3185,3 +3185,28 @@ The standard-only layout now places the pawn direction list before the eight-ent
 ### CI結果（採用）
 
 GitHub Actions Run #245 は標準初期局面30手・独立69ケースを通過した。直後ジャンプはNASMで2バイトに符号化されていたため、実測された標準COMは**211バイト**（予想210ではなく2バイト削減）となった。SHA-256は `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06`。
+
+
+## 2026-12-25 — Add bounded alpha-beta move search on full-rules branch
+
+### Branch and baseline
+
+Work was performed on `full-rules-engine`, based on commit `192a7c40dd301701e79a09d1cf3e9d299c59dbdc`. The existing C11 rules engine and its rule/protocol tests were retained.
+
+### Changes
+
+- Added `src/search.c`, a deterministic negamax alpha-beta search over legal board moves, promotion alternatives, and legal drops.
+- Added a material evaluator for all base and promoted piece types, including hand pieces, plus a small pawn-advancement term.
+- Added `SearchResult` and the `shogi_search_best_action` API to `src/shogi.h`.
+- Connected the normal Makefile-built executable to search. The default `go` depth is 2; `go depth N` accepts 1–8 and clamps larger values to 8.
+- Kept compact experimental builds able to compile without the search module by guarding the search integration behind `MINI_SHOGI_USE_SEARCH`.
+- Added `tests/search_test.c` for legal-action application, side-to-move alternation, depth reporting, and invalid API arguments.
+- Updated `docs/usi-protocol.md` to distinguish the new bounded search from unimplemented time management and genuine pondering.
+
+### Verification status
+
+The change has been committed to GitHub, but hosted CI has not yet completed for this commit at the time of this log entry. Test success or binary-size results must not be inferred from the previous commit's passing workflow.
+
+### Remaining work
+
+Search is still material-centric and does not yet include a transposition table, repetition-aware search path, mate-distance search, clock management, or full USI compatibility. The rules engine still needs a clearly specified arbiter policy for special tournament cases and a complete impasse adjudication model.

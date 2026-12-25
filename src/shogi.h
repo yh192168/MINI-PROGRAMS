@@ -90,6 +90,16 @@ typedef struct {
     uint8_t kind; /* unpromoted hand piece: PAWN through ROOK */
 } Drop;
 
+/* Result of a bounded, deterministic alpha-beta search. */
+typedef struct {
+    Move move;
+    Drop drop;
+    uint8_t is_drop;
+    int score;              /* centipawns from the root side-to-move's view */
+    uint64_t nodes;
+    int completed_depth;
+} SearchResult;
+
 void position_start(Position *p);
 
 /* Apply a generated pseudo-legal board move.
@@ -145,6 +155,12 @@ int position_apply_usi_move(Position *p, const char *token);
 /* Format one USI board move (out must hold 6 bytes) or drop (5 bytes). */
 int format_usi_move(Move move, char out[6]);
 int format_usi_drop(Drop drop, char out[5]);
+
+/* Find a legal action using material evaluation and alpha-beta search.
+   Depth is clamped to the implementation's supported range (1..8).
+   Returns 1 when an action is found, 0 for an invalid position/no action. */
+int shogi_search_best_action(const Position *p, int depth,
+                             SearchResult *result);
 
 /* Generate pseudo-legal board moves for side_to_move.
    Returns -1 for a null position or invalid side-to-move. If out is NULL or

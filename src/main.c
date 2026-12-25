@@ -173,7 +173,8 @@ fail:
 }
 #endif
 
-/* Select the first legal action in generator order. This is not a search. */
+/* Select the first legal action for compact experimental builds. */
+#ifndef MINI_SHOGI_USE_SEARCH
 static int first_legal_action(const Position *p, char out[8])
 {
     Move moves[SHOGI_MAX_MOVES];
@@ -213,6 +214,7 @@ static int first_legal_action(const Position *p, char out[8])
 
     return 0;
 }
+#endif
 
 #ifndef MINI_SHOGI_TINY
 static void print_game_result(const Position *position, int valid,
@@ -297,10 +299,48 @@ static void print_declaration_result(const Position *position, int valid)
 
 #endif
 
-static void make_bestmove(const Position *position, int valid, char out[8])
+#ifdef MINI_SHOGI_USE_SEARCH
+static int parse_search_depth(const char *text)
 {
-    if (!valid || !first_legal_action(position, out))
-        strcpy(out, "resign");
+    unsigned int value = 0;
+
+    if (text == NULL || *text == '\0')
+        return 0;
+    for (const char *p = text; *p; ++p) {
+        unsigned int digit;
+        if (*p < '0' || *p > '9')
+            return 0;
+        digit = (unsigned int)(*p - '0');
+        if (value > 1000U)
+            return 0;
+        value = value * 10U + digit;
+    }
+    if (value == 0)
+        return 0;
+    return value > 8U ? 8 : (int)value;
+}
+#endif
+
+static void make_bestmove(const Position *position, int valid,
+                          int depth, char out[8])
+{
+#ifdef MINI_SHOGI_USE_SEARCH
+    SearchResult result;
+
+    if (valid && shogi_search_best_action(position, depth, &result)) {
+        if (result.is_drop) {
+            if (format_usi_drop(result.drop, out))
+                return;
+        } else if (format_usi_move(result.move, out)) {
+            return;
+        }
+    }
+#else
+    (void)depth;
+    if (valid && first_legal_action(position, out))
+        return;
+#endif
+    strcpy(out, "resign");
 }
 
 static void send_bestmove(const char *move)
@@ -322,6 +362,7 @@ int main(void)
     int history_result = HISTORY_NONE;
 #endif
     int pending = 0;
+    int last_depth = 2;
 
     position_start(&position);
 #ifndef MINI_SHOGI_NO_HISTORY
@@ -373,19 +414,31 @@ int main(void)
 #endif
             }
             if (pending)
-                make_bestmove(&position, position_valid, pending_move);
+                make_bestmove(&position, position_valid, last_depth,
+                              pending_move);
             fflush(stdout);
         } else if (strcmp(command, "go") == 0) {
             int hold_result = 0;
             int mate_search = 0;
+            int requested_depth = 2;
             char *option;
 
             while ((option = strtok(NULL, TOKEN_SEPARATORS)) != NULL) {
                 if (strcmp(option, "ponder") == 0 ||
-                    strcmp(option, "infinite") == 0)
+                    strcmp(option, "infinite") == 0) {
                     hold_result = 1;
-                else if (strcmp(option, "mate") == 0)
+                } else if (strcmp(option, "mate") == 0) {
                     mate_search = 1;
+                } else if (strcmp(option, "depth") == 0) {
+                    char *value = strtok(NULL, TOKEN_SEPARATORS);
+#ifdef MINI_SHOGI_USE_SEARCH
+                    int parsed = parse_search_depth(value);
+                    if (parsed != 0)
+                        requested_depth = parsed;
+#else
+                    (void)value;
+#endif
+                }
             }
 
             if (mate_search) {
@@ -395,7 +448,9 @@ int main(void)
                 continue;
             }
 
-            make_bestmove(&position, position_valid, pending_move);
+            last_depth = requested_depth;
+            make_bestmove(&position, position_valid, last_depth,
+                          pending_move);
             if (hold_result) {
                 pending = 1;
             } else {
