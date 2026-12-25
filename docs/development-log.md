@@ -3219,3 +3219,17 @@ The first hosted CI run after adding alpha-beta search completed the C rule, his
 Updated `tests/protocol_test.sh` to validate the USI drop syntax and require at least one valid drop response rather than asserting one exact move. This keeps the protocol regression check independent of the move-selection policy.
 
 The corrected commit's hosted CI is pending; no passing result is claimed until the new run completes.
+
+
+## 2026-12-25 — Ubuntu CI verification for alpha-beta search
+
+GitHub Actions Run #1476 tested commit `3eab120b62ce708e08e002620002d215fa26e86e` after the protocol test was corrected. The following Ubuntu checks completed successfully:
+- `build-and-test (ubuntu-latest)`, including the existing rule, history, protocol, and new search tests;
+- `linux-sanitizers` with AddressSanitizer and UndefinedBehaviorSanitizer;
+- `size-report (ubuntu-latest)`;
+- Ubuntu packed-move, mailbox-board, compact-buffer, in-place-legal-move, relative-direction, and direct-attack jobs;
+- snapshot protocol, binary protocol, and browser-demo jobs.
+
+The macOS jobs in Run #1476 were still queued at the time this entry was written. This is a partial platform verification, not a claim that the full matrix has completed.
+
+The README was corrected to describe the new alpha-beta search and to distinguish the completed Ubuntu checks from pending macOS checks.
