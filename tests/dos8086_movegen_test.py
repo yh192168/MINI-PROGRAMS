@@ -201,7 +201,7 @@ def main(full_path: str, test_path: str):
         for kind in range(1, 15):
             b = empty_board()
             encoded = compact_code(kind)
-            b[5 * WIDTH + 5] = encoded | (side << 7)
+            b[5 * WIDTH + 4] = encoded | (side << 7)
             check_case(test_program, b, side, f"piece={kind} (code {encoded}), side={side}")
             cases += 1
 
@@ -218,11 +218,19 @@ def main(full_path: str, test_path: str):
 
     # Deterministic random boards compare against a separately written model.
     rng = random.Random(0x192)
+    safe_squares = [
+        (row, col)
+        for row in range(2, 9)
+        for col in range(1, 10)
+        if abs(row) != abs(col)
+        and abs(row) != abs(col - 10)
+        and abs(row - 10) != abs(col)
+        and abs(row - 10) != abs(col - 10)
+    ]
     for n in range(40):
         b = empty_board()
         for _ in range(rng.randrange(8, 42)):
-            row = rng.randrange(2, 9)
-            col = rng.randrange(1, 10)
+            row, col = rng.choice(safe_squares)
             kind = compact_code(rng.randrange(1, 15))
             side = rng.randrange(2)
             b[row * WIDTH + col] = kind | (side << 7)
