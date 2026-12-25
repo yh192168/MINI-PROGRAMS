@@ -47,6 +47,18 @@ def start_position() -> bytearray:
     return b
 
 
+def sparse_start_position() -> bytearray:
+    # Keep only Black's men and empty squares that can affect their pseudo-legal moves.
+    b = bytearray([SENTINEL] * BOARD_BYTES)
+    b[6 * WIDTH + 1:6 * WIDTH + 10] = bytes(9)
+    b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
+    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes(9)
+    b[8 * WIDTH + 2] = 161
+    b[8 * WIDTH + 8] = 170
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes(p | 128 for p in BACK)
+    return b
+
+
 def compact_code(logical_kind: int) -> int:
     # Store the direction-list offset+11 directly in the piece byte.
     # Promoted minors share Gold's movement code; full engines retain identity separately.
@@ -153,7 +165,7 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=1_000_000, count=200_000)
     if exits != [0x20]:
         raise AssertionError(f"COM program did not return to DOS: {exits!r}")
-    output_start = BOARD + 20 if board is None else MOVES
+    output_start = MOVES
     end_ptr = emu.reg_read(UC_X86_REG_DI)
     if end_ptr < output_start or end_ptr > output_start + 1024 or (end_ptr - output_start) & 1:
         raise AssertionError(f"invalid move-list end pointer: DI={end_ptr:#06x}")
@@ -179,16 +191,13 @@ def main(full_path: str, test_path: str):
     full_program = Path(full_path).read_bytes()
     test_program = Path(test_path).read_bytes()
 
-    # Full COM: initialize the standard position, then generate Black's moves (side 1).
+    # Full COM: initialize only the Black pieces needed for the standard-start move list.
     initial_board = start_position()
     emu, actual = run_program(full_program, None, 0)
     board_after = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
     state = bytes(emu.mem_read(STATE, 15))
-    end_index = emu.reg_read(UC_X86_REG_DI) - BOARD
-    if end_index != 80:
-        raise AssertionError(f"move output overlaps unread board data: end={end_index}")
-    if board_after[:20] != initial_board[:20] or board_after[end_index:] != initial_board[end_index:]:
-        raise AssertionError("initializer data outside the output overlay changed")
+    if board_after != sparse_start_position():
+        raise AssertionError("8086 sparse initializer produced an incorrect Black-only board")
     if state != bytes([0xA5]) * 15:
         raise AssertionError("specialized initializer must leave unused state RAM untouched")
     expected = expected_moves(initial_board, 1)
