@@ -1,36 +1,21 @@
 # Program catalogue
 
-MINI-PROGRAMS collects independent experiments to build extremely small executable programs. Each game or utility has its own behavior contract, reference implementation, tiny implementation, tests, and measured binary-size report.
+Every directory in this catalogue is an independent Guinness-oriented project. The final goal is to propose and submit an individually defined record for each project and seek official Guinness World Records recognition.
 
-## Active projects
+| ID | Program | Category | Work directory | Status |
+|---|---|---|---|---|
+| shogi | Japanese Shogi | Board game | [shogi](shogi/README.md) | Active; complete project migrated here |
+| othello | Othello / Reversi | Board game | [othello](othello/README.md) | 1,000 B freestanding Linux move selector |
+| chess | Chess | Board game | [chess](chess/README.md) | Legal-move baseline |
+| pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | Complete POSIX terminal game baseline |
 
-| ID | Program | Category | Status |
-|---|---|---|---|
-| othello | Othello / Reversi | Board game | 1,000 B freestanding Linux selector; 737-position differential pass |
-| chess | Chess | Board game | Size-oriented executable baseline |
-| pong | Pong | Computer game | Full POSIX terminal game; size baseline |
-| shogi | Japanese Shogi | Board game | Existing project preserved |
+Each project maintains its own rules contract, readable reference, tiny implementation, tests, size report, prior-art research, and proposed Guinness record definition. The series website and shared policies remain under `site/` and `docs/`.
 
-Planned entries: Tic-Tac-Toe, Connect Four, Nim, Gomoku, 2048, Snake, Tetris, Breakout, Minesweeper, Conway's Game of Life, and tiny non-game utilities.
+## Development targets
 
-The machine-readable registry is registry.json. The first reproducible sizes and their runtime assumptions are recorded in [bench/BASELINES.md](bench/BASELINES.md).
+- Default to static files and standard compiler/assembler tools.
+- Avoid package-manager installs and heavyweight frameworks in the production build.
+- Minimize the executable format, loader, system interface, and runtime dependencies.
+- Retain a readable reference and independent verifier so binary-size reductions remain trustworthy.
 
-## Standard layout
-
-Each project should converge on:
-
-    programs/<id>/
-      README.md
-      SPEC.md
-      reference/
-      tiny/
-      tests/
-      bench/
-
-A project may add platform-specific folders, assembly sources, emulators, and formal proofs. The project README must identify its reference implementation and current smallest verified binary.
-
-## Fair comparison
-
-All measured candidates must use a documented behavior contract and report the executable format, target CPU/OS, input/output, loader/runtime assumptions, supported features, toolchain, and exact byte count. A complete game, a rules-only kernel, and a computer opponent are distinct profiles.
-
-Start a new project from TEMPLATE.md. For candidate ideas and priority, see ideas.md.
+`make build`, `make test`, and `make size` run the project collection. Use `make -C shogi test` to test Shogi alone.

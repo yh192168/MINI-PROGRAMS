@@ -1,25 +1,16 @@
-CC ?= cc
-CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-CPPFLAGS ?= -Isrc
+.DEFAULT_GOAL := all
+.PHONY: all shogi shogi-test shogi-size shogi-clean test size clean programs-test programs-build programs-size
 
-.PHONY: all test size clean programs-test programs-build programs-size
+all: shogi
 
-all: mini-shogi
+shogi:
+	$(MAKE) -C programs/shogi all
 
-mini-shogi: src/main.c src/position.c src/movegen.c src/notation.c src/history.c src/shogi.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) src/main.c src/position.c src/movegen.c src/notation.c src/history.c -o $@
+test shogi-test:
+	$(MAKE) -C programs/shogi test
 
-test: mini-shogi tests/test.c tests/history_test.c tests/rules_test.c src/position.c src/movegen.c src/notation.c src/history.c src/shogi.h tests/protocol_test.sh
-	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test.c src/position.c src/movegen.c src/notation.c src/history.c -o test-mini-shogi
-	./test-mini-shogi
-	$(CC) $(CPPFLAGS) $(CFLAGS) tests/history_test.c src/history.c src/position.c src/movegen.c -o test-history
-	./test-history
-	$(CC) $(CPPFLAGS) $(CFLAGS) tests/rules_test.c src/position.c src/movegen.c src/notation.c src/history.c -o test-rules
-	./test-rules
-	sh tests/protocol_test.sh ./mini-shogi
-
-size:
-	sh bench/measure-size.sh
+size shogi-size:
+	$(MAKE) -C programs/shogi size
 
 programs-test:
 	$(MAKE) -C programs test
@@ -30,5 +21,6 @@ programs-build:
 programs-size:
 	$(MAKE) -C programs size
 
-clean:
-	rm -f mini-shogi mini-shogi-tiny test-mini-shogi test-history test-rules
+clean shogi-clean:
+	$(MAKE) -C programs/shogi clean
+	$(MAKE) -C programs clean

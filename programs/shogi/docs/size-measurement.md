@@ -15,7 +15,7 @@ make test
 make size
 ```
 
-The size script is `bench/measure-size.sh`. Set `OUT_DIR` to keep binaries and the report:
+The size script is `programs/shogi/bench/measure-size.sh`. Set `OUT_DIR` to keep binaries and the report:
 
 ```sh
 OUT_DIR=/tmp/mini-shogi-size make size

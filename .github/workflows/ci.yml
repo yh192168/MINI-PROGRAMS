@@ -1,4 +1,4 @@
-name: C11 build and test
+name: Shogi C11 build and test
 
 on:
   push:
@@ -6,6 +6,10 @@ on:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: programs/shogi
 
 jobs:
   build-and-test:
@@ -294,4 +298,5 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Run browser demo rule tests
-        run: node site/test-demo.cjs
+        run: node site/test-shogi.cjs
+        working-directory: .

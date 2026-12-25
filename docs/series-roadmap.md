@@ -1,24 +1,25 @@
-# MINI-PROGRAMS series roadmap
+# MINI-PROGRAMS roadmap — YH192-Studio
 
-## Phase 1 — independent baselines (in progress)
-- Othello: readable rules reference, independent tiny bitboard move selector, and differential protocol tests.
-- Chess: validated 0x88 legal-move reference with perft and special-rule fixtures; next, reduce move-generation and FEN/protocol overhead.
-- Pong: deterministic game kernel and complete POSIX terminal frontend; next, reduce state representation, terminal control, and rendering cost.
-- Preserve the original Shogi source, CI, logs, and optimization branches.
-- Run the series CI and measured-size report on `main`.
+## Final objective
+Submit every project separately to Guinness World Records and seek official recognition for each. Each entry needs its own title proposal, accepted scope, prior-art review, reproducible measurement, and required evidence. No official title or record is claimed at the engineering stage.
 
-## Phase 2 — algorithm and executable minimization
-- Compare byte-board scanning, bitboards, and packed-board representations for Othello.
-- Compare 0x88, mailbox, 0x bitboards, and generated attack tables for Chess.
-- Compare byte-sized game state, direct terminal writes, and assembly for Pong.
-- Compare C size builds, freestanding ELF, DOS COM x86, and Z80 flat binaries under explicitly matched behavior contracts.
-- Report complete executables separately from rules kernels, protocols, and runtime-assisted demos.
-- Keep disassembly, build scripts, emulator tests, and independent oracles with every candidate.
+## Phase 1 — independently verifiable candidates
+- Shogi: migrate the complete project under `programs/shogi/`; preserve the C11 rules reference, USI protocol, Linux freestanding profile, DOS COM experiments, tests, size scripts, and historical log.
+- Othello: retain the readable rules reference and 1,000 B freestanding Linux move-selector; develop a complete playable candidate.
+- Chess: preserve the 0x88 rules reference; reduce move generation, protocol, executable format, and runtime.
+- Pong: preserve the complete terminal game and deterministic kernel; minimize the full interaction path.
 
-## Phase 3 — extend the series
-- Tic-Tac-Toe and Nim as tiny algorithm baselines.
-- Snake, Connect Four, 2048, Breakout, Tetris, and Minesweeper as additional games.
-- Interpreters, parsers, codecs, emulators, and cellular automata as non-game entries.
+## Phase 2 — minimize the full delivery chain
+- Minimize source, executable headers, loaders, system interfaces, and runtime libraries.
+- Minimize the development environment: static files, native toolchains, short Makefiles, no unnecessary frameworks or package managers.
+- Compare C, assembly, flat binary, freestanding ELF, DOS COM, and Z80 targets only under matched behavior contracts.
+- Retain independent verification even when a production candidate is assembly or machine code.
 
-## Current limitations
-The reference programs and first candidates are engineering baselines, not minimum-size records. Othello's first tiny candidate only selects a legal move from a supplied position; it is not a full interactive game. Chess omits repetition and several draw adjudications. Pong's terminal frontend is POSIX-specific. No MINI-PROGRAMS size record is currently claimed.
+## Phase 3 — separate Guinness submissions
+For each project: research the record landscape; propose a title; obtain official scope and evidence requirements; freeze the contract; reproduce the final binary independently; prepare evidence and witnesses as required; submit the attempt; report certification only after explicit confirmation.
+
+## Phase 4 — extend the series
+Tic-Tac-Toe, Nim, Connect Four, Snake, 2048, Tetris, Breakout, Minesweeper, CHIP-8, Brainfuck interpreters, codecs, parsers, and cellular automata.
+
+## Current caution
+Existing sizes are development baselines with different behavior scopes and runtime assumptions. A move generator is not a playable game. A reference implementation is not the optimized candidate. Guinness approval and official certification are separate from local size measurements.

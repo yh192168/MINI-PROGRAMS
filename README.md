@@ -1,32 +1,44 @@
-# MINI-PROGRAMS — the smallest programs series
+# YH192-Studio — MINI-PROGRAMS
 
-A reproducible engineering project for creating and measuring extremely small programs: board games, computer games, algorithms, and tiny utilities.
+MINI-PROGRAMS is a collection of small, independently verifiable software projects. **The final objective is to submit each project separately to Guinness World Records and seek official recognition for each one.**
 
-The project began as MINI-SHOGI. Its Shogi implementation and long-running development history are preserved; the repository is expanded into a collection of independently testable minimum-size projects.
+The series includes Shogi, Othello, Chess, and computer games such as Pong. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
 
-## Featured projects
+## Project website
 
-| Project | Goal | Status |
+**[YH192-Studio — MINI-PROGRAMS](https://yh192168.github.io/MINI-PROGRAMS/)**
+
+The site is a static HTML/CSS publication with no frontend framework, package manager, remote script, or runtime JavaScript dependency.
+
+## Projects
+
+| Project | Work directory | Current direction |
 |---|---|---|
-| [Othello](programs/othello/README.md) | Smallest complete Othello rules engine and playable opponent | 1,000 B freestanding Linux move-selector prototype |
-| [Chess](programs/chess/README.md) | Smallest legal-move chess opponent | First size-oriented build candidate |
-| [Pong](programs/computer-game/pong/README.md) | Smallest complete single-player computer game | Full terminal game and first size candidate |
-| [Shogi](programs/shogi/README.md) | Continue the original Shogi minimization project | Existing project preserved |
-| [More ideas](programs/ideas.md) | Expand the series beyond board games | Open |
+| Shogi | [programs/shogi](programs/shogi/README.md) | Full rules baseline, freestanding engine, 209 B / 145 B DOS COM and 100-byte experiments |
+| Othello | [programs/othello](programs/othello/README.md) | 1,000-byte freestanding Linux move-selector prototype |
+| Chess | [programs/chess](programs/chess/README.md) | Legal-move opponent and executable minimization |
+| Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Complete terminal game and tiny runtime experiments |
 
-## Repository map
+## Common engineering policy
 
-- programs/ — project catalogue and independent projects
-- docs/ — measurement rules, shared engineering policy, and roadmap
-- src/, tests/, bench/, site/ — original Shogi implementation and supporting files, retained for compatibility
-- .github/workflows/mini-programs.yml — CI for Othello, Chess, and Pong
+1. **One project, one record proposal.** Each entry needs its own title definition, scope, prior-art comparison, and evidence.
+2. **Minimize the whole delivery chain.** Reduce executable bytes, binary format overhead, runtime dependencies, build steps, toolchain requirements, and development-environment setup.
+3. **Preserve correctness.** Keep independent reference implementations and tests even when the release candidate is written in assembly or raw machine code.
+4. **Publish exact conditions.** CPU, operating system, ABI, loader, input/output, RAM, runtime services, toolchain, flags, hashes, and unsupported features must be explicit.
+5. **Do not claim certification prematurely.** A project candidate, a submitted application, an approved title, and an officially certified record are different states.
 
-## What counts as “smallest”
+## Minimal development environment
 
-A byte count is meaningful only when behavior and execution assumptions are stated. Every result must publish exact functionality and omitted rules, input/output, runtime assumptions, executable format, CPU, OS, toolchain, flags, final byte count, SHA-256, and tests.
+The repository uses static source files and ordinary platform tools. The website requires no build step. Each project should use the fewest practical compiler or assembler dependencies. Expensive or heavyweight tools are confined to verification tasks; they are not silently included in the executable-size claim.
 
-The primary target is the smallest runnable executable that meets a declared contract. Source characters, archive size, runtime libraries, assets, and RAM use are reported separately. A restricted demo is never described as a complete game.
+## Build commands
 
-See [the first measured size baselines](programs/bench/BASELINES.md), programs/README.md, and docs/measurement-policy.md. No Guinness title is claimed or assumed to have been approved.
+```sh
+make shogi          # Build the Shogi reference executable
+make shogi-test     # Run the Shogi correctness suite
+make shogi-size     # Measure Shogi executable profiles
+make programs-test  # Test all active projects
+make programs-size  # Measure active project baselines
+```
 
-Run the project-series checks with `make programs-test`; build all reference frontends with `make programs-build`; create size candidates and a byte/hash report with `make programs-size`.
+See [the record strategy](docs/record-strategy.md), [measurement policy](docs/measurement-policy.md), and [project registry](programs/registry.json).

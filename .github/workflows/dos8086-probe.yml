@@ -1,0 +1,65 @@
+name: Shogi DOS COM assembly probes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programs/shogi/dos8086/**"
+      - "programs/shogi/tests/dos8086_movegen_test.py"
+      - ".github/workflows/dos8086-probe.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "programs/shogi/dos8086/**"
+      - "programs/shogi/tests/dos8086_movegen_test.py"
+      - ".github/workflows/dos8086-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  assemble-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm=3.01-1 python3-venv
+          test "$(nasm -v)" = "NASM version 3.01"
+      - name: Install 16-bit emulator
+        run: |
+          python3 -m venv build/venv
+          build/venv/bin/python -m pip install --upgrade pip
+          build/venv/bin/python -m pip install unicorn
+      - name: Assemble all size candidates
+        run: |
+          mkdir -p build
+          nasm -f bin programs/shogi/dos8086/shogi_movegen.asm -o build/shogi-movegen.com
+          nasm -f bin programs/shogi/dos8086/shogi_ram_movegen.asm -o build/shogi-ram.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_movegen.asm -o build/shogi-movegen-opt.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_ram_movegen.asm -o build/shogi-ram-opt.com
+          echo "NASM version:"
+          nasm -v
+          echo "Size comparison (bytes):"
+          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com
+          test "$(wc -c < build/shogi-movegen.com)" -eq 209
+          test "$(wc -c < build/shogi-ram.com)" -eq 145
+          test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
+          test "$(wc -c < build/shogi-ram-opt.com)" -eq 145
+      - name: Verify all candidates against the independent move oracle
+        run: |
+          build/venv/bin/python programs/shogi/tests/dos8086_movegen_test.py build/shogi-movegen.com build/shogi-ram.com
+          build/venv/bin/python programs/shogi/tests/dos8086_movegen_test.py build/shogi-movegen-opt.com build/shogi-ram-opt.com
+          sha256sum build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com
+      - name: Upload measured binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: dos8086-shogi-candidates
+          path: |
+            build/shogi-movegen.com
+            build/shogi-ram.com
+            build/shogi-movegen-opt.com
+            build/shogi-ram-opt.com
+          if-no-files-found: error
