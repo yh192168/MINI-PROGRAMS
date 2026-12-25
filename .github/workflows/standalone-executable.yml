@@ -1,0 +1,41 @@
+name: Standalone BIOS boot-sector candidate
+
+on:
+  push:
+    paths:
+      - "programs/standalone-executable/**"
+      - ".github/workflows/standalone-executable.yml"
+  pull_request:
+    paths:
+      - "programs/standalone-executable/**"
+      - ".github/workflows/standalone-executable.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  boot-sector-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM and emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+          python3 -m pip install --user unicorn
+          nasm -v
+      - name: Build and verify
+        run: |
+          make -C programs/standalone-executable build
+          make -C programs/standalone-executable test
+          echo "Complete boot image:"
+          wc -c programs/standalone-executable/build/boot-sector.bin
+          sha256sum programs/standalone-executable/build/boot-sector.bin
+          echo "Machine-code payload:"
+          python3 - <<'PY'
+          from pathlib import Path
+          image = Path("programs/standalone-executable/build/boot-sector.bin").read_bytes()
+          code = bytes((0xB8,0x00,0xB8,0x8E,0xC0,0xB8,0x21,0x0E,0x26,0xA3,0x00,0x00,0xEB,0xFE))
+          assert image.startswith(code)
+          print(f"{len(code)} bytes")
+          PY
