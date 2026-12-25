@@ -124,7 +124,7 @@ def expected(b, side, single_no_move=False):
     return 64 if legal(b, other) else 65
 
 
-def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False):
+def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False, mailbox_no_move=0):
     program = Path(path).read_bytes()
     if not program or len(program) >= BOARD - LOAD:
         raise SystemExit(f"invalid COM image length: {len(program)}")
@@ -155,7 +155,7 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False)
         passes = 0
         for turn in range(130):
             moves_now = legal(b, side)
-            want = ((moves_now[0] // 8 + 1) * 10 + (moves_now[0] % 8) + 1) if mailbox_index and moves_now else (0 if mailbox_index else expected(b, side, single_no_move))
+            want = ((moves_now[0] // 8 + 1) * 10 + (moves_now[0] % 8) + 1) if mailbox_index and moves_now else (mailbox_no_move if mailbox_index else expected(b, side, single_no_move))
             got = execute(program, b, side, signed_encoding)
             if got != want:
                 raise AssertionError(
@@ -195,7 +195,13 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False)
 
 
 if __name__ == "__main__":
-    modes = {"full": (False, False, False), "single": (True, False, False), "single-signed": (True, True, False), "single-mailbox": (True, False, True)}
+    modes = {
+        "full": (False, False, False, 0),
+        "single": (True, False, False, 0),
+        "single-signed": (True, True, False, 0),
+        "single-mailbox": (True, False, True, 0),
+        "single-mailbox-100": (True, False, True, 100),
+    }
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in modes):
         raise SystemExit("usage: dos8086_test.py PROGRAM.COM [full|single|single-signed]")
     mode = "full" if len(sys.argv) == 2 else sys.argv[2]
