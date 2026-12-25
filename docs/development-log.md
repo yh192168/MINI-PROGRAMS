@@ -3261,3 +3261,18 @@ The platform plan was refined:
 - No absolute claim that x86 or Z80 is inherently smallest is made without a direct Shogi comparison.
 
 This avoids mistaking the easiest existing toolchain for the globally smallest execution target.
+
+
+## 2026-12-25 — 152-byte RAM-input move generator
+
+Added `dos8086/shogi_ram_movegen.asm`, a separate DOS COM candidate that accepts a prepared 10x13 mailbox position in RAM rather than spending executable bytes initializing the standard starting position.
+
+- Input board: `0x1000..0x1081` (130 bytes); `0x1090` stores side to move (0=Black, 0x80=White).
+- Output: pseudo-legal board-move pairs at `0x1200`, terminated by `00 00`.
+- Target: strict 8086, NASM flat binary, DOS COM.
+- Measured executable: **152 bytes**, compared with the 209-byte standard-start candidate. This is a 57-byte / 27.3% reduction, but the execution contract differs because the caller supplies the board and side.
+- GitHub Actions run: https://github.com/yh192168/MINI-SHOGI/actions/runs/51758145099
+- Binary SHA-256: `56e81f101f9ecc854167b4e3f79561a787ae5f77d94ecb164b192434b119b05a`.
+- Verification: the 209-byte standard-start candidate still emitted the expected 30 initial moves; the RAM-input candidate passed 69 independent test positions covering all 14 piece kinds in both orientations, blockers/captures, and deterministic random boards.
+
+This remains a pseudo-legal board move generator, not a complete Shogi opponent. It does not implement drops, promotion choice, self-check filtering, pawn-drop mate, game history, or adjudication. The 209-byte standard-start candidate remains unchanged as a separate baseline.
