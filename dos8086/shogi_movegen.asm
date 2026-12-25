@@ -29,13 +29,13 @@ init_position:
 
     xor ax, ax
     mov di, board + 22
-    mov bp, 9
+    mov bl, 9
 .zero_rows:
     inc di
     mov cl, 9
     rep stosb
     inc di
-    dec bp
+    dec bl
     jnz .zero_rows
     mov si, back_rank
     mov di, board + 23
