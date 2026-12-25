@@ -73,6 +73,7 @@ copy_project_meta othello-57b
 mkdir -p "$P/src" "$P/tests" "$P/docs"
 cp "$ROOT/programs/othello/dos8086/othello_movegen_v23.asm" "$P/src/"
 cp "$ROOT/programs/othello/tiny/linux_binary.c" "$P/src/"
+cp "$ROOT/programs/othello/tiny/core.h" "$P/src/"
 cp "$ROOT/programs/othello/tiny/elf-x86_64.ld" "$P/src/"
 cp "$ROOT/programs/othello/tiny/minimize_elf.py" "$P/src/"
 cp "$ROOT/programs/othello/tests/dos8086_test.py" "$P/tests/"
