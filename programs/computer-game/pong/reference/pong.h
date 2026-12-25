@@ -4,6 +4,7 @@ typedef struct {
     int x,y,dx,dy;
     int player_y,cpu_y;
     int player_score,cpu_score;
+    int ai_phase;
     int finished;
 } Pong;
 void pong_init(Pong *p);
