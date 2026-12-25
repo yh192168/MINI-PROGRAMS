@@ -26,9 +26,15 @@ start:
     je .scan_next
     xor al, [state + 14]
     js .scan_next
-    call gen_piece
 
-.scan_next:
+    push cx
+    mov bx, piece_offsets
+    xlat
+    cbw
+    xchg ax, si
+    lea si, [bx + si]
+
+.direction:
     inc bp
     loop .scan
 
@@ -39,14 +45,6 @@ start:
 ; BP = source square address; AL is piece kind with the side bit removed.
 ; Preserve CX, the outer board-scan counter.
 gen_piece:
-    push cx
-    mov bx, piece_offsets
-    xlat
-    cbw
-    xchg ax, si
-    lea si, [bx + si]
-
-.direction:
     lodsb
     shl al, 1
     jz .finished
@@ -86,7 +84,8 @@ gen_piece:
 
 .finished:
     pop cx
-    ret
+
+.scan_next:
 
 ; Direction bytes: signed 7-bit mailbox delta; bit 7 marks a sliding ray.
 ; Piece numbers 9..12 (promoted minors) reuse the Gold movement list.
