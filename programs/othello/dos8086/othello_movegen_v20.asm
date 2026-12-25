@@ -11,6 +11,7 @@ start:
 .square:
     cmp byte [bx],1
     jne .next
+    mov dh,8
 .ray_dir:
     lodsb
     cbw
