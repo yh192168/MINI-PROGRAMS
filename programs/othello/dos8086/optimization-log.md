@@ -37,3 +37,5 @@ The program chooses the first legal square in row-major order. It does not apply
 ## Repository publication
 
 The Othello project README, DOS COM experiment README, registry entry, repository overview, and project website were synchronized to identify v23 as the 57-byte verified standalone candidate. The Linux compact binary profile remains separately listed at 520 bytes. These are distinct executable contracts and must not be ranked as equivalent builds.
+
+For v23 callers, subtract 1001h from DI to obtain the selected 10×10 mailbox cell index (11–88). The no-move sentinel is the distinct absolute pointer 1064h.
