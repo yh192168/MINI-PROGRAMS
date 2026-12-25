@@ -40,8 +40,17 @@ init_position:
     mov cl, 9
     rep stosb
 
+%ifdef TEST_MODE
+    mov al, 144
+%else
+    mov al, 130
+%endif
+    mov di, board + 10
+    mov cl, 9
+    rep stosb
+
     mov si, back_rank
-    inc di
+    mov di, board + 30
     mov cl, 9
     rep movsb
 
@@ -53,15 +62,6 @@ init_position:
     mov byte [bp + 27], 132
 %endif
 
-%ifdef TEST_MODE
-    mov al, 144
-%else
-    mov al, 130
-%endif
-    mov di, board + 10
-    mov cl, 9
-    rep stosb
-
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds direction offset+11.
 ; BP is the scan/source pointer; the final pawn-row REP leaves CX=0.
 generate_moves:
@@ -69,12 +69,10 @@ generate_moves:
     mov bp, board
     mov si, directions - 22
     xor ah, ah
-%endif
     mov di, moves
-%ifdef TEST_MODE
     mov cl, 143
 %else
-    mov cl, 40
+    mov cl, 39
 %endif
 .scan:
     mov al, [bp]
