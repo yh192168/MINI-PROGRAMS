@@ -32,7 +32,7 @@ init_position:
     mov di, board + 61
     mov cl, 29
     rep stosb                        ; clear rows 6..8 as one contiguous span
-    mov al, 140
+    mov al, 141
     mov di, board + 71
     mov cl, 9
     rep stosb                        ; Black pawn wall
@@ -143,7 +143,7 @@ back_rank:
 directions:
     ; Generic test image retains all movement types and their original offsets.
     db 0xD6, 0xDA, 0
-    db 0xEA, 0xEC, 0xEE, 0x12, 0x16, 0
+    db 0xEA, 0xEE, 0xEC, 0x12, 0x16, 0
     db 0x12, 0x16
     db 0xEA, 0xEE, 0xFE, 0x02, 0x14, 0xEC, 0
     db 0xEC, 0xFE, 0x02, 0x14
