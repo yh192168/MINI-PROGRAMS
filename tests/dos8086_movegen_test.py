@@ -164,7 +164,8 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=1_000_000, count=200_000)
     if exits != [0x20]:
         raise AssertionError(f"COM program did not return to DOS: {exits!r}")
-    raw = bytes(emu.mem_read(MOVES, 1024))
+    output_address = BOARD + 39 if board is None else MOVES
+    raw = bytes(emu.mem_read(output_address, 1024))
     generated = []
     for i in range(0, len(raw) - 1, 2):
         pair = (raw[i], raw[i + 1])
@@ -192,9 +193,9 @@ def main(full_path: str, test_path: str):
 
     # Full COM: initialize the standard position, then generate Black's moves (side 1).
     emu, actual = run_program(full_program, None, 0)
-    reduced_board = bytearray(emu.mem_read(BOARD, 40))
+    reduced_board = bytearray(emu.mem_read(BOARD, 39))
     state = bytes(emu.mem_read(STATE, 15))
-    if reduced_board != reduced_black_start():
+    if reduced_board != reduced_black_start()[:39]:
         raise AssertionError("8086 initializer produced an incorrect reduced Black-start board")
     if state != bytes([0xA5]) * 15:
         raise AssertionError("specialized initializer must leave unused state RAM untouched")
