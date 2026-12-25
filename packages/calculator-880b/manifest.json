@@ -1,0 +1,18 @@
+{
+  "id": "calculator-880b",
+  "project": "Calculator",
+  "file": "bin/calculator-linux-x86_64",
+  "bytes": 880,
+  "sha256": "e14942f01a5eab236484fedeb0b08266ea633e0f06fa83676a0f3f434f026400",
+  "platform": "Linux x86-64",
+  "format": "static freestanding ELF",
+  "contract": "One bounded ASCII expression; signed 32-bit operands; + - * /; signed 64-bit arithmetic result; division truncates toward zero",
+  "input": "Single read of at most 63 bytes",
+  "runtime": "Linux x86-64 read/write/exit syscalls; no libc or dynamic loader",
+  "test": "13 protocol cases; tests/test.py",
+  "upstream": [
+    "programs/calculator/tiny/linux_x86_64.c",
+    "programs/calculator/tests/test.py",
+    "programs/calculator/SPEC.md"
+  ]
+}
