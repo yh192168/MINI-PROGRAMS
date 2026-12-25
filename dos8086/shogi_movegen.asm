@@ -5,8 +5,8 @@ org 0x100
 ; DOS COM pseudo-legal move generator specialized for Black's standard initial position.
 ; Full build keeps only four relevant playable rows, plus a bottom sentinel row.
 ; Test build uses the complete 11x13 mailbox for arbitrary positions.
-; Test-mode piece codes use offsets+11; full Black-start codes are direct direction offsets.
-; Bit 7 marks Black; full build always generates Black moves. Full sentinel 0x82 selects a zero-length direction list.
+; Test-mode uses relative offsets; full Black-start bytes hold absolute direction-list addresses.
+; Full build is Black-only: nonzero board bytes are pieces or no-op sentinels; zero bytes are empty squares.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
@@ -24,7 +24,7 @@ init_position:
 ; Standard start position. Board/state are runtime RAM, not COM file data.
     mov di, board
     mov bp, di
-    mov al, 0x82
+    mov al, (empty_list & 0xff)
     mov cl, 55
     rep stosb
 
@@ -41,10 +41,10 @@ init_position:
     mov cl, 9
     rep movsb
 
-    mov byte [bp + 24], 150
-    mov byte [bp + 30], 159
+    mov byte [bp + 24], (bishop_list & 0xff)
+    mov byte [bp + 30], (rook_list & 0xff)
 
-    mov al, 144
+    mov al, (pawn_list & 0xff)
     mov di, board + 12
     mov cl, 9
     rep stosb
@@ -68,17 +68,19 @@ generate_moves:
 %ifdef TEST_MODE
     xor al, [state + 14]
 %else
-    xor al, 0x80
-%endif
-%ifdef TEST_MODE
-    jle .scan_next
-%else
-    js .scan_next
+    or al, al
+    jz .scan_next
 %endif
 .piece:
+%ifdef TEST_MODE
     push cx
     push si
     add si, ax
+%else
+    push cx
+    inc ah
+    xchg ax, si
+%endif
 
 .direction:
     lodsb
@@ -110,10 +112,12 @@ generate_moves:
     jz .emit
     xor al, [bp]
     jns .next_direction
+
 %else
     or al, al
-    js .next_direction
+    jnz .next_direction
 %endif
+
 
 .emit:
     mov ax, bp
@@ -122,8 +126,6 @@ generate_moves:
 
 %ifdef TEST_MODE
     js .next_direction
-%else
-    jnz .next_direction
 %endif
     add bx, dx
     loop .ray
@@ -132,7 +134,9 @@ generate_moves:
     jmp short .direction
 
 .finished:
+%ifdef TEST_MODE
     pop si
+%endif
     pop cx
 .scan_next:
     inc bp
@@ -144,23 +148,32 @@ generate_moves:
     ret
 
 back_rank:
-    db 162, 128, 131, 139, 137, 139, 131, 128, 162
+    db (lance_list & 0xff), (knight_list & 0xff), (silver_list & 0xff)
+    db (gold_list & 0xff), (king_list & 0xff), (gold_list & 0xff)
+    db (silver_list & 0xff), (knight_list & 0xff), (lance_list & 0xff)
 
-; SI points here after copying back_rank; the first 11 direction bytes are a prefix.
-    db 0xD2, 0xD6, 0
+; A list of absolute direction addresses fits in one byte within the COM segment.
+knight_list:
+    db 0xD2, 0xD6
+empty_list:
+    db 0
+silver_list:
     db 0xE8, 0xEA, 0xEC, 0x14, 0x18, 0
+king_list:
     db 0x14, 0x18
-
-; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
-; Each piece code stores its list's byte offset from directions, plus 11.
 directions:
-    ; Gold ends in the Pawn's forward step, so Pawn can point into this list.
+gold_list:
     db 0xE8, 0xEC, 0xFE, 0x02, 0x16, 0xEA, 0
-    ; Horse = four step directions followed by Bishop's sliding directions.
+pawn_list equ gold_list + 5
+; Horse = four step directions followed by Bishop's sliding directions.
+horse_list:
     db 0xEA, 0xFE, 0x02, 0x16
+bishop_list:
     db 0xE9, 0xED, 0x15, 0x19, 0
-    ; Dragon = four step directions followed by Rook's sliding directions.
+; Dragon = four step directions followed by Rook's sliding directions.
+dragon_list:
     db 0xE8, 0xEC, 0x14, 0x18
-    ; Rook ends in Lance's forward ray.
+rook_list:
     db 0xFF, 0x03, 0x17, 0xEB, 0
+lance_list equ rook_list + 3
 
