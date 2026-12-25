@@ -3,7 +3,7 @@
   "project": "MINI-PROGRAMS",
   "measurement_policy": "docs/measurement-policy.md",
   "programs": [
-    {"id":"othello","name":"Othello / Reversi","category":"board-game","status":"tiny-candidate","readme":"programs/othello/README.md","spec":"programs/othello/SPEC.md","path":"programs/othello"},
+    {"id":"othello","name":"Othello / Reversi","category":"board-game","status":"tiny-candidate-1000B","readme":"programs/othello/README.md","spec":"programs/othello/SPEC.md","path":"programs/othello","verified_candidate":{"bytes":1000,"platform":"Linux x86_64","format":"static ELF","profile":"position-to-first-legal-move","sha256":"a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba","report":"programs/bench/BASELINES.md"}},
     {"id":"chess","name":"Chess","category":"board-game","status":"size-baseline","readme":"programs/chess/README.md","spec":"programs/chess/SPEC.md","path":"programs/chess"},
     {"id":"pong","name":"Pong","category":"computer-game","status":"size-baseline","readme":"programs/computer-game/pong/README.md","spec":"programs/computer-game/pong/SPEC.md","path":"programs/computer-game/pong"},
     {"id":"shogi","name":"Japanese Shogi","category":"board-game","status":"legacy-active","readme":"programs/shogi/README.md","path":"programs/shogi","legacy_paths":["src","tests","bench","docs","site"]},

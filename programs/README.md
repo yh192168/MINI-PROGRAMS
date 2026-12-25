@@ -6,14 +6,14 @@ MINI-PROGRAMS collects independent experiments to build extremely small executab
 
 | ID | Program | Category | Status |
 |---|---|---|---|
-| othello | Othello / Reversi | Board game | Independent bitboard candidate under differential test |
+| othello | Othello / Reversi | Board game | 1,000 B freestanding Linux selector; 737-position differential pass |
 | chess | Chess | Board game | Size-oriented executable baseline |
 | pong | Pong | Computer game | Full POSIX terminal game; size baseline |
 | shogi | Japanese Shogi | Board game | Existing project preserved |
 
 Planned entries: Tic-Tac-Toe, Connect Four, Nim, Gomoku, 2048, Snake, Tetris, Breakout, Minesweeper, Conway's Game of Life, and tiny non-game utilities.
 
-The machine-readable registry is registry.json.
+The machine-readable registry is registry.json. The first reproducible sizes and their runtime assumptions are recorded in [bench/BASELINES.md](bench/BASELINES.md).
 
 ## Standard layout
 

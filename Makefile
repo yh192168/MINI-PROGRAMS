@@ -2,7 +2,7 @@ CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
 CPPFLAGS ?= -Isrc
 
-.PHONY: all test size clean
+.PHONY: all test size clean programs-test programs-build programs-size
 
 all: mini-shogi
 
@@ -21,6 +21,14 @@ test: mini-shogi tests/test.c tests/history_test.c tests/rules_test.c src/positi
 size:
 	sh bench/measure-size.sh
 
+programs-test:
+	$(MAKE) -C programs test
+
+programs-build:
+	$(MAKE) -C programs build
+
+programs-size:
+	$(MAKE) -C programs size
+
 clean:
 	rm -f mini-shogi mini-shogi-tiny test-mini-shogi test-history test-rules
-

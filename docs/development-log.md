@@ -3194,3 +3194,10 @@ The repository was renamed to `MINI-PROGRAMS`. The Pages landing page and legacy
 Added the first independent Othello tiny candidate in `programs/othello/tiny/main.c`. It uses masked 64-bit shifts and bounded ray propagation to select the lowest-index legal move, while preserving the reference CLI protocol. The independent Python oracle compared it over 737 positions across deterministic random games with no mismatches.
 
 Added a reproducible Linux size-candidate build script. It builds the Othello tiny selector, the full Chess legal-move protocol executable, and the complete POSIX terminal Pong game with the same size-oriented compiler/linker flags, then records exact executable bytes and SHA-256 values. These first numbers are platform-specific development baselines, not official records and not directly comparable with targets that use different loaders or runtime services.
+
+
+## 2026-12-25 — First measured Othello Linux executable
+
+GitHub Actions #51771614157 passed the series build, reference tests, Othello protocol tests, size builds, and artifact upload. The first freestanding Othello x86-64 ELF measured **1,000 bytes** (SHA-256 `a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba`). It is statically linked, has no ELF interpreter, and uses one RX load segment plus the Linux x86-64 syscall ABI. Its direct-syscall candidate passed the independent Othello differential test over 737 positions.
+
+The same run measured the dynamic-libc Othello CLI at 14,336 bytes, Chess legal-move CLI at 14,368 bytes, and complete POSIX terminal Pong at 14,456 bytes. These are development baselines with distinct runtime assumptions; they are not comparable size records. Full details and hashes are in `programs/bench/BASELINES.md`.
