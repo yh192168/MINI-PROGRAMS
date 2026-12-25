@@ -123,8 +123,6 @@ generate_moves:
 
 %ifdef TEST_MODE
     js .next_direction
-%else
-    jnz .next_direction
 %endif
     add bx, dx
     loop .ray
