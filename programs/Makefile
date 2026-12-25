@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size
+.PHONY: test build size clean shogi-test shogi-build shogi-size standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -50,3 +50,15 @@ clean:
 	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong
 	rm -rf build/size
+
+standalone-build:
+	$(MAKE) -C standalone-executable build
+
+standalone-test:
+	$(MAKE) -C standalone-executable test
+
+standalone-size:
+	$(MAKE) -C standalone-executable size
+
+standalone-clean:
+	$(MAKE) -C standalone-executable clean
