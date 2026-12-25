@@ -110,15 +110,17 @@ def execute(program, b, side):
     return emu.mem_read(RESULT, 1)[0]
 
 
-def expected(b, side):
+def expected(b, side, single_no_move=False):
     moves = legal(b, side)
     if moves:
         return min(moves)
+    if single_no_move:
+        return 64
     other = 'O' if side == 'X' else 'X'
     return 64 if legal(b, other) else 65
 
 
-def main(path):
+def main(path, single_no_move=False):
     program = Path(path).read_bytes()
     if not program or len(program) >= BOARD - LOAD:
         raise SystemExit(f"invalid COM image length: {len(program)}")
@@ -148,7 +150,7 @@ def main(path):
         side = 'X'
         passes = 0
         for turn in range(130):
-            want = expected(b, side)
+            want = expected(b, side, single_no_move)
             got = execute(program, b, side)
             if got != want:
                 raise AssertionError(
@@ -158,7 +160,10 @@ def main(path):
             if want == 65:
                 break
             if want == 64:
-                side = 'O' if side == 'X' else 'X'
+                other = 'O' if side == 'X' else 'X'
+                if single_no_move and not legal(b, other):
+                    break
+                side = other
                 passes += 1
                 if passes > 2:
                     raise AssertionError("pass loop")
@@ -176,6 +181,6 @@ def main(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: dos8086_test.py PROGRAM.COM")
-    main(sys.argv[1])
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "single"):
+        raise SystemExit("usage: dos8086_test.py PROGRAM.COM [single]")
+    main(sys.argv[1], len(sys.argv) == 3)
