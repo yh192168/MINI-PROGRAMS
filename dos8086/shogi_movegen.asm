@@ -3,10 +3,10 @@ cpu 8086
 org 0x100
 
 ; DOS COM pseudo-legal board move generator.
-; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 use 0x80 sentinels.
+; 10x13 mailbox: two guard rows above/below and one sentinel column per row.
 ; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
-; 0x80 sentinels are negative for White and map to empty-kind zero for Black.
+; The 0x80 sentinel column blocks horizontal wrap and two guard rows catch knight jumps.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 130
