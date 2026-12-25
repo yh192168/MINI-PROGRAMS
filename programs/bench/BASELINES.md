@@ -76,3 +76,24 @@ Build: `-std=c11 -Os -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-pro
 The independent test script passed 13 cases covering all four operations, negative operands, signed input limits, 64-bit results, division truncation, division by zero, malformed expressions, and unsupported operators. `nm -u` reported no undefined symbols. The measured file excludes the Python test harness and compiler, but includes the complete ELF headers and code.
 
 This is an initial candidate, not a minimum-size claim or Guinness record. The input contract is deliberately bounded to one expression in one read of at most 63 bytes. The executable depends on the Linux x86-64 syscall ABI; it is not a bare-metal or bootable standalone image.
+
+
+## Othello compact selector candidates — GitHub Actions
+
+Linux candidate:
+- Workflow run: [`51854245948`](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51854245948)
+- Platform: Linux x86-64, freestanding static ELF; Linux kernel syscalls only.
+- Interface: 16-byte input (two little-endian 64-bit bitboards), one-byte move/PASS/END output.
+- Final file: **520 bytes**, after removing the non-loadable ELF section-header table; ELF header and one PT_LOAD program header remain.
+- SHA-256: `3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927`.
+- Verification: independent Python differential test passed 737 positions after ELF minimization.
+
+DOS COM candidate:
+- Workflow run: [`51854350413`](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51854350413)
+- Platform: Intel 8086, flat DOS COM, NASM 3.01.
+- Interface: caller-supplied 10×10 sentinel-bordered mailbox at DS:1000h; one-byte move/PASS/END output at DS:1200h.
+- Final file: **124 bytes**.
+- SHA-256: `569c275d0984f65dd4a43859bac8efcc016de808ef10b207c5790f734135a737`.
+- Verification: 737 deterministic game positions and 19 explicit directional-ray cases passed in Unicorn 16-bit emulation. NASM `-Ox` produced the identical 124-byte image and hash.
+
+These two candidates have different architectures, executable formats, and caller-side board representations. Their raw sizes are recorded separately and are not a like-for-like performance or functionality comparison. Both return one legal move/PASS/END for a supplied position and do not apply flips or manage a complete match.
