@@ -50,7 +50,8 @@ def start_position() -> bytearray:
 def sparse_start_position() -> bytearray:
     # Keep only Black's men and empty squares that can affect their pseudo-legal moves.
     b = bytearray([SENTINEL] * BOARD_BYTES)
-    b[61:90] = bytes(29)  # Rows 6..8 playable data plus unused row-leading cells.
+    b[61:90] = bytes(29)  # Rows 6..8 playable data plus row-leading cells.
+    # The two zero-valued row-leading cells are never reached by Black's initial moves.
     b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
     b[8 * WIDTH + 2] = SENTINEL  # The immobile bishop is represented by its blocking sentinel.
     b[8 * WIDTH + 8] = 170
