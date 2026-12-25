@@ -85,7 +85,7 @@ def mailbox(b, side, signed_encoding=False, negative_opponent=False):
     return raw
 
 
-def execute(program, b, side, signed_encoding=False, negative_opponent=False, word_result=False, df_clear=False, preloaded_registers=False, result_in_bx=False, preloaded_direction=False, result_in_di=False):
+def execute(program, b, side, signed_encoding=False, negative_opponent=False, word_result=False, df_clear=False, preloaded_registers=False, result_in_bx=False, preloaded_direction=False, result_in_di=False, result_in_di_next=False):
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
@@ -125,7 +125,7 @@ def execute(program, b, side, signed_encoding=False, negative_opponent=False, wo
         raise AssertionError(f"COM did not return through INT 20h: {exits!r}")
     if result_in_bx:
         return emu.reg_read(UC_X86_REG_BX) & 0xFF
-    if result_in_di:
+    if result_in_di or result_in_di_next:
         return emu.reg_read(UC_X86_REG_DI)
     raw = emu.mem_read(RESULT, 2 if word_result else 1)
     return int.from_bytes(raw, "little")
@@ -141,7 +141,7 @@ def expected(b, side, single_no_move=False):
     return 64 if legal(b, other) else 65
 
 
-def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False, mailbox_no_move=0, negative_opponent=False, word_result=False, df_clear=False, preloaded_registers=False, result_in_bx=False, preloaded_direction=False, result_in_di=False):
+def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False, mailbox_no_move=0, negative_opponent=False, word_result=False, df_clear=False, preloaded_registers=False, result_in_bx=False, preloaded_direction=False, result_in_di=False, result_in_di_next=False):
     program = Path(path).read_bytes()
     if not program or len(program) >= BOARD - LOAD:
         raise SystemExit(f"invalid COM image length: {len(program)}")
@@ -156,8 +156,8 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False,
             for step in range(1, length + 1):
                 b[(r + step * dr) * 8 + c + step * dc] = 'O'
             b[(r + (length + 1) * dr) * 8 + c + (length + 1) * dc] = 'X'
-            want = (0x1000 + (r + 1) * 10 + c + 1) if (word_result or result_in_di) else (((r + 1) * 10 + c + 1) if mailbox_index else (r * 8 + c))
-            got = execute(program, b, 'X', signed_encoding, negative_opponent, word_result, df_clear, preloaded_registers, result_in_bx, preloaded_direction, result_in_di)
+            want = (0x1000 + (r + 1) * 10 + c + 2) if result_in_di_next else ((0x1000 + (r + 1) * 10 + c + 1) if (word_result or result_in_di) else (((r + 1) * 10 + c + 1) if mailbox_index else (r * 8 + c)))
+            got = execute(program, b, 'X', signed_encoding, negative_opponent, word_result, df_clear, preloaded_registers, result_in_bx, preloaded_direction, result_in_di, result_in_di_next)
             if got != want:
                 raise AssertionError(
                     f"direction={(dr, dc)} length={length} want={want} got={got}"
@@ -173,13 +173,15 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False,
         for turn in range(130):
             moves_now = legal(b, side)
             cell_offset = ((moves_now[0] // 8 + 1) * 10 + (moves_now[0] % 8) + 1) if moves_now else None
-            if word_result or result_in_di:
+            if result_in_di_next:
+                want = 0x1000 + cell_offset + 1 if cell_offset is not None else 0x1064
+            elif word_result or result_in_di:
                 want = 0x1000 + cell_offset if cell_offset is not None else 0x1064
             elif mailbox_index:
                 want = cell_offset if cell_offset is not None else mailbox_no_move
             else:
                 want = expected(b, side, single_no_move)
-            got = execute(program, b, side, signed_encoding, negative_opponent, word_result, df_clear, preloaded_registers, result_in_bx, preloaded_direction, result_in_di)
+            got = execute(program, b, side, signed_encoding, negative_opponent, word_result, df_clear, preloaded_registers, result_in_bx, preloaded_direction, result_in_di, result_in_di_next)
             if got != want:
                 raise AssertionError(
                     f"seed={seed} turn={turn} want={want} got={got} board={''.join(b)}"
@@ -231,6 +233,7 @@ if __name__ == "__main__":
         "payload-register": (True, False, True, 100, True, False, True, True, True),
         "payload-register-direction": (True, False, True, 100, True, False, True, True, True, True),
         "scan-di": (True, False, True, 100, True, False, True, False, False, False, True),
+        "scan-di-next": (True, False, True, 100, True, False, True, False, False, False, False, True),
     }
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in modes):
         raise SystemExit("usage: dos8086_test.py PROGRAM.COM [full|single|single-signed]")
