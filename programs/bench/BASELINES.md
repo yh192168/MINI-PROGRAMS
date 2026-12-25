@@ -137,3 +137,14 @@ Verified payloads (caller-prepared code, not standalone executables):
 | v19 | **48** | Move mailbox offset or NO_MOVE in BL | `5b587908a8fa99dcfdea637d30f6c2b1299fa29ae20272e8004651ac112d0865` |
 
 All standalone v11–v17 candidates passed their documented 16-bit emulator oracle tests. v18 and v19 passed 711 randomized positions and 19 directional cases each. NASM default and `-Ox` builds matched size and SHA for all verified profiles. v20 is pending and not yet included in the baseline.
+
+
+## Othello preloaded-register payload v20
+
+- Workflow run: [`51857936291`](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51857936291)
+- Target: Intel 8086, NASM flat binary payload, not a standalone COM entry program.
+- Size: **49 bytes**; NASM default and `-Ox` are identical.
+- SHA-256: `a5c73463ba15a7b7162ace01927693723cec6fe621cafc6c99b39de78df6cd31`.
+- Caller preloads BX=1000h, CX=100, SI=direction table address, DF=0, and DS=SS. Result is returned in BL.
+- Independent 16-bit emulator tests: 711 deterministic game positions and 19 directional-ray cases passed.
+- The PUSH/POP needed to restore SI at each candidate makes this 49 bytes, one byte larger than v19. It is recorded as a tested no-win branch, not the new minimum.
