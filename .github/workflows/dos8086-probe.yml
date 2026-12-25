@@ -24,18 +24,21 @@ jobs:
           python3 -m venv build/venv
           build/venv/bin/python -m pip install --upgrade pip
           build/venv/bin/python -m pip install unicorn
-      - name: Assemble and verify DOS COM
+      - name: Assemble and verify DOS COM candidates
         run: |
           mkdir -p build
           nasm -f bin dos8086/shogi_movegen.asm -o build/shogi-movegen.com
-          nasm -DTEST_MODE=1 -f bin dos8086/shogi_movegen.asm -o build/shogi-movegen-test.com
+          nasm -f bin dos8086/shogi_ram_movegen.asm -o build/shogi-ram.com
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
+          echo "RAM-input candidate size: $(wc -c < build/shogi-ram.com) bytes"
           build/venv/bin/python tests/dos8086_movegen_test.py \
-            build/shogi-movegen.com build/shogi-movegen-test.com
-          sha256sum build/shogi-movegen.com
-      - name: Upload measured binary
+            build/shogi-movegen.com build/shogi-ram.com
+          sha256sum build/shogi-movegen.com build/shogi-ram.com
+      - name: Upload measured binaries
         uses: actions/upload-artifact@v4
         with:
-          name: dos8086-shogi-209-byte
-          path: build/shogi-movegen.com
+          name: dos8086-shogi-candidates
+          path: |
+            build/shogi-movegen.com
+            build/shogi-ram.com
           if-no-files-found: error
