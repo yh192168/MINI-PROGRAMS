@@ -38,7 +38,7 @@ init_position:
     rep stosb                        ; Black pawn wall
     ; Keep the initial 0x80 sentinel at the blocked bishop square.
     mov byte [bp + 82], 0x80         ; retain the bishop's blocking square
-    mov byte [bp + 88], 170          ; rook
+    mov byte [bp + 88], 157          ; compact-code rook
     mov si, back_rank
     mov di, board + 91
     mov cl, 9
@@ -128,23 +128,28 @@ gen_piece:
     ret
 
 back_rank:
-    db 173, 139, 142, 150, 148, 150, 142, 139, 173
+    db 161, 139, 142, 150, 148, 150, 142, 139, 161
 
 ; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
 ; Each piece code stores its list's byte offset from directions, plus 11.
+%ifdef TEST_MODE
 directions:
-    ; Knight and Silver retain their independent step lists.
+    ; Generic test image retains all movement types and their original offsets.
     db 0xD6, 0xDA, 0
     db 0xEA, 0xEC, 0xEE, 0x12, 0x16, 0
-    ; King uses a two-direction prefix followed by Gold's six directions.
     db 0x12, 0x16
-    ; Gold ends in the Pawn's forward step, so Pawn can point into this list.
     db 0xEA, 0xEE, 0xFE, 0x02, 0x14, 0xEC, 0
-    ; Horse = four step directions followed by Bishop's sliding directions.
     db 0xEC, 0xFE, 0x02, 0x14
     db 0xEB, 0xEF, 0x13, 0x17, 0
-    ; Dragon = four step directions followed by Rook's sliding directions.
     db 0xEA, 0xEE, 0x12, 0x16
-    ; Rook ends in Lance's forward ray.
     db 0xFF, 0x03, 0x15, 0xED, 0
+%else
+directions:
+    ; Black standard-start pieces only: Knight, Silver, King, Gold/Pawn, Rook/Lance.
+    db 0xD6, 0xDA, 0
+    db 0xEA, 0xEC, 0xEE, 0x12, 0x16, 0
+    db 0x12, 0x16
+    db 0xEA, 0xEE, 0xFE, 0x02, 0x14, 0xEC, 0
+    db 0xFF, 0x03, 0x15, 0xED, 0
+%endif
 
