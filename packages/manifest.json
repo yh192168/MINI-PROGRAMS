@@ -1,0 +1,109 @@
+{
+  "release": "smallest-candidates-v1.0.0",
+  "publisher": "YH192-Studio / MINI-PROGRAMS",
+  "status": "engineering-candidates-not-Guinness-certified",
+  "package_count": 6,
+  "packages": [
+    {
+      "id": "shogi-145b",
+      "name": "Shogi",
+      "package": "YH192-MINI-PROGRAMS-Shogi-145B-v1.0.0.zip",
+      "primary": {
+        "bytes": 145,
+        "sha256": "31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8",
+        "platform": "Intel 8086 real mode / DOS COM",
+        "format": "flat COM",
+        "contract": "Caller-supplied 10x13 mailbox pseudo-legal board-move generator; emits move pairs terminated by 00 00; workspace and I/O buffers are caller RAM",
+        "preconditions": "mailbox at 1000h..1081h; side byte at 1090h (00 Black, 80h White); output at 1200h",
+        "limitations": "No drops, self-check filtering, promotion choice, or complete game engine."
+      }
+    },
+    {
+      "id": "calculator-880b",
+      "name": "Calculator",
+      "package": "YH192-MINI-PROGRAMS-Calculator-880B-v1.0.0.zip",
+      "primary": {
+        "bytes": 880,
+        "sha256": "e14942f01a5eab236484fedeb0b08266ea633e0f06fa83676a0f3f434f026400",
+        "platform": "Linux x86-64",
+        "format": "static freestanding ELF",
+        "contract": "One bounded signed-decimal integer expression using + - * /; at most 63 input bytes",
+        "runtime": "Linux x86-64 read/write/exit syscalls; no C library or dynamic loader",
+        "limitations": "Not an interactive general-purpose calculator; arithmetic and input bounds are defined in SPEC.md."
+      }
+    },
+    {
+      "id": "othello-57b",
+      "name": "Othello",
+      "package": "YH192-MINI-PROGRAMS-Othello-57B-v1.0.0.zip",
+      "primary": {
+        "bytes": 57,
+        "sha256": "a9dace255df585b3bc54e92a8198babebb5804fd81037aa83124f2b85ade4b1c",
+        "platform": "Intel 8086 real mode / DOS COM",
+        "format": "flat COM",
+        "contract": "Caller-supplied 10x10 mailbox first-legal-move selector; DI returns one byte past the square; 1064h means NO_MOVE",
+        "preconditions": "ES=DS; DF=0; mailbox at DS:1000h; empty=1, own=0, opponent=80h, border=2",
+        "limitations": "Does not apply flips, maintain match history, render a board, or distinguish PASS from END by itself."
+      },
+      "alternatives": [
+        {
+          "bytes": 520,
+          "sha256": "3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927",
+          "platform": "Linux x86-64",
+          "format": "static ELF",
+          "contract": "16-byte input (two little-endian bitboards); one-byte output: 0-63 move, 64 PASS, 65 END"
+        }
+      ]
+    },
+    {
+      "id": "chess-4248b",
+      "name": "Chess",
+      "package": "YH192-MINI-PROGRAMS-Chess-4248B-v1.0.0.zip",
+      "primary": {
+        "bytes": 4248,
+        "sha256": "b0296e2c41ba3553f4bca73a15a011f931cec7b6766b0af28cebfcc2a50e3f69",
+        "platform": "Linux x86-64",
+        "format": "static freestanding ELF",
+        "contract": "FEN input; deterministic first legal UCI move output",
+        "runtime": "Linux x86-64 read/write/exit syscalls; no C library or dynamic loader",
+        "limitations": "Repetition-history and full draw adjudication are not implemented; see SPEC.md."
+      }
+    },
+    {
+      "id": "pong-1728b",
+      "name": "Pong",
+      "package": "YH192-MINI-PROGRAMS-Pong-1728B-v1.0.0.zip",
+      "primary": {
+        "bytes": 1728,
+        "sha256": "6f684797446ebbc05153245a49765897b84bad04ce5f28cbb5130211113d0d3a",
+        "platform": "Linux x86-64",
+        "format": "static freestanding ELF",
+        "contract": "Complete 40x20 terminal Pong versus deterministic CPU; first to five",
+        "runtime": "Linux ioctl/read/write/nanosleep/exit syscalls; Linux TTY required",
+        "limitations": "Interactive terminal game; not a platform-independent ROM or bare-metal executable."
+      }
+    },
+    {
+      "id": "standalone-512b",
+      "name": "Standalone executable",
+      "package": "YH192-MINI-PROGRAMS-Standalone-512B-v1.0.0.zip",
+      "primary": {
+        "bytes": 512,
+        "code_bytes": 14,
+        "sha256": "411a290aa089b7e8a5665cdcb36f65ee7bff92f9a040ff37dd2aa88fe9e0bad3",
+        "platform": "PC-compatible BIOS; Intel 8086 real mode; VGA text mode",
+        "format": "512-byte BIOS boot sector",
+        "contract": "BIOS loads at 0000:7C00; program writes character 21h/attribute 0Eh directly to VGA text cell and loops",
+        "limitations": "Requires BIOS boot transfer and initialized VGA text mode."
+      },
+      "alternatives": [
+        {
+          "bytes": 512,
+          "code_bytes": 9,
+          "sha256": "ffcbe5ee47904ee9fa596dd7119faf9ce06352411cdb12db19369e28a33de004",
+          "contract": "INT 10h/AH=0Eh BIOS teletype output; depends on BIOS video service and active page-zero cursor"
+        }
+      ]
+    }
+  ]
+}
