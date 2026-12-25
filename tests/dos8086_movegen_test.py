@@ -196,8 +196,16 @@ def main(full_path: str, test_path: str):
     emu, actual = run_program(full_program, None, 0)
     board_after = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
     state = bytes(emu.mem_read(STATE, 15))
-    if board_after != sparse_start_position():
-        raise AssertionError("8086 sparse initializer produced an incorrect Black-only board")
+    expected_sparse = sparse_start_position()
+    if board_after != expected_sparse:
+        differences = [
+            (i, board_after[i], expected_sparse[i])
+            for i in range(BOARD_BYTES)
+            if board_after[i] != expected_sparse[i]
+        ][:20]
+        raise AssertionError(
+            f"8086 sparse initializer mismatch at (offset, actual, expected): {differences}"
+        )
     if state != bytes([0xA5]) * 15:
         raise AssertionError("specialized initializer must leave unused state RAM untouched")
     expected = expected_moves(initial_board, 1)
