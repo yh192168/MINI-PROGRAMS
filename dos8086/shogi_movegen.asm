@@ -38,12 +38,7 @@ init_position:
     dec dx
     jnz .zero_rows
     mov si, back_rank
-    mov di, board + 11
-    mov cl, 9
     push si
-    rep movsb
-    pop si
-
     mov di, board + 91
     mov cl, 9
 .bottom_back:
@@ -66,6 +61,11 @@ init_position:
     mov cl, 9
     rep stosb
 
+    pop si
+    mov di, board + 11
+    mov cl, 9
+    rep movsb
+
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds direction offset+11.
 ; BP/CX are the outer scan cursor/count; gen_piece preserves BP and CX.
 ; The final pawn-row REP leaves CX=0, so CL alone is sufficient here.
@@ -73,8 +73,8 @@ generate_moves:
 %ifdef TEST_MODE
     mov bp, board
     xor ah, ah
-%endif
     mov di, moves
+%endif
     mov cl, 110
 .scan:
     mov al, [bp]
