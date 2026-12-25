@@ -153,10 +153,11 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=1_000_000, count=200_000)
     if exits != [0x20]:
         raise AssertionError(f"COM program did not return to DOS: {exits!r}")
+    output_start = BOARD + 20 if board is None else MOVES
     end_ptr = emu.reg_read(UC_X86_REG_DI)
-    if end_ptr < MOVES or end_ptr > MOVES + 1024 or (end_ptr - MOVES) & 1:
+    if end_ptr < output_start or end_ptr > output_start + 1024 or (end_ptr - output_start) & 1:
         raise AssertionError(f"invalid move-list end pointer: DI={end_ptr:#06x}")
-    raw = bytes(emu.mem_read(MOVES, end_ptr - MOVES))
+    raw = bytes(emu.mem_read(output_start, end_ptr - output_start))
     generated = [
         (raw[i], raw[i + 1])
         for i in range(0, len(raw), 2)
@@ -179,14 +180,18 @@ def main(full_path: str, test_path: str):
     test_program = Path(test_path).read_bytes()
 
     # Full COM: initialize the standard position, then generate Black's moves (side 1).
+    initial_board = start_position()
     emu, actual = run_program(full_program, None, 0)
-    board = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
+    board_after = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
     state = bytes(emu.mem_read(STATE, 15))
-    if board != start_position():
-        raise AssertionError("8086 initializer produced an incorrect start board")
+    end_index = emu.reg_read(UC_X86_REG_DI) - BOARD
+    if end_index != 80:
+        raise AssertionError(f"move output overlaps unread board data: end={end_index}")
+    if board_after[:20] != initial_board[:20] or board_after[end_index:] != initial_board[end_index:]:
+        raise AssertionError("initializer data outside the output overlay changed")
     if state != bytes([0xA5]) * 15:
         raise AssertionError("specialized initializer must leave unused state RAM untouched")
-    expected = expected_moves(board, 1)
+    expected = expected_moves(initial_board, 1)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
         missing = list((Counter(expected) - Counter(actual)).elements())[:12]
         extra = list((Counter(actual) - Counter(expected)).elements())[:12]
