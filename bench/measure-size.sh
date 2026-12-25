@@ -54,6 +54,10 @@ say "Dependency report: dynamic system libraries are listed per candidate; their
 say ""
 
 SOURCES="src/main.c src/position.c src/movegen.c src/notation.c src/history.c src/search.c"
+WEAK_SOURCES="src/main.c src/position.c src/movegen.c src/notation.c src/history.c"
+WEAK_SMALLEST=0
+WEAK_SMALLEST_PROFILE=
+WEAK_SMALLEST_FILE=
 SMALLEST=0
 SMALLEST_PROFILE=
 SMALLEST_FILE=
@@ -484,6 +488,67 @@ build_freestanding_snapshot_profile()
     fi
 }
 
+
+
+# A deliberately weak but rules-aware player. It uses the existing first-legal
+# action selector and omits only the optional search module, not Shogi rules.
+build_weak_profile()
+{
+    profile=$1
+    shift
+    binary="$OUT_DIR/mini-shogi-$profile"
+    build_log="$OUT_DIR/$profile.build.log"
+
+    if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY \
+        -DSHOGI_MAX_MOVES=523 "$@" $WEAK_SOURCES -o "$binary" \
+        >"$build_log" 2>&1; then
+        say "WEAK_PROFILE_FAILED: $profile"
+        cat "$build_log" | tee -a "$REPORT"
+        return 1
+    fi
+
+    if ! sh tests/release_test.sh "$binary" >"$OUT_DIR/$profile.release-test.log" 2>&1 ||
+       ! sh tests/weak_profile_test.sh "$binary" >"$OUT_DIR/$profile.weak-test.log" 2>&1; then
+        say "WEAK_PROFILE_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile.release-test.log" "$OUT_DIR/$profile.weak-test.log" 2>/dev/null | tee -a "$REPORT"
+        return 1
+    fi
+
+    stripped="$OUT_DIR/mini-shogi-$profile-stripped"
+    cp "$binary" "$stripped"
+    if [ "$OS" = Darwin ]; then
+        strip -S -x "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    else
+        strip --strip-all "$stripped" 2>/dev/null || cp "$binary" "$stripped"
+    fi
+
+    if ! sh tests/release_test.sh "$stripped" >"$OUT_DIR/$profile-stripped.release-test.log" 2>&1 ||
+       ! sh tests/weak_profile_test.sh "$stripped" >"$OUT_DIR/$profile-stripped.weak-test.log" 2>&1; then
+        say "WEAK_PROFILE_STRIPPED_TEST_FAILED: $profile"
+        cat "$OUT_DIR/$profile-stripped.release-test.log" "$OUT_DIR/$profile-stripped.weak-test.log" 2>/dev/null | tee -a "$REPORT"
+        return 1
+    fi
+
+    candidate_bytes=$(bytes "$stripped")
+    say "WEAK_AI_PROFILE: $profile"
+    say "  scope: full C11 rules engine, SFEN and history retained; first-legal-action player; no search"
+    say "  unstripped_bytes: $(bytes "$binary")"
+    say "  stripped_bytes:   $candidate_bytes"
+    say "  format: $(file -b "$binary" 2>/dev/null || printf 'unknown')"
+    if command -v sha256sum >/dev/null 2>&1; then
+        say "  sha256: $(sha256sum "$stripped" | awk '{print $1}')"
+    elif command -v shasum >/dev/null 2>&1; then
+        say "  sha256: $(shasum -a 256 "$stripped" | awk '{print $1}')"
+    fi
+
+    if [ "$WEAK_SMALLEST" -eq 0 ] || [ "$candidate_bytes" -lt "$WEAK_SMALLEST" ]; then
+        WEAK_SMALLEST=$candidate_bytes
+        WEAK_SMALLEST_PROFILE=$profile
+        WEAK_SMALLEST_FILE=$stripped
+    fi
+    say ""
+}
+
 build_profile()
 {
     profile=$1
@@ -605,6 +670,52 @@ build_startpos_only_profile()
     fi
     say ""
 }
+
+
+
+# Measure weak-play candidates separately from search-enabled candidates.
+if [ "$OS" = Linux ] && [ "$ARCH" = x86_64 ]; then
+    build_weak_profile WeakAI-Linux-Os -Os -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections -DSHOGI_MAX_MOVES=523 \
+        "$LD_GC_FLAG" "$LD_META_FLAG"
+    build_weak_profile WeakAI-Linux-ELF-Min -Os -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fno-plt -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
+    build_weak_profile WeakAI-Linux-ELF-Min-Inplace -Os -flto -Wall -Wextra -Wpedantic \
+        -DMINI_SHOGI_INPLACE_LEGAL_MOVE -fno-stack-protector -fno-plt \
+        -fno-jump-tables -fomit-frame-pointer -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
+    build_weak_profile WeakAI-Linux-ELF-Min-DirectAttack -Os -flto -Wall -Wextra -Wpedantic \
+        -DMINI_SHOGI_DIRECT_ATTACK -fno-stack-protector -fno-plt \
+        -fno-jump-tables -fomit-frame-pointer -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
+    build_weak_profile WeakAI-Linux-ELF-Min-Mailbox -Os -flto -Wall -Wextra -Wpedantic \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -fno-stack-protector -fno-plt -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        "$LD_GC_FLAG" "$LD_META_FLAG" -Wl,--hash-style=gnu -no-pie
+else
+    build_weak_profile WeakAI-Os -Os -Wall -Wextra -Wpedantic \
+        -ffunction-sections -fdata-sections "$LD_GC_FLAG" "$LD_META_FLAG"
+    build_weak_profile WeakAI-Os-LTO -Os -flto -Wall -Wextra -Wpedantic \
+        -fno-stack-protector -fno-jump-tables -fomit-frame-pointer \
+        -ffunction-sections -fdata-sections -fno-ident -fvisibility=hidden \
+        -fmerge-all-constants -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        "$LD_GC_FLAG" "$LD_META_FLAG"
+    build_weak_profile WeakAI-Os-LTO-Inplace -Os -flto -Wall -Wextra -Wpedantic \
+        -DMINI_SHOGI_INPLACE_LEGAL_MOVE -fno-stack-protector \
+        -fno-jump-tables -fomit-frame-pointer -ffunction-sections -fdata-sections \
+        -fno-ident -fvisibility=hidden -fmerge-all-constants \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        "$LD_GC_FLAG" "$LD_META_FLAG"
+fi
 
 build_profile O2 -O2 -Wall -Wextra -Wpedantic
 
@@ -878,6 +989,11 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-No
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
+if [ "$WEAK_SMALLEST" -gt 0 ]; then
+    say "SMALLEST_WEAK_AI_PROFILE: $WEAK_SMALLEST_PROFILE"
+    say "SMALLEST_WEAK_AI_STRIPPED_BYTES: $WEAK_SMALLEST"
+    say "SMALLEST_WEAK_AI_BINARY: $WEAK_SMALLEST_FILE"
+fi
 if [ "$FREESTANDING_SMALLEST" -gt 0 ]; then
     say "SMALLEST_FREESTANDING_PROFILE: $FREESTANDING_SMALLEST_PROFILE"
     say "SMALLEST_FREESTANDING_STRIPPED_BYTES: $FREESTANDING_SMALLEST"

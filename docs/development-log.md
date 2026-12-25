@@ -3219,3 +3219,23 @@ The first hosted CI run after adding alpha-beta search completed the C rule, his
 Updated `tests/protocol_test.sh` to validate the USI drop syntax and require at least one valid drop response rather than asserting one exact move. This keeps the protocol regression check independent of the move-selection policy.
 
 The corrected commit's hosted CI is pending; no passing result is claimed until the new run completes.
+
+
+## 2026-12-25 — Separate weak-play and search-enabled size targets
+
+### Design decision
+
+The size objective is now explicitly separated from playing strength. The default `mini-shogi` Makefile target uses the first legal action rather than alpha-beta search. The optional `mini-shogi-search` target retains the search implementation. Both use the same full rules modules; the weak target omits only `src/search.c` and the search selector.
+
+### Changes
+
+- Removed the unconditional search macro from the default Makefile flags.
+- Made `mini-shogi` the weak first-legal-action full-rules build.
+- Added the optional `mini-shogi-search` target.
+- Added weak and search protocol smoke tests.
+- Updated the size harness to compile and test weak full-rules profiles separately from search-enabled profiles.
+- Added Linux candidates for in-place legal-move rollback, direct-attack detection, and mailbox move generation. Each candidate must pass stripped and unstripped smoke tests before its size is counted.
+
+### Verification
+
+No new size figure is claimed in this entry. GitHub Actions must build and test the new profiles before accepting a best candidate. The 100-byte target remains an aspiration; any profile's rules and protocol scope must remain explicit.
