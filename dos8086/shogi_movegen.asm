@@ -9,7 +9,7 @@ org 0x100
 ; 0x80 sentinels are negative for White and map to empty-kind zero for Black.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
-state       equ board + 143
+state       equ board + 130
 moves       equ 0x1200
 
 %ifdef TEST_MODE
@@ -25,27 +25,26 @@ init_position:
     mov bp, board
     mov di, bp
     mov al, 0x80
-    mov cl, 143
+    mov cl, 130
     rep stosb                        ; board and state start as 0x80; CH=0 at DOS entry
 
     xor ax, ax
-    mov di, board + 22
+    mov di, board + 20
     mov dx, 9
 .zero_rows:
     inc di
     mov cl, 9
     rep stosb
-    inc di
     dec dx
     jnz .zero_rows
     mov si, back_rank
-    mov di, board + 23
+    mov di, board + 21
     mov cl, 9
     push si
     rep movsb
     pop si
 
-    mov di, board + 111
+    mov di, board + 101
     mov cl, 9
 .bottom_back:
     lodsb
@@ -53,17 +52,17 @@ init_position:
     stosb
     loop .bottom_back
 
-    mov byte [bp + 35], 42
-    mov byte [bp + 41], 33
-    mov byte [bp + 101], 161
-    mov byte [bp + 107], 170
+    mov byte [bp + 32], 42
+    mov byte [bp + 38], 33
+    mov byte [bp + 92], 161
+    mov byte [bp + 98], 170
 
     mov al, 27
-    mov di, board + 45
+    mov di, board + 41
     mov cl, 9
     rep stosb
     mov al, 155
-    mov di, board + 89
+    mov di, board + 81
     mov cl, 9
     rep stosb
 
@@ -76,7 +75,7 @@ generate_moves:
     xor ah, ah
 %endif
     mov di, moves
-    mov cl, 143
+    mov cl, 130
 .scan:
     mov al, [bp]
 %ifdef TEST_MODE
@@ -161,17 +160,17 @@ back_rank:
 ; Each piece code stores its list's byte offset from directions, plus 11.
 directions:
     ; Knight and Silver retain their independent step lists.
-    db 0xD2, 0xD6, 0
-    db 0xE8, 0xEA, 0xEC, 0x14, 0x18, 0
+    db 0xD6, 0xDA, 0
+    db 0xEA, 0xEC, 0xEE, 0x12, 0x16, 0
     ; King uses a two-direction prefix followed by Gold's six directions.
-    db 0x14, 0x18
+    db 0x12, 0x16
     ; Gold ends in the Pawn's forward step, so Pawn can point into this list.
-    db 0xE8, 0xEC, 0xFE, 0x02, 0x16, 0xEA, 0
+    db 0xEA, 0xEE, 0xFE, 0x02, 0x14, 0xEC, 0
     ; Horse = four step directions followed by Bishop's sliding directions.
-    db 0xEA, 0xFE, 0x02, 0x16
-    db 0xE9, 0xED, 0x15, 0x19, 0
+    db 0xEC, 0xFE, 0x02, 0x14
+    db 0xEB, 0xEF, 0x13, 0x17, 0
     ; Dragon = four step directions followed by Rook's sliding directions.
-    db 0xE8, 0xEC, 0x14, 0x18
+    db 0xEA, 0xEE, 0x12, 0x16
     ; Rook ends in Lance's forward ray.
-    db 0xFF, 0x03, 0x17, 0xEB, 0
+    db 0xFF, 0x03, 0x15, 0xED, 0
 
