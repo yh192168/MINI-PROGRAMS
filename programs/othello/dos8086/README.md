@@ -21,3 +21,26 @@ This is a position-to-move selector, not a complete playable game. It does not a
 
 ## Verification
 The DOS image is executed in a 16-bit x86 emulator with poisoned general-purpose registers, DF=1, and independent Othello rules oracle positions. The measured file includes the complete flat COM image; the emulator and test harness are not part of it.
+
+
+## Subsequent minimum-size profiles
+
+The v1 124-byte protocol above remains the full PASS/END contract. Later variants intentionally reduce the output contract:
+
+| Source | Bytes | Caller-side board | Output |
+|---|---:|---|---|
+| `othello_movegen_v2.asm` | **115** | 10×10 mailbox; empty=0, own=1, opponent=2, border=0x0F | 0–63 move, 64 PASS, 65 END |
+| `othello_movegen_v3.asm` | 83 | Same normalized mailbox | 0–63 move, 64 NO_MOVE |
+| `othello_movegen_v4.asm` | 85 | Same as v3 | Same as v3 |
+| `othello_movegen_v5.asm` | 83 | Empty=0, own=0x80, opponent=1, border=0 | 0–63 move, 64 NO_MOVE |
+| `othello_movegen_v6.asm` | 82 | Same as v3 | Mailbox offset 11–88, 0 NO_MOVE |
+| `othello_movegen_v7.asm` | 71 | Same as v3 | Linear mailbox offset, 0 NO_MOVE |
+| `othello_movegen_v8.asm` | 70 | Same as v3 | Mailbox offset, 100 NO_MOVE |
+| `othello_movegen_v9.asm` | 69 | Same as v3 | Counted direction loop; mailbox offset, 100 NO_MOVE |
+| `othello_movegen_v10.asm` | **67** | Empty=1, own=0, opponent=0x80, border=2 | Mailbox offset, 100 NO_MOVE |
+
+The v6–v10 formats return one move or NO_MOVE only; they deliberately do not differentiate a forced pass from a terminal position. The caller must check the other side if it needs that distinction. The 67-byte v10 image is Intel 8086 code in a flat DOS COM file, with no runtime library or loader.
+
+The v10 result was measured with NASM 3.01. The default and `-Ox` builds are both 67 bytes with SHA-256 `4d5357d4f9d1e820c0e2d7277ff044e8369bac9f40535de5e8c7f5107cdbbd7e`. Its independent Unicorn tests passed 711 seeded game-position checks and 19 targeted ray cases. The narrower game harness stops once it observes NO_MOVE for both sides, so it performs fewer terminal-side calls than the full PASS/END tests.
+
+The Shogi 145-byte RAM-input program emits pseudo-legal move pairs. Othello v10 returns one legal move mailbox offset. Their interfaces and board semantics differ; the raw byte counts are not a functionally matched comparison.
