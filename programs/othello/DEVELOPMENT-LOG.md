@@ -105,11 +105,12 @@ These candidates use an output contract that trades result information for fewer
 |---|---:|---|---|
 | v18 | 52 | `c35afd92ca1a5838d1ef6d435918ae6b58b2e395f3df3c2c14f2d9e15d14f2ec` | Caller preloads BX=1000h, CX=100, DF=0; result stored at DS:1200h |
 | v19 | **48** | `5b587908a8fa99dcfdea637d30f6c2b1299fa29ae20272e8004651ac112d0865` | Same preloads; result returned in BL |
-| v20 | pending | pending | Caller also preloads SI with direction-table address; per-square DH counter remains initialized in payload |
+| v20 | 49 | `a5c73463ba15a7b7162ace01927693723cec6fe621cafc6c99b39de78df6cd31` | Caller preloads SI with direction-table address; PUSH/POP restores SI for each candidate; no size win |
 
 - v18 and v19 passed 711 randomized positions +19 ray cases, including default and NASM `-Ox` builds.
+- v20 passed 711 positions +19 ray cases, with default and `-Ox` builds identical at 49 bytes. Preserving SI across each candidate requires PUSH/POP, making it one byte larger than v19; it is retained as a tested no-win alternative.
 - These are callable machine-code payloads with an explicit register ABI. They are not executable standalone DOS COM programs and are not compared directly with v17's 58-byte file.
-- The initial v20 attempt omitted the per-square DH counter reset and failed. That invalid attempt was corrected; the corrected source is under CI verification.
+- The first v20 draft failed because DH was not reset per candidate and SI was not restored after LODSB consumed the direction table. Both were corrected; the final version passes.
 
 ## Active experiment
 
