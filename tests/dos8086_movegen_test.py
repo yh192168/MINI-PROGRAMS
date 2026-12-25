@@ -50,7 +50,7 @@ def reduced_black_start() -> bytearray:
     # Reduced production encoding: 0x82 is a no-op sentinel, and each Black
     # piece stores its direct direction-list offset in the low seven bits.
     b = bytearray([0x82] * (5 * WIDTH))
-    b[1:10] = bytes(9)
+    # The first row is unreachable: the full pawn rank blocks every ray.
     b[12:21] = bytes([144] * 9)
     b[23:32] = bytes(9)
     b[24] = 150
