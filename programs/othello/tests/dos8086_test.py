@@ -123,6 +123,25 @@ def main(path):
     if not program or len(program) >= BOARD - LOAD:
         raise SystemExit(f"invalid COM image length: {len(program)}")
     count = 0
+    # Explicitly exercise every ray and every ray length that fits the board.
+    directional_cases = 0
+    for dr, dc in DIRECTIONS:
+        r, c = 3, 3
+        length = 1
+        while 0 <= r + (length + 1) * dr < 8 and 0 <= c + (length + 1) * dc < 8:
+            b = ['.'] * 64
+            for step in range(1, length + 1):
+                b[(r + step * dr) * 8 + c + step * dc] = 'O'
+            b[(r + (length + 1) * dr) * 8 + c + (length + 1) * dc] = 'X'
+            want = (r * 8 + c)
+            got = execute(program, b, 'X')
+            if got != want:
+                raise AssertionError(
+                    f"direction={(dr, dc)} length={length} want={want} got={got}"
+                )
+            directional_cases += 1
+            length += 1
+
     for seed in range(12):
         rng = random.Random(0x192 + seed)
         b = initial()
@@ -150,7 +169,10 @@ def main(path):
                 side = 'O' if side == 'X' else 'X'
         else:
             raise AssertionError("game did not terminate")
-    print(f"DOS 8086 Othello COM: PASS ({len(program)} bytes, {count} positions)")
+    print(
+        f"DOS 8086 Othello COM: PASS ({len(program)} bytes, "
+        f"{count} game positions, {directional_cases} directional-ray cases)"
+    )
 
 
 if __name__ == "__main__":
