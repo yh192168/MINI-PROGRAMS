@@ -3,13 +3,13 @@ cpu 8086
 org 0x100
 
 ; DOS COM pseudo-legal board move generator.
-; 10x13 mailbox: two guard rows above/below and one sentinel column per row.
+; 10x11 mailbox: one guard row above/below and one sentinel column per row.
 ; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
-; The 0x80 sentinel column blocks horizontal wrap and two guard rows catch knight jumps.
+; One guard row is sufficient for the Black standard-start position; the sentinel column blocks horizontal wrap.
 ; Output: move byte pairs at 1200h; DI returns one byte past the final pair.
 board       equ 0x1000
-state       equ board + 130
+state       equ board + 110
 moves       equ 0x1200
 
 %ifdef TEST_MODE
@@ -25,11 +25,11 @@ init_position:
     mov bp, board
     mov di, bp
     mov al, 0x80
-    mov cl, 130
+    mov cl, 110
     rep stosb                        ; board and state start as 0x80; CH=0 at DOS entry
 
     xor ax, ax
-    mov di, board + 20
+    mov di, board + 10
     mov dx, 9
 .zero_rows:
     inc di
@@ -38,13 +38,13 @@ init_position:
     dec dx
     jnz .zero_rows
     mov si, back_rank
-    mov di, board + 21
+    mov di, board + 11
     mov cl, 9
     push si
     rep movsb
     pop si
 
-    mov di, board + 101
+    mov di, board + 91
     mov cl, 9
 .bottom_back:
     lodsb
@@ -52,17 +52,17 @@ init_position:
     stosb
     loop .bottom_back
 
-    mov byte [bp + 32], 42
-    mov byte [bp + 38], 33
-    mov byte [bp + 92], 161
-    mov byte [bp + 98], 170
+    mov byte [bp + 22], 42
+    mov byte [bp + 28], 33
+    mov byte [bp + 82], 161
+    mov byte [bp + 88], 170
 
     mov al, 27
-    mov di, board + 41
+    mov di, board + 31
     mov cl, 9
     rep stosb
     mov al, 155
-    mov di, board + 81
+    mov di, board + 71
     mov cl, 9
     rep stosb
 
