@@ -128,7 +128,7 @@ gen_piece:
     ret
 
 back_rank:
-    db 161, 139, 142, 150, 148, 150, 142, 139, 161
+    db 160, 139, 142, 150, 148, 150, 142, 139, 160
 
 ; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
 ; Each piece code stores its list's byte offset from directions, plus 11.
