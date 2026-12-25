@@ -1,23 +1,30 @@
 # Othello / Reversi
 
-Status: reference engine plus independently tested tiny candidates. The initial Linux text-protocol ELF measured 1,000 bytes. This is not a smallest-program record.
+Status: readable reference engine plus independently tested minimum-size candidates. The original Linux text-protocol selector measured 1,000 bytes. The current smallest measured candidates are 520 bytes (Linux x86-64 ELF) and 124 bytes (8086 DOS COM). Neither is a complete interactive game or a Guinness-recognized record.
 
-## Minimum-size track
+## Minimum-size candidates
 
-A compact binary-protocol candidate removes the 64-character ASCII parser and coordinate formatter:
+| Candidate | Bytes | Interface and execution contract | SHA-256 |
+|---|---:|---|---|
+| Linux x86-64 compact binary selector | **520** | Static ELF; Linux syscalls only; 16-byte two-bitboard input and one-byte move/PASS/END output; section-header table removed | `3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927` |
+| 8086 DOS COM RAM-input selector | **124** | Flat COM; caller supplies a sentinel-bordered 10×10 mailbox; one-byte move/PASS/END output in RAM | `569c275d0984f65dd4a43859bac8efcc016de808ef10b207c5790f734135a737` |
+| Original Linux text protocol | 1,000 | Static x86-64 ELF; 64 ASCII cells plus side to move; coordinate/PASS/END output | `a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba` |
 
-- Input: 16 bytes, two little-endian 64-bit bitboards; first is side-to-move, second is opponent.
-- Output: one byte: 0–63 is the lowest-index legal square, 64 is PASS, 65 is END.
-- Runtime: Linux x86-64 syscalls only; static ELF, no libc or dynamic loader.
-- Rules: all eight directions, forced pass, and terminal detection.
-- Move policy: deterministic lowest-index legal move.
+The 520-byte ELF and 124-byte COM counts use different executable formats, CPU architectures, input representations, and caller contracts. Their byte counts must not be interpreted as a like-for-like ranking. The 124-byte COM is the most compact current candidate by raw file size; it relies on a preformatted caller-supplied RAM board.
 
-The candidate is tested against an independent Python rules oracle over deterministic random games. Its measured size and hash will be published only after CI builds and verifies this exact revision.
+## Behavior
 
-The earlier 1,000-byte ASCII protocol remains a compatibility baseline. It accepts 64 board characters and a side character, and returns coordinates/PASS/END.
+The readable reference implementation uses two 64-bit bitboards, checks all eight directions, applies every bracketed flip, handles forced passes and terminal positions, and exposes a deterministic first-legal-move policy.
 
-## Shogi comparison
+The compact Linux binary profile accepts exactly 16 bytes: two little-endian 64-bit bitboards (side to move first, opponent second). It returns one byte: 0–63 for the lowest-index legal square, 64 for PASS, or 65 for END. It uses Linux x86-64 syscalls and no C library or dynamic loader. The final candidate has no ELF section-header table; the ELF header and program header remain so the Linux kernel can load it.
 
-The Shogi project's 145-byte DOS COM image is a pseudo-legal move generator with a caller-supplied board, not a complete playable game. The Othello candidate is a different ISA, executable format, protocol, and behavior contract. We will pursue a comparable tiny profile, but will not call byte counts equivalent until the rules and execution assumptions are aligned.
+The DOS COM profile uses an 8×8 board inside a 10×10 sentinel-bordered mailbox. Empty, own, opponent, and border cells are 0, 1, 2, and 0x0F. The caller normalizes the side to move as code 1. The program returns the lowest row-major legal index, PASS, or END in caller RAM. It does not apply flips or manage an entire match.
 
-See [SPEC.md](SPEC.md), [SPEC-BINARY.md](SPEC-BINARY.md), [the shared baseline table](../bench/BASELINES.md), and [the series register](../ideas.md).
+## Verification
+
+- Linux binary selector: independent Python oracle passed 737 positions in GitHub Actions.
+- DOS COM: NASM 3.01 output passed 737 random-game positions and 19 explicit directional-ray tests in a 16-bit x86 emulator. NASM's `-Ox` build produced the same 124-byte file and hash.
+- The complete DOS COM byte count includes all executable code and embedded data. The Python harness and emulator are test dependencies only.
+- The Shogi 145-byte COM is a pseudo-legal move generator over a mailbox board and emits move pairs. The Othello 124-byte COM is a one-byte legal-move selector over a padded Othello board. These contracts differ; raw byte counts alone do not establish that one is a smaller implementation of the same task.
+
+See [the binary protocol](SPEC-BINARY.md), [the DOS COM contract](dos8086/README.md), and the [chronological optimization log](DEVELOPMENT-LOG.md). This repository does not claim an official Guinness record.
