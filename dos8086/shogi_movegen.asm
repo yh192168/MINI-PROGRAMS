@@ -54,6 +54,7 @@ init_position:
 generate_moves:
 %ifdef TEST_MODE
     mov bp, board
+    mov si, directions - 11
     xor ah, ah
 %endif
     mov di, moves
@@ -72,9 +73,7 @@ generate_moves:
     jle .scan_next
 .piece:
     push cx
-
-    ; AL already holds (piece kind - 1) from the validated board scan.
-    mov si, directions - 11
+    push si
     add si, ax
 
 .direction:
@@ -129,6 +128,7 @@ generate_moves:
     jmp short .direction
 
 .finished:
+    pop si
     pop cx
 .scan_next:
     inc bp
@@ -142,14 +142,14 @@ generate_moves:
 back_rank:
     db 173, 139, 142, 150, 148, 150, 142, 139, 173
 
+; SI points here after copying back_rank; the first 11 direction bytes are a prefix.
+    db 0xD2, 0xD6, 0
+    db 0xE8, 0xEA, 0xEC, 0x14, 0x18, 0
+    db 0x14, 0x18
+
 ; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
 ; Each piece code stores its list's byte offset from directions, plus 11.
 directions:
-    ; Knight and Silver retain their independent step lists.
-    db 0xD2, 0xD6, 0
-    db 0xE8, 0xEA, 0xEC, 0x14, 0x18, 0
-    ; King uses a two-direction prefix followed by Gold's six directions.
-    db 0x14, 0x18
     ; Gold ends in the Pawn's forward step, so Pawn can point into this list.
     db 0xE8, 0xEC, 0xFE, 0x02, 0x16, 0xEA, 0
     ; Horse = four step directions followed by Bishop's sliding directions.
