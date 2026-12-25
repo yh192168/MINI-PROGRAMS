@@ -48,6 +48,7 @@ P="$OUT/shogi-145b"
 copy_project_meta shogi-145b
 mkdir -p "$P/src" "$P/tests" "$P/docs"
 cp "$ROOT/programs/shogi/dos8086/shogi_ram_movegen.asm" "$P/src/"
+cp "$ROOT/programs/shogi/dos8086/shogi_movegen.asm" "$P/src/"
 cp "$ROOT/programs/shogi/tests/dos8086_movegen_test.py" "$P/tests/"
 cp "$ROOT/programs/shogi/README.md" "$P/docs/"
 cp "$ROOT/programs/shogi/docs/100-byte-target.md" "$P/docs/"
