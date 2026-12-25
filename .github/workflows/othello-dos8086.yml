@@ -1,0 +1,48 @@
+name: Othello DOS COM 8086 candidate
+
+on:
+  push:
+    paths:
+      - "programs/othello/dos8086/**"
+      - "programs/othello/tests/dos8086_test.py"
+      - ".github/workflows/othello-dos8086.yml"
+  pull_request:
+    paths:
+      - "programs/othello/dos8086/**"
+      - "programs/othello/tests/dos8086_test.py"
+      - ".github/workflows/othello-dos8086.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  assemble-test-measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+          nasm -v
+      - name: Install 16-bit emulator
+        run: |
+          python3 -m venv build/venv
+          build/venv/bin/python -m pip install --upgrade pip
+          build/venv/bin/python -m pip install unicorn
+      - name: Assemble DOS COM
+        run: |
+          mkdir -p build
+          nasm -f bin -o build/othello-8086.com programs/othello/dos8086/othello_movegen.asm
+          wc -c build/othello-8086.com
+          sha256sum build/othello-8086.com
+      - name: Differential test
+        run: |
+          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086.com
+      - name: Upload flat binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-dos8086-com
+          path: build/othello-8086.com
+          if-no-files-found: error
+          retention-days: 30
