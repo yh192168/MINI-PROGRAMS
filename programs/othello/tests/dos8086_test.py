@@ -104,7 +104,7 @@ def execute(program, b, side, signed_encoding=False, negative_opponent=False, wo
     for reg, value in (
         (UC_X86_REG_AX, 0xA55A), (UC_X86_REG_BX, BOARD if preloaded_registers else 0x5AA5),
         (UC_X86_REG_CX, 100 if preloaded_registers else 0xC33C),
-        (UC_X86_REG_DX, 0x0800 if preloaded_direction else 0x3CC3),
+        (UC_X86_REG_DX, 0x3CC3),
         (UC_X86_REG_SI, LOAD + direction_offset if preloaded_direction else 0x9696),
         (UC_X86_REG_DI, 0x6969),
         (UC_X86_REG_BP, 0xF00D), (UC_X86_REG_EFLAGS, 0x0002 if df_clear else 0x0400),
