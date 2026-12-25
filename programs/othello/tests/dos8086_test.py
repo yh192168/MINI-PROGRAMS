@@ -90,6 +90,10 @@ def execute(program, b, side, signed_encoding=False, negative_opponent=False, wo
     emu.mem_map(0, MEMORY_SIZE)
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
     emu.mem_write(LOAD, program)
+    directions_bytes = bytes((0xF5, 0xF6, 0xF7, 0xFF, 0x01, 0x09, 0x0A, 0x0B))
+    direction_offset = program.find(directions_bytes)
+    if preloaded_direction and direction_offset < 0:
+        raise AssertionError("preloaded direction table signature not found")
     emu.mem_write(0, bytes((0xCD, 0x20)))
     emu.mem_write(0xFFFE, bytes((0x00, 0x00)))
     emu.mem_write(BOARD, bytes(mailbox(b, side, signed_encoding, negative_opponent)))
@@ -101,7 +105,7 @@ def execute(program, b, side, signed_encoding=False, negative_opponent=False, wo
         (UC_X86_REG_AX, 0xA55A), (UC_X86_REG_BX, BOARD if preloaded_registers else 0x5AA5),
         (UC_X86_REG_CX, 100 if preloaded_registers else 0xC33C),
         (UC_X86_REG_DX, 0x0800 if preloaded_direction else 0x3CC3),
-        (UC_X86_REG_SI, (LOAD + program.find(bytes((0xF5,0xF6,0xF7,0xFF,0x01,0x09,0x0A,0x0B)))) if preloaded_direction else 0x9696),
+        (UC_X86_REG_SI, LOAD + direction_offset if preloaded_direction else 0x9696),
         (UC_X86_REG_DI, 0x6969),
         (UC_X86_REG_BP, 0xF00D), (UC_X86_REG_EFLAGS, 0x0002 if df_clear else 0x0400),
     ):
