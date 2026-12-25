@@ -89,7 +89,9 @@ generate_moves:
     call gen_piece
 .scan_next:
     loop .scan
+%ifdef TEST_MODE
     xchg ax, cx
+%endif
     stosw
     ret
 
