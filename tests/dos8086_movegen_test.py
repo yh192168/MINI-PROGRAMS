@@ -194,6 +194,11 @@ def main(full_path: str, test_path: str):
     # Full COM: initialize the standard position, then generate Black's moves (side 1).
     emu, actual = run_program(full_program, None, 0)
     state = bytes(emu.mem_read(STATE, 15))
+    raw_board = bytes(emu.mem_read(BOARD, 5 * WIDTH))
+    pointer_checks = []
+    for code in sorted(set(raw_board) - {0}):
+        pointer_checks.append((code, bytes(emu.mem_read(0x100 + code, 1))[0]))
+    print("absolute piece pointers:", pointer_checks)
     if state != bytes([0xA5]) * 15:
         raise AssertionError("specialized initializer must leave unused state RAM untouched")
 
