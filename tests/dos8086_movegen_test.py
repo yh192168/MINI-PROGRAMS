@@ -49,7 +49,7 @@ def start_position() -> bytearray:
 def reduced_black_start() -> bytearray:
     # Four rows, ten columns: column 9 is the right-edge sentinel.
     b = bytearray([0x83] * 40)
-    b[0:9] = bytes(9)
+    b[0:10] = bytes(10)
     b[10:19] = bytes([130] * 9)
     b[20:29] = bytes(9)
     b[21] = 131       # The starting Bishop has no unblocked move.
