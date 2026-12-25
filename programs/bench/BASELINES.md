@@ -60,3 +60,19 @@ Verification in the same CI run:
 - CI checked that both freestanding executables have no undefined external symbols.
 
 These static files depend on the Linux x86-64 kernel syscall and TTY interfaces; they are not bare-metal images. Dynamic and freestanding sizes have different loader/runtime assumptions and must not be conflated. These are measured engineering candidates, not Guinness record results.
+
+
+## Calculator freestanding candidate — GitHub Actions #51848767969
+
+Target: Linux x86-64  
+Format: static ELF with one RX load segment  
+Compiler: `cc` from the Ubuntu 26.04 GitHub Actions runner  
+Build: `-std=c11 -Os -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s`
+
+| Candidate | Bytes | Runtime / contract | SHA-256 |
+|---|---:|---|---|
+| Calculator freestanding | **880** | Linux x86-64 syscalls only; one bounded expression; signed 32-bit operands; 64-bit result | `e14942f01a5eab236484fedeb0b08266ea633e0f06fa83676a0f3f434f026400` |
+
+The independent test script passed 13 cases covering all four operations, negative operands, signed input limits, 64-bit results, division truncation, division by zero, malformed expressions, and unsupported operators. `nm -u` reported no undefined symbols. The measured file excludes the Python test harness and compiler, but includes the complete ELF headers and code.
+
+This is an initial candidate, not a minimum-size claim or Guinness record. The input contract is deliberately bounded to one expression in one read of at most 63 bytes. The executable depends on the Linux x86-64 syscall ABI; it is not a bare-metal or bootable standalone image.
