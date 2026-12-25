@@ -30,3 +30,6 @@ jobs:
       - name: Test Chess FEN protocol
         run: |
           printf '%s\n' 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' | programs/chess/reference/chess | grep -E '^[a-h][1-8][a-h][1-8][qrbn]?$'
+
+      - name: Differential-test randomized Othello positions
+        run: python3 programs/othello/tests/differential.py programs/othello/reference/othello
