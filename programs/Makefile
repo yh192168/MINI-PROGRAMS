@@ -15,7 +15,7 @@ build: shogi-build
 	$(CC) $(CFLAGS) computer-game/fps/reference/fps.c computer-game/fps/reference/main.c -o computer-game/fps/reference/fps
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o othello/reference/othello
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o chess/reference/chess
-	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o computer-game/pong/reference/pong computer-game/fps/reference/fps
+	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o computer-game/pong/reference/pong
 
 test: shogi-test
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/tests/test.c -o /tmp/othello-test
@@ -45,5 +45,5 @@ size: shogi-size
 
 clean:
 	$(MAKE) -C shogi clean
-	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong
+	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong computer-game/fps/reference/fps
 	rm -rf build/size
