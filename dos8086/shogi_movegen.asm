@@ -7,7 +7,7 @@ org 0x100
 ; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; The 0x80 sentinel column blocks horizontal wrap and two guard rows catch knight jumps.
-; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
+; Output: move byte pairs at 1200h; DI returns one byte past the final pair.
 board       equ 0x1000
 state       equ board + 130
 moves       equ 0x1200
@@ -88,10 +88,6 @@ generate_moves:
 .scan_next:
     inc bp
     loop .scan
-%ifdef TEST_MODE
-    xchg ax, cx
-%endif
-    stosw
     ret
 
 ; BP = source square address; AL = piece-kind index (0..13).
