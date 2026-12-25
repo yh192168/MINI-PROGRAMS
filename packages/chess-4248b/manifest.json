@@ -1,0 +1,24 @@
+{
+  "id": "chess-4248b",
+  "project": "Chess",
+  "file": "bin/chess-linux-x86_64",
+  "bytes": 4248,
+  "sha256": "b0296e2c41ba3553f4bca73a15a011f931cec7b6766b0af28cebfcc2a50e3f69",
+  "platform": "Linux x86-64",
+  "format": "static freestanding ELF",
+  "contract": "FEN input to first deterministic legal UCI move output; orthodox move legality, castling, en passant, and all four promotion choices",
+  "runtime": "Linux x86-64 read/write/exit syscalls; no libc or dynamic loader",
+  "limitations": "No repetition history or complete FIDE draw adjudication; first legal move rather than search",
+  "tests": [
+    "Chess reference perft depth 3 = 8902; Kiwipete depths 1/2 = 48/2039",
+    "7 FEN protocol positions compared with reference"
+  ],
+  "upstream": [
+    "programs/chess/reference/chess.c",
+    "programs/chess/reference/chess.h",
+    "programs/chess/tiny/linux_x86_64.c",
+    "programs/chess/tests/test.c",
+    "programs/chess/tests/tiny_protocol_test.py",
+    "programs/chess/SPEC.md"
+  ]
+}
