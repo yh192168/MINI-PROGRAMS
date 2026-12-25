@@ -55,7 +55,7 @@ def sparse_start_position() -> bytearray:
     b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
     b[8 * WIDTH + 2] = SENTINEL
     b[8 * WIDTH + 8] = 157
-    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([161, 139, 142, 150, 148, 150, 142, 139, 161])
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([160, 139, 142, 150, 148, 150, 142, 139, 160])
     return b
 
 
