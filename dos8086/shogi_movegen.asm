@@ -30,11 +30,8 @@ init_position:
 
     xor ax, ax
     mov di, board + 61
-    mov cl, 9
-    rep stosb                        ; clear row 6 playable squares
-    add di, 11
-    mov cl, 9
-    rep stosb                        ; clear row 8 playable squares
+    mov cl, 29
+    rep stosb                        ; clear rows 6..8 as one contiguous span
     mov al, 155
     mov di, board + 71
     mov cl, 9
