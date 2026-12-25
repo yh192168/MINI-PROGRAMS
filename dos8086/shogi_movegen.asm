@@ -6,7 +6,7 @@ org 0x100
 ; Full build keeps only four relevant playable rows, plus a bottom sentinel row.
 ; Test build uses the complete 11x13 mailbox for arbitrary positions.
 ; Test-mode piece codes use offsets+11; full Black-start codes are direct direction offsets.
-; Bit 7 marks Black; full build always generates Black moves. Full sentinel 0x81 selects a zero-length direction list.
+; Bit 7 marks Black; full build always generates Black moves. Sentinel code 3 selects the shared zero terminator.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
@@ -27,7 +27,7 @@ init_position:
 %ifdef TEST_MODE
     mov al, 0x82
 %else
-    mov al, 0x81
+    mov al, 0x83
 %endif
     mov cl, 55
     rep stosb
@@ -50,14 +50,14 @@ init_position:
     mov byte [bp + 24], 150
     mov byte [bp + 30], 159
 %else
-    mov byte [bp + 24], 129
-    mov byte [bp + 30], 134
+    mov byte [bp + 24], 131
+    mov byte [bp + 30], 132
 %endif
 
 %ifdef TEST_MODE
     mov al, 144
 %else
-    mov al, 128
+    mov al, 130
 %endif
     mov di, board + 12
     mov cl, 9
@@ -159,7 +159,7 @@ back_rank:
 %ifdef TEST_MODE
     db 162, 128, 131, 139, 137, 139, 131, 128, 162
 %else
-    db 128, 129, 130, 130, 130, 130, 130, 129, 128
+    db 130, 131, 128, 128, 128, 128, 128, 131, 130
 %endif
 
 ; Direction tables: generic for TEST_MODE; specialized for the Black start position otherwise.
@@ -176,8 +176,7 @@ directions:
     db 0xFF, 0x03, 0x17, 0xEB, 0
 %else
 directions:
-    db 0xEA, 0
-    db 0xE8, 0xEA, 0xEC, 0
+    db 0xE8, 0xEC, 0xEA, 0
     db 0xFF, 0x03, 0
 %endif
 
