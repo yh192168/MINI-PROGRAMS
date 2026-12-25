@@ -167,13 +167,18 @@ def run_program(program: bytes, board: bytearray | None, side: int):
         raise AssertionError(f"COM program did not return to DOS: {exits!r}")
     output_start = BOARD + 100 if board is None else MOVES
     end_ptr = emu.reg_read(UC_X86_REG_DI)
-    if end_ptr < output_start or end_ptr > output_start + 1024 or (end_ptr - output_start) & 1:
+    if end_ptr < output_start or end_ptr > output_start + 1024:
         raise AssertionError(f"invalid move-list end pointer: DI={end_ptr:#06x}")
     raw = bytes(emu.mem_read(output_start, end_ptr - output_start))
-    generated = [
-        (raw[i], raw[i + 1])
-        for i in range(0, len(raw), 2)
-    ]
+    if board is None:
+        generated = list(raw)  # Full-COM stream: one destination byte per move.
+    else:
+        if len(raw) & 1:
+            raise AssertionError("generic move-pair output has odd byte length")
+        generated = [
+            (raw[i], raw[i + 1])
+            for i in range(0, len(raw), 2)
+        ]
     return emu, generated
 
 
@@ -197,8 +202,8 @@ def main(full_path: str, test_path: str):
     board_after = bytearray(emu.mem_read(BOARD, 100))
     end_index = emu.reg_read(UC_X86_REG_DI) - BOARD
     expected_sparse = sparse_start_position()
-    if end_index != 160:
-        raise AssertionError(f"unexpected output end pointer: {end_index}")
+    if end_index != 130:
+        raise AssertionError(f"unexpected destination-stream end pointer: {end_index}")
     if board_after != expected_sparse[:100]:
         differences = [
             (i, board_after[i], expected_sparse[i])
@@ -209,12 +214,11 @@ def main(full_path: str, test_path: str):
             f"8086 sparse initializer mismatch at (offset, actual, expected): {differences}"
         )
     expected = expected_moves(initial_board, 1)
-    if Counter(actual) != Counter(expected) or len(actual) != 30:
-        missing = list((Counter(expected) - Counter(actual)).elements())[:12]
-        extra = list((Counter(actual) - Counter(expected)).elements())[:12]
+    expected_destinations = [dst for _src, dst in expected]
+    if actual != expected_destinations or len(actual) != 30:
         raise AssertionError(
-            f"start position: generated {len(actual)}, expected {len(expected)}; "
-            f"missing={missing}, extra={extra}"
+            f"start position destination stream mismatch: "
+            f"generated={actual}, expected={expected_destinations}"
         )
 
     cases = 0
