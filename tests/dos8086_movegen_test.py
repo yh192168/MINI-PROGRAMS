@@ -49,13 +49,13 @@ def start_position() -> bytearray:
 
 
 def sparse_start_position() -> bytearray:
-    # Compact Black-only representation; the immobile bishop square stays a blocker.
+    # Compact Black-only representation; immobile pieces are kept as blockers.
     b = bytearray([SENTINEL] * BOARD_BYTES)
     b[61:90] = bytes(29)
-    b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
-    b[8 * WIDTH + 2] = SENTINEL
-    b[8 * WIDTH + 8] = 157
-    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([160, 139, 142, 150, 148, 150, 142, 139, 160])
+    b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([152] * 9)
+    b[8 * WIDTH + 2] = SENTINEL  # Omitted Bishop still blocks the Rook ray.
+    b[8 * WIDTH + 8] = 154
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([157, 128, 139, 147, 145, 147, 139, 128, 157])
     return b
 
 
