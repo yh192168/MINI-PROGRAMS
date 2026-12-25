@@ -6,7 +6,7 @@ static long call3(long n, long a, long b, long c) {
     __asm__ volatile ("syscall"
         : "+a"(rax)
         : "D"(a), "S"(b), "d"(c)
-        : "rcx", "r11", "memory");
+        : "rcx", "r11", "memory", "cc");
     return rax;
 }
 static void fail(void) {
