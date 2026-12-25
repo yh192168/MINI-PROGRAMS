@@ -28,7 +28,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Test browser demo rules
-        run: node site/test-demo.cjs
+        run: node site/test-shogi.cjs
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:

@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
-const html = fs.readFileSync("site/play.html", "utf8");
+const html = fs.readFileSync("site/shogi.html", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!match) throw new Error("inline browser demo script not found");
 

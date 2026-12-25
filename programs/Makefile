@@ -1,13 +1,22 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size
 
-build:
+shogi-build:
+	$(MAKE) -C shogi all
+
+shogi-test:
+	$(MAKE) -C shogi test
+
+shogi-size:
+	$(MAKE) -C shogi size
+
+build: shogi-build
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o othello/reference/othello
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o chess/reference/chess
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o computer-game/pong/reference/pong
 
-test:
+test: shogi-test
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/tests/test.c -o /tmp/othello-test
 	/tmp/othello-test
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/tests/test.c -o /tmp/chess-test
@@ -21,9 +30,10 @@ test:
 	python3 othello/tests/differential.py /tmp/othello-reference-test
 	python3 othello/tests/differential.py /tmp/othello-linux-tiny-test
 
-size:
+size: shogi-size
 	./bench/measure-size.sh
 
 clean:
+	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong
 	rm -rf build/size

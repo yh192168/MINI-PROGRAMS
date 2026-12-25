@@ -117,7 +117,7 @@ Default compiler flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic`.
 The user cloned the repository on a MacBook Air M4 and ran:
 
 ```sh
-git clone https://github.com/yh192168/MINI-SHOGI.git
+git clone https://github.com/yh192168/MINI-PROGRAMS.git
 cd MINI-SHOGI
 make
 ./mini-shogi
@@ -197,7 +197,7 @@ Verify that the corrected initial-position test from commit `854c7ed510173c8593b
 The user reported running the following commands in Terminal on a MacBook Air M4:
 
 ```sh
-git clone https://github.com/yh192168/MINI-SHOGI.git
+git clone https://github.com/yh192168/MINI-PROGRAMS.git
 cd MINI-SHOGI
 make
 ./mini-shogi
@@ -1104,7 +1104,7 @@ The failed CI run is recorded as a failure, not a passing test. The include fix 
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test #2](https://github.com/yh192168/MINI-SHOGI/actions/runs/51241441352)
+GitHub Actions run: [C11 build and test #2](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51241441352)
 
 - Tested commit: `4c83235e62ed0f916a7f74534fc713d683d36132`
 - Overall status: `completed`
@@ -1176,7 +1176,7 @@ The preceding move-application implementation passed GitHub Actions on macOS and
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test #5](https://github.com/yh192168/MINI-SHOGI/actions/runs/51241661200)
+GitHub Actions run: [C11 build and test #5](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51241661200)
 
 - Tested commit: `2aef98a410181d9e6636b6e273062db8613d827a`
 - Overall status: `completed`
@@ -1246,7 +1246,7 @@ The preceding geometric attack implementation passed the three-job GitHub Action
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test #9](https://github.com/yh192168/MINI-SHOGI/actions/runs/51241818657)
+GitHub Actions run: [C11 build and test #9](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51241818657)
 
 - Tested commit: `dd1cce44149a600d7ac835d64d0a05d1930bcd89`
 - Overall status: `completed`
@@ -1281,7 +1281,7 @@ The implementation's behavior for this set of test positions is verified on the 
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test #9](https://github.com/yh192168/MINI-SHOGI/actions/runs/51241818657)
+GitHub Actions run: [C11 build and test #9](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51241818657)
 
 - Tested commit: `dd1cce44149a600d7ac835d64d0a05d1930bcd89`
 - Status: `completed`
@@ -1397,7 +1397,7 @@ Updated the assertion in `tests/test.c` from 22 to 30. This is a correction to t
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51242445835)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51242445835)
 
 - Tested commit: `0f6cabe0e19ae36d81f1205264f1dcf51306b4c8`
 - Overall status: `completed`
@@ -1489,7 +1489,7 @@ These drop tests have not yet run in CI. The immediately preceding full suite, i
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51242699599)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51242699599)
 
 - Tested commit: `4988057f88df9546853a49b1849f0d9d069ac8f2`
 - Overall status: `completed`
@@ -1567,7 +1567,7 @@ The corrected test has not yet passed CI.
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51243126178)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51243126178)
 
 - Tested commit: `bbe9b527700c6139d23357784fd21b3aea2a4a05`
 - Overall status: `completed`
@@ -1643,7 +1643,7 @@ These checkmate-query tests have not yet run in CI. The uchifuzume suite immedia
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51243378886)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51243378886)
 
 - Tested commit: `7c7f03c3d6c3989f660a79c6f45559959ca6adda`
 - Overall status: `completed`
@@ -1711,7 +1711,7 @@ This correction has not yet run in CI. The next hosted workflow must pass before
 
 ### CI verification for the corrected standard starting arrangement
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51243849474)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51243849474)
 
 - Tested commit: `3255eb9b38bbb148bcbb351bec5807dacd59d058`
 - Overall conclusion: `success`
@@ -1850,7 +1850,7 @@ The correction has not yet passed CI.
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51244692322)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51244692322)
 
 - Tested commit: `e4d461de034cf85e720db46919769f0174740b9b`
 - Overall status: `completed`
@@ -1915,7 +1915,7 @@ The failed compile is retained in the CI history. This follow-up has not yet pas
 
 ### C11 direction-array cleanup passes hosted CI
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51245125618)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51245125618)
 
 - Tested commit: `022edf0584050f7b8af4ad23ed898d4a4b7896a9`
 - Overall conclusion: `success`
@@ -1977,7 +1977,7 @@ This corrects the test expectation; the generator implementation is unchanged. T
 
 ### Move-generator input-hardening change passes hosted CI
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51245548508)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51245548508)
 
 - Tested commit: `67d9bf66729c37465260b12d161c1bbe04a74ffb`
 - Overall conclusion: `success`
@@ -2021,7 +2021,7 @@ This new multi-ply test has not yet run in CI. The preceding test suite, includi
 
 ### Seeded multi-ply state-integrity test passes hosted CI
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51245759969)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51245759969)
 
 - Tested commit: `90a635001316fc64a82cfbf0ee068adaa8606ce7`
 - Overall conclusion: `success`
@@ -2100,7 +2100,7 @@ The GitHub Actions workflow has not yet been confirmed for this new module. A lo
 ### First hosted run: correct the intermittent-check test fixture
 
 The first workflow run for the history module was run 109:
-https://github.com/yh192168/MINI-SHOGI/actions/runs/51246189346
+https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51246189346
 
 The C engine tests and executable compilation passed on both macOS and Ubuntu, and the existing seeded playout still reported 227 plies, 24 captures, 4 promotions, and 19 drops. The new history test then failed in `test_intermittent_check_is_draw` on all three jobs.
 
@@ -2114,7 +2114,7 @@ The corrected test has not yet been confirmed by a hosted workflow. Do not treat
 ### Repetition history module passes hosted CI
 
 The corrected test fixture passed GitHub Actions run 113:
-https://github.com/yh192168/MINI-SHOGI/actions/runs/51246271396
+https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51246271396
 
 Tested commit: `8c7a21e3951d2991e240d5013ca4f8a883c376e0`
 
@@ -2242,7 +2242,7 @@ Verify the integration that reconstructs fourfold-repetition and perpetual-check
 
 ### Tested workflow
 
-GitHub Actions run: [C11 build and test #115](https://github.com/yh192168/MINI-SHOGI/actions/runs/51246866753)
+GitHub Actions run: [C11 build and test #115](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51246866753)
 
 - Tested commit: `0e0c68b83107f9ac927368631641f96e08cb9cda`
 - Overall status: `completed`
@@ -2327,7 +2327,7 @@ This new real-move-sequence integration test has not yet run in CI. The prior CI
 
 ### Workflow result
 
-GitHub Actions run: [C11 build and test #119](https://github.com/yh192168/MINI-SHOGI/actions/runs/51247248145)
+GitHub Actions run: [C11 build and test #119](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51247248145)
 
 - Tested source/test commit: `36e13055603349192893a70a81f73255c0922b04`
 - Overall status: `completed`
@@ -2468,7 +2468,7 @@ This is a test-only source correction; `src/history.c` remains unchanged. The co
 
 ### Workflow run
 
-GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-SHOGI/actions/runs/51248658549)
+GitHub Actions run: [C11 build and test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51248658549)
 
 - Tested commit: `bd6f2f4947a509d87ac1e2c283be49274f6d58b6`
 - Overall status: `completed`
@@ -2666,7 +2666,7 @@ The rejected `-no_uuid` profile is not counted as a valid size result.
 ### Run #210 verification
 
 GitHub Actions run #210:
-https://github.com/yh192168/MINI-SHOGI/actions/runs/51250905470
+https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51250905470
 
 All five jobs completed successfully:
 - `build-and-test (ubuntu-latest)`;
@@ -3187,17 +3187,108 @@ The standard-only layout now places the pawn direction list before the eight-ent
 GitHub Actions Run #245 は標準初期局面30手・独立69ケースを通過した。直後ジャンプはNASMで2バイトに符号化されていたため、実測された標準COMは**211バイト**（予想210ではなく2バイト削減）となった。SHA-256は `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06`。
 
 
-## 2026-12-25 — Rename repository and begin measured multi-project candidates
+## 2026-12-25 — 210-byte DOS 8086 pseudo-legal move generator
 
-The repository was renamed to `MINI-PROGRAMS`. The Pages landing page and legacy Shogi demo links were updated to the new repository URL and the merged `main` branch. The series workflow now runs on pushes to `main`; previously its push trigger watched only the temporary restructuring branch.
+A separate DOS COM experiment reduced the fixed-standard-start pseudo-legal move generator from 211 to **210 bytes**. The candidate uses a 10-column × 14-row mailbox (140 bytes of board workspace), with nine playable files, three guard rows above, two guard rows below, and a sentinel file on the right. This asymmetric padding is sufficient for the full two-square knight offsets while avoiding a second sentinel file.
 
-Added the first independent Othello tiny candidate in `programs/othello/tiny/main.c`. It uses masked 64-bit shifts and bounded ray propagation to select the lowest-index legal move, while preserving the reference CLI protocol. The independent Python oracle compared it over 737 positions across deterministic random games with no mismatches.
+The 8086 initializer removes one byte from its row-clearing loop by eliminating an unnecessary pointer increment. The standard-only direction table was rearranged so the sentinel piece code resolves to a zero terminator without reading uninitialized memory. The standard profile is Black-to-move only; the test profile handles both orientations and all fourteen piece types.
 
-Added a reproducible Linux size-candidate build script. It builds the Othello tiny selector, the full Chess legal-move protocol executable, and the complete POSIX terminal Pong game with the same size-oriented compiler/linker flags, then records exact executable bytes and SHA-256 values. These first numbers are platform-specific development baselines, not official records and not directly comparable with targets that use different loaders or runtime services.
+GitHub Actions Tiny target assembler probes Run #257 and C11 build/test Run #1173 passed. The DOS test reports 30 pseudo-legal moves in the initial position and passes 69 independent differential board cases, including both orientations, all piece kinds, blockers, captures, and deterministic random boards. Emulator RAM is poisoned before execution to detect hidden zero-initialization assumptions.
+
+| Target | Scope | File bytes | Runtime board workspace | SHA-256 |
+|---|---|---:|---:|---|
+| DOS 8086 COM | Standard initial position, Black to move, pseudo-legal board moves only; DF=0 DOS startup contract | **210** | 140 bytes | `cc5c6c08796a051fd1cf4c3c1d21f538b2110e35244005a25023549d0f9271b9` |
+
+This is a move-generation prototype, not a complete Shogi-playing program. It does not implement drops, promotion choices or mandatory promotion, self-check filtering, uchifuzume, checkmate, repetition, I/O, or computer move selection. Its 210-byte COM file length is not comparable to the much larger Linux executable that implements legal move replay. The experiment remains separate from the main C11 engine and is not a Guinness record claim.
+
+Source and tests are maintained in `dos8086/shogi_movegen.asm` and `tests/dos8086_movegen_test.py`.
 
 
-## 2026-12-25 — First measured Othello Linux executable
+## 2026-12-25 — 208-byte fixed-count DOS 8086 move generator
 
-GitHub Actions #51771614157 passed the series build, reference tests, Othello protocol tests, size builds, and artifact upload. The first freestanding Othello x86-64 ELF measured **1,000 bytes** (SHA-256 `a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba`). It is statically linked, has no ELF interpreter, and uses one RX load segment plus the Linux x86-64 syscall ABI. Its direct-syscall candidate passed the independent Othello differential test over 737 positions.
+The 10×13 mailbox revision reduces the working board area to **130 bytes** (nine playable files, one shared sentinel file, and two guard rows at each end). The standard COM now emits the fixed 30 starting-position move pairs without a zero-pair terminator. Since the standard initial position and the fixed Black-to-move profile always produce 30 pseudo-legal board moves, the caller reads exactly 30 pairs from the documented output address. This removes the two-byte `xchg ax,cx; stosw` terminator sequence.
 
-The same run measured the dynamic-libc Othello CLI at 14,336 bytes, Chess legal-move CLI at 14,368 bytes, and complete POSIX terminal Pong at 14,456 bytes. These are development baselines with distinct runtime assumptions; they are not comparable size records. Full details and hashes are in `programs/bench/BASELINES.md`.
+The independent TEST_MODE build retains the zero-pair terminator because its positions and move counts vary. The Python harness therefore tests the normal binary as 30 fixed pairs and the TEST_MODE binary as a terminated variable-length list.
+
+GitHub Actions DOS 8086 move-generator Run #5 passed; the C11 build/test workflow Run #1179 also passed. The normal COM measured **208 bytes**, produced 30 initial-position moves, and the generalized TEST_MODE passed all 69 independent board cases. SHA-256: `e35d80a3181156301f2be5f09775e875d710c66618bfdcd6b8b128a51c71315e`.
+
+This remains a restricted move-generation prototype, not a playable Shogi engine. Its fixed output count is part of the interface contract; it does not provide drops, promotion, self-check filtering, uchifuzume, checkmate, repetition, game-end adjudication, or interactive input/output. The 208-byte figure is only the COM file length; the program also uses 130 bytes of board workspace and a move buffer at offset `1200h`. The board indices in each pair use the 10×13 mailbox layout. The DOS startup contract assumes DF=0.
+
+
+
+## 2026-12-25 — 209-byte DOS COM with self-initialized entry state
+
+A further correctness review found that a normal DOS .COM program cannot assume the incoming general-purpose registers are zero. In particular, the earlier 207-byte variant used only `mov cl,130` for the first `REP STOSB`, which depended on `CH=0`. It also depended on the Direction Flag already being clear. The DOS COM startup reference documents that CX varies across DOS versions and that other general-purpose registers should not be assumed. The 207-byte figure is therefore retained only as a conditional experiment, not as the robust normal COM candidate.
+
+The current program now executes `CLD` at entry and initializes the full repeat count with `MOV CX,130`. The emulator test deliberately begins with `CX=A55Ah` and `DF=1`; the program must still initialize its board and generate the expected move list. This costs two bytes compared with the conditional 207-byte image.
+
+GitHub Actions DOS move-generator Run #8 and C11 build/test Run #1184 passed. The measured COM is **209 bytes**, produces exactly 30 fixed output pairs from the standard initial position, and its independent TEST_MODE image passes all 69 board cases (all piece kinds, both orientations, blockers, captures, and seeded random boards). SHA-256: `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
+
+The runtime contract is now explicit: DOS .COM entry uses the standard PSP segment setup and stack return word; this program itself clears DF and initializes CX before string operations. It still uses a 130-byte mailbox and a move buffer at DS:`1200h`. The standard image is fixed to the standard starting position and Black to move. It is only a pseudo-legal board-move generator, not a complete Shogi engine: no drops, promotion handling, self-check filtering, uchifuzume, checkmate, repetition, adjudication, input/output, or move selection. This is an engineering measurement, not a Guinness record.
+
+
+
+## 2026-12-25 — Select DOS COM / x86 assembly for the 100-byte experiment
+
+### Platform decision
+
+The new branch experiment/dos-com-100-byte is based on the independently tested 209-byte DOS 8086 move-generator experiment. The selected target is a flat MS-DOS COM file, assembled as raw binary by NASM. The size-oriented variant may use 80186-compatible instructions; a strict 8086 build remains the comparison baseline.
+
+The decision is based on executable-format overhead and prior sizecoding evidence: LeanChess documents a 288-byte DOS COM chess program and 80186 PUSHA/POPA optimizations; the published Guinness chess entry lists 354 bytes; Super Micro Chess lists 455-byte simplified and 583-byte full-FIDE DOS versions. These are prior-art comparisons, not direct Shogi records.
+
+### Scope warning
+
+The starting 209-byte artifact is a fixed-start pseudo-legal move generator only. It has no interactive input/output, move selection, drops, promotion handling, self-check filtering, or game adjudication. It must not be described as a playable Shogi engine. The 100-byte target is therefore tracked separately from the playable-engine project and is not assumed to be achievable without a narrow contract.
+
+### Changes
+
+- Added docs/100-byte-target.md with the platform comparison, binary-size metric, scope tiers, and optimization plan.
+- Updated the README to distinguish the DOS size experiment from the playable C11 reference engine.
+- Enabled the DOS COM validation workflow to run on this new experiment branch.
+
+### Verification status
+
+No new binary was assembled in this selection commit. The inherited 209-byte source and its independent 69-case TEST_MODE harness remain the baseline; the first branch CI run must reassemble and verify them before any new optimization is accepted.
+
+
+## 2026-12-25 — Keep Z80 as the leading architecture challenger
+
+A review of LeanChess's platform notes found an explicit observation by its author: an 8-bit port was expected to produce a noticeably smaller binary than the x86 edition. That is a useful architecture hypothesis, not a measured Shogi result. The 288-byte LeanChess DOS COM itself uses 80186-era PUSHA/POPA instructions and omits several chess rules.
+
+The platform plan was refined:
+- DOS COM / 80186+ remains the working baseline because this repository already has a reproducible 209-byte Shogi assembly prototype and an independent Unicorn harness.
+- Z80 flat binary is promoted to the top competing target. It must implement the same move-generation contract and be measured with an equivalent emulator test before any winner is declared.
+- No absolute claim that x86 or Z80 is inherently smallest is made without a direct Shogi comparison.
+
+This avoids mistaking the easiest existing toolchain for the globally smallest execution target.
+
+
+## 2026-12-25 — 152-byte RAM-input move generator
+
+Added `dos8086/shogi_ram_movegen.asm`, a separate DOS COM candidate that accepts a prepared 10x13 mailbox position in RAM rather than spending executable bytes initializing the standard starting position.
+
+- Input board: `0x1000..0x1081` (130 bytes); `0x1090` stores side to move (0=Black, 0x80=White).
+- Output: pseudo-legal board-move pairs at `0x1200`, terminated by `00 00`.
+- Target: strict 8086, NASM flat binary, DOS COM.
+- Measured executable: **152 bytes**, compared with the 209-byte standard-start candidate. This is a 57-byte / 27.3% reduction, but the execution contract differs because the caller supplies the board and side.
+- GitHub Actions run: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51758145099
+- Binary SHA-256: `56e81f101f9ecc854167b4e3f79561a787ae5f77d94ecb164b192434b119b05a`.
+- Verification: the 209-byte standard-start candidate still emitted the expected 30 initial moves; the RAM-input candidate passed 69 independent test positions covering all 14 piece kinds in both orientations, blockers/captures, and deterministic random boards.
+
+This remains a pseudo-legal board move generator, not a complete Shogi opponent. It does not implement drops, promotion choice, self-check filtering, pawn-drop mate, game history, or adjudication. The 209-byte standard-start candidate remains unchanged as a separate baseline.
+
+
+## 2026-12-25 — Move the complete Shogi project into MINI-PROGRAMS
+
+The Shogi project has been consolidated under `programs/shogi/` so that it is a first-class member of the MINI-PROGRAMS series. The C11 source, freestanding entry points, test suite, size-measurement scripts, DOS COM candidates, 16-bit emulator test, rule/protocol research, 100-byte target, and this chronological log are retained.
+
+- Main project directory: `programs/shogi/`.
+- Source: `programs/shogi/src/`.
+- Tests: `programs/shogi/tests/`.
+- Size scripts: `programs/shogi/bench/`.
+- DOS COM assembly: `programs/shogi/dos8086/`.
+- Shogi-specific design and historical documents: `programs/shogi/docs/`.
+- Root `Makefile` targets delegate into the project directory; `make`, `make test`, and `make size` remain available for compatibility.
+- GitHub Actions now runs Shogi workflows from `programs/shogi/`. The DOS COM experiment is also wired into the main branch under the moved paths.
+
+This is a repository organization change, not a change to the Shogi rules engine or to any measured candidate. The 13,000-byte playable-engine profile, 209-byte standard-start pseudo-legal generator, and 152-byte RAM-input pseudo-legal generator remain separate behavior profiles. No official Guinness title or record is claimed.
