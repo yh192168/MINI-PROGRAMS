@@ -106,24 +106,26 @@ gen_piece:
 %ifdef TEST_MODE
     cmp al, 0x80
     je .next_direction
-%endif
     test al, al
     jz .emit
     xor al, [bp]
     jns .next_direction
+%else
+    test al, al
+    jnz .next_direction
+%endif
 
 .emit:
 %ifdef TEST_MODE
     mov ax, bp
     mov ah, bl
     stosw
+    ; Stop after an enemy capture in the generic test engine.
+    js .next_direction
 %else
     mov al, bl
     stosb
 %endif
-
-    ; SF is set for an enemy capture and clear for an empty square.
-    js .next_direction
     add bx, dx
     loop .ray
 
