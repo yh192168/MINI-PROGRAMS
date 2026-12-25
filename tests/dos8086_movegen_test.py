@@ -49,13 +49,13 @@ def start_position() -> bytearray:
 def reduced_black_start() -> bytearray:
     # Reduced production encoding: 0x82 is a no-op sentinel, and each Black
     # piece stores its direct direction-list offset in the low seven bits.
-    b = bytearray([0x81] * (5 * WIDTH))
+    b = bytearray([0x83] * (5 * WIDTH))
     b[1:10] = bytes(9)
-    b[12:21] = bytes([128] * 9)
+    b[12:21] = bytes([130] * 9)
     b[23:32] = bytes(9)
-    b[24] = 129       # The starting Bishop has no unblocked move.
-    b[30] = 134       # Rook: left/right-only direction list.
-    b[34:43] = bytes([128, 129, 130, 130, 130, 130, 130, 129, 128])
+    b[24] = 131       # The starting Bishop has no unblocked move.
+    b[30] = 132       # Rook: left/right-only direction list.
+    b[34:43] = bytes([130, 131, 128, 128, 128, 128, 128, 131, 130])
     return b
 
 
