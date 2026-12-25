@@ -3210,3 +3210,12 @@ The change has been committed to GitHub, but hosted CI has not yet completed for
 ### Remaining work
 
 Search is still material-centric and does not yet include a transposition table, repetition-aware search path, mate-distance search, clock management, or full USI compatibility. The rules engine still needs a clearly specified arbiter policy for special tournament cases and a complete impasse adjudication model.
+
+
+## 2026-12-25 — Relax protocol test from fixed first-move expectation
+
+The first hosted CI run after adding alpha-beta search completed the C rule, history, and search tests successfully. The protocol integration test then failed because it required the old first-legal selector's exact drop `G*5b`. The new search correctly selected a different legal gold drop, `G*5h`. This was a brittle test expectation, not an illegal-move or engine failure.
+
+Updated `tests/protocol_test.sh` to validate the USI drop syntax and require at least one valid drop response rather than asserting one exact move. This keeps the protocol regression check independent of the move-selection policy.
+
+The corrected commit's hosted CI is pending; no passing result is claimed until the new run completes.

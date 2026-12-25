@@ -51,7 +51,11 @@ require_line 'game result repetition-draw'
 require_line 'game declaration win'
 require_line 'game result impasse-candidate'
 require_line 'game result black-loses-perpetual-check'
-require_line 'bestmove G*5b'
+if ! printf '%s\n' "$output" | grep -E -x 'bestmove [PLNSGBR]\*[1-9][a-i]' >/dev/null; then
+    printf '%s\n' 'Missing a syntactically valid USI drop response' >&2
+    printf '%s\n' "$output" >&2
+    exit 1
+fi
 require_line 'bestmove resign'
 require_line 'info string invalid position'
 
