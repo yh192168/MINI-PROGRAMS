@@ -7,7 +7,8 @@ Every directory in this catalogue is an independent Guinness-oriented project. T
 | shogi | Japanese Shogi | Board game | [shogi](shogi/README.md) | Active; complete project migrated here |
 | othello | Othello / Reversi | Board game | [othello](othello/README.md) | 1,000 B freestanding Linux move selector |
 | chess | Chess | Board game | [chess](chess/README.md) | Legal-move baseline |
-| pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | Complete POSIX terminal game baseline |
+| pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | 1,728 B freestanding Linux terminal game |
+| fps | First-person light maze | Computer game | [computer-game/fps](computer-game/fps/README.md) | Reference prototype; initial measurement pending |
 
 Each project maintains its own rules contract, readable reference, tiny implementation, tests, size report, prior-art research, and proposed Guinness record definition. The series website and shared policies remain under `site/` and `docs/`.
 

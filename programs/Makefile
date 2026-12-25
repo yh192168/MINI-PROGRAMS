@@ -12,9 +12,10 @@ shogi-size:
 	$(MAKE) -C shogi size
 
 build: shogi-build
+	$(CC) $(CFLAGS) computer-game/fps/reference/fps.c computer-game/fps/reference/main.c -o computer-game/fps/reference/fps
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o othello/reference/othello
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o chess/reference/chess
-	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o computer-game/pong/reference/pong
+	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o computer-game/pong/reference/pong computer-game/fps/reference/fps
 
 test: shogi-test
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/tests/test.c -o /tmp/othello-test
@@ -27,6 +28,8 @@ test: shogi-test
 	test -z "$(nm -u /tmp/chess-linux-tiny-test)"
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
 	/tmp/pong-test
+	$(CC) $(CFLAGS) computer-game/fps/reference/fps.c computer-game/fps/tests/test.c -o /tmp/fps-test
+	/tmp/fps-test
 	$(CC) -std=c11 -Os -flto -fno-jump-tables -fomit-frame-pointer -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o /tmp/pong-linux-tiny-test
 	python3 computer-game/pong/tests/tiny_terminal_test.py /tmp/pong-linux-tiny-test
 	test -z "$(nm -u /tmp/pong-linux-tiny-test)"

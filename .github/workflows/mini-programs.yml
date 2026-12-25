@@ -27,6 +27,9 @@ jobs:
         run: |
           board="...........................XO......OX..........................."
           printf '%s\nX\n' "$board" | programs/othello/reference/othello | grep -E '^[a-h][1-8]$'
+      - name: Smoke-test first-person game frontend
+        run: |
+          printf 'q\n' | programs/computer-game/fps/reference/fps | grep 'LIGHT MAZE'
       - name: Test Chess FEN protocol
         run: |
           printf '%s\n' 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' | programs/chess/reference/chess | grep -E '^[a-h][1-8][a-h][1-8][qrbn]?$'

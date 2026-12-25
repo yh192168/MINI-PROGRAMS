@@ -29,6 +29,8 @@ $CC $CFLAGS -ffreestanding -fno-builtin -fno-jump-tables -nostdlib -static -no-p
     -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
     "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/tiny/linux_x86_64.c" -o "$OUT_DIR/pong-linux-x86_64"
 # shellcheck disable=SC2086
+$CC $CFLAGS "$ROOT/computer-game/fps/reference/fps.c" "$ROOT/computer-game/fps/reference/main.c" $LDFLAGS -o "$OUT_DIR/fps-terminal"
+# shellcheck disable=SC2086
 $CC $CFLAGS "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/reference/main.c" $LDFLAGS -o "$OUT_DIR/pong-terminal"
 
 if command -v sha256sum >/dev/null 2>&1; then
@@ -44,7 +46,8 @@ for item in \
     "chess-legal-opponent:$OUT_DIR/chess-legal-opponent" \
     "chess-linux-x86_64:$OUT_DIR/chess-linux-x86_64" \
     "pong-terminal:$OUT_DIR/pong-terminal" \
-    "pong-linux-x86_64:$OUT_DIR/pong-linux-x86_64"
+    "pong-linux-x86_64:$OUT_DIR/pong-linux-x86_64" \
+    "fps-terminal:$OUT_DIR/fps-terminal"
 do
     name=${item%%:*}
     path=${item#*:}
@@ -63,7 +66,7 @@ done
     printf '\n'
     cat "$OUT_DIR/sizes.tsv"
     printf '\nExecutable formats and load segments:\n'
-    for path in "$OUT_DIR"/othello-* "$OUT_DIR"/chess-* "$OUT_DIR"/pong-*; do
+    for path in "$OUT_DIR"/othello-* "$OUT_DIR"/chess-* "$OUT_DIR"/pong-* "$OUT_DIR"/fps-*; do
         file "$path"
         readelf -l "$path" 2>/dev/null | grep -E 'LOAD|INTERP' || true
     done
