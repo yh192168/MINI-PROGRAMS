@@ -80,7 +80,7 @@ static size_t pseudo(const ChessPosition*p,ChessMove*a,size_t cap){
             }
             for(int d=-1;d<=1;d+=2){
                 t=f+step+d;if(!ON(t))continue;
-                if(p->board[t]*side<0||(t==p->ep&&!p->board[t])){
+                if((p->board[t]*side<0&&absp(p->board[t])!=6)||(t==p->ep&&!p->board[t])){
                     int flags=(t==p->ep&&!p->board[t])?CHESS_EP:0;
                     if(rankof(t)==final){add(a,&n,cap,f,t,5,flags);add(a,&n,cap,f,t,4,flags);add(a,&n,cap,f,t,3,flags);add(a,&n,cap,f,t,2,flags);}
                     else add(a,&n,cap,f,t,0,flags);
@@ -114,15 +114,19 @@ int chess_make(ChessPosition*p,ChessMove m){
     if(!ON(m.from)||!ON(m.to))return 0;
     int side=p->side,from=m.from,to=m.to,pc=p->board[from],cap=p->board[to];
     if(!pc)return 0;
-    if(m.flags&CHESS_EP){cap=p->board[to-16*side];p->board[to-16*side]=0;}
+    if(!(m.flags&CHESS_EP)&&absp(cap)==6)return 0;
+    if(m.flags&CHESS_EP){cap=p->board[to-16*side];if(cap!=-side)return 0;p->board[to-16*side]=0;}
     p->board[to]=m.promotion?(int8_t)(side*m.promotion):(int8_t)pc;p->board[from]=0;
     if(m.flags&CHESS_CASTLE){int rf=to>from?from+3:from-4,rt=to>from?from+1:from-1;p->board[rt]=p->board[rf];p->board[rf]=0;}
-    if(pc==6)p->castle&=(uint8_t)~3;if(pc==-6)p->castle&=(uint8_t)~12;
+    if(pc==6)p->castle&=(uint8_t)~3;
+    if(pc==-6)p->castle&=(uint8_t)~12;
     if(absp(pc)==4){if(from==0)p->castle&=(uint8_t)~2;if(from==7)p->castle&=(uint8_t)~1;if(from==112)p->castle&=(uint8_t)~8;if(from==119)p->castle&=(uint8_t)~4;}
     if(absp(cap)==4){if(to==0)p->castle&=(uint8_t)~2;if(to==7)p->castle&=(uint8_t)~1;if(to==112)p->castle&=(uint8_t)~8;if(to==119)p->castle&=(uint8_t)~4;}
     p->ep=(absp(pc)==1&&abs(to-from)==32)?(int8_t)((to+from)/2):-1;
     p->halfmove=(absp(pc)==1||cap||(m.flags&CHESS_EP))?0:p->halfmove+1;
-    if(side<0)p->fullmove++;p->side=(int8_t)-side;return 1;
+    if(side<0)p->fullmove++;
+    p->side=(int8_t)-side;
+    return 1;
 }
 size_t chess_legal_moves(const ChessPosition*p,ChessMove*out,size_t cap){
     ChessMove tmp[256];size_t n=pseudo(p,tmp,256),z=0;
