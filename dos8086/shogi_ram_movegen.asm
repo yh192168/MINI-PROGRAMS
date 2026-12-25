@@ -27,6 +27,7 @@ start:
     xor al, [state + 14]
     js .scan_next
 
+    ; Inline the piece walker: no CALL/RET pair is needed.
     push cx
     mov bx, piece_offsets
     xlat
@@ -35,16 +36,6 @@ start:
     lea si, [bx + si]
 
 .direction:
-    inc bp
-    loop .scan
-
-    xchg ax, cx
-    stosw
-    ret
-
-; BP = source square address; AL is piece kind with the side bit removed.
-; Preserve CX, the outer board-scan counter.
-gen_piece:
     lodsb
     shl al, 1
     jz .finished
@@ -86,6 +77,12 @@ gen_piece:
     pop cx
 
 .scan_next:
+    inc bp
+    loop .scan
+
+    xchg ax, cx
+    stosw
+    ret
 
 ; Direction bytes: signed 7-bit mailbox delta; bit 7 marks a sliding ray.
 ; Piece numbers 9..12 (promoted minors) reuse the Gold movement list.
