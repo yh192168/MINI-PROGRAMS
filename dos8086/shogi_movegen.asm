@@ -153,7 +153,7 @@ directions:
 %else
 directions:
     ; Major pieces share their three forward steps; Pawn uses the final step.
-    db 0xEA, 0xEC, 0xEE, 0
+    db 0xEA, 0xEE, 0xEC, 0
     ; Rook uses only horizontal rays; the Pawn wall and Knights block vertical rays.
     db 0xFF, 0x03, 0
     ; Lance uses its own forward ray.
