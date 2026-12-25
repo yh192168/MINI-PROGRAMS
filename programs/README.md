@@ -6,9 +6,9 @@ MINI-PROGRAMS collects independent experiments to build extremely small executab
 
 | ID | Program | Category | Status |
 |---|---|---|---|
-| othello | Othello / Reversi | Board game | Reference implementation started |
-| chess | Chess | Board game | Reference implementation started |
-| pong | Pong | Computer game | Game kernel started |
+| othello | Othello / Reversi | Board game | Independent bitboard candidate under differential test |
+| chess | Chess | Board game | Size-oriented executable baseline |
+| pong | Pong | Computer game | Full POSIX terminal game; size baseline |
 | shogi | Japanese Shogi | Board game | Existing project preserved |
 
 Planned entries: Tic-Tac-Toe, Connect Four, Nim, Gomoku, 2048, Snake, Tetris, Breakout, Minesweeper, Conway's Game of Life, and tiny non-game utilities.

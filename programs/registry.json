@@ -3,9 +3,9 @@
   "project": "MINI-PROGRAMS",
   "measurement_policy": "docs/measurement-policy.md",
   "programs": [
-    {"id":"othello","name":"Othello / Reversi","category":"board-game","status":"reference-started","readme":"programs/othello/README.md","spec":"programs/othello/SPEC.md","path":"programs/othello"},
-    {"id":"chess","name":"Chess","category":"board-game","status":"reference-started","readme":"programs/chess/README.md","spec":"programs/chess/SPEC.md","path":"programs/chess"},
-    {"id":"pong","name":"Pong","category":"computer-game","status":"kernel-started","readme":"programs/computer-game/pong/README.md","spec":"programs/computer-game/pong/SPEC.md","path":"programs/computer-game/pong"},
+    {"id":"othello","name":"Othello / Reversi","category":"board-game","status":"tiny-candidate","readme":"programs/othello/README.md","spec":"programs/othello/SPEC.md","path":"programs/othello"},
+    {"id":"chess","name":"Chess","category":"board-game","status":"size-baseline","readme":"programs/chess/README.md","spec":"programs/chess/SPEC.md","path":"programs/chess"},
+    {"id":"pong","name":"Pong","category":"computer-game","status":"size-baseline","readme":"programs/computer-game/pong/README.md","spec":"programs/computer-game/pong/SPEC.md","path":"programs/computer-game/pong"},
     {"id":"shogi","name":"Japanese Shogi","category":"board-game","status":"legacy-active","readme":"programs/shogi/README.md","path":"programs/shogi","legacy_paths":["src","tests","bench","docs","site"]},
     {"id":"tic-tac-toe","name":"Tic-Tac-Toe","category":"board-game","status":"planned","path":"programs/tic-tac-toe"},
     {"id":"connect-four","name":"Connect Four","category":"board-game","status":"planned","path":"programs/connect-four"},

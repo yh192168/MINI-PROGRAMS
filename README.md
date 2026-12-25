@@ -8,9 +8,9 @@ The project began as MINI-SHOGI. Its Shogi implementation and long-running devel
 
 | Project | Goal | Status |
 |---|---|---|
-| [Othello](programs/othello/README.md) | Smallest complete Othello rules engine and playable opponent | Reference implementation started |
-| [Chess](programs/chess/README.md) | Smallest legal-move chess opponent | Reference implementation started |
-| [Pong](programs/computer-game/pong/README.md) | Smallest complete single-player computer game | Game kernel started |
+| [Othello](programs/othello/README.md) | Smallest complete Othello rules engine and playable opponent | Independent tiny candidate under differential test |
+| [Chess](programs/chess/README.md) | Smallest legal-move chess opponent | First size-oriented build candidate |
+| [Pong](programs/computer-game/pong/README.md) | Smallest complete single-player computer game | Full terminal game and first size candidate |
 | [Shogi](programs/shogi/README.md) | Continue the original Shogi minimization project | Existing project preserved |
 | [More ideas](programs/ideas.md) | Expand the series beyond board games | Open |
 
