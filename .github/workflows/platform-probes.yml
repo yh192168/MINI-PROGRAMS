@@ -32,6 +32,8 @@ jobs:
           nasm -f bin dos8086/shogi_startpos_probe.asm -o build/probes/shogi-startpos.com
           nasm -f bin dos8086/shogi_movegen.asm -o build/probes/shogi-movegen.com
           nasm -DTEST_MODE=1 -f bin dos8086/shogi_movegen.asm -o build/probes/shogi-movegen-test.com
+          echo '--- 8086 COM disassembly (debug) ---'
+          ndisasm -b 16 -o 0x100 build/probes/shogi-movegen.com
           test "$(wc -c < build/probes/dos-io.com)" -eq 11
           test "$(wc -c < build/probes/spectrum-io.bin)" -eq 7
           test "$(wc -c < build/probes/shogi-startpos.com)" -lt 256
