@@ -278,11 +278,15 @@
       "id": "standalone-executable",
       "name": "Smallest standalone executable program",
       "category": "bare-metal",
-      "status": "planned",
+      "status": "implementation-awaiting-ci",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/standalone-executable",
-      "minimal_contract": "Boot and perform one observable task without a host OS, interpreter, dynamic loader, or external runtime",
-      "difficulty": "★★★★☆"
+      "minimal_contract": "Boot from firmware and perform one observable task without a host OS, interpreter, dynamic loader, or language runtime; firmware and hardware assumptions must be declared.",
+      "difficulty": "★★★★☆",
+      "readme": "programs/standalone-executable/README.md",
+      "source": "programs/standalone-executable/boot.asm",
+      "tests": "programs/standalone-executable/tests",
+      "build": "programs/standalone-executable/Makefile"
     }
   ]
 }
