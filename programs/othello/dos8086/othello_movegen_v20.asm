@@ -3,7 +3,7 @@ cpu 8086
 org 0x100
 
 ; Othello DOS COM payload v20.
-; Caller preloads BX=1000h, CX=100, SI=address of directions, DH=8, DF=0.
+; Caller preloads BX=1000h, CX=100, SI=address of directions, DF=0.
 ; DS=SS; mailbox tags: empty=1, own=0, opponent=80h, border=2.
 ; Returns BL: 11..88 = mailbox cell; 100 = NO_MOVE.
 
