@@ -59,9 +59,9 @@ jobs:
           nasm -Ox -f bin -o build/othello-8086-v12-opt.com programs/othello/dos8086/othello_movegen_v12.asm
           echo "Sizes (bytes):"
           wc -c build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com build/othello-8086-v9.com build/othello-8086-v9-opt.com build/othello-8086-v10.com build/othello-8086-v10-opt.com build/othello-8086-v11.com build/othello-8086-v11-opt.com build/othello-8086-v12.com build/othello-8086-v12-opt.com
-          sha256sum build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com build/othello-8086-v9.com build/othello-8086-v9-opt.com build/othello-8086-v10.com build/othello-8086-v10-opt.com build/othello-8086-v11.com build/othello-8086-v11-opt.com
-          echo "v10 8086 disassembly:"
-          ndisasm -b 16 build/othello-8086-v10.com
+          sha256sum build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com build/othello-8086-v9.com build/othello-8086-v9-opt.com build/othello-8086-v10.com build/othello-8086-v10-opt.com build/othello-8086-v11.com build/othello-8086-v11-opt.com build/othello-8086-v12.com build/othello-8086-v12-opt.com
+          echo "v12 8086 disassembly:"
+          ndisasm -b 16 build/othello-8086-v12.com
       - name: Differential test
         run: |
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086.com
