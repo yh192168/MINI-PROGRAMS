@@ -37,17 +37,21 @@ jobs:
           nasm -Ox -f bin -o build/othello-8086-opt.com programs/othello/dos8086/othello_movegen.asm
           nasm -f bin -o build/othello-8086-v2.com programs/othello/dos8086/othello_movegen_v2.asm
           nasm -Ox -f bin -o build/othello-8086-v2-opt.com programs/othello/dos8086/othello_movegen_v2.asm
+          nasm -f bin -o build/othello-8086-v3.com programs/othello/dos8086/othello_movegen_v3.asm
+          nasm -Ox -f bin -o build/othello-8086-v3-opt.com programs/othello/dos8086/othello_movegen_v3.asm
           echo "Sizes (bytes):"
-          wc -c build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com
-          sha256sum build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com
-          echo "v2 8086 disassembly:"
-          ndisasm -b 16 build/othello-8086-v2.com
+          wc -c build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com
+          sha256sum build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com
+          echo "v3 8086 disassembly:"
+          ndisasm -b 16 build/othello-8086-v3.com
       - name: Differential test
         run: |
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086.com
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-opt.com
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v2.com
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v2-opt.com
+          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v3.com single
+          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v3-opt.com single
       - name: Upload flat binaries
         uses: actions/upload-artifact@v4
         with:
@@ -55,5 +59,9 @@ jobs:
           path: |
             build/othello-8086.com
             build/othello-8086-opt.com
+            build/othello-8086-v2.com
+            build/othello-8086-v2-opt.com
+            build/othello-8086-v3.com
+            build/othello-8086-v3-opt.com
           if-no-files-found: error
           retention-days: 30
