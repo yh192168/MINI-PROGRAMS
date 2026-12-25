@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""PTY smoke test for the freestanding terminal Pong executable."""
+import os
+import pty
+import select
+import subprocess
+import sys
+import time
+
+if len(sys.argv) != 2:
+    raise SystemExit("usage: tiny_terminal_test.py PONG")
+
+master, slave = pty.openpty()
+proc = subprocess.Popen([sys.argv[1]], stdin=slave, stdout=slave, stderr=slave, close_fds=True)
+os.close(slave)
+output = bytearray()
+start = time.monotonic()
+deadline = start + 3.0
+sent = False
+try:
+    while time.monotonic() < deadline:
+        if not sent and time.monotonic() - start > 0.15:
+            os.write(master, b"q")
+            sent = True
+        readable, _, _ = select.select([master], [], [], 0.05)
+        if readable:
+            try:
+                output.extend(os.read(master, 4096))
+            except OSError:
+                break
+        if proc.poll() is not None:
+            break
+    if proc.poll() is None:
+        proc.kill()
+        raise SystemExit("Pong did not exit after q input")
+    if proc.returncode != 0:
+        raise SystemExit(f"Pong exited with status {proc.returncode}")
+    if b"YOU " not in output or b"\x1b[?25h" not in output:
+        raise SystemExit("Pong did not render a score or restore the cursor")
+    print("Freestanding Pong PTY test: PASS")
+finally:
+    if proc.poll() is None:
+        proc.kill()
+        proc.wait()
+    os.close(master)

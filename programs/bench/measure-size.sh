@@ -19,6 +19,16 @@ $CC $CFLAGS -ffreestanding -fno-builtin -nostdlib -static -no-pie \
 # shellcheck disable=SC2086
 $CC $CFLAGS "$ROOT/chess/reference/chess.c" "$ROOT/chess/reference/main.c" $LDFLAGS -o "$OUT_DIR/chess-legal-opponent"
 # shellcheck disable=SC2086
+$CC $CFLAGS -ffreestanding -fno-builtin -fno-jump-tables -fvisibility=hidden -nostdlib -static -no-pie \
+    -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+    -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
+    "$ROOT/chess/reference/chess.c" "$ROOT/chess/tiny/linux_x86_64.c" -o "$OUT_DIR/chess-linux-x86_64"
+# shellcheck disable=SC2086
+$CC $CFLAGS -ffreestanding -fno-builtin -fno-jump-tables -nostdlib -static -no-pie \
+    -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
+    -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
+    "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/tiny/linux_x86_64.c" -o "$OUT_DIR/pong-linux-x86_64"
+# shellcheck disable=SC2086
 $CC $CFLAGS "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/reference/main.c" $LDFLAGS -o "$OUT_DIR/pong-terminal"
 
 if command -v sha256sum >/dev/null 2>&1; then
@@ -32,7 +42,9 @@ for item in \
     "othello-tiny-libc:$OUT_DIR/othello-tiny-libc" \
     "othello-linux-x86_64:$OUT_DIR/othello-linux-x86_64" \
     "chess-legal-opponent:$OUT_DIR/chess-legal-opponent" \
-    "pong-terminal:$OUT_DIR/pong-terminal"
+    "chess-linux-x86_64:$OUT_DIR/chess-linux-x86_64" \
+    "pong-terminal:$OUT_DIR/pong-terminal" \
+    "pong-linux-x86_64:$OUT_DIR/pong-linux-x86_64"
 do
     name=${item%%:*}
     path=${item#*:}

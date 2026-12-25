@@ -35,3 +35,28 @@ The dynamic executable sizes exclude the separately installed C runtime and dyna
 ## Verification
 
 The Othello libc and freestanding candidates both passed the independent Python differential protocol test over **737 positions**. The chess reference tests passed standard perft depth 3 (`8,902`) and Kiwipete depths 1 and 2 (`48`, `2,039`), plus castling, en passant, promotion, checkmate, and stalemate fixtures. Pong's deterministic kernel tests passed wall/paddle collisions, scoring, serve, CPU movement, and win-condition cases.
+
+
+## Freestanding Chess and Pong candidates — GitHub Actions #51775454261
+
+Source commit: `0a29b8af79b5e528b8dfe5cc1c12018a240aa2b0`  
+Target: Linux x86-64  
+Compiler: `cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0`  
+Common flags: `-std=c11 -Os -flto -ffunction-sections -fdata-sections -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer`. Freestanding builds add `-ffreestanding -fno-builtin -nostdlib -static -no-pie`, a custom `_start`, section garbage collection, stripping, and the shared single-segment linker script.
+
+| Candidate | Bytes | Executable format / runtime | SHA-256 |
+|---|---:|---|---|
+| Chess freestanding FEN → UCI | **4,248** | Static x86-64 ELF; Linux `read`/`write`/`exit` syscalls; no libc or dynamic loader | `b0296e2c41ba3553f4bca73a15a011f931cec7b6766b0af28cebfcc2a50e3f69` |
+| Chess C-runtime FEN → UCI | 14,320 | Dynamic x86-64 ELF; glibc and ELF interpreter | `247d901792a37c6f7784feb4b35e67f8684c70720819602380903449d09cff04` |
+| Pong freestanding terminal game | **1,728** | Static x86-64 ELF; Linux `ioctl`/`read`/`write`/`nanosleep`/`exit` syscalls; no libc or dynamic loader | `6f684797446ebbc05153245a49765897b84bad04ce5f28cbb5130211113d0d3a` |
+| Pong C-runtime terminal game | 14,456 | Dynamic x86-64 ELF; glibc and POSIX terminal APIs | `0532dd6e07aee781239817c4f552bf18aa02d9c7e417fe511f75daa4fac16ee9` |
+
+Chess's FEN tokenizer and decimal parser are local bounded routines, replacing ctype/stdlib/string calls. Pong's tiny front-end uses direct Linux kernel syscalls for TTY mode changes, input, output, timing, and exit. Both share the Othello custom linker script.
+
+Verification in the same CI run:
+- Chess reference perft depth 3: `8,902`; Kiwipete depths 1 and 2: `48`, `2,039`; castling, en passant, promotion, checkmate, stalemate, and check fixtures passed.
+- Freestanding Chess matched the reference executable on **7 FEN positions**.
+- Pong kernel tests passed; the freestanding PTY integration test sent `q`, observed the score display, and verified cursor restoration.
+- CI checked that both freestanding executables have no undefined external symbols.
+
+These static files depend on the Linux x86-64 kernel syscall and TTY interfaces; they are not bare-metal images. Dynamic and freestanding sizes have different loader/runtime assumptions and must not be conflated. These are measured engineering candidates, not Guinness record results.
