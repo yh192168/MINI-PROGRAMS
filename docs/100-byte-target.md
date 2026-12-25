@@ -65,3 +65,17 @@ Every candidate is tested before its byte count is accepted. The test binary may
 - LeanChess, DOS COM sizes and 80186 optimization notes: https://leanchess.github.io/
 - Super Micro Chess Engine, DOS assembly sizes and rule scopes: https://smmax.sourceforge.net/
 - NASM full-program examples, DOS COM and Linux ELF size baselines: https://github.com/pts/pts-nasm-fullprog
+
+
+## Measured RAM-input candidate (2026-12-25)
+
+The first meaningful size reduction is a separate generalized-input candidate, not a replacement for the standard-start baseline:
+
+| Candidate | Binary | Contract | Result |
+|---|---:|---|---:|
+| Standard-start 8086 COM | `dos8086/shogi_movegen.asm` | Initializes the initial position and enumerates Black's pseudo-legal board moves | 209 bytes |
+| RAM-input 8086 COM | `dos8086/shogi_ram_movegen.asm` | Reads a caller-supplied 10x13 mailbox board and side-to-move; emits all pseudo-legal board moves | **152 bytes** |
+
+The RAM-input version is 57 bytes (27.3%) smaller because it removes initial-position construction and receives state from its caller. Its memory contract is board `0x1000..0x1081`, side byte `0x1090`, output buffer `0x1200` (zero-pair terminated). It passed the same 69 independent board cases used by the generalized test harness. The result is not directly interchangeable with the 209-byte file: one expects external state, the other builds the standard initial state itself.
+
+Neither program is a complete playable Shogi engine. Both generate pseudo-legal board moves only; drops, promotion selection, king-safety filtering, uchifuzume, and game adjudication remain outside this prototype.
