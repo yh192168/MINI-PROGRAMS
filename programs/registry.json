@@ -124,6 +124,16 @@
       "category": "cellular-automaton",
       "status": "planned",
       "path": "programs/life"
+    },
+    {
+      "id": "fps",
+      "name": "First-person light maze",
+      "category": "computer-game",
+      "status": "reference-prototype",
+      "record_goal": "smallest complete first-person maze/target game; existing FPS title eligibility requires Guinness review",
+      "readme": "programs/computer-game/fps/README.md",
+      "spec": "programs/computer-game/fps/SPEC.md",
+      "path": "programs/computer-game/fps"
     }
   ]
 }
