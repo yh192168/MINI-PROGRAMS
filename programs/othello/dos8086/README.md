@@ -70,3 +70,13 @@ v17's signed mailbox tags are empty=1, own=0, opponent=0x80, border=2. The calle
 These files are code payloads called with registers already prepared by a wrapper. They are not normally launched standalone as DOS COM programs. The two payloads passed the independent emulator tests over 711 randomized positions and 19 directional cases. Their smaller byte counts must not be reported as standalone COM executable sizes.
 
 v20's first draft omitted a per-empty-square direction-counter reset and failed; the corrected version is under CI verification.
+
+
+## v20 caller-preloaded direction pointer payload
+
+- Source: `othello_movegen_v20.asm`.
+- Size: 49 bytes; SHA-256 `a5c73463ba15a7b7162ace01927693723cec6fe621cafc6c99b39de78df6cd31`.
+- Caller preloads BX=1000h, CX=100, SI=direction-table address, DF=0, DS=SS.
+- The result is returned in BL. The payload preserves SI using PUSH/POP because LODSB advances it through the table.
+- Passed 711 deterministic positions and 19 ray cases in the 16-bit emulator. NASM default and `-Ox` were identical.
+- At 49 bytes it is one byte larger than v19's 48-byte register-return payload, so it does not replace v19.
