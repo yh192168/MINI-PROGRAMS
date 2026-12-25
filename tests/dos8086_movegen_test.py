@@ -221,7 +221,7 @@ def main(full_path: str, test_path: str):
     safe_squares = [
         (row, col)
         for row in range(2, 9)
-        for col in range(1, 10)
+        for col in range(2, 9)
         if abs(row) != abs(col)
         and abs(row) != abs(col - 10)
         and abs(row - 10) != abs(col)
