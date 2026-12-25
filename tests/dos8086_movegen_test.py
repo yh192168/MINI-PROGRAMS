@@ -47,15 +47,14 @@ def start_position() -> bytearray:
     return b
 
 def reduced_black_start() -> bytearray:
-    # Reduced production encoding: 0x82 is a no-op sentinel, and each Black
-    # piece stores its direct direction-list offset in the low seven bits.
-    b = bytearray([0x83] * (5 * WIDTH))
-    b[1:10] = bytes(9)
-    b[12:21] = bytes([130] * 9)
-    b[23:32] = bytes(9)
-    b[24] = 131       # The starting Bishop has no unblocked move.
-    b[30] = 132       # Rook: left/right-only direction list.
-    b[34:43] = bytes([130, 131, 128, 128, 128, 128, 128, 131, 130])
+    # Four rows, ten columns: column 9 is the right-edge sentinel.
+    b = bytearray([0x83] * 40)
+    b[0:9] = bytes(9)
+    b[10:19] = bytes([130] * 9)
+    b[20:29] = bytes(9)
+    b[21] = 131       # The starting Bishop has no unblocked move.
+    b[27] = 132       # Rook: left/right-only direction list.
+    b[30:39] = bytes([130, 131, 128, 128, 128, 128, 128, 131, 130])
     return b
 
 
@@ -193,7 +192,7 @@ def main(full_path: str, test_path: str):
 
     # Full COM: initialize the standard position, then generate Black's moves (side 1).
     emu, actual = run_program(full_program, None, 0)
-    reduced_board = bytearray(emu.mem_read(BOARD, 5 * WIDTH))
+    reduced_board = bytearray(emu.mem_read(BOARD, 40))
     state = bytes(emu.mem_read(STATE, 15))
     if reduced_board != reduced_black_start():
         raise AssertionError("8086 initializer produced an incorrect reduced Black-start board")
@@ -203,7 +202,11 @@ def main(full_path: str, test_path: str):
     # Compare against the full standard starting position. The executable
     # stores only the region that can affect Black's initial moves.
     expected = expected_moves(start_position(), 1)
-    actual_full = [(src + 7 * WIDTH, dst + 7 * WIDTH) for src, dst in actual]
+    def expand_index(index: int) -> int:
+        row, col = divmod(index, 10)
+        return (row + 7) * WIDTH + col + 1
+
+    actual_full = [(expand_index(src), expand_index(dst)) for src, dst in actual]
     if Counter(actual_full) != Counter(expected) or len(actual_full) != 30:
         missing = list((Counter(expected) - Counter(actual_full)).elements())[:12]
         extra = list((Counter(actual_full) - Counter(expected)).elements())[:12]
