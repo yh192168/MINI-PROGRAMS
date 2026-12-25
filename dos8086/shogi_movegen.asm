@@ -89,7 +89,9 @@ generate_moves:
 .scan_next:
     inc bp
     loop .scan
+%ifdef TEST_MODE
     xchg ax, cx
+%endif
     stosw
     ret
 
