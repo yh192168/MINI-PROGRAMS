@@ -35,27 +35,27 @@ def empty_board() -> bytearray:
 
 
 def start_position() -> bytearray:
+    # Canonical full starting board for the independent move oracle.
     b = empty_board()
     b[1 * WIDTH + 1:1 * WIDTH + 10] = bytes(BACK)
     b[2 * WIDTH + 2] = 42
     b[2 * WIDTH + 8] = 33
     b[3 * WIDTH + 1:3 * WIDTH + 10] = bytes([27] * 9)
     b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
-    b[8 * WIDTH + 2] = SENTINEL  # Blocking square for the rook; the bishop itself is omitted.
-    b[8 * WIDTH + 8] = 157
-    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([161, 139, 142, 150, 148, 150, 142, 139, 161])
+    b[8 * WIDTH + 2] = 161
+    b[8 * WIDTH + 8] = 170
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes(p | 128 for p in BACK)
     return b
 
 
 def sparse_start_position() -> bytearray:
-    # Keep only Black's men and empty squares that can affect their pseudo-legal moves.
+    # Compact Black-only representation; the immobile bishop square stays a blocker.
     b = bytearray([SENTINEL] * BOARD_BYTES)
-    b[61:90] = bytes(29)  # Rows 6..8 playable data plus row-leading cells.
-    # The two zero-valued row-leading cells are never reached by Black's initial moves.
+    b[61:90] = bytes(29)
     b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
-    b[8 * WIDTH + 2] = SENTINEL  # The immobile bishop is represented by its blocking sentinel.
-    b[8 * WIDTH + 8] = 170
-    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes(p | 128 for p in BACK)
+    b[8 * WIDTH + 2] = SENTINEL
+    b[8 * WIDTH + 8] = 157
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([161, 139, 142, 150, 148, 150, 142, 139, 161])
     return b
 
 
