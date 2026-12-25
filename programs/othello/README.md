@@ -24,8 +24,8 @@ The DOS COM profile uses an 8×8 board inside a 10×10 sentinel-bordered mailbox
 ## Verification
 
 - Linux binary selector: independent Python oracle passed 737 positions in GitHub Actions.
-- DOS COM: NASM 3.01 output passed 737 random-game positions and 19 explicit directional-ray tests in a 16-bit x86 emulator. NASM's `-Ox` build produced the same 124-byte file and hash.
+- DOS COM: NASM 3.01 output passed 737 random-game positions and 19 explicit directional-ray tests in a 16-bit x86 emulator. For the v2 profile, NASM's `-Ox` build produced the same 115-byte file and hash (v1 remains 124 bytes).
 - The complete DOS COM byte count includes all executable code and embedded data. The Python harness and emulator are test dependencies only.
-- The Shogi 145-byte COM is a pseudo-legal move generator over a mailbox board and emits move pairs. The Othello 124-byte COM is a one-byte legal-move selector over a padded Othello board. These contracts differ; raw byte counts alone do not establish that one is a smaller implementation of the same task.
+- The Shogi 145-byte COM is a pseudo-legal move generator over a mailbox board and emits move pairs. The Othello v2 115-byte COM is a one-byte legal-move selector over a padded Othello board. These contracts differ; raw byte counts alone do not establish that one is a smaller implementation of the same task.
 
 See [the binary protocol](SPEC-BINARY.md), [the DOS COM contract](dos8086/README.md), and the [chronological optimization log](DEVELOPMENT-LOG.md). This repository does not claim an official Guinness record.
