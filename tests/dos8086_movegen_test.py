@@ -10,7 +10,7 @@ import sys
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
 from unicorn.x86_const import (
     UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES,
-    UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_CX,
+    UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_CX, UC_X86_REG_DI,
 )
 
 LOAD = 0x0100
@@ -153,15 +153,14 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=1_000_000, count=200_000)
     if exits != [0x20]:
         raise AssertionError(f"COM program did not return to DOS: {exits!r}")
-    raw = bytes(emu.mem_read(MOVES, 1024))
-    generated = []
-    for i in range(0, len(raw) - 1, 2):
-        pair = (raw[i], raw[i + 1])
-        if pair == (0, 0):
-            break
-        generated.append(pair)
-    else:
-        raise AssertionError("move list has no zero-pair terminator")
+    end_ptr = emu.reg_read(UC_X86_REG_DI)
+    if end_ptr < MOVES or end_ptr > MOVES + 1024 or (end_ptr - MOVES) & 1:
+        raise AssertionError(f"invalid move-list end pointer: DI={end_ptr:#06x}")
+    raw = bytes(emu.mem_read(MOVES, end_ptr - MOVES))
+    generated = [
+        (raw[i], raw[i + 1])
+        for i in range(0, len(raw), 2)
+    ]
     return emu, generated
 
 
