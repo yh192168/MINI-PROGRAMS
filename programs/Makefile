@@ -37,8 +37,9 @@ test: shogi-test
 	python3 othello/tests/differential.py /tmp/othello-reference-test
 	python3 othello/tests/differential.py /tmp/othello-linux-tiny-test
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s othello/tiny/linux_binary.c -o /tmp/othello-binary-tiny-test
-	python3 othello/tests/binary_differential.py /tmp/othello-binary-tiny-test
 	test -z "$(nm -u /tmp/othello-binary-tiny-test)"
+	python3 othello/tiny/minimize_elf.py /tmp/othello-binary-tiny-test
+	python3 othello/tests/binary_differential.py /tmp/othello-binary-tiny-test
 	printf "Othello binary-protocol ELF bytes: "; wc -c < /tmp/othello-binary-tiny-test
 	sha256sum /tmp/othello-binary-tiny-test
 
