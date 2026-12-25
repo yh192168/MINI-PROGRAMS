@@ -36,7 +36,7 @@ init_position:
     mov cl, 9
     rep stosb                        ; clear row 8 playable squares
     mov al, 155
-    mov di, board + 70
+    mov di, board + 71
     mov cl, 9
     rep stosb                        ; Black pawn wall
     mov byte [bp + 82], 161          ; bishop
