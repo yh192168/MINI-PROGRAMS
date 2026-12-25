@@ -7,7 +7,7 @@ org 0x100
 ; Test build uses the complete 11x13 mailbox for arbitrary positions.
 ; Test-mode piece codes use offsets+11; full Black-start codes are direct direction offsets.
 ; Bit 7 marks Black; full build always generates Black moves. Sentinel code 3 selects the shared zero terminator.
-; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
+; Full build emits exactly 30 (from_index,to_index) pairs; test build uses a zero-pair terminator.
 board       equ 0x1000
 state       equ board + 143
 moves       equ 0x1200
@@ -149,8 +149,8 @@ generate_moves:
     loop .scan
 %ifdef TEST_MODE
     xchg ax, cx
-%endif
     stosw
+%endif
     ret
 
 back_rank:
