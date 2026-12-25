@@ -7,6 +7,8 @@ int main(void){
     p.player_y=0;pong_step(&p,-1);assert(p.player_y==0);
     p.player_y=15;pong_step(&p,1);assert(p.player_y==15);
     p.x=20;p.y=1;p.dx=1;p.dy=-1;pong_step(&p,0);assert(p.dy==1&&p.y==2);
+    pong_init(&p);p.y=0;p.cpu_y=7;pong_step(&p,0);assert(p.cpu_y==6);
+    pong_step(&p,0);assert(p.cpu_y==6);
     p.x=3;p.y=p.player_y+2;p.dx=-1;p.dy=0;pong_step(&p,0);assert(p.dx==1);
     p.x=3;p.y=0;p.dx=-1;p.dy=0;p.player_y=10;pong_step(&p,0);
     assert(p.cpu_score==1&&p.x==20&&p.y==10);
