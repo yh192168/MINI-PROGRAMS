@@ -52,11 +52,11 @@ init_position:
     stosb
     loop .bottom_back
 
-    mov si, board
-    mov byte [si + 35], 42
-    mov byte [si + 41], 33
-    mov byte [si + 101], 161
-    mov byte [si + 107], 170
+    mov bp, board
+    mov byte [bp + 35], 42
+    mov byte [bp + 41], 33
+    mov byte [bp + 101], 161
+    mov byte [bp + 107], 170
 
     mov al, 27
     mov di, board + 45
@@ -72,14 +72,13 @@ init_position:
 ; The final pawn-row REP leaves CX=0, so CL alone is sufficient here.
 generate_moves:
 %ifdef TEST_MODE
-    mov si, board
+    mov bp, board
     xor ah, ah
 %endif
     mov di, moves
     mov cl, 143
 .scan:
-    mov bp, si
-    lodsb
+    mov al, [bp]
 %ifdef TEST_MODE
     xor al, [state + 14]
 %else
@@ -88,6 +87,7 @@ generate_moves:
     jle .scan_next
     call gen_piece
 .scan_next:
+    inc bp
     loop .scan
     xchg ax, cx
     stosw
@@ -97,7 +97,6 @@ generate_moves:
 ; Preserve only SI/CX, the outer scan cursor/count. DI is the shared output cursor.
 gen_piece:
     push cx
-    push si
 
     ; AL already holds (piece kind - 1) from the validated board scan.
     mov si, directions - 11
@@ -149,7 +148,6 @@ gen_piece:
     jmp short .direction
 
 .finished:
-    pop si
     pop cx
     ret
 
