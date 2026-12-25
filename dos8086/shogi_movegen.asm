@@ -37,7 +37,8 @@ init_position:
     rep stosb
 
     mov si, back_rank
-    mov di, board + 34
+    inc di
+    inc di
     mov cl, 9
     rep movsb
 
