@@ -7,7 +7,8 @@
 | Initial Linux ASCII protocol | 1,000 | Verified baseline |
 | First Linux binary protocol | 776 | Verified; decoded input bytes explicitly |
 | Linux direct-read + compact ELF | **520** | Verified; section-header table removed; 737-position differential test passed |
-| DOS 8086 COM RAM-input v1 | **124** | Verified; 737 random-game positions and 19 directional-ray cases passed |
+| DOS 8086 COM RAM-input v1 | 124 | Verified; 737 random-game positions and 19 directional-ray cases passed |
+| DOS 8086 COM RAM-input v2 | **115** | Verified; 737 random-game positions and 19 directional-ray cases passed |
 | DOS 8086 COM v1 with NASM -Ox | 124 | Same bytes and SHA-256 as default NASM build |
 
 ### Linux ELF, 520 bytes
@@ -38,7 +39,17 @@
 - Contract: caller supplies a 10×10 sentinel-bordered board at DS:1000h; own/opponent codes are 1/2; output is one byte at DS:1200h.
 - The COM is a position-to-move selector. It does not apply flips, render a board, or manage match history.
 
+### DOS COM v2, 115 bytes
+
+- Source: `dos8086/othello_movegen_v2.asm`.
+- SHA-256: `ba39e2d4e18273f5c1636c7cd041c31c187652371fcb255972bf6891d9188af7`.
+- GitHub Actions: `51854589257`, job `assemble-test-measure`.
+- NASM 3.01 default and `-Ox` both produced 115 bytes with identical hashes.
+- Independent Unicorn 16-bit emulation passed 737 deterministic game positions and 19 explicit ray cases for both builds.
+- Optimization: carry flag reports whether a move was found; the side/opponent bytes are stored together as a word.
+- Contract remains the v1 one-byte move/PASS/END selector with caller-supplied normalized mailbox.
+
 ## Current experiments
 
-- `dos8086/othello_movegen_v2.asm` uses carry-flag return semantics and stores side/enemy in one word. It is under independent size and correctness testing.
-- More compact representations are being explored without changing the verified v1 candidate or its record.
+- `dos8086/othello_movegen_v3.asm` deliberately narrows the output contract to legal move or NO_MOVE (64). It omits pass-versus-game-over distinction, and is being measured separately; its byte count must not be compared as equivalent to v2.
+- More compact board traversal and direction-loop encodings remain under experiment. Verified v1/v2 sources are retained unchanged.
