@@ -5,8 +5,8 @@ org 0x100
 ; DOS COM pseudo-legal move generator specialized for Black's standard initial position.
 ; Full build keeps only four relevant playable rows, plus a bottom sentinel row.
 ; Test build uses the complete 11x13 mailbox for arbitrary positions.
-; Piece low six bits are direction offsets+11; promoted minors share Gold's movement code.
-; Bit 7 marks Black; full build always generates Black moves.
+; Test-mode piece codes use offsets+11; full Black-start codes are direct direction offsets.
+; Bit 7 marks Black; full build always generates Black moves. Full sentinel 0x82 selects a zero-length direction list.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
@@ -23,7 +23,7 @@ init_position:
 
 ; Standard start position. Board/state are runtime RAM, not COM file data.
     mov di, board
-    mov al, 0x80
+    mov al, 0x82
     mov cl, 55
     rep stosb
 
@@ -41,10 +41,10 @@ init_position:
     rep movsb
 
     mov bp, board
-    mov byte [bp + 24], 161
-    mov byte [bp + 30], 170
+    mov byte [bp + 24], 150
+    mov byte [bp + 30], 159
 
-    mov al, 155
+    mov al, 144
     mov di, board + 12
     mov cl, 9
     rep stosb
@@ -54,7 +54,7 @@ init_position:
 generate_moves:
 %ifdef TEST_MODE
     mov bp, board
-    mov si, directions - 11
+    mov si, directions - 22
     xor ah, ah
 %endif
     mov di, moves
@@ -70,7 +70,11 @@ generate_moves:
 %else
     xor al, 0x80
 %endif
+%ifdef TEST_MODE
     jle .scan_next
+%else
+    js .scan_next
+%endif
 .piece:
     push cx
     push si
@@ -140,7 +144,7 @@ generate_moves:
     ret
 
 back_rank:
-    db 173, 139, 142, 150, 148, 150, 142, 139, 173
+    db 162, 128, 131, 139, 137, 139, 131, 128, 162
 
 ; SI points here after copying back_rank; the first 11 direction bytes are a prefix.
     db 0xD2, 0xD6, 0
