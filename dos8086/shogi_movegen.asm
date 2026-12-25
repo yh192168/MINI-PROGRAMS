@@ -108,9 +108,8 @@ gen_piece:
     sar al, 1
     cbw
     jz .finished
-    mov cl, 1
-    jnc .step
-    dec cl
+    sbb cx, cx
+    inc cx
 .step:
 
     ; All movement lists are left/right symmetric. Negating vectors
