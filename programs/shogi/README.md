@@ -14,10 +14,12 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | Profile | Size | Scope |
 |---|---:|---|
 | Linux x86-64 freestanding playable-engine profile | **13,000 B** | Standard-start replay; excludes history and move-number adjudication |
-| DOS COM standard-start move generator | **209 B** | Initializes start position and emits 30 pseudo-legal board-move pairs |
-| DOS COM RAM-input move generator | **152 B** | Receives a caller-supplied mailbox board and emits pseudo-legal board moves |
+| DOS COM standard-start move generator | **209 B** | NASM 3.01; initializes start position and emits 30 pseudo-legal board-move pairs |
+| DOS COM RAM-input move generator | **145 B** | NASM 3.01; caller-supplied mailbox board; pseudo-legal board moves |
 
-The 152 B and 209 B files are narrow assembly experiments, **not playable Shogi programs**. They do not implement drops, promotion choice, self-check filtering, uchifuzume, or a complete game. Do not compare their byte counts with the 13,000 B playable profile as equivalent functionality.
+The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi programs**. They do not implement drops, promotion choice, self-check filtering, uchifuzume, or a complete game. Do not compare their byte counts with the 13,000 B playable profile as equivalent functionality.
+
+An earlier build of the unchanged RAM-input source measured 152 B with a different NASM toolchain. The current CI pins NASM 3.01 and reproduces 145 B. Its SHA-256 is `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`. The standard-start 209 B image hash is `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
 
 The 100-byte objective is an optimization target, not a verified record. See `docs/100-byte-target.md` and `docs/size-measurement.md` for the precise contracts, platforms, build flags, hashes, and tests.
 

@@ -79,3 +79,17 @@ The first meaningful size reduction is a separate generalized-input candidate, n
 The RAM-input version is 57 bytes (27.3%) smaller because it removes initial-position construction and receives state from its caller. Its memory contract is board `0x1000..0x1081`, side byte `0x1090`, output buffer `0x1200` (zero-pair terminated). It passed the same 69 independent board cases used by the generalized test harness. The result is not directly interchangeable with the 209-byte file: one expects external state, the other builds the standard initial state itself.
 
 Neither program is a complete playable Shogi engine. Both generate pseudo-legal board moves only; drops, promotion selection, king-safety filtering, uchifuzume, and game adjudication remain outside this prototype.
+
+
+## 145-byte RAM-input COM with NASM 3.01 (GitHub Actions run #51773628728)
+
+The same RAM-input assembly source that had previously measured 152 bytes was reassembled with NASM 3.01. The new assembler output is **145 bytes**, with no source-code change. The independent Unicorn test suite still passes all 69 generalized board cases; the standard-start candidate still generates 30 pseudo-legal moves.
+
+| Candidate | NASM 3.01 size | SHA-256 |
+|---|---:|---|
+| Standard-start DOS COM | 209 bytes | `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5` |
+| RAM-input DOS COM | **145 bytes** | `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8` |
+
+The `-Ox` output is byte-identical for both candidates in this toolchain. The workflow installs the exact NASM package version and verifies the byte counts, then executes the same independent emulator oracle. This is an assembler/toolchain-specific measured result; the earlier 152-byte build remains in the historical log and must not be silently overwritten.
+
+Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The 100-byte target is still a research objective and is not a Guinness-approved record.

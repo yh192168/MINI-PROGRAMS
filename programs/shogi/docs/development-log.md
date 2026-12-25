@@ -3292,3 +3292,16 @@ The Shogi project has been consolidated under `programs/shogi/` so that it is a 
 - GitHub Actions now runs Shogi workflows from `programs/shogi/`. The DOS COM experiment is also wired into the main branch under the moved paths.
 
 This is a repository organization change, not a change to the Shogi rules engine or to any measured candidate. The 13,000-byte playable-engine profile, 209-byte standard-start pseudo-legal generator, and 152-byte RAM-input pseudo-legal generator remain separate behavior profiles. No official Guinness title or record is claimed.
+
+
+## 2026-12-25 — NASM 3.01 produces a 145-byte RAM-input candidate
+
+The DOS COM workflow was moved under the main branch and now builds from `programs/shogi/dos8086/`. The first migrated run exposed a byte-count difference because the hosted Ubuntu runner installed NASM 3.01 rather than the older assembler environment used for the 152-byte result.
+
+Using the same assembly source, NASM 3.01 emits:
+- Standard-start pseudo-legal generator: **209 bytes**, SHA-256 `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
+- RAM-input pseudo-legal generator: **145 bytes**, SHA-256 `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`.
+
+GitHub Actions run #51773628728 passed the standard-start 30-move comparison and all 69 independent Unicorn board cases for the RAM-input build. The `-Ox` assembler outputs were byte-identical. The workflow now pins NASM 3.01 and asserts these exact output sizes. The older 152-byte result remains a valid historical measurement under its previous assembler and is not deleted.
+
+These remain pseudo-legal move-generator experiments, not playable Shogi programs and not official Guinness records.

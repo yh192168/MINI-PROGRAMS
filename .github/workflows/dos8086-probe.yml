@@ -26,7 +26,8 @@ jobs:
       - name: Install NASM
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm python3-venv
+          sudo apt-get install -y nasm=3.01-1 python3-venv
+          test "$(nasm -v)" = "NASM version 3.01"
       - name: Install 16-bit emulator
         run: |
           python3 -m venv build/venv
@@ -43,10 +44,10 @@ jobs:
           nasm -v
           echo "Size comparison (bytes):"
           wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com
-          test -s build/shogi-movegen.com
-          test -s build/shogi-ram.com
-          test -s build/shogi-movegen-opt.com
-          test -s build/shogi-ram-opt.com
+          test "$(wc -c < build/shogi-movegen.com)" -eq 209
+          test "$(wc -c < build/shogi-ram.com)" -eq 145
+          test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
+          test "$(wc -c < build/shogi-ram-opt.com)" -eq 145
       - name: Verify all candidates against the independent move oracle
         run: |
           build/venv/bin/python programs/shogi/tests/dos8086_movegen_test.py build/shogi-movegen.com build/shogi-ram.com
