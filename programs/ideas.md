@@ -1,56 +1,47 @@
-# Ideas for the minimum-size series
+# Guinness-oriented minimum-program ideas
 
-The series should include recognizable games and small general-purpose programs. Every candidate needs a sharply defined scope before byte counts are compared.
+Maintainer: YH192-Studio.
 
-## Board and tabletop games
+## Final objective
 
-| Candidate | Why it is interesting | Effort |
-|---|---|---|
-| Othello | 8×8 board, eight-direction flips, compact bitboard experiments | Medium |
-| Chess | Strong prior art and clear legal-move rules; castling and en passant add complexity | High |
-| Shogi | Original project; drops, promotion, and repetition create a distinctive challenge | Very high |
-| Tic-Tac-Toe | Extremely small complete-game baseline | Very low |
-| Nim | Tiny state and perfect-play strategy | Very low |
-| Connect Four | Bitboards and fast win detection | Low–medium |
-| Gomoku | Simple placement rules with a larger board and win detection | Low |
-| Checkers / Draughts | Multi-jump captures and promotion | Medium |
+Each project is intended to become a separate Guinness World Records submission. The title, exact scope, measurement method and evidence requirements must be approved by Guinness before an attempt is described as official.
 
-## Computer games
+| No. | Project | Minimum required function | Difficulty | Status |
+|---:|---|---|:---:|---|
+| 1 | 世界最小の電卓プログラム | 2つの符号付き整数と演算子を受け取り、四則演算を行う。ゼロ除算とオーバーフローの扱いを定義する。 | ★★☆☆☆ | 予定 |
+| 2 | 世界最小のテトリスプログラム | 7種類のテトリミノの移動・回転・落下、衝突、固定、行消去、ゲームオーバーまで実装する。 | ★★★★☆ | 予定 |
+| 3 | 世界最小の迷路生成プログラム | 指定seedから連結した完全迷路を生成し、任意の2地点間に経路が1つだけ存在することを検証する。 | ★★★☆☆ | 予定 |
+| 4 | 世界最小のチェスプログラム | 標準チェス局面から合法手を返し、最終的には承認されたルール範囲の対局を完了できる。 | ★★★★★ | 開発中 |
+| 5 | 世界最小の音楽再生プログラム | 内蔵した音符列を指定した音程・長さで再生する。出力デバイスと曲データも明記する。 | ★★★☆☆ | 予定 |
+| 6 | 世界最小の画像表示プログラム | 最初はPGM P5画像を読み込み、指定フレームバッファへ全画素を表示する。 | ★★★☆☆ | 予定 |
+| 7 | 世界最小のWebサーバープログラム | HTTP GET / を受け、構文的に正しいHTTP応答と固定ページを返す。TCP/IPカーネル依存を開示する。 | ★★★★☆ | 予定 |
+| 8 | 世界最小のタイピングゲーム | 固定文を表示し、入力時間・WPM・文字正確率を計測して表示する。 | ★★☆☆☆ | 予定 |
+| 9 | 世界最小の数独プログラム | 一意解を持つ数独を生成し、入力・矛盾検査・完成判定を行う。 | ★★★★☆ | 予定 |
+| 10 | 世界最小のシューティングゲーム | プレイヤー移動、抽象的な弾、移動ターゲット、当たり判定、得点、ラウンド終了を実装する。 | ★★★☆☆ | 予定 |
+| 11 | 世界最小のパスワード生成プログラム | OSの暗号学的乱数を使い、偏りのない文字選択で指定長のパスワードを生成する。 | ★☆☆☆☆ | 予定 |
+| 12 | 世界最小の文字認識プログラム | 5×7または8×8の固定モノクロ字形セット（英大文字・数字）を画像から認識する。字形データも計測に含める。 | ★★★★★ | 予定 |
+| 13 | 世界最小のチャットAIプログラム | 小型ローカル言語モデルで応答し、モデル重みを含めたサイズと固定評価セットを公開する。 | ★★★★★ | 予定 |
+| 14 | 世界最小のファイル圧縮プログラム | 任意バイト列を可逆圧縮・展開し、復元ファイルが入力と完全一致する。 | ★★★★☆ | 予定 |
+| 15 | 世界最小のオペレーティングシステム | x86で起動する完全なイメージを作り、キーボード入力を受けて画面にエコーする。 | ★★★★★ | 予定 |
 
-| Candidate | Why it is interesting | Effort |
-|---|---|---|
-| Pong | Minimal real-time loop, collision, controls, and score; best first arcade project | Medium |
-| Snake | Compact grid, movement, food, collision, and growth | Low–medium |
-| Breakout | Paddle, ball physics, brick map, collision, and win state | Medium |
-| Tetris | Compact board representation but many rotation/collision edge cases | Medium–high |
-| 2048 | Small state machine, merge rules, random tile spawning, and score | Low–medium |
-| Minesweeper | Compact grid and neighbor counts; flood fill and input rules | Low–medium |
-| Space Invaders-style shooter | Simple game loop and sprite collisions; graphics/runtime may dominate | Medium |
-| Tiny Ski / endless runner | Very small loop and collision model | Low–medium |
+**Additional project: Smallest standalone executable.** One native executable file with no interpreter, dynamic loader, shared libraries or user-space runtime; the first test prints `Y` and exits. The Linux kernel syscall ABI is allowed and disclosed. This is not a bare-metal program and is distinct from the Minimal OS project.
 
-## Non-game programs
+## Record-definition requirements
 
-| Candidate | What can be minimized |
-|---|---|
-| Brainfuck interpreter | Interpreter core, then I/O and EOF behavior |
-| Forth-like virtual machine | Stack machine and a deliberately small instruction set |
-| JSON parser | Strict subset first, then full JSON grammar |
-| CSV parser | Streaming parser with quoted-field handling |
-| Base64 codec | Encoder, decoder, and command-line interface as separate profiles |
-| CRC-32 / SHA-256 | Fixed algorithms with published test vectors |
-| LZ-style compressor | Decoder-only, encoder-only, and round-trip profiles |
-| Calculator | Integer-only, then operator precedence and expression parsing |
-| Regex engine | Carefully specified regular-expression subset |
-| Tiny HTTP server | Platform-specific system-call version with protocol limits |
-| CHIP-8 emulator | CPU core, input, timers, and framebuffer as separate size profiles |
-| Cellular automaton | Conway's Life with fixed board, then selectable size and boundaries |
+- Count the complete delivered executable, including headers, code, embedded data and required launch metadata.
+- Disclose CPU, OS, ABI, executable format, loader, firmware, kernel services, libraries, drivers, toolchain and build flags.
+- Include models, fonts, images, sound data and assets if the executable needs them.
+- Keep reference implementations and independent tests. Every optimized candidate must pass the same behavior contract.
+- Separate full games, rules engines, move selectors, terminal programs, static executables and bootable OS images; never compare unlike scopes as equal.
+- Ask Guinness to approve the title and evidence rules. None of these proposed titles is currently certified.
 
-## Suggested order
+## Development priority
 
-1. Othello and Tic-Tac-Toe: compact board-game comparison.
-2. Pong and Snake: genuinely interactive computer-game category.
-3. Chess and Shogi: difficult legal-move engines with published prior art.
-4. Nim, Connect Four, and 2048: compact algorithms and data-layout experiments.
-5. Interpreters, codecs, parsers, emulators, and cellular automata: expand beyond games.
+1. Finish the Shogi 100-byte DOS COM experiment and keep the playable Shogi engine as a separate profile.
+2. Minimize Othello and Chess legal-move opponents under explicit rule contracts.
+3. Minimize complete interactive games (Pong and first-person maze).
+4. Verify the standalone executable baseline, then implement calculator, maze generator and password generator as compact validation projects.
+5. Pursue Tetris, Sudoku, music, image, Web, typing and shooting-game candidates.
+6. Treat OCR, Chat AI and a bootable OS as separate high-complexity projects requiring carefully bounded claims.
 
-This order is an engineering recommendation, not a claim about historical records. A record attempt must use a defined title and comparable evidence.
+See `registry.json` for statuses and paths. The website's Record Ideas page presents this catalogue to visitors.

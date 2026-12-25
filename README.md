@@ -2,11 +2,11 @@
 
 MINI-PROGRAMS is a collection of small, independently verifiable software projects. **The final objective is to submit each project separately to Guinness World Records and seek official recognition for each one.**
 
-The series includes Shogi, Othello, Chess, and computer games such as Pong. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
+The series includes Shogi, Othello, Chess, Pong, a first-person maze game, a standalone executable challenge, and 15 additional record proposals. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
 
 ## Project website
 
-**[YH192-Studio — MINI-PROGRAMS](https://yh192168.github.io/MINI-PROGRAMS/)**
+**[YH192-Studio — MINI-PROGRAMS](https://yh192168.github.io/MINI-PROGRAMS/)** · [Record idea catalogue](https://yh192168.github.io/MINI-PROGRAMS/catalogue.html)
 
 The site is a static HTML/CSS publication with no frontend framework, package manager, remote script, or runtime JavaScript dependency.
 
@@ -17,7 +17,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Shogi | [programs/shogi](programs/shogi/README.md) | Full rules baseline, freestanding engine, 209 B / 145 B DOS COM candidates; 100 B target |
 | Othello | [programs/othello](programs/othello/README.md) | 1,000-byte freestanding Linux move-selector prototype |
 | Chess | [programs/chess](programs/chess/README.md) | Legal-move opponent and executable minimization |
-| Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Complete terminal game and tiny runtime experiments |
+| Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | 1,728 B freestanding Linux TTY candidate |\n| First-person maze | [programs/computer-game/fps](programs/computer-game/fps/README.md) | Integer-raycaster game prototype |\n| Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | NASM ELF, no user-space runtime |
 
 ## Common engineering policy
 

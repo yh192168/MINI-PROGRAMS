@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install NASM and ELF inspection tools
+        run: sudo apt-get update && sudo apt-get install -y nasm binutils
       - name: Build and test all reference implementations and Othello tiny candidate
         run: make -C programs test
       - name: Build reference frontends

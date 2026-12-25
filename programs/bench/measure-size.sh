@@ -30,6 +30,11 @@ $CC $CFLAGS -ffreestanding -fno-builtin -fno-jump-tables -nostdlib -static -no-p
     "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/tiny/linux_x86_64.c" -o "$OUT_DIR/pong-linux-x86_64"
 # shellcheck disable=SC2086
 $CC $CFLAGS "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/reference/main.c" $LDFLAGS -o "$OUT_DIR/pong-terminal"
+# shellcheck disable=SC2086
+$CC $CFLAGS "$ROOT/computer-game/fps/reference/fps.c" "$ROOT/computer-game/fps/reference/main.c" $LDFLAGS -o "$OUT_DIR/fps-maze-terminal"
+NASM=${NASM:-nasm}
+$NASM -f bin "$ROOT/standalone-executable/tiny/linux_x86_64.asm" -o "$OUT_DIR/standalone-hello-y"
+chmod +x "$OUT_DIR/standalone-hello-y"
 
 if command -v sha256sum >/dev/null 2>&1; then
     HASH='sha256sum'
@@ -44,7 +49,9 @@ for item in \
     "chess-legal-opponent:$OUT_DIR/chess-legal-opponent" \
     "chess-linux-x86_64:$OUT_DIR/chess-linux-x86_64" \
     "pong-terminal:$OUT_DIR/pong-terminal" \
-    "pong-linux-x86_64:$OUT_DIR/pong-linux-x86_64"
+    "pong-linux-x86_64:$OUT_DIR/pong-linux-x86_64" \
+    "fps-maze-terminal:$OUT_DIR/fps-maze-terminal" \
+    "standalone-hello-y:$OUT_DIR/standalone-hello-y"
 do
     name=${item%%:*}
     path=${item#*:}
@@ -60,10 +67,12 @@ done
     printf 'LDFLAGS: %s\n' "$LDFLAGS"
     printf 'target: '
     uname -sm
+    printf 'NASM: '
+    $NASM -v
     printf '\n'
     cat "$OUT_DIR/sizes.tsv"
     printf '\nExecutable formats and load segments:\n'
-    for path in "$OUT_DIR"/othello-* "$OUT_DIR"/chess-* "$OUT_DIR"/pong-*; do
+    for path in "$OUT_DIR"/othello-* "$OUT_DIR"/chess-* "$OUT_DIR"/pong-* "$OUT_DIR"/fps-* "$OUT_DIR"/standalone-*; do
         file "$path"
         readelf -l "$path" 2>/dev/null | grep -E 'LOAD|INTERP' || true
     done
