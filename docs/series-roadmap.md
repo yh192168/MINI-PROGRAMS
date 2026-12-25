@@ -5,6 +5,7 @@
 Submit each project separately to Guinness World Records and seek official recognition for each. Each entry needs its own title proposal, accepted scope, prior-art review, reproducible measurement, and required evidence. No official title or record is claimed at the engineering stage.
 
 ## Active projects
+- Calculator: first 880 B freestanding Linux candidate verified; reduce parser, decimal output, and syscall overhead while keeping the 13-case oracle.
 - Shogi: keep the complete project under \`programs/shogi/\`; continue toward the 100-byte objective, then close the gap between the tiny move-generator profile and a complete playable Shogi engine.
 - Othello: retain the 1,000 B freestanding Linux move-selector; develop a complete playable candidate.
 - Chess: retain the 4,248 B freestanding FEN-to-UCI candidate; reduce move generation and expand the agreed game contract.

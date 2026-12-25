@@ -8,7 +8,7 @@ Difficulty is an engineering estimate, not a prediction of Guinness acceptance. 
 
 | No. | Project | Minimum behavior contract | Difficulty | Status |
 |---:|---|---|:---:|---|
-| 1 | Calculator | Read two integers and an operator; perform addition, subtraction, multiplication, and division; define division-by-zero and overflow behavior. | ★★☆☆☆ | Planned |
+| 1 | Calculator | Read two integers and an operator; perform addition, subtraction, multiplication, and division; define division-by-zero and overflow behavior. | ★★☆☆☆ | 880 B freestanding candidate; 13 tests pass |
 | 2 | Tetris | Move and rotate falling pieces, detect collisions, clear completed lines, score, and end the game. | ★★★★☆ | Planned |
 | 3 | Maze generator | Generate a seeded random maze with a start and exit; output a connected maze with a valid route. | ★★★☆☆ | Planned |
 | 4 | Chess | Play a legal game against a computer opponent. First complete the move-selection prototype; then expand to the agreed rules, input, and end conditions. | ★★★★★ | Active prototype |

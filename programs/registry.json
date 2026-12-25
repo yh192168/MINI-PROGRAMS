@@ -129,11 +129,20 @@
       "id": "calculator",
       "name": "Smallest calculator",
       "category": "utility",
-      "status": "planned",
+      "status": "tiny-candidate-880B",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/calculator",
       "minimal_contract": "4 arithmetic operations on integers; explicit division-by-zero and overflow behavior",
-      "difficulty": "★★☆☆☆"
+      "difficulty": "★★☆☆☆",
+      "verified_candidate": {
+        "bytes": 880,
+        "platform": "Linux x86_64",
+        "format": "static ELF",
+        "profile": "one bounded signed-integer expression; + - * /",
+        "sha256": "e14942f01a5eab236484fedeb0b08266ea633e0f06fa83676a0f3f434f026400",
+        "verification": "13 protocol cases passed; no undefined symbols; GitHub Actions run 51848767969",
+        "runtime": "Linux x86-64 kernel read/write/exit syscalls; no libc or dynamic loader"
+      }
     },
     {
       "id": "tetris",

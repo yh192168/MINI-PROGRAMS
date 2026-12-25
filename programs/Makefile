@@ -37,6 +37,12 @@ test: shogi-test
 	python3 othello/tests/differential.py /tmp/othello-reference-test
 	python3 othello/tests/differential.py /tmp/othello-linux-tiny-test
 
+	$(CC) -std=c11 -Os -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o /tmp/calculator-linux-tiny-test
+	python3 calculator/tests/test.py /tmp/calculator-linux-tiny-test
+	test -z "$(nm -u /tmp/calculator-linux-tiny-test)"
+	printf "Calculator freestanding ELF bytes: "; wc -c < /tmp/calculator-linux-tiny-test
+	sha256sum /tmp/calculator-linux-tiny-test
+
 size: shogi-size
 	./bench/measure-size.sh
 
