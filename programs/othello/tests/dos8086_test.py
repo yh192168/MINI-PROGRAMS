@@ -82,7 +82,7 @@ def execute(program, b, side):
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
     emu.mem_write(LOAD, program)
     emu.mem_write(0, bytes((0xCD, 0x20)))
-    emu.mem_write(BOARD, mailbox(b, side))
+    emu.mem_write(BOARD, bytes(mailbox(b, side)))
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
