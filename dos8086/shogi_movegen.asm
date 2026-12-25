@@ -24,7 +24,7 @@ init_position:
 ; Standard start position. Board/state are runtime RAM, not COM file data.
     mov di, board
     mov bp, di
-    mov al, ((empty_list - $ + 0x100) & 0xff)
+    mov al, ((empty_list - $$ + 0x100) & 0xff)
     mov cl, 55
     rep stosb
 
@@ -41,10 +41,10 @@ init_position:
     mov cl, 9
     rep movsb
 
-    mov byte [bp + 24], ((bishop_list - $ + 0x100) & 0xff)
-    mov byte [bp + 30], ((rook_list - $ + 0x100) & 0xff)
+    mov byte [bp + 24], ((bishop_list - $$ + 0x100) & 0xff)
+    mov byte [bp + 30], ((rook_list - $$ + 0x100) & 0xff)
 
-    mov al, ((pawn_list - $ + 0x100) & 0xff)
+    mov al, ((pawn_list - $$ + 0x100) & 0xff)
     mov di, board + 12
     mov cl, 9
     rep stosb
@@ -148,9 +148,9 @@ generate_moves:
     ret
 
 back_rank:
-    db ((lance_list - $ + 0x100) & 0xff), ((knight_list - $ + 0x100) & 0xff), ((silver_list - $ + 0x100) & 0xff)
-    db ((gold_list - $ + 0x100) & 0xff), ((king_list - $ + 0x100) & 0xff), ((gold_list - $ + 0x100) & 0xff)
-    db ((silver_list - $ + 0x100) & 0xff), ((knight_list - $ + 0x100) & 0xff), ((lance_list - $ + 0x100) & 0xff)
+    db ((lance_list - $$ + 0x100) & 0xff), ((knight_list - $$ + 0x100) & 0xff), ((silver_list - $$ + 0x100) & 0xff)
+    db ((gold_list - $$ + 0x100) & 0xff), ((king_list - $$ + 0x100) & 0xff), ((gold_list - $$ + 0x100) & 0xff)
+    db ((silver_list - $$ + 0x100) & 0xff), ((knight_list - $$ + 0x100) & 0xff), ((lance_list - $$ + 0x100) & 0xff)
 
 ; A list of absolute direction addresses fits in one byte within the COM segment.
 knight_list:
