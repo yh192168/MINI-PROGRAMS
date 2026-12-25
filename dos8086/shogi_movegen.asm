@@ -3,7 +3,7 @@ cpu 8086
 org 0x100
 
 ; DOS COM pseudo-legal move generator specialized for Black's standard initial position.
-; Full build keeps only four relevant playable rows, plus a bottom sentinel row.
+; Full build uses a 10-column mailbox with one right-edge sentinel per row.
 ; Test build uses the complete 11x13 mailbox for arbitrary positions.
 ; Test-mode piece codes use offsets+11; full Black-start codes are direct direction offsets.
 ; Bit 7 marks Black; full build always generates Black moves. Sentinel code 3 selects the shared zero terminator.
@@ -29,19 +29,18 @@ init_position:
 %else
     mov al, 0x83
 %endif
-    mov cl, 55
+    mov cl, 40
     rep stosb
 
     xor ax, ax
-    mov di, board + 1
+    mov di, board
     mov cl, 9
     rep stosb
-    mov di, board + 23
+    mov di, board + 20
     mov cl, 9
     rep stosb
 
     mov si, back_rank
-    inc di
     inc di
     mov cl, 9
     rep movsb
@@ -50,8 +49,8 @@ init_position:
     mov byte [bp + 24], 150
     mov byte [bp + 30], 159
 %else
-    mov byte [bp + 24], 131
-    mov byte [bp + 30], 132
+    mov byte [bp + 21], 131
+    mov byte [bp + 27], 132
 %endif
 
 %ifdef TEST_MODE
@@ -59,7 +58,7 @@ init_position:
 %else
     mov al, 130
 %endif
-    mov di, board + 12
+    mov di, board + 10
     mov cl, 9
     rep stosb
 
@@ -75,7 +74,7 @@ generate_moves:
 %ifdef TEST_MODE
     mov cl, 143
 %else
-    mov cl, 55
+    mov cl, 40
 %endif
 .scan:
     mov al, [bp]
@@ -176,7 +175,7 @@ directions:
     db 0xFF, 0x03, 0x17, 0xEB, 0
 %else
 directions:
-    db 0xE8, 0xEC, 0xEA, 0
+    db 0xEA, 0xEE, 0xEC, 0
     db 0xFF, 0x03, 0
 %endif
 
