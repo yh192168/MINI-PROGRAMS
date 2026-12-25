@@ -1,0 +1,35 @@
+name: MINI-PROGRAMS reference implementations
+
+on:
+  push:
+    branches: [restructure/mini-program-series]
+    paths:
+      - "programs/**"
+      - ".github/workflows/mini-programs.yml"
+  pull_request:
+    paths:
+      - "programs/**"
+      - ".github/workflows/mini-programs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reference-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test all started projects
+        run: make -C programs test
+      - name: Build reference frontends
+        run: make -C programs build
+      - name: Test Othello protocol
+        run: |
+          board="...........................XO......OX..........................."
+          printf '%s\nX\n' "$board" | programs/othello/reference/othello | grep -E '^[a-h][1-8]$'
+      - name: Test Chess FEN protocol
+        run: |
+          printf '%s\n' 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' | programs/chess/reference/chess | grep -E '^[a-h][1-8][a-h][1-8][qrbn]?$'
+
+      - name: Differential-test randomized Othello positions
+        run: python3 programs/othello/tests/differential.py programs/othello/reference/othello
