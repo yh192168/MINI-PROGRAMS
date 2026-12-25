@@ -49,11 +49,13 @@ jobs:
           nasm -Ox -f bin -o build/othello-8086-v7-opt.com programs/othello/dos8086/othello_movegen_v7.asm
           nasm -f bin -o build/othello-8086-v8.com programs/othello/dos8086/othello_movegen_v8.asm
           nasm -Ox -f bin -o build/othello-8086-v8-opt.com programs/othello/dos8086/othello_movegen_v8.asm
+          nasm -f bin -o build/othello-8086-v9.com programs/othello/dos8086/othello_movegen_v9.asm
+          nasm -Ox -f bin -o build/othello-8086-v9-opt.com programs/othello/dos8086/othello_movegen_v9.asm
           echo "Sizes (bytes):"
-          wc -c build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com
-          sha256sum build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com
-          echo "v8 8086 disassembly:"
-          ndisasm -b 16 build/othello-8086-v8.com
+          wc -c build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com build/othello-8086-v9.com build/othello-8086-v9-opt.com
+          sha256sum build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com build/othello-8086-v9.com build/othello-8086-v9-opt.com
+          echo "v9 8086 disassembly:"
+          ndisasm -b 16 build/othello-8086-v9.com
       - name: Differential test
         run: |
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086.com
@@ -72,6 +74,8 @@ jobs:
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v7-opt.com single-mailbox
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v8.com single-mailbox-100
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v8-opt.com single-mailbox-100
+          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v9.com single-mailbox-100
+          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v9-opt.com single-mailbox-100
       - name: Upload flat binaries
         uses: actions/upload-artifact@v4
         with:
@@ -93,5 +97,7 @@ jobs:
             build/othello-8086-v7-opt.com
             build/othello-8086-v8.com
             build/othello-8086-v8-opt.com
+            build/othello-8086-v9.com
+            build/othello-8086-v9-opt.com
           if-no-files-found: error
           retention-days: 30
