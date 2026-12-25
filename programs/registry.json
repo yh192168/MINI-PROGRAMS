@@ -45,19 +45,54 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "tiny-candidate-1000B",
+      "status": "tiny-candidate-57B-dos-com-verified",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
       "path": "programs/othello",
       "verified_candidate": {
-        "bytes": 1000,
-        "platform": "Linux x86_64",
-        "format": "static ELF",
-        "profile": "position-to-first-legal-move",
-        "sha256": "a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba",
-        "report": "programs/bench/BASELINES.md"
-      }
+        "bytes": 57,
+        "platform": "Intel 8086 real mode / DOS COM",
+        "format": "flat DOS COM",
+        "profile": "caller-supplied Othello mailbox position-to-first-legal-move selector; PASS/END distinguished by caller",
+        "sha256": "a9dace255df585b3bc54e92a8198babebb5804fd81037aa83124f2b85ade4b1c",
+        "toolchain": "NASM 3.01; default and -Ox output identical",
+        "verification": "737 deterministic game positions and 19 directional/ray-length cases passed in 16-bit Unicorn emulation; GitHub Actions run 51864581336",
+        "preconditions": "ES=DS, DF=0; normalized 10x10 mailbox at DS:1000h",
+        "result": "DI points one byte past first legal square; 1064h means NO_MOVE",
+        "scope": "Position selector only; does not apply flips, retain match history, or render a game"
+      },
+      "other_verified_candidates": [
+        {
+          "bytes": 520,
+          "platform": "Linux x86-64",
+          "format": "static ELF",
+          "profile": "16-byte binary bitboard input; one-byte move/PASS/END output",
+          "sha256": "3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927",
+          "verification": "737-position independent Python differential oracle"
+        },
+        {
+          "bytes": 115,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "Mailbox input; explicit 0-63 move, 64 PASS, 65 END output",
+          "sha256": "ba39e2d4e18273f5c1636c7cd041c31c187652371fcb255972bf6891d9188af7"
+        },
+        {
+          "bytes": 1000,
+          "platform": "Linux x86-64",
+          "format": "static ELF",
+          "profile": "ASCII text board and side input; coordinate/PASS/END output",
+          "sha256": "a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba"
+        },
+        {
+          "bytes": 48,
+          "platform": "Intel 8086 real mode",
+          "format": "caller-prepared assembly payload, not a standalone COM executable",
+          "profile": "Caller preloads BX/CX and DF; returns mailbox position",
+          "sha256": "5b587908a8fa99dcfdea637d30f6c2b1299fa29ae20272e8004651ac112d0865"
+        }
+      ]
     },
     {
       "id": "chess",

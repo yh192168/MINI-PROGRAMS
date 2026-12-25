@@ -16,7 +16,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 |---|---|---|
 | Shogi | [programs/shogi](programs/shogi/README.md) | Full rules baseline, freestanding engine, 209 B / 145 B DOS COM candidates; 100 B target |
 | Calculator | [programs/calculator](programs/calculator/README.md) | 880 B freestanding Linux x86-64 four-operation candidate |
-| Othello | [programs/othello](programs/othello/README.md) | 1,000-byte freestanding Linux move-selector prototype |
+| Othello | [programs/othello](programs/othello/README.md) | 57 B DOS COM position selector; 520 B compact Linux ELF profile |
 | Chess | [programs/chess](programs/chess/README.md) | Legal-move opponent and executable minimization |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Complete terminal game and tiny runtime experiments |
 
