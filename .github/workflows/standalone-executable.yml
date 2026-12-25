@@ -26,8 +26,10 @@ jobs:
           nasm -v
       - name: Build and verify
         run: |
-          make -C programs/standalone-executable build
-          make -C programs/standalone-executable test
+          make -C programs standalone-clean
+          make standalone-build
+          make standalone-test
+          make standalone-size
           echo "Complete boot image:"
           wc -c programs/standalone-executable/build/boot-sector.bin programs/standalone-executable/build/boot-sector-bios-tty.bin
           sha256sum programs/standalone-executable/build/boot-sector.bin programs/standalone-executable/build/boot-sector-bios-tty.bin
