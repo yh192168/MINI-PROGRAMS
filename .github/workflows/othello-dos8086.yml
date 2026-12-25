@@ -128,8 +128,6 @@ jobs:
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v20-opt.com payload-register-direction
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v21.com scan-di
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v21-opt.com scan-di
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v22.com scan-di-next
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v22-opt.com scan-di-next
           # v22 is retained as a known-failing optimization experiment; v23 fixes its ray-step bias.
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v23.com scan-di-next
           build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v23-opt.com scan-di-next
