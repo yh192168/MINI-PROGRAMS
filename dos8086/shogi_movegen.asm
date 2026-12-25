@@ -25,8 +25,8 @@ init_position:
     mov bp, board
     mov di, bp
     mov al, 0x80
-    mov cl, 110
-    rep stosb                        ; initialize compact mailbox guards
+    mov cl, 100
+    rep stosb                        ; initialize scanned mailbox rows only
 
     xor ax, ax
     mov di, board + 61
@@ -51,9 +51,11 @@ generate_moves:
 %ifdef TEST_MODE
     mov bp, board
     xor ah, ah
-%endif
     mov di, moves
     mov cl, 110
+%else
+    mov cl, 100
+%endif
 .scan:
     mov al, [bp]
 %ifdef TEST_MODE
