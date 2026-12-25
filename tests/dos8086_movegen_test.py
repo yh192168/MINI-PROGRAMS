@@ -47,16 +47,15 @@ def start_position() -> bytearray:
     return b
 
 def reduced_black_start() -> bytearray:
-    # Only rows corresponding to original ranks 7..11 are needed for
-    # Black's first pseudo-legal move generation. Other ranks are unreachable
-    # because the pawn row blocks every forward ray.
-    b = bytearray([SENTINEL] * (5 * WIDTH))
+    # Reduced production encoding: 0x82 is a no-op sentinel, and each Black
+    # piece stores its direct direction-list offset in the low seven bits.
+    b = bytearray([0x82] * (5 * WIDTH))
     b[1:10] = bytes(9)
-    b[12:21] = bytes([155] * 9)
+    b[12:21] = bytes([144] * 9)
     b[23:32] = bytes(9)
-    b[24] = 161
-    b[30] = 170
-    b[34:43] = bytes(p | 128 for p in BACK)
+    b[24] = 150
+    b[30] = 159
+    b[34:43] = bytes([162, 128, 131, 139, 137, 139, 131, 128, 162])
     return b
 
 
