@@ -21,7 +21,7 @@ copy_project_meta() {
   chmod +x "$dest/build.sh"
   {
     printf 'source_commit=%s\n' "$(git -C "$ROOT" rev-parse HEAD)"
-    printf 'cc=%s\n' "$("$CC" --version | head -n 1)"
+    printf 'cc=%s\n' "$("$CC" --version | sed -n '1p')"
     printf 'nasm=%s\n' "$(nasm -v 2>/dev/null || echo not-installed)"
     printf 'python=%s\n' "$("$PYTHON" --version 2>&1)"
   } > "$dest/BUILD-INFO.txt"
