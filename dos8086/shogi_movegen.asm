@@ -34,10 +34,7 @@ init_position:
 
     xor ax, ax
     mov di, board
-    mov cl, 9
-    rep stosb
-    mov di, board + 20
-    mov cl, 9
+    mov cl, 10
     rep stosb
 
 %ifdef TEST_MODE
@@ -45,12 +42,16 @@ init_position:
 %else
     mov al, 130
 %endif
-    mov di, board + 10
+    mov cl, 9
+    rep stosb
+
+    inc di
+    xor al, al
     mov cl, 9
     rep stosb
 
     mov si, back_rank
-    mov di, board + 30
+    inc di
     mov cl, 9
     rep movsb
 
