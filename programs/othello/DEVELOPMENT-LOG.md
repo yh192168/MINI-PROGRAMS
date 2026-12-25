@@ -79,7 +79,39 @@ These candidates use an output contract that trades result information for fewer
 - v10 board tags: empty=1, own=0, opponent=0x80, border=2. The COM scans all 100 mailbox bytes and checks all eight rays. Output is the mailbox offset for a move or 100 for NO_MOVE.
 - These sizes are not equivalent to the v2 115-byte profile: output encoding and caller responsibility differ.
 
+
+
+## DOS COM v11–v17: optimizing the standalone COM entry contract
+
+| Revision | Bytes | SHA-256 | Main change |
+|---|---:|---|---|
+| v11 | 62 | `67a9860b7bc0a748f644884610a1dcbc2b953d66fd68abd310ccc6af9b648592` | Shared exit path |
+| v12 | 60 | `bd325f3059caff0fd06fb2ca030dd289d75b9e267100b541ed12ea2fd2b7f48e` | LEA-based first-ray pointer |
+| v13 | 59 | `226fd11959b0619eb14d30385b38d5b69784b3d4068716b070d3a98b0b8f1f20` | 16-bit pointer result |
+| v14 | 59 | `56c814d35d1526872aa9602583590a6990605b86e3269577e0f786b056ebab7d` | Direct indexed first-ray load |
+| v15 | 60 | `b5af0e94b4c48cf10b47ad4ae0437f1a5d8fe96e9c7e1fabae86ab6fdf6c10c8` | Zero-terminated direction list; no size win |
+| v16 | 62 | `8202b15cc5755418c67033483e1a5b51e7026c79841a75039bcc9d922fef05cd` | Branch-layout experiment; larger |
+| v17 | **58** | `f040877740cf69bc55fe39ac8ce3ab3c26d65c47b2d00bb25dd286afd91e9277` | Remove CLD by requiring DF=0 |
+
+- NASM 3.01 default and `-Ox` builds matched for every profile.
+- v11–v12 and v14–v17 passed 711 randomized game positions and 19 targeted ray cases.
+- v13 returned a 16-bit pointer in RAM and passed 737 positions +19 cases.
+- v17 is the smallest verified standalone DOS COM image so far. It requires DF=0 on entry; all prior standalone testing intentionally used DF=1 to catch missing CLD instructions. Its behavior is a one-move/NO_MOVE selector, not the full PASS/END API.
+- v17 caller-supplied mailbox: empty=1, own=0, opponent=0x80, border=2; DS=SS; result at DS:1200h is the mailbox offset 11–88 or 100 for NO_MOVE.
+
+## DOS payload experiments v18–v20
+
+| Revision | Bytes | SHA-256 | Contract |
+|---|---:|---|---|
+| v18 | 52 | `c35afd92ca1a5838d1ef6d435918ae6b58b2e395f3df3c2c14f2d9e15d14f2ec` | Caller preloads BX=1000h, CX=100, DF=0; result stored at DS:1200h |
+| v19 | **48** | `5b587908a8fa99dcfdea637d30f6c2b1299fa29ae20272e8004651ac112d0865` | Same preloads; result returned in BL |
+| v20 | pending | pending | Caller also preloads SI with direction-table address; per-square DH counter remains initialized in payload |
+
+- v18 and v19 passed 711 randomized positions +19 ray cases, including default and NASM `-Ox` builds.
+- These are callable machine-code payloads with an explicit register ABI. They are not executable standalone DOS COM programs and are not compared directly with v17's 58-byte file.
+- The initial v20 attempt omitted the per-square DH counter reset and failed. That invalid attempt was corrected; the corrected source is under CI verification.
+
 ## Active experiment
 
-- `dos8086/othello_movegen_v11.asm` combines v10's signed tags with a shared epilogue for both success and no-move. Its NASM measurement and differential test are pending.
-- All prior candidate sources are retained so that successful and unsuccessful optimization paths remain reproducible.
+- v20's corrected per-square counter initialization is running through CI; the first broken version (which assumed DH stayed at 8 across candidate cells) is retained in commit history.
+- All prior candidate sources are retained so successful and unsuccessful optimization paths remain reproducible.
