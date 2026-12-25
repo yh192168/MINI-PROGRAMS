@@ -130,6 +130,13 @@ cp "$ROOT/programs/standalone-executable/optimization-log.md" "$P/docs/"
 verify "$P/bin/standalone-direct-vga-512b.img" 512 411a290aa089b7e8a5665cdcb36f65ee7bff92f9a040ff37dd2aa88fe9e0bad3
 verify "$P/bin/standalone-bios-tty-512b.img" 512 ffcbe5ee47904ee9fa596dd7119faf9ce06352411cdb12db19369e28a33de004
 
+# Preserve the executable bit for runnable ELF and COM binaries in the ZIPs.
+for P in "$OUT"/*; do
+  if [ -d "$P/bin" ]; then
+    find "$P/bin" -maxdepth 1 -type f -exec chmod 755 {} +
+  fi
+done
+
 # Add a self-contained checksum list to every project package.
 for P in "$OUT"/*; do
   (
