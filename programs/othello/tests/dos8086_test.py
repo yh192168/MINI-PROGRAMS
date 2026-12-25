@@ -122,7 +122,15 @@ def execute(program, b, side, signed_encoding=False, negative_opponent=False, wo
     emu.hook_add(UC_HOOK_INTR, on_interrupt)
     emu.emu_start(LOAD, MEMORY_SIZE, count=200000)
     if exits != [0x20]:
-        raise AssertionError(f"COM did not return through INT 20h: {exits!r}")
+        regs = {
+            "ip": emu.reg_read(UC_X86_REG_IP),
+            "di": emu.reg_read(UC_X86_REG_DI),
+            "cx": emu.reg_read(UC_X86_REG_CX),
+            "si": emu.reg_read(UC_X86_REG_SI),
+            "bx": emu.reg_read(UC_X86_REG_BX),
+            "bp": emu.reg_read(UC_X86_REG_BP),
+        }
+        raise AssertionError(f"COM did not return through INT 20h: {exits!r}; registers={regs}")
     if result_in_bx:
         return emu.reg_read(UC_X86_REG_BX) & 0xFF
     if result_in_di or result_in_di_next:
