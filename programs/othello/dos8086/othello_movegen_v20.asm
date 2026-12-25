@@ -11,6 +11,7 @@ start:
 .square:
     cmp byte [bx],1
     jne .next
+    push si
     mov dh,8
 .ray_dir:
     lodsb
@@ -25,14 +26,18 @@ start:
     mov al,[bp]
     test al,al
     js .walk
-    jz .done
+    jz .found
 .advance:
     dec dh
     jnz .ray_dir
+    pop si
 .next:
     inc bx
     loop .square
 .done:
+    ret
+.found:
+    pop si
     ret
 
 directions:
