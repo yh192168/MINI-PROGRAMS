@@ -6,7 +6,7 @@ org 0x100
 ; Full build keeps only four relevant playable rows, plus a bottom sentinel row.
 ; Test build uses the complete 11x13 mailbox for arbitrary positions.
 ; Test-mode piece codes use offsets+11; full Black-start codes are direct direction offsets.
-; Bit 7 marks Black; full build always generates Black moves. Full sentinel 0x82 selects a zero-length direction list.
+; Bit 7 marks Black; full build always generates Black moves. Full sentinel 0x81 selects a zero-length direction list.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
@@ -24,7 +24,11 @@ init_position:
 ; Standard start position. Board/state are runtime RAM, not COM file data.
     mov di, board
     mov bp, di
+%ifdef TEST_MODE
     mov al, 0x82
+%else
+    mov al, 0x81
+%endif
     mov cl, 55
     rep stosb
 
@@ -42,10 +46,19 @@ init_position:
     mov cl, 9
     rep movsb
 
+%ifdef TEST_MODE
     mov byte [bp + 24], 150
     mov byte [bp + 30], 159
+%else
+    mov byte [bp + 24], 129
+    mov byte [bp + 30], 134
+%endif
 
+%ifdef TEST_MODE
     mov al, 144
+%else
+    mov al, 128
+%endif
     mov di, board + 12
     mov cl, 9
     rep stosb
@@ -143,23 +156,28 @@ generate_moves:
     ret
 
 back_rank:
+%ifdef TEST_MODE
     db 162, 128, 131, 139, 137, 139, 131, 128, 162
+%else
+    db 128, 129, 130, 130, 130, 130, 130, 129, 128
+%endif
 
-; SI points here after copying back_rank; the first 11 direction bytes are a prefix.
+; Direction tables: generic for TEST_MODE; specialized for the Black start position otherwise.
+%ifdef TEST_MODE
     db 0xD2, 0xD6, 0
     db 0xE8, 0xEA, 0xEC, 0x14, 0x18, 0
     db 0x14, 0x18
 
-; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
-; Each piece code stores its list's byte offset from directions, plus 11.
 directions:
-    ; Gold ends in the Pawn's forward step, so Pawn can point into this list.
     db 0xE8, 0xEC, 0xFE, 0x02, 0x16, 0xEA, 0
-    ; Horse = four step directions followed by Bishop's sliding directions.
     db 0xEA, 0xFE, 0x02, 0x16
     db 0xE9, 0xED, 0x15, 0x19, 0
-    ; Dragon = four step directions followed by Rook's sliding directions.
     db 0xE8, 0xEC, 0x14, 0x18
-    ; Rook ends in Lance's forward ray.
     db 0xFF, 0x03, 0x17, 0xEB, 0
+%else
+directions:
+    db 0xEA, 0
+    db 0xE8, 0xEA, 0xEC, 0
+    db 0xFF, 0x03, 0
+%endif
 
