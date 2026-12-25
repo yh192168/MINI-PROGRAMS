@@ -49,13 +49,14 @@ def start_position() -> bytearray:
 def reduced_black_start() -> bytearray:
     # Reduced production encoding: 0x82 is a no-op sentinel, and each Black
     # piece stores its direct direction-list offset in the low seven bits.
-    b = bytearray([0x82] * (5 * WIDTH))
+    b = bytearray([0x85] * (5 * WIDTH))
     b[1:10] = bytes(9)
-    b[12:21] = bytes([144] * 9)
+    b[12:21] = bytes([141] * 9)
     b[23:32] = bytes(9)
-    b[24] = 150
-    b[30] = 159
-    b[34:43] = bytes([162, 128, 131, 139, 137, 139, 131, 128, 162])
+    b[24] = 147
+    b[30] = 156
+    # Immobile starting Knights/Lances are represented by friendly blockers.
+    b[34:43] = bytes([133, 133, 128, 136, 134, 136, 128, 133, 133])
     return b
 
 
