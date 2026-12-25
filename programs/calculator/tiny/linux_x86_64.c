@@ -35,19 +35,6 @@ static int number(char **p, long *v) {
     *p = s;
     return 1;
 }
-static int output(long v, char *out) {
-    char *p = out + 24;
-    ulong n = v < 0 ? 0UL - (ulong)v : (ulong)v;
-    do { *--p = (char)('0' + n % 10); n /= 10; } while (n);
-    if (v < 0) *--p = '-';
-    {
-        char *start = p;
-        int len = (int)(out + sizeof out - start);
-        for (int i = 0; i < len; ++i) out[i] = start[i];
-        out[len] = '\n';
-        return len + 1;
-    }
-}
 void _start(void) {
     char in[64], out[24];
     long n = call3(0, 0, (long)in, sizeof in - 1);
@@ -69,8 +56,12 @@ void _start(void) {
         if (!b) fail();
         r = a / b;
     }
-    int len = output(r, out);
-    call3(1, 1, (long)out, len);
+    char *q = out + 24;
+    *--q = '\n';
+    ulong mag = r < 0 ? 0UL - (ulong)r : (ulong)r;
+    do { *--q = (char)('0' + mag % 10); mag /= 10; } while (mag);
+    if (r < 0) *--q = '-';
+    call3(1, 1, (long)q, (long)(out + 24 - q));
     call3(60, 0, 0, 0);
     __builtin_unreachable();
 }
