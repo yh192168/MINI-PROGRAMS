@@ -29,13 +29,17 @@ jobs:
           make -C programs/standalone-executable build
           make -C programs/standalone-executable test
           echo "Complete boot image:"
-          wc -c programs/standalone-executable/build/boot-sector.bin
-          sha256sum programs/standalone-executable/build/boot-sector.bin
-          echo "Machine-code payload:"
+          wc -c programs/standalone-executable/build/boot-sector.bin programs/standalone-executable/build/boot-sector-bios-tty.bin
+          sha256sum programs/standalone-executable/build/boot-sector.bin programs/standalone-executable/build/boot-sector-bios-tty.bin
+          echo "Machine-code payloads:"
           python3 - <<'PY'
           from pathlib import Path
-          image = Path("programs/standalone-executable/build/boot-sector.bin").read_bytes()
-          code = bytes((0xB8,0x00,0xB8,0x8E,0xC0,0xB8,0x21,0x0E,0x26,0xA3,0x00,0x00,0xEB,0xFE))
-          assert image.startswith(code)
-          print(f"{len(code)} bytes")
+          direct = Path("programs/standalone-executable/build/boot-sector.bin").read_bytes()
+          bios = Path("programs/standalone-executable/build/boot-sector-bios-tty.bin").read_bytes()
+          direct_code = bytes((0xB8,0x00,0xB8,0x8E,0xC0,0xB8,0x21,0x0E,0x26,0xA3,0x00,0x00,0xEB,0xFE))
+          bios_code = bytes((0x31,0xDB,0xB8,0x21,0x0E,0xCD,0x10,0xEB,0xFE))
+          assert direct.startswith(direct_code)
+          assert bios.startswith(bios_code)
+          print(f"direct VGA: {len(direct_code)} bytes")
+          print(f"BIOS teletype: {len(bios_code)} bytes")
           PY
