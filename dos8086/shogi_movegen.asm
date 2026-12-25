@@ -3,10 +3,10 @@ cpu 8086
 org 0x100
 
 ; DOS COM pseudo-legal board move generator.
-; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 use 0x80 sentinels.
-; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
+; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 use 0x82 sentinels.
+; Piece low six bits are direct direction offsets; Gold also represents all promoted minors.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
-; 0x80 sentinels are negative for White and map to empty-kind zero for Black.
+; 0x82 sentinels map to a zero-terminated no-op list for Black.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
@@ -23,7 +23,7 @@ init_position:
 
 ; Standard start position. Board/state are runtime RAM, not COM file data.
     mov di, board
-    mov al, 0x80
+    mov al, 0x82
     mov cl, 143
     rep stosb                        ; board and state start as 0x80; CH=0 at DOS entry
 
@@ -53,26 +53,27 @@ init_position:
     loop .bottom_back
 
     mov bp, board
-    mov byte [bp + 35], 42
-    mov byte [bp + 41], 33
-    mov byte [bp + 101], 161
-    mov byte [bp + 107], 170
+    mov byte [bp + 35], 31
+    mov byte [bp + 41], 22
+    mov byte [bp + 101], 150
+    mov byte [bp + 107], 159
 
-    mov al, 27
+    mov al, 16
     mov di, board + 45
     mov cl, 9
     rep stosb
-    mov al, 155
+    mov al, 144
     mov di, board + 89
     mov cl, 9
     rep stosb
 
-; XOR with side-to-move clears bit 7 for own pieces; AL then holds direction offset+11.
+; XOR with side-to-move clears bit 7 for own pieces; AL then holds the direction offset.
 ; SI/CX are the outer scan cursor/count; gen_piece preserves them.
 ; The final pawn-row REP leaves CX=0, so CL alone is sufficient here.
 generate_moves:
 %ifdef TEST_MODE
     mov bp, board
+    mov si, directions
     xor ah, ah
 %endif
     mov di, moves
@@ -84,7 +85,7 @@ generate_moves:
 %else
     xor al, 0x80
 %endif
-    jle .scan_next
+    js .scan_next
     call gen_piece
 .scan_next:
     inc bp
@@ -93,13 +94,11 @@ generate_moves:
     stosw
     ret
 
-; BP = source square address; AL = piece-kind index (0..13).
-; Preserve only SI/CX, the outer scan cursor/count. DI is the shared output cursor.
+; BP = source square address; AL = direct direction-list offset.
+; SI is preserved because it also remains the full-build direction-table base.
 gen_piece:
     push cx
-
-    ; AL already holds (piece kind - 1) from the validated board scan.
-    mov si, directions - 11
+    push si
     add si, ax
 
 .direction:
@@ -154,14 +153,15 @@ gen_piece:
     jmp short .direction
 
 .finished:
+    pop si
     pop cx
     ret
 
 back_rank:
-    db 45, 11, 14, 22, 20, 22, 14, 11, 45
+    db 34, 0, 3, 11, 9, 11, 3, 0, 34
 
 ; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
-; Each piece code stores its list's byte offset from directions, plus 11.
+; Each piece code stores its list's byte offset from directions.
 directions:
     ; Knight and Silver retain their independent step lists.
     db 0xD2, 0xD6, 0
