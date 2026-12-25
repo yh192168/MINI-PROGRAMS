@@ -215,7 +215,7 @@ if __name__ == "__main__":
         "single-mailbox": (True, False, True, 0, False, False),
         "single-mailbox-100": (True, False, True, 100, False, False),
         "single-mailbox-100-neg": (True, False, True, 100, True, False),
-        "word-mailbox": (True, False, True, 0, False, True),
+        "word-mailbox": (True, False, True, 0, True, True),
     }
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in modes):
         raise SystemExit("usage: dos8086_test.py PROGRAM.COM [full|single|single-signed]")
