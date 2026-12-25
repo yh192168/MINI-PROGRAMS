@@ -41,12 +41,12 @@ static int output(long v) {
     ulong n = v < 0 ? 0UL - (ulong)v : (ulong)v;
     do { *--p = (char)('0' + n % 10); n /= 10; } while (n);
     if (v < 0) *--p = '-';
-    *out = *p;
     {
-        char *q = out + 1;
-        while (++p < out + sizeof out) *q++ = *p;
-        *q++ = '\n';
-        return (int)(q - out);
+        char *start = p;
+        int len = (int)(out + sizeof out - start);
+        for (int i = 0; i < len; ++i) out[i] = start[i];
+        out[len] = '\n';
+        return len + 1;
     }
 }
 void _start(void) {
