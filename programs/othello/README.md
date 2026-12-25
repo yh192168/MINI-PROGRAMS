@@ -1,6 +1,6 @@
 # Othello / Reversi
 
-Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate is **58 bytes** (v17; requires DF=0), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. None is a complete interactive game or a Guinness-recognized record.
+Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate is **58 bytes** (v17; requires DF=0), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The v20 attempt (49 bytes) was correct but did not beat v19. None is a complete interactive game or a Guinness-recognized record.
 
 ## Minimum-size candidates
 
