@@ -2,7 +2,7 @@ name: DOS 8086 minimal Shogi move generator
 
 on:
   push:
-    branches: [experiment/dos8086-210-byte]
+    branches: [experiment/dos8086-210-byte, experiment/dos-com-100-byte]
   pull_request:
     branches: [main]
 

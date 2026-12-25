@@ -3226,3 +3226,26 @@ GitHub Actions DOS move-generator Run #8 and C11 build/test Run #1184 passed. Th
 
 The runtime contract is now explicit: DOS .COM entry uses the standard PSP segment setup and stack return word; this program itself clears DF and initializes CX before string operations. It still uses a 130-byte mailbox and a move buffer at DS:`1200h`. The standard image is fixed to the standard starting position and Black to move. It is only a pseudo-legal board-move generator, not a complete Shogi engine: no drops, promotion handling, self-check filtering, uchifuzume, checkmate, repetition, adjudication, input/output, or move selection. This is an engineering measurement, not a Guinness record.
 
+
+
+## 2026-12-25 — Select DOS COM / x86 assembly for the 100-byte experiment
+
+### Platform decision
+
+The new branch experiment/dos-com-100-byte is based on the independently tested 209-byte DOS 8086 move-generator experiment. The selected target is a flat MS-DOS COM file, assembled as raw binary by NASM. The size-oriented variant may use 80186-compatible instructions; a strict 8086 build remains the comparison baseline.
+
+The decision is based on executable-format overhead and prior sizecoding evidence: LeanChess documents a 288-byte DOS COM chess program and 80186 PUSHA/POPA optimizations; the published Guinness chess entry lists 354 bytes; Super Micro Chess lists 455-byte simplified and 583-byte full-FIDE DOS versions. These are prior-art comparisons, not direct Shogi records.
+
+### Scope warning
+
+The starting 209-byte artifact is a fixed-start pseudo-legal move generator only. It has no interactive input/output, move selection, drops, promotion handling, self-check filtering, or game adjudication. It must not be described as a playable Shogi engine. The 100-byte target is therefore tracked separately from the playable-engine project and is not assumed to be achievable without a narrow contract.
+
+### Changes
+
+- Added docs/100-byte-target.md with the platform comparison, binary-size metric, scope tiers, and optimization plan.
+- Updated the README to distinguish the DOS size experiment from the playable C11 reference engine.
+- Enabled the DOS COM validation workflow to run on this new experiment branch.
+
+### Verification status
+
+No new binary was assembled in this selection commit. The inherited 209-byte source and its independent 69-case TEST_MODE harness remain the baseline; the first branch CI run must reassemble and verify them before any new optimization is accepted.
