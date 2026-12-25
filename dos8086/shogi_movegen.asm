@@ -58,7 +58,6 @@ init_position:
     mov byte [bp + 24], 150
     mov byte [bp + 30], 159
 %else
-    mov byte [bp + 21], 131
     mov byte [bp + 27], 132
 %endif
 
