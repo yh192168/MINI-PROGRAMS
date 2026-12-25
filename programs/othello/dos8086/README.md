@@ -6,7 +6,7 @@
 - No DOS file input, C runtime, dynamic loader, or external library.
 
 ## Caller contract
-- DS points to the COM program's segment.
+- DS and SS point to the COM program's segment (the normal DOS COM startup arrangement; BP-based board reads use SS).
 - The caller places a 10x10 mailbox board at DS:1000h.
 - Border cells (row/column 0 and 9) are 0Fh.
 - The 8x8 playable area uses 00h for empty, 01h for side-to-move, and 02h for opponent.
