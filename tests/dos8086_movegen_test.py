@@ -7,7 +7,7 @@ from pathlib import Path
 import random
 import sys
 
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR, UC_HOOK_CODE
 from unicorn.x86_const import (
     UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES,
     UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_CX,
@@ -154,6 +154,24 @@ def run_program(program: bytes, board: bytearray | None, side: int):
         emu.mem_write(BOARD, bytes(board))
         emu.mem_write(STATE, bytes(14) + bytes([side << 7]))
     exits = []
+    trace = []
+
+    def trace_code(machine, address, size, _user_data):
+        if board is None:
+            trace.append((
+                address,
+                bytes(machine.mem_read(address, size)).hex(),
+                machine.reg_read(UC_X86_REG_AX),
+                machine.reg_read(UC_X86_REG_BX),
+                machine.reg_read(UC_X86_REG_BP),
+                machine.reg_read(UC_X86_REG_SI),
+                machine.reg_read(UC_X86_REG_CX),
+                machine.reg_read(UC_X86_REG_SP),
+            ))
+            if len(trace) > 40:
+                trace.pop(0)
+
+    emu.hook_add(UC_HOOK_CODE, trace_code)
 
     def on_interrupt(machine, interrupt_number, _user_data):
         exits.append(interrupt_number)
@@ -174,7 +192,7 @@ def run_program(program: bytes, board: bytearray | None, side: int):
             "SI": emu.reg_read(UC_X86_REG_SI),
             "CX": emu.reg_read(UC_X86_REG_CX),
         }
-        raise AssertionError(f"COM did not return: exits={exits!r}, regs={regs!r}")
+        raise AssertionError(f"COM did not return: exits={exits!r}, regs={regs!r}; trace={trace!r}")
     raw = bytes(emu.mem_read(MOVES, 1024))
     generated = []
     for i in range(0, len(raw) - 1, 2):
