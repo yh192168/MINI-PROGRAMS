@@ -11,6 +11,7 @@ from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
 from unicorn.x86_const import (
     UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES,
     UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_CX,
+    UC_X86_REG_BP, UC_X86_REG_SI, UC_X86_REG_BX, UC_X86_REG_AX,
 )
 
 LOAD = 0x0100
@@ -164,7 +165,16 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.hook_add(UC_HOOK_INTR, on_interrupt)
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=1_000_000, count=200_000)
     if exits != [0x20]:
-        raise AssertionError(f"COM program did not return to DOS: {exits!r}")
+        regs = {
+            "IP": emu.reg_read(UC_X86_REG_IP),
+            "SP": emu.reg_read(UC_X86_REG_SP),
+            "AX": emu.reg_read(UC_X86_REG_AX),
+            "BX": emu.reg_read(UC_X86_REG_BX),
+            "BP": emu.reg_read(UC_X86_REG_BP),
+            "SI": emu.reg_read(UC_X86_REG_SI),
+            "CX": emu.reg_read(UC_X86_REG_CX),
+        }
+        raise AssertionError(f"COM did not return: exits={exits!r}, regs={regs!r}")
     raw = bytes(emu.mem_read(MOVES, 1024))
     generated = []
     for i in range(0, len(raw) - 1, 2):
