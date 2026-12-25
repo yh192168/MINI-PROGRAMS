@@ -3314,3 +3314,36 @@ The migration to `programs/shogi/` retains the complete chronological developmen
 The historical optimization branches are retained and indexed in `docs/experiment-branches.md`. The migrated main branch also retains the 145-byte NASM 3.01 candidate and the 209-byte standard-start candidate. The explicit active objective is **100 bytes**; this has not yet been achieved. The 145-byte artifact is only a caller-supplied-board pseudo-legal move generator, not a complete playable Shogi program.
 
 The YH192-Studio website and Shogi demo were corrected to show the 145-byte current measurement, the 100-byte goal, and the correct MINI-PROGRAMS repository link. A stale 268-byte claim and malformed GitHub link were removed.
+
+
+## 2026-12-26 — Repository migration and historical branch audit
+
+The repository is now named `yh192168/MINI-PROGRAMS`. The original Shogi project remains under `programs/shogi/`; its source, reference engine, tests, DOS COM assembly, benchmark scripts, rule/protocol documentation, size reports, and chronological development log were retained.
+
+The existing chronological log was measured at approximately 189,454 characters before this entry. It was not replaced by a summary. The complete file remains in this location so that early implementation work, reported user-side test failures, corrections, optimization attempts, and historical measurements remain accessible.
+
+The experiment-branch inventory was refreshed from GitHub's branch API on this date. It contains **155 branch references** across the two returned pages. Each entry now links to its branch and records the branch-head commit SHA. This includes DOS 8086 instruction-level experiments, the 100-byte target branch, Z80/platform studies, ELF/freestanding experiments, research and verification branches, and the full-rules-engine line. No failed or larger branch was deleted as part of this audit.
+
+### Confirmed Shogi size status
+
+- **100 bytes:** active optimization target; not achieved.
+- **145 bytes:** smallest verified DOS COM candidate currently documented; NASM 3.01; RAM-input pseudo-legal board-move generator; 69 independent Unicorn cases.
+- **152 bytes:** historical measurement of the same RAM-input source under the earlier NASM toolchain.
+- **209 bytes:** standard-start pseudo-legal board-move generator; separate behavior contract.
+- **13,000 bytes:** freestanding Linux x86-64 playable-engine profile with the documented restrictions in the size report.
+
+The 145 B, 152 B, and 209 B artifacts are not complete playable Shogi engines. Their behavior contracts must remain separate from the playable-engine profile. None is a Guinness-certified result.
+
+### Series and website verification
+
+The main branch contains the YH192-Studio project site, the project registry, the 15 requested project ideas, and the separate standalone bootable executable category. The standalone program and operating-system proposals have distinct behavior contracts.
+
+GitHub Actions associated with the latest main commit at the time of this audit reported successful completion for the Shogi C11 build/tests, the MINI-PROGRAMS reference/size-candidate workflow, and the GitHub Pages deployment workflow. This confirms those workflows completed successfully for that commit; it does not certify every historical branch or every planned project.
+
+### Next work
+
+1. Continue the 100-byte Shogi optimization from the preserved DOS COM experiments, requiring a repeatable binary measurement and independent execution test for every accepted reduction.
+2. Audit each open historical PR against the current mainline. Merge only changes that are still relevant, tested, and non-duplicative; retain the rest as branch history.
+3. Keep the website and registry synchronized with measured facts, not planned sizes.
+4. Start the smallest useful calculator and Tetris reference contracts after the Shogi experiment queue is reviewed.
+5. Minimize the development toolchain and build process separately from the measured runtime executable; publish both sets of dependencies.
