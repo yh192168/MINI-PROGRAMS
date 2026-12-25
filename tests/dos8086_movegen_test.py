@@ -55,7 +55,7 @@ def sparse_start_position() -> bytearray:
     b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([141] * 9)
     b[8 * WIDTH + 2] = SENTINEL  # Omitted Bishop still blocks the Rook ray.
     b[8 * WIDTH + 8] = 143
-    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([146, 128, 139, 139, 139, 139, 139, 128, 146])
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([141, 128, 139, 139, 139, 139, 139, 128, 141])
     return b
 
 
