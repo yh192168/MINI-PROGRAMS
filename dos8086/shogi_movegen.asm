@@ -40,6 +40,7 @@ init_position:
     mov cl, 9
     rep stosb                        ; Black pawn wall
     ; Keep the initial 0x80 sentinel at the blocked bishop square.
+    mov byte [bp + 82], 0x80         ; retain the bishop's blocking square
     mov byte [bp + 88], 170          ; rook
     mov si, back_rank
     mov di, board + 91
