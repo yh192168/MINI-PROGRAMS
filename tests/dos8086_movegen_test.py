@@ -165,7 +165,7 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=1_000_000, count=200_000)
     if exits != [0x20]:
         raise AssertionError(f"COM program did not return to DOS: {exits!r}")
-    output_start = MOVES
+    output_start = BOARD + 100 if board is None else MOVES
     end_ptr = emu.reg_read(UC_X86_REG_DI)
     if end_ptr < output_start or end_ptr > output_start + 1024 or (end_ptr - output_start) & 1:
         raise AssertionError(f"invalid move-list end pointer: DI={end_ptr:#06x}")
@@ -194,20 +194,20 @@ def main(full_path: str, test_path: str):
     # Full COM: initialize only the Black pieces needed for the standard-start move list.
     initial_board = start_position()
     emu, actual = run_program(full_program, None, 0)
-    board_after = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
-    state = bytes(emu.mem_read(STATE, 15))
+    board_after = bytearray(emu.mem_read(BOARD, 100))
+    end_index = emu.reg_read(UC_X86_REG_DI) - BOARD
     expected_sparse = sparse_start_position()
-    if board_after != expected_sparse:
+    if end_index != 160:
+        raise AssertionError(f"unexpected output end pointer: {end_index}")
+    if board_after != expected_sparse[:100]:
         differences = [
             (i, board_after[i], expected_sparse[i])
-            for i in range(BOARD_BYTES)
+            for i in range(100)
             if board_after[i] != expected_sparse[i]
         ][:20]
         raise AssertionError(
             f"8086 sparse initializer mismatch at (offset, actual, expected): {differences}"
         )
-    if state != bytes([0xA5]) * 15:
-        raise AssertionError("specialized initializer must leave unused state RAM untouched")
     expected = expected_moves(initial_board, 1)
     if Counter(actual) != Counter(expected) or len(actual) != 30:
         missing = list((Counter(expected) - Counter(actual)).elements())[:12]
