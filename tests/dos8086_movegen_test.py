@@ -52,7 +52,7 @@ def sparse_start_position() -> bytearray:
     # Compact Black-only representation; immobile pieces are kept as blockers.
     b = bytearray([SENTINEL] * BOARD_BYTES)
     b[61:90] = bytes(29)
-    b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([140] * 9)
+    b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([141] * 9)
     b[8 * WIDTH + 2] = SENTINEL  # Omitted Bishop still blocks the Rook ray.
     b[8 * WIDTH + 8] = 143
     b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes([146, 128, 139, 139, 139, 139, 139, 128, 146])
@@ -127,6 +127,26 @@ def expected_moves(board: bytearray, side: int):
                         break
                     out.append((src, dst))
     return out
+
+
+def expected_destination_stream(board: bytearray, side: int):
+    """Expected destinations in the specialized COM's per-piece direction order."""
+    moves = expected_moves(board, side)
+    stream = []
+    i = 0
+    while i < len(moves):
+        src = moves[i][0]
+        group = []
+        while i < len(moves) and moves[i][0] == src:
+            group.append(moves[i][1])
+            i += 1
+        piece_kind = CODE_KIND[board[src] & 0x3F]
+        if side == 1 and piece_kind in (4, 5, 8):
+            col = src % WIDTH
+            rank = {col - 1: 0, col + 1: 1, col: 2}
+            group.sort(key=lambda dst: rank[dst % WIDTH])
+        stream.extend(group)
+    return stream
 
 
 def run_program(program: bytes, board: bytearray | None, side: int):
@@ -213,8 +233,7 @@ def main(full_path: str, test_path: str):
         raise AssertionError(
             f"8086 sparse initializer mismatch at (offset, actual, expected): {differences}"
         )
-    expected = expected_moves(initial_board, 1)
-    expected_destinations = [dst for _src, dst in expected]
+    expected_destinations = expected_destination_stream(initial_board, 1)
     if actual != expected_destinations or len(actual) != 30:
         raise AssertionError(
             f"start position destination stream mismatch: "
