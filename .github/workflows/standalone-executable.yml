@@ -1,0 +1,47 @@
+name: Standalone BIOS boot-sector candidate
+
+on:
+  push:
+    paths:
+      - "programs/standalone-executable/**"
+      - ".github/workflows/standalone-executable.yml"
+  pull_request:
+    paths:
+      - "programs/standalone-executable/**"
+      - ".github/workflows/standalone-executable.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  boot-sector-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM and emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+          python3 -m pip install --user unicorn
+          nasm -v
+      - name: Build and verify
+        run: |
+          make -C programs standalone-clean
+          make standalone-build
+          make standalone-test
+          make standalone-size
+          echo "Complete boot image:"
+          wc -c programs/standalone-executable/build/boot-sector.bin programs/standalone-executable/build/boot-sector-bios-tty.bin
+          sha256sum programs/standalone-executable/build/boot-sector.bin programs/standalone-executable/build/boot-sector-bios-tty.bin
+          echo "Machine-code payloads:"
+          python3 - <<'PY'
+          from pathlib import Path
+          direct = Path("programs/standalone-executable/build/boot-sector.bin").read_bytes()
+          bios = Path("programs/standalone-executable/build/boot-sector-bios-tty.bin").read_bytes()
+          direct_code = bytes((0xB8,0x00,0xB8,0x8E,0xC0,0xB8,0x21,0x0E,0x26,0xA3,0x00,0x00,0xEB,0xFE))
+          bios_code = bytes((0x31,0xDB,0xB8,0x21,0x0E,0xCD,0x10,0xEB,0xFE))
+          assert direct.startswith(direct_code)
+          assert bios.startswith(bios_code)
+          print(f"direct VGA: {len(direct_code)} bytes")
+          print(f"BIOS teletype: {len(bios_code)} bytes")
+          PY
