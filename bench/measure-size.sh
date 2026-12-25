@@ -47,13 +47,13 @@ say "Architecture: $ARCH"
 say "Compiler: $CC"
 say "Compiler version: $CC_VERSION"
 say "Platform: $(if [ "$OS" = Darwin ]; then sw_vers -productVersion 2>/dev/null || printf 'unknown'; else sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d '\\"' || printf 'unknown'; fi)"
-say "Source profile: standard rules engine; debug-only board/result/declaration commands disabled"
+say "Source profile: full rules engine with bounded alpha-beta search; debug-only board/result/declaration commands disabled"
 say "Common flags: -std=c11 -DNDEBUG -DMINI_SHOGI_TINY"
 say "Metric: executable file length in bytes (unstripped and stripped)"
 say "Dependency report: dynamic system libraries are listed per candidate; their bytes are not added to executable size."
 say ""
 
-SOURCES="src/main.c src/position.c src/movegen.c src/notation.c src/history.c"
+SOURCES="src/main.c src/position.c src/movegen.c src/notation.c src/history.c src/search.c"
 SMALLEST=0
 SMALLEST_PROFILE=
 SMALLEST_FILE=
@@ -64,11 +64,11 @@ build_startpos_play_profile()
     shift
     binary="$OUT_DIR/mini-shogi-$profile"
     build_log="$OUT_DIR/$profile.build.log"
-    play_sources="src/main.c src/position.c src/movegen.c src/notation.c"
+    play_sources="src/main.c src/position.c src/movegen.c src/notation.c src/search.c"
 
     if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY \
         -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_NO_HISTORY \
-        -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523 \
+        -DMINI_SHOGI_USE_SEARCH -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523 \
         "$@" $play_sources -o "$binary" >"$build_log" 2>&1; then
         say "STARTPOS_PLAY_PROFILE_FAILED: $profile"
         cat "$build_log" | tee -a "$REPORT"
@@ -491,7 +491,7 @@ build_profile()
     binary="$OUT_DIR/mini-shogi-$profile"
     build_log="$OUT_DIR/$profile.build.log"
 
-    if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY "$@" $SOURCES -o "$binary" >"$build_log" 2>&1; then
+    if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY -DMINI_SHOGI_USE_SEARCH "$@" $SOURCES -o "$binary" >"$build_log" 2>&1; then
         say "PROFILE_FAILED: $profile"
         cat "$build_log" | tee -a "$REPORT"
         return 1
@@ -555,7 +555,7 @@ build_startpos_only_profile()
     build_log="$OUT_DIR/$profile.build.log"
 
     if ! "$CC" -Isrc -std=c11 -DNDEBUG -DMINI_SHOGI_TINY \
-        -DMINI_SHOGI_STARTPOS_ONLY "$@" $SOURCES -o "$binary" \
+        -DMINI_SHOGI_STARTPOS_ONLY -DMINI_SHOGI_USE_SEARCH "$@" $SOURCES -o "$binary" \
         >"$build_log" 2>&1; then
         say "STARTPOS_PROFILE_FAILED: $profile"
         cat "$build_log" | tee -a "$REPORT"
