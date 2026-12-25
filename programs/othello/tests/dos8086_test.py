@@ -85,7 +85,7 @@ def mailbox(b, side, signed_encoding=False, negative_opponent=False):
     return raw
 
 
-def execute(program, b, side, signed_encoding=False, negative_opponent=False, word_result=False, df_clear=False):
+def execute(program, b, side, signed_encoding=False, negative_opponent=False, word_result=False, df_clear=False, preloaded_registers=False, result_in_bx=False):
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
@@ -98,8 +98,8 @@ def execute(program, b, side, signed_encoding=False, negative_opponent=False, wo
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
     emu.reg_write(UC_X86_REG_IP, LOAD)
     for reg, value in (
-        (UC_X86_REG_AX, 0xA55A), (UC_X86_REG_BX, 0x5AA5),
-        (UC_X86_REG_CX, 0xC33C), (UC_X86_REG_DX, 0x3CC3),
+        (UC_X86_REG_AX, 0xA55A), (UC_X86_REG_BX, BOARD if preloaded_registers else 0x5AA5),
+        (UC_X86_REG_CX, 100 if preloaded_registers else 0xC33C), (UC_X86_REG_DX, 0x3CC3),
         (UC_X86_REG_SI, 0x9696), (UC_X86_REG_DI, 0x6969),
         (UC_X86_REG_BP, 0xF00D), (UC_X86_REG_EFLAGS, 0x0002 if df_clear else 0x0400),
     ):
@@ -117,6 +117,8 @@ def execute(program, b, side, signed_encoding=False, negative_opponent=False, wo
     emu.emu_start(LOAD, MEMORY_SIZE, count=200000)
     if exits != [0x20]:
         raise AssertionError(f"COM did not return through INT 20h: {exits!r}")
+    if result_in_bx:
+        return emu.reg_read(UC_X86_REG_BX) & 0xFF
     raw = emu.mem_read(RESULT, 2 if word_result else 1)
     return int.from_bytes(raw, "little")
 
@@ -131,7 +133,7 @@ def expected(b, side, single_no_move=False):
     return 64 if legal(b, other) else 65
 
 
-def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False, mailbox_no_move=0, negative_opponent=False, word_result=False, df_clear=False):
+def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False, mailbox_no_move=0, negative_opponent=False, word_result=False, df_clear=False, preloaded_registers=False, result_in_bx=False):
     program = Path(path).read_bytes()
     if not program or len(program) >= BOARD - LOAD:
         raise SystemExit(f"invalid COM image length: {len(program)}")
@@ -147,7 +149,7 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False,
                 b[(r + step * dr) * 8 + c + step * dc] = 'O'
             b[(r + (length + 1) * dr) * 8 + c + (length + 1) * dc] = 'X'
             want = (0x1000 + (r + 1) * 10 + c + 1) if word_result else (((r + 1) * 10 + c + 1) if mailbox_index else (r * 8 + c))
-            got = execute(program, b, 'X', signed_encoding, negative_opponent, word_result, df_clear)
+            got = execute(program, b, 'X', signed_encoding, negative_opponent, word_result, df_clear, preloaded_registers, result_in_bx)
             if got != want:
                 raise AssertionError(
                     f"direction={(dr, dc)} length={length} want={want} got={got}"
@@ -169,7 +171,7 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False,
                 want = cell_offset if cell_offset is not None else mailbox_no_move
             else:
                 want = expected(b, side, single_no_move)
-            got = execute(program, b, side, signed_encoding, negative_opponent, word_result, df_clear)
+            got = execute(program, b, side, signed_encoding, negative_opponent, word_result, df_clear, preloaded_registers, result_in_bx)
             if got != want:
                 raise AssertionError(
                     f"seed={seed} turn={turn} want={want} got={got} board={''.join(b)}"
@@ -217,6 +219,8 @@ if __name__ == "__main__":
         "single-mailbox-100-neg": (True, False, True, 100, True, False),
         "word-mailbox": (True, False, True, 0, True, True),
         "single-mailbox-100-neg-df0": (True, False, True, 100, True, False, True),
+        "payload-memory": (True, False, True, 100, True, False, True, True, False),
+        "payload-register": (True, False, True, 100, True, False, True, True, True),
     }
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in modes):
         raise SystemExit("usage: dos8086_test.py PROGRAM.COM [full|single|single-signed]")
