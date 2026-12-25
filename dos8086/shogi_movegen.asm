@@ -68,8 +68,7 @@ init_position:
     rep stosb
 
 ; XOR with side-to-move clears bit 7 for own pieces; AL then holds direction offset+11.
-; SI/CX are the outer scan cursor/count; gen_piece preserves them.
-; The final pawn-row REP leaves CX=0, so CL alone is sufficient here.
+; BP is the scan/source pointer; the final pawn-row REP leaves CX=0.
 generate_moves:
 %ifdef TEST_MODE
     mov bp, board
@@ -85,19 +84,7 @@ generate_moves:
     xor al, 0x80
 %endif
     jle .scan_next
-    call gen_piece
-.scan_next:
-    inc bp
-    loop .scan
-%ifdef TEST_MODE
-    xchg ax, cx
-%endif
-    stosw
-    ret
-
-; BP = source square address; AL = piece-kind index (0..13).
-; Preserve only SI/CX, the outer scan cursor/count. DI is the shared output cursor.
-gen_piece:
+.piece:
     push cx
 
     ; AL already holds (piece kind - 1) from the validated board scan.
@@ -157,6 +144,13 @@ gen_piece:
 
 .finished:
     pop cx
+.scan_next:
+    inc bp
+    loop .scan
+%ifdef TEST_MODE
+    xchg ax, cx
+%endif
+    stosw
     ret
 
 back_rank:
