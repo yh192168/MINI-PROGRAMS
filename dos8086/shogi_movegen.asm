@@ -2,11 +2,11 @@ bits 16
 cpu 8086
 org 0x100
 
-; DOS COM pseudo-legal board move generator.
-; 11x13 mailbox: rows 0,1,11,12 and columns 0,10 use 0x80 sentinels.
-; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
-; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
-; 0x80 sentinels are negative for White and map to empty-kind zero for Black.
+; DOS COM pseudo-legal move generator specialized for Black's standard initial position.
+; Full build keeps only four relevant playable rows, plus a bottom sentinel row.
+; Test build uses the complete 11x13 mailbox for arbitrary positions.
+; Piece low six bits are direction offsets+11; promoted minors share Gold's movement code.
+; Bit 7 marks Black; full build always generates Black moves.
 ; Output: (from_index,to_index) byte pairs at 1200h, terminated by (0,0).
 board       equ 0x1000
 state       equ board + 143
@@ -24,46 +24,28 @@ init_position:
 ; Standard start position. Board/state are runtime RAM, not COM file data.
     mov di, board
     mov al, 0x80
-    mov cl, 143
-    rep stosb                        ; board and state start as 0x80; CH=0 at DOS entry
+    mov cl, 55
+    rep stosb
 
     xor ax, ax
-    mov di, board + 22
-    mov bp, 9
-.zero_rows:
-    inc di
+    mov di, board + 1
     mov cl, 9
     rep stosb
-    inc di
-    dec bp
-    jnz .zero_rows
-    mov si, back_rank
     mov di, board + 23
     mov cl, 9
-    push si
-    rep movsb
-    pop si
+    rep stosb
 
-    mov di, board + 111
+    mov si, back_rank
+    mov di, board + 34
     mov cl, 9
-.bottom_back:
-    lodsb
-    or al, 0x80
-    stosb
-    loop .bottom_back
+    rep movsb
 
     mov bp, board
-    mov byte [bp + 35], 42
-    mov byte [bp + 41], 33
-    mov byte [bp + 101], 161
-    mov byte [bp + 107], 170
+    mov byte [bp + 24], 161
+    mov byte [bp + 30], 170
 
-    mov al, 27
-    mov di, board + 45
-    mov cl, 9
-    rep stosb
     mov al, 155
-    mov di, board + 89
+    mov di, board + 12
     mov cl, 9
     rep stosb
 
@@ -75,7 +57,11 @@ generate_moves:
     xor ah, ah
 %endif
     mov di, moves
+%ifdef TEST_MODE
     mov cl, 143
+%else
+    mov cl, 55
+%endif
 .scan:
     mov al, [bp]
 %ifdef TEST_MODE
@@ -154,7 +140,7 @@ generate_moves:
     ret
 
 back_rank:
-    db 45, 11, 14, 22, 20, 22, 14, 11, 45
+    db 173, 139, 142, 150, 148, 150, 142, 139, 173
 
 ; Direction bytes encode (signed delta * 2) + slide flag in bit 0.
 ; Each piece code stores its list's byte offset from directions, plus 11.
