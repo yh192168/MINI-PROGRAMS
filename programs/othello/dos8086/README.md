@@ -44,3 +44,29 @@ The v6–v10 formats return one move or NO_MOVE only; they deliberately do not d
 The v10 result was measured with NASM 3.01. The default and `-Ox` builds are both 67 bytes with SHA-256 `4d5357d4f9d1e820c0e2d7277ff044e8369bac9f40535de5e8c7f5107cdbbd7e`. Its independent Unicorn tests passed 711 seeded game-position checks and 19 targeted ray cases. The narrower game harness stops once it observes NO_MOVE for both sides, so it performs fewer terminal-side calls than the full PASS/END tests.
 
 The Shogi 145-byte RAM-input program emits pseudo-legal move pairs. Othello v10 returns one legal move mailbox offset. Their interfaces and board semantics differ; the raw byte counts are not a functionally matched comparison.
+
+
+## v11–v17 standalone COM results
+
+| Source | Bytes | Important precondition/result |
+|---|---:|---|
+| `othello_movegen_v11.asm` | 62 | Signed-cell one-move/NO_MOVE |
+| `othello_movegen_v12.asm` | 60 | LEA first-ray setup |
+| `othello_movegen_v13.asm` | 59 | Returns 16-bit pointer at DS:1200h |
+| `othello_movegen_v14.asm` | 59 | Direct indexed load; mailbox byte result |
+| `othello_movegen_v15.asm` | 60 | Sentinel direction list |
+| `othello_movegen_v16.asm` | 62 | Branch layout |
+| `othello_movegen_v17.asm` | **58** | Requires DF=0; move mailbox offset or 100 NO_MOVE |
+
+v17's signed mailbox tags are empty=1, own=0, opponent=0x80, border=2. The caller passes DS=SS and a 10×10 board at DS:1000h. v17 is a standalone flat DOS COM binary, but its DF=0 precondition is part of the documented execution contract. It passed 711 seeded game-position checks and 19 targeted directional cases.
+
+## v18–v19 caller-prepared payloads
+
+| Source | Bytes | Caller preconditions | Result |
+|---|---:|---|---|
+| `othello_movegen_v18.asm` | 52 | BX=1000h, CX=100, DF=0, DS=SS | Writes BL to DS:1200h |
+| `othello_movegen_v19.asm` | **48** | BX=1000h, CX=100, DF=0, DS=SS | Returns BL |
+
+These files are code payloads called with registers already prepared by a wrapper. They are not normally launched standalone as DOS COM programs. The two payloads passed the independent emulator tests over 711 randomized positions and 19 directional cases. Their smaller byte counts must not be reported as standalone COM executable sizes.
+
+v20's first draft omitted a per-empty-square direction-counter reset and failed; the corrected version is under CI verification.
