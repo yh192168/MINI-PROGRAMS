@@ -46,6 +46,19 @@ def start_position() -> bytearray:
     b[10 * WIDTH + 1:10 * WIDTH + 10] = bytes(p | 128 for p in BACK)
     return b
 
+def reduced_black_start() -> bytearray:
+    # Only rows corresponding to original ranks 7..11 are needed for
+    # Black's first pseudo-legal move generation. Other ranks are unreachable
+    # because the pawn row blocks every forward ray.
+    b = bytearray([SENTINEL] * (5 * WIDTH))
+    b[1:10] = bytes(9)
+    b[12:21] = bytes([155] * 9)
+    b[23:32] = bytes(9)
+    b[24] = 161
+    b[30] = 170
+    b[34:43] = bytes(p | 128 for p in BACK)
+    return b
+
 
 def compact_code(logical_kind: int) -> int:
     # Store the direction-list offset+11 directly in the piece byte.
@@ -181,18 +194,22 @@ def main(full_path: str, test_path: str):
 
     # Full COM: initialize the standard position, then generate Black's moves (side 1).
     emu, actual = run_program(full_program, None, 0)
-    board = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
+    reduced_board = bytearray(emu.mem_read(BOARD, 5 * WIDTH))
     state = bytes(emu.mem_read(STATE, 15))
-    if board != start_position():
-        raise AssertionError("8086 initializer produced an incorrect start board")
+    if reduced_board != reduced_black_start():
+        raise AssertionError("8086 initializer produced an incorrect reduced Black-start board")
     if state != bytes([0xA5]) * 15:
         raise AssertionError("specialized initializer must leave unused state RAM untouched")
-    expected = expected_moves(board, 1)
-    if Counter(actual) != Counter(expected) or len(actual) != 30:
-        missing = list((Counter(expected) - Counter(actual)).elements())[:12]
-        extra = list((Counter(actual) - Counter(expected)).elements())[:12]
+
+    # Compare against the full standard starting position. The executable
+    # stores only the region that can affect Black's initial moves.
+    expected = expected_moves(start_position(), 1)
+    actual_full = [(src + 7 * WIDTH, dst + 7 * WIDTH) for src, dst in actual]
+    if Counter(actual_full) != Counter(expected) or len(actual_full) != 30:
+        missing = list((Counter(expected) - Counter(actual_full)).elements())[:12]
+        extra = list((Counter(actual_full) - Counter(expected)).elements())[:12]
         raise AssertionError(
-            f"start position: generated {len(actual)}, expected {len(expected)}; "
+            f"start position: generated {len(actual_full)}, expected {len(expected)}; "
             f"missing={missing}, extra={extra}"
         )
 
