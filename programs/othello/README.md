@@ -1,16 +1,17 @@
 # Othello / Reversi
 
-Status: readable reference engine plus independently tested minimum-size candidates. The original Linux text-protocol selector measured 1,000 bytes. The current smallest measured candidates are 520 bytes (Linux x86-64 ELF) and 124 bytes (8086 DOS COM). Neither is a complete interactive game or a Guinness-recognized record.
+Status: readable reference engine plus independently tested minimum-size candidates. The original Linux text-protocol selector measured 1,000 bytes. The current smallest measured candidates are 520 bytes (Linux x86-64 ELF) and 115 bytes (8086 DOS COM, normalized one-move profile). Neither is a complete interactive game or a Guinness-recognized record.
 
 ## Minimum-size candidates
 
 | Candidate | Bytes | Interface and execution contract | SHA-256 |
 |---|---:|---|---|
 | Linux x86-64 compact binary selector | **520** | Static ELF; Linux syscalls only; 16-byte two-bitboard input and one-byte move/PASS/END output; section-header table removed | `3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927` |
-| 8086 DOS COM RAM-input selector | **124** | Flat COM; caller supplies a sentinel-bordered 10×10 mailbox; one-byte move/PASS/END output in RAM | `569c275d0984f65dd4a43859bac8efcc016de808ef10b207c5790f734135a737` |
+| 8086 DOS COM RAM-input selector v2 | **115** | Flat COM; caller supplies a sentinel-bordered 10×10 mailbox; one-byte move/PASS/END output in RAM | `ba39e2d4e18273f5c1636c7cd041c31c187652371fcb255972bf6891d9188af7` |
+| 8086 DOS COM RAM-input selector v1 | 124 | Original normalized-input profile; same one-byte move/PASS/END interface | `569c275d0984f65dd4a43859bac8efcc016de808ef10b207c5790f734135a737` |
 | Original Linux text protocol | 1,000 | Static x86-64 ELF; 64 ASCII cells plus side to move; coordinate/PASS/END output | `a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba` |
 
-The 520-byte ELF and 124-byte COM counts use different executable formats, CPU architectures, input representations, and caller contracts. Their byte counts must not be interpreted as a like-for-like ranking. The 124-byte COM is the most compact current candidate by raw file size; it relies on a preformatted caller-supplied RAM board.
+The 520-byte ELF and 115-byte COM counts use different executable formats, CPU architectures, input representations, and caller contracts. Their byte counts must not be interpreted as a like-for-like ranking. The 115-byte COM is the most compact currently verified DOS candidate by raw file size; it relies on a preformatted caller-supplied RAM board.
 
 ## Behavior
 
