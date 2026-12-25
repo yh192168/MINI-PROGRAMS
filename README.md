@@ -21,6 +21,15 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Complete terminal game and tiny runtime experiments |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
+## Verified binary packages
+
+The six implemented projects now have separate ZIP packages containing the verified executable, source, tests, build script, manifest, and SHA-256 checksums. The release also includes one combined package.
+
+**[Download all packages — GitHub Release](https://github.com/yh192168/MINI-PROGRAMS/releases/tag/smallest-candidates-v1.0.0)**  
+See [package index and rebuild instructions](packages/README.md), [release manifest](packages/manifest.json), and [release notes](packages/RELEASE_NOTES.md).
+
+Rebuild and test all packages locally with `make packages` (NASM, a GCC-compatible compiler, Python 3, Unicorn, and ZIP required).
+
 ## Common engineering policy
 
 1. **One project, one record proposal.** Each entry needs its own title definition, scope, prior-art comparison, and evidence.
