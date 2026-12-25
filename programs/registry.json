@@ -63,7 +63,7 @@
       "id": "chess",
       "name": "Chess",
       "category": "board-game",
-      "status": "size-baseline",
+      "status": "freestanding-experiment-under-test",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/chess/README.md",
       "spec": "programs/chess/SPEC.md",

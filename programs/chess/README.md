@@ -1,13 +1,13 @@
 # Chess
 
-Status: 0x88 reference engine and first optimized executable candidate.
+Status: readable 0x88 reference engine plus first freestanding Linux x86-64 candidate.
 
-The goal is the smallest deterministic chess opponent that always returns a legal move, with a readable rule-correct reference implementation. Search depth and playing strength are secondary to legality and executable size.
+The reference engine implements orthodox movement, captures, check detection, legal-move filtering, castling, en passant, all four promotion choices, checkmate, stalemate, FEN input, and UCI coordinate output. The opponent selects the first legal move in deterministic generation order. Repetition and complete draw adjudication remain out of scope.
 
-The C11 reference supports orthodox movement, captures, check detection, legal-move filtering, castling, en passant, all four promotion choices, checkmate, stalemate, FEN input, and UCI coordinate output. The opponent selects the first legal move in deterministic generation order.
+The freestanding candidate reuses the same move-generation engine but removes all C-library calls from the core. Its entry point uses only Linux x86-64 `read`, `write`, and `exit` syscalls. It shares the Othello project's custom linker script to avoid duplicating linker infrastructure. The build is statically linked and does not use a C library or dynamic loader.
 
-The first size candidate compiles the same rules engine and protocol frontend with size-oriented compiler/linker flags. This isolates compiler/linker savings before changing the move generator. It is not yet a hand-optimized chess engine.
+Protocol: one FEN line on stdin; one UCI move or `0000` on stdout. The reference and freestanding executables are compared over FEN positions including normal play, castling, promotion, checkmate, stalemate, and check legality.
 
-Important limitation: the reference does not implement repetition history, threefold/fivefold repetition, 50-move claims, 75-move automatic draws, or insufficient-material adjudication. It is not a complete FIDE tournament arbiter.
+Important limitation: the engine does not implement repetition history, threefold/fivefold repetition, 50-move claims, 75-move automatic draws, or insufficient-material adjudication. It is not a complete FIDE tournament arbiter.
 
 Published comparison points include the 354-byte Guinness listing, LeanChess's 288-byte DOS COM edition, and Super Micro Chess's 455-byte simplified / 583-byte full-FIDE DOS assembly editions. They are not directly comparable until rules, interface, platform, file format, and measurement method are normalized.

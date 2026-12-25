@@ -1,8 +1,31 @@
 #include "chess.h"
-#include <ctype.h>
-#include <stdlib.h>
-#include <string.h>
 #define ON(s) ((unsigned)(s)<128u&&!((s)&0x88))
+static void zero_bytes(void *ptr,size_t n){unsigned char *p=ptr;while(n--)*p++=0;}
+static size_t text_length(const char *s){size_t n=0;while(s[n])n++;return n;}
+static char *text_copy(char *d,const char *s){char *r=d;while((*d++=*s++));return r;}
+static int text_equal(const char *a,const char *b){while(*a&&*a==*b){a++;b++;}return (unsigned char)*a==(unsigned char)*b;}
+static int upper_ascii(unsigned char c){return c>='A'&&c<='Z';}
+static int lower_ascii(unsigned char c){return c>='A'&&c<='Z'?c+('a'-'A'):c;}
+static char *next_field(char **cursor){
+    char *p=*cursor,*start;
+    while(*p==' '||*p=='\\t'||*p=='\\r'||*p=='\\n')p++;
+    if(!*p){*cursor=p;return 0;}
+    start=p;
+    while(*p&&*p!=' '&&*p!='\\t'&&*p!='\\r'&&*p!='\\n')p++;
+    if(*p)*p++=0;
+    *cursor=p;
+    return start;
+}
+static unsigned parse_decimal(const char *s,int *ok){
+    unsigned value=0;
+    if(!*s){*ok=0;return 0;}
+    while(*s){
+        unsigned d=(unsigned)(*s++-'0');
+        if(d>9||value>(0xffffffffu-d)/10u){*ok=0;return 0;}
+        value=value*10u+d;
+    }
+    *ok=1;return value;
+}
 static const int knight[]={-33,-31,-18,-14,14,18,31,33};
 static const int kingdir[]={-17,-16,-15,-1,1,15,16,17};
 static const int bishop[]={-17,-15,15,17};
@@ -11,41 +34,43 @@ static int absp(int p){return p<0?-p:p;}
 static int fileof(int s){return s&7;}
 static int rankof(int s){return s>>4;}
 static int pchar(char c){
-    switch(tolower((unsigned char)c)){
+    switch(lower_ascii((unsigned char)c)){
     case 'p':return 1;case 'n':return 2;case 'b':return 3;
     case 'r':return 4;case 'q':return 5;case 'k':return 6;default:return 0;
     }
 }
 void chess_start(ChessPosition*p){
     static const int back[8]={4,2,3,5,6,3,2,4};
-    memset(p,0,sizeof(*p));p->side=1;p->castle=15;p->ep=-1;p->fullmove=1;
+    zero_bytes(p,sizeof(*p));p->side=1;p->castle=15;p->ep=-1;p->fullmove=1;
     for(int f=0;f<8;f++){p->board[f]=back[f];p->board[16+f]=1;p->board[96+f]=-1;p->board[112+f]=-back[f];}
 }
 int chess_parse_fen(ChessPosition*p,const char*fen){
-    char buf[256],*tok;int rank=7,file=0,wk=0,bk=0;
-    if(!fen||strlen(fen)>=sizeof(buf))return 0;
-    strcpy(buf,fen);memset(p,0,sizeof(*p));p->ep=-1;p->fullmove=1;
-    tok=strtok(buf," ");if(!tok)return 0;
+    char buf[256],*cursor,*tok;
+    int rank=7,file=0,wk=0,bk=0,ok;
+    if(!fen||text_length(fen)>=sizeof(buf))return 0;
+    text_copy(buf,fen);zero_bytes(p,sizeof(*p));p->ep=-1;p->fullmove=1;
+    cursor=buf;tok=next_field(&cursor);if(!tok)return 0;
     for(const char*q=tok;*q;q++){
         if(*q=='/'){if(file!=8||rank==0)return 0;rank--;file=0;}
         else if(*q>='1'&&*q<='8')file+=*q-'0';
-        else{int v=pchar(*q);if(!v||file>=8||rank<0)return 0;p->board[rank*16+file++]=(int8_t)(isupper((unsigned char)*q)?v:-v);}
+        else{int v=pchar(*q);if(!v||file>=8||rank<0)return 0;p->board[rank*16+file++]=(int8_t)(upper_ascii((unsigned char)*q)?v:-v);}
         if(file>8)return 0;
     }
     if(rank!=0||file!=8)return 0;
-    tok=strtok(NULL," ");if(!tok||(strcmp(tok,"w")&&strcmp(tok,"b")))return 0;p->side=tok[0]=='w'?1:-1;
-    tok=strtok(NULL," ");if(!tok)return 0;
-    if(strcmp(tok,"-"))for(;*tok;tok++){
+    tok=next_field(&cursor);if(!tok||(!text_equal(tok,"w")&&!text_equal(tok,"b")))return 0;
+    p->side=tok[0]=='w'?1:-1;
+    tok=next_field(&cursor);if(!tok)return 0;
+    if(!text_equal(tok,"-"))for(;*tok;tok++){
         if(*tok=='K')p->castle|=1;else if(*tok=='Q')p->castle|=2;
         else if(*tok=='k')p->castle|=4;else if(*tok=='q')p->castle|=8;else return 0;
     }
-    tok=strtok(NULL," ");if(!tok)return 0;
-    if(strcmp(tok,"-")){
+    tok=next_field(&cursor);if(!tok)return 0;
+    if(!text_equal(tok,"-")){
         if(tok[0]<'a'||tok[0]>'h'||(tok[1]!='3'&&tok[1]!='6')||tok[2])return 0;
         p->ep=(int8_t)((tok[1]-'1')*16+tok[0]-'a');
     }
-    tok=strtok(NULL," ");if(tok)p->halfmove=(unsigned)strtoul(tok,NULL,10);
-    tok=strtok(NULL," ");if(tok)p->fullmove=(unsigned)strtoul(tok,NULL,10);
+    tok=next_field(&cursor);if(tok){p->halfmove=parse_decimal(tok,&ok);if(!ok)return 0;}
+    tok=next_field(&cursor);if(tok){p->fullmove=parse_decimal(tok,&ok);if(!ok||!p->fullmove)return 0;}
     for(int s=0;s<128;s++)if(ON(s)){wk+=p->board[s]==6;bk+=p->board[s]==-6;}
     return wk==1&&bk==1;
 }
@@ -122,7 +147,7 @@ int chess_make(ChessPosition*p,ChessMove m){
     if(pc==-6)p->castle&=(uint8_t)~12;
     if(absp(pc)==4){if(from==0)p->castle&=(uint8_t)~2;if(from==7)p->castle&=(uint8_t)~1;if(from==112)p->castle&=(uint8_t)~8;if(from==119)p->castle&=(uint8_t)~4;}
     if(absp(cap)==4){if(to==0)p->castle&=(uint8_t)~2;if(to==7)p->castle&=(uint8_t)~1;if(to==112)p->castle&=(uint8_t)~8;if(to==119)p->castle&=(uint8_t)~4;}
-    p->ep=(absp(pc)==1&&abs(to-from)==32)?(int8_t)((to+from)/2):-1;
+    p->ep=(absp(pc)==1&&absp(to-from)==32)?(int8_t)((to+from)/2):-1;
     p->halfmove=(absp(pc)==1||cap||(m.flags&CHESS_EP))?0:p->halfmove+1;
     if(side<0)p->fullmove++;
     p->side=(int8_t)-side;
@@ -147,6 +172,6 @@ void chess_format_uci(ChessMove m,char out[6]){
 }
 int chess_find_uci(const ChessPosition*p,const char*uci,ChessMove*out){
     ChessMove m[256];char s[6];size_t n=chess_legal_moves(p,m,256);
-    for(size_t i=0;i<n;i++){chess_format_uci(m[i],s);if(!strcmp(s,uci)){if(out)*out=m[i];return 1;}}
+    for(size_t i=0;i<n;i++){chess_format_uci(m[i],s);if(text_equal(s,uci)){if(out)*out=m[i];return 1;}}
     return 0;
 }
