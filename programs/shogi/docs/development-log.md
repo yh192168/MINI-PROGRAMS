@@ -3305,3 +3305,12 @@ Using the same assembly source, NASM 3.01 emits:
 GitHub Actions run #51773628728 passed the standard-start 30-move comparison and all 69 independent Unicorn board cases for the RAM-input build. The `-Ox` assembler outputs were byte-identical. The workflow now pins NASM 3.01 and asserts these exact output sizes. The older 152-byte result remains a valid historical measurement under its previous assembler and is not deleted.
 
 These remain pseudo-legal move-generator experiments, not playable Shogi programs and not official Guinness records.
+
+
+## 2026-12-25 — Preserve the full Shogi history and clarify the 100-byte target
+
+The migration to `programs/shogi/` retains the complete chronological development log rather than replacing it with a short summary. Earlier entries, including incorrect attempts, test failures, reverted designs, optimization measurements, and correction notes, remain in order. Shogi-specific source, tests, build scripts, measurement scripts, rule/protocol documentation, DOS COM sources, and browser-demo test files are colocated in the Shogi project directory.
+
+The historical optimization branches are retained and indexed in `docs/experiment-branches.md`. The migrated main branch also retains the 145-byte NASM 3.01 candidate and the 209-byte standard-start candidate. The explicit active objective is **100 bytes**; this has not yet been achieved. The 145-byte artifact is only a caller-supplied-board pseudo-legal move generator, not a complete playable Shogi program.
+
+The YH192-Studio website and Shogi demo were corrected to show the 145-byte current measurement, the 100-byte goal, and the correct MINI-PROGRAMS repository link. A stale 268-byte claim and malformed GitHub link were removed.

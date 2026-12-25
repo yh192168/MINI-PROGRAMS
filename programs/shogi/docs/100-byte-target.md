@@ -1,5 +1,9 @@
 # 100-byte target: platform and binary-format decision
 
+## Active target and current measurement
+
+**Target: 100 bytes. Current verified best: 145 bytes.** The 100-byte figure is an optimization goal, not an achieved measurement and not a Guinness-approved record. The 145-byte artifact is a RAM-input, pseudo-legal board-move generator; it is not a playable Shogi engine. Keep the 209-byte standard-start binary as a separate behavior profile.
+
 ## Decision
 
 There is not yet enough Shogi-specific evidence to declare one instruction set the global winner. The work therefore uses two directly comparable tracks:
@@ -74,9 +78,9 @@ The first meaningful size reduction is a separate generalized-input candidate, n
 | Candidate | Binary | Contract | Result |
 |---|---:|---|---:|
 | Standard-start 8086 COM | `dos8086/shogi_movegen.asm` | Initializes the initial position and enumerates Black's pseudo-legal board moves | 209 bytes |
-| RAM-input 8086 COM | `dos8086/shogi_ram_movegen.asm` | Reads a caller-supplied 10x13 mailbox board and side-to-move; emits all pseudo-legal board moves | **152 bytes** |
+| RAM-input 8086 COM (historical toolchain) | `dos8086/shogi_ram_movegen.asm` | Reads a caller-supplied 10x13 mailbox board and side-to-move; emits all pseudo-legal board moves | 152 bytes |
 
-The RAM-input version is 57 bytes (27.3%) smaller because it removes initial-position construction and receives state from its caller. Its memory contract is board `0x1000..0x1081`, side byte `0x1090`, output buffer `0x1200` (zero-pair terminated). It passed the same 69 independent board cases used by the generalized test harness. The result is not directly interchangeable with the 209-byte file: one expects external state, the other builds the standard initial state itself.
+The historical 152-byte RAM-input build was 57 bytes (27.3%) smaller because it removes initial-position construction and receives state from its caller. NASM 3.01 later assembles the same source into 145 bytes. Its memory contract is board `0x1000..0x1081`, side byte `0x1090`, output buffer `0x1200` (zero-pair terminated). It passed the same 69 independent board cases used by the generalized test harness. The result is not directly interchangeable with the 209-byte file: one expects external state, the other builds the standard initial state itself.
 
 Neither program is a complete playable Shogi engine. Both generate pseudo-legal board moves only; drops, promotion selection, king-safety filtering, uchifuzume, and game adjudication remain outside this prototype.
 
@@ -92,4 +96,4 @@ The same RAM-input assembly source that had previously measured 152 bytes was re
 
 The `-Ox` output is byte-identical for both candidates in this toolchain. The workflow installs the exact NASM package version and verifies the byte counts, then executes the same independent emulator oracle. This is an assembler/toolchain-specific measured result; the earlier 152-byte build remains in the historical log and must not be silently overwritten.
 
-Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The 100-byte target is still a research objective and is not a Guinness-approved record.
+Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The 100-byte target remains **unreached** and is not a Guinness-approved record.
