@@ -8,10 +8,10 @@ static int upper_ascii(unsigned char c){return c>='A'&&c<='Z';}
 static int lower_ascii(unsigned char c){return c>='A'&&c<='Z'?c+('a'-'A'):c;}
 static char *next_field(char **cursor){
     char *p=*cursor,*start;
-    while(*p==' '||*p=='\\t'||*p=='\\r'||*p=='\\n')p++;
+    while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n')p++;
     if(!*p){*cursor=p;return 0;}
     start=p;
-    while(*p&&*p!=' '&&*p!='\\t'&&*p!='\\r'&&*p!='\\n')p++;
+    while(*p&&*p!=' '&&*p!='\t'&&*p!='\r'&&*p!='\n')p++;
     if(*p)*p++=0;
     *cursor=p;
     return start;

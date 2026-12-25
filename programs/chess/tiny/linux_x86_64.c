@@ -1,4 +1,4 @@
-#include "chess.h"
+#include "../reference/chess.h"
 
 static long syscall3(long n,long a,long b,long c){
     long r;
