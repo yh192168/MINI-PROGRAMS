@@ -1,0 +1,34 @@
+{
+  "id": "othello-57b",
+  "project": "Othello / Reversi",
+  "primary": {
+    "file": "bin/othello-v23-57b.com",
+    "bytes": 57,
+    "sha256": "a9dace255df585b3bc54e92a8198babebb5804fd81037aa83124f2b85ade4b1c",
+    "platform": "Intel 8086 real mode / DOS COM",
+    "format": "flat COM",
+    "contract": "Caller-supplied 10x10 sentinel mailbox first-legal-move selector; DI one byte past the selected square; 1064h = NO_MOVE",
+    "preconditions": "ES=DS, DF=0; DS:1000h mailbox; empty=1, own=0, opponent=80h, border=2",
+    "limits": "No flips, match history, board rendering, or PASS-vs-END distinction within the 57-byte selector."
+  },
+  "alternative": {
+    "file": "bin/othello-linux-binary-520b",
+    "bytes": 520,
+    "sha256": "3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927",
+    "platform": "Linux x86-64",
+    "format": "static ELF",
+    "contract": "16-byte little-endian pair of bitboards in; one byte out: 0-63 move, 64 PASS, 65 END",
+    "runtime": "Linux x86-64 syscalls only; no libc or dynamic loader"
+  },
+  "tests": [
+    "16-bit emulator: 737 positions and 19 directional-ray cases",
+    "Linux binary protocol: 737 differential positions"
+  ],
+  "upstream": [
+    "programs/othello/dos8086/othello_movegen_v23.asm",
+    "programs/othello/tiny/linux_binary.c",
+    "programs/othello/tiny/elf-x86_64.ld",
+    "programs/othello/tests/dos8086_test.py",
+    "programs/othello/tests/binary_differential.py"
+  ]
+}
