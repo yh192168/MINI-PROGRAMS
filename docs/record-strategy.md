@@ -5,27 +5,46 @@
 
 ## Independent record attempts
 
-Shogi, Othello, Chess, Pong, and future projects are separate candidates. They do not share one byte-count category. Each needs a distinct proposed title and a clearly stated definition of what the program must do.
+Every program is a separate potential submission. Candidate titles below are working descriptions, not official titles. Guinness decides whether a title is suitable, how it is worded, what counts, and what evidence is required. No project is described as approved until written confirmation exists.
 
-| Project | Candidate title direction | Current status |
+| Project | Candidate title direction | Present position |
 |---|---|---|
-| Shogi | Smallest executable program that can play a defined standard-Shogi game contract | Engineering and prior-art research; not approved |
-| Othello | Smallest executable program that plays Othello under a defined legal-play contract | Move-selector prototype only; not approved |
-| Chess | Smallest executable program that plays Chess under a defined legal-play contract | Legal-move reference baseline; not approved |
-| Pong | Smallest complete single-player computer game / Pong implementation under a defined interaction contract | POSIX terminal baseline; not approved |
+| Shogi | Smallest executable program that can play a defined standard-Shogi game contract | 145 B pseudo-legal generator; 100 B size goal; not a playable record candidate yet |
+| Othello | Smallest executable program that plays Othello under a defined legal-play contract | 1,000 B legal-move selector; complete game still to be built |
+| Chess | Smallest executable program that plays Chess under a defined legal-play contract | 4,248 B freestanding legal-move candidate; draw-history scope incomplete |
+| Pong | Smallest complete single-player computer game / Pong implementation | 1,728 B freestanding Linux TTY game |
+| Calculator | Smallest four-operation calculator | Planned; integer/overflow/division behavior to be fixed |
+| Tetris | Smallest playable Tetris implementation | Planned; timing, rotations, line clear, and input contract to be fixed |
+| Maze generator | Smallest random maze generator | Planned; connectedness and route validity to be verified |
+| Music player | Smallest melody player | Planned; tone source, pitch, and timing contract to be fixed |
+| Image viewer | Smallest image display program | Planned; input format and output framebuffer to be fixed |
+| Web server | Smallest HTTP server | Planned; method, response, and connection scope to be fixed |
+| Typing game | Smallest typing speed/accuracy game | Planned; timing and scoring to be fixed |
+| Sudoku | Smallest generator and playable Sudoku program | Planned; uniqueness and completion validation to be proven |
+| Shooter | Smallest playable shooting game | Planned; controls, collisions, scoring, and end condition to be fixed |
+| Password generator | Smallest password generator | Planned; random source and alphabet requirements to be fixed |
+| OCR | Smallest OCR program under a defined image/font corpus | Planned; character set and supported image conditions to be fixed |
+| Chat AI | Smallest genuinely generative offline chat AI | Planned; model, tokenizer, weights, and prompt/response contract must be counted |
+| File compressor | Smallest lossless file compressor/decompressor | Planned; round-trip and corruption behavior to be fixed |
+| Operating system | Smallest bootable OS that accepts keyboard input and runs a minimal command loop | Planned; boot stages, kernel, and device behavior included |
+| Standalone executable | Smallest self-contained bootable program that runs without a host OS or external runtime | Planned; complete boot image and firmware assumptions included |
 
-The wording above is a research direction, not an official Guinness title. Guinness decides whether a title is suitable, how it is worded, what counts, and what evidence is required. No title or attempt is described as approved until written confirmation exists.
+## Standalone executable versus OS
+
+The standalone-executable candidate performs one defined observable task and stops or loops. It does not offer a general execution environment. The OS candidate provides a continuing environment, accepts input, manages basic device interaction, and executes commands. They must not be counted as the same category.
+
+A bootable-image submission must state whether its measured file includes the boot sector, loader, payload, data, and metadata. Firmware or emulator services are platform dependencies and must be explicitly documented. A raw machine-code fragment requiring an undisclosed loader does not satisfy the standalone profile.
 
 ## Required work for every project
 
 1. Survey existing records and prior art; distinguish record-holder results from hobby-project claims.
-2. Define the smallest verifiable behavior that still satisfies the proposed game/program category.
-3. Submit a title proposal and wait for Guinness's official definition and evidence requirements before treating the attempt as approved.
+2. Define the smallest verifiable behavior that still satisfies the proposed category.
+3. Submit a title proposal and obtain Guinness's official definition and evidence requirements before treating the attempt as approved.
 4. Freeze the executable scope, platform, input/output contract, runtime dependencies, and byte-counting rules.
 5. Build the smallest candidate while keeping a separate readable reference and independent verifier.
 6. Record exact toolchain versions, build commands, source revision, binary size, SHA-256, disassembly, and reproducible test evidence.
-7. Prepare independent witnesses or other required evidence according to the official guidelines for that specific attempt.
-8. Submit the evidence through the approved process and describe the record as official only after Guinness confirms certification.
+7. Prepare independent witnesses or other required evidence according to the official guidelines for that attempt.
+8. Submit evidence through the approved process and describe a record as official only after Guinness confirms certification.
 
 ## Development-environment minimization
 

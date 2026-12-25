@@ -124,6 +124,156 @@
       "category": "cellular-automaton",
       "status": "planned",
       "path": "programs/life"
+    },
+    {
+      "id": "calculator",
+      "name": "Smallest calculator",
+      "category": "utility",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/calculator",
+      "minimal_contract": "4 arithmetic operations on integers; explicit division-by-zero and overflow behavior",
+      "difficulty": "★★☆☆☆"
+    },
+    {
+      "id": "tetris",
+      "name": "Smallest Tetris",
+      "category": "computer-game",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/tetris",
+      "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
+      "difficulty": "★★★★☆"
+    },
+    {
+      "id": "maze-generator",
+      "name": "Smallest random maze generator",
+      "category": "algorithm",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/maze-generator",
+      "minimal_contract": "Generate a seeded connected maze with start, exit, and a valid route",
+      "difficulty": "★★★☆☆"
+    },
+    {
+      "id": "music-player",
+      "name": "Smallest music player",
+      "category": "media",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/music-player",
+      "minimal_contract": "Play a defined sequence of pitches and durations through a documented audio or tone interface",
+      "difficulty": "★★★☆☆"
+    },
+    {
+      "id": "image-viewer",
+      "name": "Smallest image viewer",
+      "category": "media",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/image-viewer",
+      "minimal_contract": "Read a defined image format and display pixels on a documented output target",
+      "difficulty": "★★★☆☆"
+    },
+    {
+      "id": "web-server",
+      "name": "Smallest HTTP server",
+      "category": "network",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/web-server",
+      "minimal_contract": "Accept an HTTP request and return a valid documented response",
+      "difficulty": "★★★★☆"
+    },
+    {
+      "id": "typing-game",
+      "name": "Smallest typing game",
+      "category": "computer-game",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/typing-game",
+      "minimal_contract": "Measure elapsed time, typing speed, and accuracy for a target phrase",
+      "difficulty": "★★☆☆☆"
+    },
+    {
+      "id": "sudoku",
+      "name": "Smallest Sudoku program",
+      "category": "puzzle",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/sudoku",
+      "minimal_contract": "Generate a valid puzzle with a unique solution and allow input/completion checking",
+      "difficulty": "★★★★☆"
+    },
+    {
+      "id": "shooter",
+      "name": "Smallest shooting game",
+      "category": "computer-game",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/shooter",
+      "minimal_contract": "Player movement and firing, enemy hits, scoring, and game end",
+      "difficulty": "★★★☆☆"
+    },
+    {
+      "id": "password-generator",
+      "name": "Smallest password generator",
+      "category": "utility",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/password-generator",
+      "minimal_contract": "Generate requested-length passwords from a defined alphabet using a documented random source",
+      "difficulty": "★☆☆☆☆"
+    },
+    {
+      "id": "ocr",
+      "name": "Smallest OCR program",
+      "category": "computer-vision",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/ocr",
+      "minimal_contract": "Recognize a documented character set from specified image/font conditions",
+      "difficulty": "★★★★★"
+    },
+    {
+      "id": "chat-ai",
+      "name": "Smallest chat AI",
+      "category": "artificial-intelligence",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/chat-ai",
+      "minimal_contract": "Generate context-dependent natural-language replies using an actual bundled language model",
+      "difficulty": "★★★★★"
+    },
+    {
+      "id": "file-compressor",
+      "name": "Smallest lossless file compressor",
+      "category": "data-compression",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/file-compressor",
+      "minimal_contract": "Compress and restore files losslessly with a specified format and round-trip tests",
+      "difficulty": "★★★★☆"
+    },
+    {
+      "id": "operating-system",
+      "name": "Smallest operating system",
+      "category": "operating-system",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/operating-system",
+      "minimal_contract": "Boot, initialize basic I/O, accept keyboard input, and process commands",
+      "difficulty": "★★★★★"
+    },
+    {
+      "id": "standalone-executable",
+      "name": "Smallest standalone executable program",
+      "category": "bare-metal",
+      "status": "planned",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/standalone-executable",
+      "minimal_contract": "Boot and perform one observable task without a host OS, interpreter, dynamic loader, or external runtime",
+      "difficulty": "★★★★☆"
     }
   ]
 }
