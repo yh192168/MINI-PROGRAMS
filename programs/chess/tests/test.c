@@ -3,9 +3,15 @@
 #include <stdio.h>
 #include <string.h>
 static void play(ChessPosition*p,const char*s){ChessMove m;assert(chess_find_uci(p,s,&m));assert(chess_make(p,m));}
+static unsigned perft(const ChessPosition*p,int depth){
+    if(depth==0)return 1;
+    ChessMove m[256];size_t n=chess_legal_moves(p,m,256);unsigned total=0;
+    for(size_t i=0;i<n;i++){ChessPosition q=*p;assert(chess_make(&q,m[i]));total+=perft(&q,depth-1);}
+    return total;
+}
 int main(void){
     ChessPosition p;ChessMove m,a[256];char s[6];
-    chess_start(&p);assert(chess_legal_moves(&p,a,256)==20);
+    chess_start(&p);assert(chess_legal_moves(&p,a,256)==20);assert(perft(&p,3)==8902);
     assert(chess_find_uci(&p,"e2e4",&m)&&chess_make(&p,m));
     assert(p.ep==36&&p.side==-1&&chess_legal_moves(&p,a,256)==20);
     play(&p,"a7a6");play(&p,"e4e5");play(&p,"d7d5");
@@ -22,6 +28,8 @@ int main(void){
     assert(chess_status(&p)==CHESS_CHECKMATE);
     assert(chess_parse_fen(&p,"7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"));
     assert(chess_status(&p)==CHESS_STALEMATE);
+    assert(chess_parse_fen(&p,"4k3/8/8/8/8/8/8/K3R3 w - - 0 1"));
+    assert(!chess_find_uci(&p,"e1e8",&m));
     assert(chess_parse_fen(&p,"7k/8/8/8/8/8/8/7K w - - 100 1"));
     assert(chess_status(&p)==CHESS_FIFTY_MOVE);
     puts("Chess reference tests: PASS");return 0;
