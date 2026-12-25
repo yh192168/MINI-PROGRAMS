@@ -39,7 +39,7 @@ init_position:
     mov di, board + 71
     mov cl, 9
     rep stosb                        ; Black pawn wall
-    mov byte [bp + 82], 161          ; bishop
+    ; Keep the initial 0x80 sentinel at the blocked bishop square.
     mov byte [bp + 88], 170          ; rook
     mov si, back_rank
     mov di, board + 91
