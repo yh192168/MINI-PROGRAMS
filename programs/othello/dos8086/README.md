@@ -69,7 +69,7 @@ v17's signed mailbox tags are empty=1, own=0, opponent=0x80, border=2. The calle
 
 These files are code payloads called with registers already prepared by a wrapper. They are not normally launched standalone as DOS COM programs. The two payloads passed the independent emulator tests over 711 randomized positions and 19 directional cases. Their smaller byte counts must not be reported as standalone COM executable sizes.
 
-v20's first draft omitted a per-empty-square direction-counter reset and failed; the corrected version is under CI verification.
+v20's first draft omitted a per-empty-square direction-counter reset and failed; the corrected 49-byte payload passed CI, but remains one byte larger than v19.
 
 
 ## v20 caller-preloaded direction pointer payload
@@ -80,3 +80,26 @@ v20's first draft omitted a per-empty-square direction-counter reset and failed;
 - The result is returned in BL. The payload preserves SI using PUSH/POP because LODSB advances it through the table.
 - Passed 711 deterministic positions and 19 ray cases in the 16-bit emulator. NASM default and `-Ox` were identical.
 - At 49 bytes it is one byte larger than v19's 48-byte register-return payload, so it does not replace v19.
+
+
+## v21–v23 SCASB scan experiments
+
+| Source | Bytes | Contract / outcome |
+|---|---:|---|
+| `othello_movegen_v21.asm` | 58 | Standalone DOS COM; REPNE SCASB scan; DI returns the matching mailbox address; passed 737 game positions and 19 directional cases |
+| `othello_movegen_v22.asm` | 56 | **Failed experiment**; biased direction delta was incorrectly retained while walking beyond the first adjacent cell |
+| `othello_movegen_v23.asm` | **57** | Corrected SCASB scan; DI returns one byte past the matching mailbox cell; 1064h means NO_MOVE; passed 737 game positions and 19 directional cases |
+
+v23 is the smallest verified standalone DOS COM image in this experiment series. Its SHA-256 is `a9dace255df585b3bc54e92a8198babebb5804fd81037aa83124f2b85ade4b1c`; NASM 3.01 default and `-Ox` builds produced the same hash and 57-byte size.
+
+### v23 execution contract
+
+- Intel 8086 instruction set, flat DOS COM, `org 100h`.
+- Caller provides a normalized 10×10 mailbox at DS:1000h; ES=DS and DF=0.
+- Cell tags: empty=1, own=0, opponent=80h, border=2.
+- The program searches row-major order and checks eight directions from each empty cell.
+- DI returns the address immediately after the first legal square. If no move exists, DI reaches 1064h (one byte beyond the 100-byte mailbox).
+- The caller can derive the move square from the returned pointer. To distinguish PASS from END, it must call the selector for the other side.
+- This is a position-to-move selector only; it does not apply flips or maintain a game.
+
+v22 is intentionally retained in the repository and assembled/disassembled in CI as a failed experiment, but it is not part of the passing test gate. The v23 change restores the original direction delta immediately after testing the first neighbor, so subsequent ray steps use the correct stride.
