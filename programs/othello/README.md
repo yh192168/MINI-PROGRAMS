@@ -1,11 +1,13 @@
 # Othello / Reversi
 
-Status: reference rules kernel started. No smallest-program record is claimed.
+Status: readable reference engine plus first independent tiny candidate. No smallest-program record is claimed.
 
-Build the smallest verifiable Othello program in three separate profiles: a rules kernel, a complete two-player game, and a deterministic computer opponent. The first reference implementation prioritizes clarity and correctness over size.
+The reference implementation prioritizes clarity and correctness. It uses two 64-bit bitboards, checks all eight directions, applies every bracketed flip, handles forced passes and terminal positions, and exposes a deterministic first-legal-move policy.
 
-The initial implementation uses two 64-bit bitboards, detects legal placements in all eight directions, flips all bracketed discs, handles forced passes and terminal positions, and provides a deterministic first-legal-move policy as a deliberately weak opponent.
+The first tiny candidate is a separate bitboard move selector. It uses masked shifts and bounded propagation along all eight rays to calculate legal placements, then returns the lowest-index legal square. It does not duplicate the full state-transition API; the protocol contract only asks for a legal next move or PASS/END.
 
-Next experiments: compare an 8×8 byte board, two bitboards, and packed 2-bit squares; measure C/freestanding, DOS COM x86, and Z80 flat binaries; then optimize the deterministic legal-move chooser.
+Both implementations are checked against an independent Python rules oracle over deterministic random games. The tiny candidate uses the same 64-character position / side input protocol as the reference.
 
-No reliable, directly comparable smallest-Othello executable size was established in the initial research pass. This is not proof that no prior project or record exists.
+Next experiments: compare byte-board scanning, two bitboards, packed 2-bit squares, 16-bit directional kernels, and assembly versions. Measure a rules kernel, the legal-move protocol executable, and a complete interactive game as separate profiles.
+
+No directly comparable smallest-Othello executable size has yet been established. This is not proof that no prior project or record exists.
