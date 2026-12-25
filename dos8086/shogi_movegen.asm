@@ -29,9 +29,12 @@ init_position:
     rep stosb                        ; initialize compact mailbox guards
 
     xor ax, ax
-    mov di, board + 60
-    mov cl, 30
-    rep stosb                        ; clear Black's empty rows 6..8
+    mov di, board + 61
+    mov cl, 9
+    rep stosb                        ; clear row 6 playable squares
+    add di, 11
+    mov cl, 9
+    rep stosb                        ; clear row 8 playable squares
     mov al, 155
     mov di, board + 70
     mov cl, 9
