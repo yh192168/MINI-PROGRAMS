@@ -7,7 +7,7 @@ org 0x100
 ; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; One guard row is sufficient for the Black standard-start position; the sentinel column blocks horizontal wrap.
-; Output: move byte pairs at 1200h; DI returns one byte past the final pair.
+; Full COM outputs destination bytes at board+100; TEST_MODE outputs move pairs at 1200h.
 board       equ 0x1000
 state       equ board + 110
 moves       equ 0x1200
@@ -113,9 +113,14 @@ gen_piece:
     jns .next_direction
 
 .emit:
+%ifdef TEST_MODE
     mov ax, bp
     mov ah, bl
     stosw
+%else
+    mov al, bl
+    stosb
+%endif
 
     ; SF is set for an enemy capture and clear for an empty square.
     js .next_direction
