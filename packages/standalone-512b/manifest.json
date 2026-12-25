@@ -1,0 +1,36 @@
+{
+  "id": "standalone-512b",
+  "project": "Standalone executable",
+  "variants": [
+    {
+      "file": "bin/standalone-direct-vga-512b.img",
+      "bytes": 512,
+      "code_bytes": 14,
+      "sha256": "411a290aa089b7e8a5665cdcb36f65ee7bff92f9a040ff37dd2aa88fe9e0bad3",
+      "platform": "PC-compatible BIOS; 8086 real mode; VGA text mode",
+      "contract": "Write '!' and attribute 0Eh directly to VGA text memory then loop",
+      "dependencies": "BIOS boot transfer at 7C00h; VGA text mode initialized; no BIOS video interrupt"
+    },
+    {
+      "file": "bin/standalone-bios-tty-512b.img",
+      "bytes": 512,
+      "code_bytes": 9,
+      "sha256": "ffcbe5ee47904ee9fa596dd7119faf9ce06352411cdb12db19369e28a33de004",
+      "platform": "PC-compatible BIOS; 8086 real mode",
+      "contract": "INT 10h/AH=0Eh teletype output to active page-zero cursor",
+      "dependencies": "BIOS boot transfer and BIOS video teletype service; initialized text mode"
+    }
+  ],
+  "format": "512-byte BIOS boot sector with 55AA signature",
+  "tests": [
+    "Boot image structure and signature verified",
+    "Direct-VGA code executed in Unicorn 16-bit mode",
+    "BIOS teletype call and register contract tested in Unicorn"
+  ],
+  "upstream": [
+    "programs/standalone-executable/boot.asm",
+    "programs/standalone-executable/boot_bios_tty.asm",
+    "programs/standalone-executable/tests/test_boot.py",
+    "programs/standalone-executable/tests/test_bios_tty.py"
+  ]
+}

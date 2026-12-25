@@ -1,0 +1,32 @@
+{
+  "id": "shogi-145b",
+  "project": "Shogi",
+  "file": "bin/shogi-ram-movegen-145b.com",
+  "bytes": 145,
+  "sha256": "31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8",
+  "platform": "Intel 8086 real mode / DOS COM",
+  "format": "flat COM binary",
+  "contract": "Caller-supplied 10x13 mailbox; generates pseudo-legal board move pairs terminated by 00 00",
+  "preconditions": {
+    "board": "1000h..1081h, 130-byte 10x13 mailbox",
+    "side_to_move": "1090h: 00h Black, 80h White",
+    "output": "1200h and onward; caller supplies sufficient RAM",
+    "workspace": "RAM buffers are not part of COM image"
+  },
+  "limitations": [
+    "No drops",
+    "No self-check filtering",
+    "No promotion-choice protocol",
+    "Not a playable Shogi game engine"
+  ],
+  "toolchain": "NASM 3.01",
+  "tests": [
+    "69 independent Unicorn board cases in the project's DOS COM test suite"
+  ],
+  "upstream": [
+    "programs/shogi/dos8086/shogi_ram_movegen.asm",
+    "programs/shogi/tests/dos8086_movegen_test.py",
+    "programs/shogi/README.md",
+    "programs/shogi/docs/100-byte-target.md"
+  ]
+}

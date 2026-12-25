@@ -1,0 +1,23 @@
+{
+  "id": "pong-1728b",
+  "project": "Pong",
+  "file": "bin/pong-linux-x86_64",
+  "bytes": 1728,
+  "sha256": "6f684797446ebbc05153245a49765897b84bad04ce5f28cbb5130211113d0d3a",
+  "platform": "Linux x86-64",
+  "format": "static freestanding ELF",
+  "contract": "Complete 40x20 terminal Pong versus CPU; keyboard W/S move and Q quits; first to five wins",
+  "runtime": "Linux ioctl/read/write/nanosleep/exit syscalls; no libc or dynamic loader; requires Linux TTY",
+  "tests": [
+    "Deterministic game kernel tests",
+    "PTY integration test verifies rendering, q exit, and cursor restoration"
+  ],
+  "upstream": [
+    "programs/computer-game/pong/reference/pong.c",
+    "programs/computer-game/pong/reference/pong.h",
+    "programs/computer-game/pong/tiny/linux_x86_64.c",
+    "programs/computer-game/pong/tests/test.c",
+    "programs/computer-game/pong/tests/tiny_terminal_test.py",
+    "programs/computer-game/pong/SPEC.md"
+  ]
+}
