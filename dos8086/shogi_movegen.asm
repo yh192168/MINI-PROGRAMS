@@ -7,7 +7,7 @@ org 0x100
 ; Piece low six bits are direction offsets+11: Gold also represents all promoted minors.
 ; Bit 7 marks Black; XOR exposes side differences through the sign flag. Black advances toward smaller row numbers.
 ; One guard row is sufficient for the Black standard-start position; the sentinel column blocks horizontal wrap.
-; Output: move byte pairs at 1200h; DI returns one byte past the final pair.
+; Full COM overlays output at board+20; TEST_MODE writes at 1200h; DI is the end pointer.
 board       equ 0x1000
 state       equ board + 110
 moves       equ 0x1200
