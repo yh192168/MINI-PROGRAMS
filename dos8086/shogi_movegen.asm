@@ -29,9 +29,6 @@ init_position:
     rep stosb
 
     xor ax, ax
-    mov di, board + 1
-    mov cl, 9
-    rep stosb
     mov di, board + 23
     mov cl, 9
     rep stosb
