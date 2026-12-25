@@ -128,19 +128,25 @@ gen_piece:
 %ifdef TEST_MODE
     cmp al, 0x80
     je .next_direction
-%endif
     test al, al
     jz .emit
     xor al, [bp]
     jns .next_direction
+%else
+    or al, al
+    js .next_direction
+%endif
 
 .emit:
     mov ax, bp
     mov ah, bl
     stosw
 
-    ; SF is set for an enemy capture and clear for an empty square.
+%ifdef TEST_MODE
     js .next_direction
+%else
+    jnz .next_direction
+%endif
     add bx, dx
     loop .ray
 
