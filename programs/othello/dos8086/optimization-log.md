@@ -33,3 +33,7 @@ v23 adds one `INC BX` immediately after reading the adjacent cell. This converts
 The mailbox at DS:1000h is 10×10. The playable 8×8 cells are surrounded by a sentinel border. Tags are empty=1, own=0, opponent=80h, border=2. The caller supplies ES=DS and DF=0. The program returns DI as the address one byte after the first legal square; 1064h represents no available move. The caller must test the other side to distinguish a forced pass from a finished game.
 
 The program chooses the first legal square in row-major order. It does not apply the flips, manage a full match, read an external board file, or render a user interface. The 48-byte v19 payload is smaller but relies on caller-preloaded registers and is not a standalone COM executable. The 57-byte v23 image is the current smallest verified standalone DOS COM candidate in this repository; it is not a Guinness-certified record.
+
+## Repository publication
+
+The Othello project README, DOS COM experiment README, registry entry, repository overview, and project website were synchronized to identify v23 as the 57-byte verified standalone candidate. The Linux compact binary profile remains separately listed at 520 bytes. These are distinct executable contracts and must not be ranked as equivalent builds.
