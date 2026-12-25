@@ -173,7 +173,7 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False,
                 continue
             if want == 65:
                 break
-            if want == 64:
+            if want == 64 and not mailbox_index:
                 other = 'O' if side == 'X' else 'X'
                 if single_no_move and not legal(b, other):
                     break
