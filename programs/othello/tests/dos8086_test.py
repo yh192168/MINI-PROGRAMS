@@ -162,6 +162,15 @@ def main(path, single_no_move=False, signed_encoding=False, mailbox_index=False)
                     f"seed={seed} turn={turn} want={want} got={got} board={''.join(b)}"
                 )
             count += 1
+            if mailbox_index and not moves_now:
+                other = 'O' if side == 'X' else 'X'
+                if not legal(b, other):
+                    break
+                side = other
+                passes += 1
+                if passes > 2:
+                    raise AssertionError("pass loop")
+                continue
             if want == 65:
                 break
             if want == 64:
