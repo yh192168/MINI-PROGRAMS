@@ -35,7 +35,11 @@ def empty_board() -> bytearray:
 
 
 def start_position() -> bytearray:
-    b = empty_board()
+    # Full COM uses 0x7f sentinels so only Black pieces have the sign bit set.
+    b = bytearray([0x7F] * BOARD_BYTES)
+    for row in range(2, 11):
+        for col in range(1, 10):
+            b[row * WIDTH + col] = 0
     b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(BACK)
     b[3 * WIDTH + 2] = 42
     b[3 * WIDTH + 8] = 33
@@ -107,7 +111,7 @@ def expected_moves(board: bytearray, side: int):
                     cc += dc
                     dst = rr * WIDTH + cc
                     occupant = board[dst]
-                    if occupant == SENTINEL:
+                    if occupant in (SENTINEL, 0x7F):
                         break
                     if occupant:
                         if ((occupant >> 7) & 1) != side:
