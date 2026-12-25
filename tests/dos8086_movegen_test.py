@@ -41,7 +41,7 @@ def start_position() -> bytearray:
     b[2 * WIDTH + 8] = 33
     b[3 * WIDTH + 1:3 * WIDTH + 10] = bytes([27] * 9)
     b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
-    b[8 * WIDTH + 2] = 161
+    # Leave the bishop square as a sentinel: it is immobile and only blocks the rook ray.
     b[8 * WIDTH + 8] = 170
     b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes(p | 128 for p in BACK)
     return b
