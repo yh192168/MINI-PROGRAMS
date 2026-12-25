@@ -17,7 +17,7 @@ LOAD = 0x0100
 MEMORY_SIZE = 0x10000
 BOARD = 0x1000
 WIDTH = 10
-ROWS = 13
+ROWS = 11
 BOARD_BYTES = WIDTH * ROWS
 STATE = BOARD + BOARD_BYTES
 MOVES = 0x1200
@@ -28,7 +28,7 @@ CODE_KIND = {27: 1, 45: 2, 11: 3, 14: 4, 22: 5, 33: 6, 42: 7, 20: 8, 29: 9, 38: 
 
 def empty_board() -> bytearray:
     b = bytearray([SENTINEL] * BOARD_BYTES)
-    for row in range(2, 11):
+    for row in range(1, 10):
         for col in range(1, 10):
             b[row * WIDTH + col] = 0
     return b
@@ -36,14 +36,14 @@ def empty_board() -> bytearray:
 
 def start_position() -> bytearray:
     b = empty_board()
-    b[2 * WIDTH + 1:2 * WIDTH + 10] = bytes(BACK)
-    b[3 * WIDTH + 2] = 42
-    b[3 * WIDTH + 8] = 33
-    b[4 * WIDTH + 1:4 * WIDTH + 10] = bytes([27] * 9)
-    b[8 * WIDTH + 1:8 * WIDTH + 10] = bytes([155] * 9)
-    b[9 * WIDTH + 2] = 161
-    b[9 * WIDTH + 8] = 170
-    b[10 * WIDTH + 1:10 * WIDTH + 10] = bytes(p | 128 for p in BACK)
+    b[1 * WIDTH + 1:1 * WIDTH + 10] = bytes(BACK)
+    b[2 * WIDTH + 2] = 42
+    b[2 * WIDTH + 8] = 33
+    b[3 * WIDTH + 1:3 * WIDTH + 10] = bytes([27] * 9)
+    b[7 * WIDTH + 1:7 * WIDTH + 10] = bytes([155] * 9)
+    b[8 * WIDTH + 2] = 161
+    b[8 * WIDTH + 8] = 170
+    b[9 * WIDTH + 1:9 * WIDTH + 10] = bytes(p | 128 for p in BACK)
     return b
 
 
@@ -92,7 +92,7 @@ def move_vectors(kind: int, side: int):
 
 def expected_moves(board: bytearray, side: int):
     out = []
-    for row in range(2, 11):
+    for row in range(1, 10):
         for col in range(1, 10):
             src = row * WIDTH + col
             piece = board[src]
@@ -201,18 +201,18 @@ def main(full_path: str, test_path: str):
         for kind in range(1, 15):
             b = empty_board()
             encoded = compact_code(kind)
-            b[6 * WIDTH + 5] = encoded | (side << 7)
+            b[5 * WIDTH + 5] = encoded | (side << 7)
             check_case(test_program, b, side, f"piece={kind} (code {encoded}), side={side}")
             cases += 1
 
     # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
     b = empty_board()
-    b[6 * WIDTH + 5] = 42      # White rook
-    b[6 * WIDTH + 7] = 27      # Friendly pawn blocker
-    b[6 * WIDTH + 3] = 155     # Black pawn: capturable, then ray stops
-    b[4 * WIDTH + 5] = 33      # White bishop
-    b[8 * WIDTH + 5] = 161     # Black bishop
-    b[5 * WIDTH + 4] = 11      # White knight
+    b[5 * WIDTH + 5] = 42      # White rook
+    b[5 * WIDTH + 7] = 27      # Friendly pawn blocker
+    b[5 * WIDTH + 3] = 155     # Black pawn: capturable, then ray stops
+    b[3 * WIDTH + 5] = 33      # White bishop
+    b[7 * WIDTH + 5] = 161     # Black bishop
+    b[4 * WIDTH + 4] = 11      # White knight
     check_case(test_program, b, 0, "mixed blockers and captures")
     cases += 1
 
@@ -221,7 +221,7 @@ def main(full_path: str, test_path: str):
     for n in range(40):
         b = empty_board()
         for _ in range(rng.randrange(8, 42)):
-            row = rng.randrange(2, 11)
+            row = rng.randrange(2, 9)
             col = rng.randrange(1, 10)
             kind = compact_code(rng.randrange(1, 15))
             side = rng.randrange(2)
