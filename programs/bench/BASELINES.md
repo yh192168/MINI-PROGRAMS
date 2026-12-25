@@ -97,3 +97,21 @@ DOS COM candidate:
 - Verification: 737 deterministic game positions and 19 explicit directional-ray cases passed in Unicorn 16-bit emulation. NASM `-Ox` produced the identical 124-byte image and hash.
 
 These two candidates have different architectures, executable formats, and caller-side board representations. Their raw sizes are recorded separately and are not a like-for-like performance or functionality comparison. Both return one legal move/PASS/END for a supplied position and do not apply flips or manage a complete match.
+
+## Othello reduced DOS COM profiles — GitHub Actions
+
+The files below are position selectors over caller-supplied RAM. These byte counts include the entire flat COM image; the test harness and emulator are excluded.
+
+| Candidate | Bytes | Result protocol | SHA-256 |
+|---|---:|---|---|
+| Othello DOS COM v2 | **115** | 0–63 move, 64 PASS, 65 END; 10×10 mailbox | `ba39e2d4e18273f5c1636c7cd041c31c187652371fcb255972bf6891d9188af7` |
+| Othello DOS COM v3 | 83 | 0–63 move, 64 NO_MOVE | `18f274f2cc6a0a1416f60f9e593d19678107628484f4a680008f85686efbf287` |
+| Othello DOS COM v4 | 85 | Same v3 contract; larger experiment | `6611783b4bf1b392881b7e5a911c60e800e6f78a5bd0227f28fc3a6ded8fa170` |
+| Othello DOS COM v5 | 83 | Same v3 contract; signed-cell tags | `da4bcfa7b9960f85f01000fa68b39539165dcb5dbbc162a0be562fb9a24fdd81` |
+| Othello DOS COM v6 | 82 | Mailbox offset; 0 NO_MOVE | `6b59a68c007be606c8c923272d09ebf11995e76af4f3c2ca3579ef33bcca4bf0` |
+| Othello DOS COM v7 | 71 | Mailbox offset; 0 NO_MOVE | `b954a9be92df865e3b7f15ee3397d45823952fb447cd59e9b276d792923ff03c` |
+| Othello DOS COM v8 | 70 | Mailbox offset; 100 NO_MOVE | `df827e34876bbea6fd6d7a23689dccac271706951c646bd36dac9a5a75168e49` |
+| Othello DOS COM v9 | 69 | Mailbox offset; 100 NO_MOVE | `0bf8e6d71bf9c171073b12db9949d73219d9a94bb80cc27fa7de93f4f27ee799` |
+| Othello DOS COM v10 | **67** | Mailbox offset; 100 NO_MOVE; signed-cell classification | `4d5357d4f9d1e820c0e2d7277ff044e8369bac9f40535de5e8c7f5107cdbbd7e` |
+
+v2 is the smallest profile in this table that explicitly reports PASS separately from END. v10 is the smallest raw file, but requires the caller to infer PASS/END and uses a different cell encoding. Its 711 game-position checks and 19 directional-ray cases passed in the 16-bit emulator. NASM default and `-Ox` generated identical 67-byte images.
