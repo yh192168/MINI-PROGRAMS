@@ -33,7 +33,7 @@ init_position:
     rep stosb
 
     xor ax, ax
-    mov di, board
+    mov di, bp
     mov cl, 10
     rep stosb
 
