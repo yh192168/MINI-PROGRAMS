@@ -36,7 +36,7 @@ static int number(char **p, long *v) {
     return 1;
 }
 static int output(long v, char *out) {
-    char *p = out + sizeof out;
+    char *p = out + 24;
     ulong n = v < 0 ? 0UL - (ulong)v : (ulong)v;
     do { *--p = (char)('0' + n % 10); n /= 10; } while (n);
     if (v < 0) *--p = '-';
