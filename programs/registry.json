@@ -488,10 +488,10 @@
       "id": "tetris",
       "name": "Smallest Tetris",
       "category": "computer-game",
-      "status": "reference-prototype-playable-terminal",
+      "status": "playable-reference-kernel-terminal-ui",
       "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/tetris",
-      "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
+      "path": "programs/computer-game/tetris",
+      "minimal_contract": "Seven tetrominoes, keyboard movement, rotation with horizontal wall kicks, gravity, line clears, score and level progression",
       "difficulty": "★★★★☆",
       "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
