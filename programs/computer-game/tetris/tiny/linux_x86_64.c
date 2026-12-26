@@ -26,11 +26,6 @@ static void draw(const Tetris*g){
     if(g->over){n=txt(b,n,"GAME OVER  Score ");n=num(b,n,g->score);n=txt(b,n,"\r\n");}
     put(b,n);
 }
-#ifndef TETRIS_TINY_PROFILE
-static void *copy(void*d,const void*s,unsigned long n){u8*a=d;const u8*b=s;for(unsigned long i=0;i<n;i++)a[i]=b[i];return d;}
-void *memcpy(void*d,const void*s,unsigned long n){return copy(d,s,n);}
-void *memset(void*d,int v,unsigned long n){u8*a=d;for(unsigned long i=0;i<n;i++)a[i]=(u8)v;return d;}
-#endif
 static void delay(void){struct{long s,n;}t={0,35000000};sc(NS,(long)&t,0,0);}
 static void *copy(void*d,const void*s,unsigned long n){u8*a=d;const u8*b=s;for(unsigned long i=0;i<n;i++)a[i]=b[i];return d;}
 void *memcpy(void*d,const void*s,unsigned long n){return copy(d,s,n);}
