@@ -7,7 +7,7 @@ int main(void) {
     int qx[MAZE_SIZE*MAZE_SIZE],qy[MAZE_SIZE*MAZE_SIZE],head=0,tail=0;
     int dx[4]={0,1,0,-1},dy[4]={-1,0,1,0},i,reachable=0,passages=0,y,x;
     maze_generate(g,192168);
-    assert(g[1][1]=='S'&&g[19][19]=='E');
+    assert(g[1][1]=='S'&&g[21][21]=='E');
     for(y=0;y<MAZE_SIZE;y++) for(x=0;x<MAZE_SIZE;x++) passages+=(g[y][x]!='#');
     assert(passages==241);
     qx[tail]=1;qy[tail++]=1;seen[1][1]=1;
@@ -16,7 +16,7 @@ int main(void) {
         reachable++;
         for(i=0;i<4;i++) {
             int nx=cx+dx[i],ny=cy+dy[i];
-            if(nx>=1&&nx<20&&ny>=1&&ny<20&&!seen[ny][nx]&&g[ny][nx]!='#') {
+            if(nx>=1&&nx<22&&ny>=1&&ny<22&&!seen[ny][nx]&&g[ny][nx]!='#') {
                 seen[ny][nx]=1;qx[tail]=nx;qy[tail++]=ny;
             }
         }
