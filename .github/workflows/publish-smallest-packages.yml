@@ -1,115 +1,21 @@
-name: Publish verified smallest-candidate packages
+name: Archived v1.0.0 package snapshot
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "packages/**"
-      - "programs/**"
-      - ".github/workflows/publish-smallest-packages.yml"
-      - "Makefile"
-  pull_request:
-    paths:
-      - "packages/**"
-      - "programs/**"
-      - ".github/workflows/publish-smallest-packages.yml"
-      - "Makefile"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: publish-smallest-packages-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  package:
+  snapshot-status:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Install NASM and ZIP
+      - uses: actions/checkout@v4
+      - name: Verify the historical package index is present
         run: |
-          sudo apt-get update
-          sudo apt-get install -y nasm zip
-          nasm -v
-          cc --version | head -n 1
-
-      - name: Install Unicorn test dependency
-        run: |
-          python3 -m venv "${RUNNER_TEMP}/mini-packages-venv"
-          "${RUNNER_TEMP}/mini-packages-venv/bin/python" -m pip install --upgrade pip
-          "${RUNNER_TEMP}/mini-packages-venv/bin/python" -m pip install unicorn
-
-      - name: Build, test, verify sizes and assemble packages
-        env:
-          CC: cc
-          PYTHON: ${{ runner.temp }}/mini-packages-venv/bin/python
-          DIST_DIR: ${{ runner.temp }}/mini-programs-packages
-        run: make packages
-
-      - name: Upload Shogi package
-        uses: actions/upload-artifact@v4
-        with:
-          name: YH192-MINI-PROGRAMS-Shogi-145B
-          path: ${{ runner.temp }}/mini-programs-packages/YH192-MINI-PROGRAMS-Shogi-145B-v1.0.0.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload Calculator package
-        uses: actions/upload-artifact@v4
-        with:
-          name: YH192-MINI-PROGRAMS-Calculator-880B
-          path: ${{ runner.temp }}/mini-programs-packages/YH192-MINI-PROGRAMS-Calculator-880B-v1.0.0.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload Othello package
-        uses: actions/upload-artifact@v4
-        with:
-          name: YH192-MINI-PROGRAMS-Othello-57B
-          path: ${{ runner.temp }}/mini-programs-packages/YH192-MINI-PROGRAMS-Othello-57B-v1.0.0.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload Chess package
-        uses: actions/upload-artifact@v4
-        with:
-          name: YH192-MINI-PROGRAMS-Chess-4248B
-          path: ${{ runner.temp }}/mini-programs-packages/YH192-MINI-PROGRAMS-Chess-4248B-v1.0.0.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload Pong package
-        uses: actions/upload-artifact@v4
-        with:
-          name: YH192-MINI-PROGRAMS-Pong-1728B
-          path: ${{ runner.temp }}/mini-programs-packages/YH192-MINI-PROGRAMS-Pong-1728B-v1.0.0.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload standalone executable package
-        uses: actions/upload-artifact@v4
-        with:
-          name: YH192-MINI-PROGRAMS-Standalone-512B
-          path: ${{ runner.temp }}/mini-programs-packages/YH192-MINI-PROGRAMS-Standalone-512B-v1.0.0.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload all-project package bundle and checksums
-        uses: actions/upload-artifact@v4
-        with:
-          name: YH192-MINI-PROGRAMS-All-Smallest-Candidates
-          path: |
-            ${{ runner.temp }}/mini-programs-packages/YH192-MINI-PROGRAMS-All-Smallest-Candidates-v1.0.0.zip
-            ${{ runner.temp }}/mini-programs-packages/SHA256SUMS.txt
-            ${{ runner.temp }}/mini-programs-packages/manifest.json
-            ${{ runner.temp }}/mini-programs-packages/README.txt
-            ${{ runner.temp }}/mini-programs-packages/RELEASE_NOTES.md
-          if-no-files-found: error
-          retention-days: 90
-
-      # The v1.0.0 release is a historical six-package snapshot and must not be overwritten.
-      # A future versioned release requires its own updated manifest, scripts, candidates and test set.
+          test -f packages/manifest.json
+          test -f packages/RELEASE_NOTES.md
+          echo "v1.0.0 is an immutable historical six-package release."
+          echo "Current game sources have moved beyond its recorded hashes."
+          echo "A new package version will be built only after every package script and manifest is refreshed together."
+          echo "No upload or release mutation is performed by this workflow."

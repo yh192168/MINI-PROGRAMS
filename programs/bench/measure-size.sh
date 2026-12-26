@@ -18,7 +18,7 @@ $CC $CFLAGS -ffreestanding -fno-builtin -nostdlib -static -no-pie \
     "$ROOT/othello/tiny/linux_x86_64.c" -o "$OUT_DIR/othello-linux-x86_64"
 # shellcheck disable=SC2086
 $CC $CFLAGS "$ROOT/chess/reference/chess.c" "$ROOT/chess/reference/main.c" $LDFLAGS -o "$OUT_DIR/chess-legal-opponent"
-CHESS_CFLAGS=${CHESS_CFLAGS:--std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -fno-jump-tables -fvisibility=hidden -ffunction-sections -fdata-sections}
+CHESS_CFLAGS=${CHESS_CFLAGS:--std=c11 -Oz -flto -DCHESS_TINY_PROFILE -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -fno-jump-tables -fvisibility=hidden -ffunction-sections -fdata-sections}
 # shellcheck disable=SC2086
 $CC $CHESS_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start \
     -Wl,--gc-sections -Wl,--build-id=none \

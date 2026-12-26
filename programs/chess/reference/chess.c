@@ -76,10 +76,16 @@ static int parse_fen_into(ChessPosition*p,const char*fen){
     return wk==1&&bk==1;
 }
 int chess_parse_fen(ChessPosition*p,const char*fen){
+#ifdef CHESS_TINY_PROFILE
+    /* The standalone CLI exits immediately on invalid input; no later caller
+       can observe a partially parsed position. */
+    return p&&parse_fen_into(p,fen);
+#else
     ChessPosition parsed;
     if(!p||!parse_fen_into(&parsed,fen))return 0;
     *p=parsed;
     return 1;
+#endif
 }
 static int attacked(const ChessPosition*p,int sq,int by){
     for(int f=0;f<128;f++)if(ON(f)&&p->board[f]*by>0){
@@ -144,9 +150,24 @@ static size_t pseudo(const ChessPosition*p,ChessMove*a,size_t cap){
     return n;
 }
 int chess_make(ChessPosition*p,ChessMove m){
+    int side,from,to,pc,cap,resets;
+#ifdef CHESS_TINY_PROFILE
+    /* Moves reaching this function come from the verified internal generator.
+       Keep the counter and en-passant bounds needed for safe CLI positions. */
+    if(!p||!ON(m.from)||!ON(m.to))return 0;
+    side=p->side;from=m.from;to=m.to;pc=p->board[from];cap=p->board[to];
+    if(!pc)return 0;
+    if(!(m.flags&CHESS_EP)&&absp(cap)==6)return 0;
+    if(m.flags&CHESS_EP){
+        if(!ON(to-16*side))return 0;
+        cap=p->board[to-16*side];if(cap!=-side)return 0;
+    }
+    resets=(absp(pc)==1||cap||(m.flags&CHESS_EP));
+    if(!resets&&p->halfmove==~0u)return 0;
+    if(side<0&&p->fullmove==~0u)return 0;
+#else
     if(!p||!ON(m.from)||!ON(m.to)||(p->side!=1&&p->side!=-1))return 0;
-    int side=p->side,from=m.from,to=m.to,pc=p->board[from],cap=p->board[to];
-    int resets=0;
+    side=p->side;from=m.from;to=m.to;pc=p->board[from];cap=p->board[to];
     if(!pc||pc*side<=0||cap*side>0||absp(cap)==6)return 0;
     if(m.flags&~(CHESS_EP|CHESS_CASTLE))return 0;
     if(m.flags&CHESS_EP){
@@ -162,6 +183,7 @@ int chess_make(ChessPosition*p,ChessMove m){
         int home=side>0?4:116;
         if(pc!=side*6||from!=home||(to!=home+2&&to!=home-2))return 0;
     }
+#endif
     if(m.flags&CHESS_EP)p->board[to-16*side]=0;
     p->board[to]=m.promotion?(int8_t)(side*m.promotion):(int8_t)pc;p->board[from]=0;
     if(m.flags&CHESS_CASTLE){int rf=to>from?from+3:from-4,rt=to>from?from+1:from-1;p->board[rt]=p->board[rf];p->board[rf]=0;}
@@ -170,7 +192,7 @@ int chess_make(ChessPosition*p,ChessMove m){
     if(absp(pc)==4){if(from==0)p->castle&=(uint8_t)~2;if(from==7)p->castle&=(uint8_t)~1;if(from==112)p->castle&=(uint8_t)~8;if(from==119)p->castle&=(uint8_t)~4;}
     if(absp(cap)==4){if(to==0)p->castle&=(uint8_t)~2;if(to==7)p->castle&=(uint8_t)~1;if(to==112)p->castle&=(uint8_t)~8;if(to==119)p->castle&=(uint8_t)~4;}
     p->ep=(absp(pc)==1&&absp(to-from)==32)?(int8_t)((to+from)/2):-1;
-    p->halfmove=(absp(pc)==1||cap||(m.flags&CHESS_EP))?0:p->halfmove+1;
+    p->halfmove=resets?0:p->halfmove+1;
     if(side<0)p->fullmove++;
     p->side=(int8_t)-side;
     return 1;

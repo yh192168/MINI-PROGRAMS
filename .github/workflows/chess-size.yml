@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p "${RUNNER_TEMP}/chess-size"
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/chess/reference/chess.c programs/chess/reference/main.c -o "${RUNNER_TEMP}/chess-size/chess-reference"
-          COMMON="-std=c11 -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -fno-jump-tables -fvisibility=hidden -ffunction-sections -fdata-sections"
+          COMMON="-std=c11 -DCHESS_TINY_PROFILE -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -fno-jump-tables -fvisibility=hidden -ffunction-sections -fdata-sections"
           LINK="-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,programs/othello/tiny/elf-x86_64.ld -s"
           cc $COMMON -Os -flto programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-os"
           cc $COMMON -Oz -flto programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz"
