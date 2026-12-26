@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-test standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -145,7 +145,7 @@ maze-build: maze-tiny-build
 MAZE_TINY_COMMON = $(filter-out -fno-inline-small-functions,$(MINI_TINY_COMMON))
 maze-tiny-build:
 	mkdir -p build
-	$(CC) $(MAZE_TINY_COMMON) $(MINI_TINY_LINK) maze/reference/maze.c maze/tiny/linux_x86_64.c -o build/maze-linux-x86_64
+	$(CC) $(MAZE_TINY_COMMON) $(MINI_TINY_LINK) maze/reference/maze.c maze/tiny/linux_x86_64.c -o build/maze-linux-x86_64 build/typing-game-linux-x86_64
 	python3 othello/tiny/minimize_elf.py build/maze-linux-x86_64
 maze-test: maze-tiny-build
 	$(CC) $(CFLAGS) maze/reference/maze.c maze/tests/test.c -o /tmp/maze-test
@@ -154,11 +154,23 @@ maze-test: maze-tiny-build
 	nm -u build/maze-linux-x86_64 > /tmp/maze-tiny.undefined
 	test ! -s /tmp/maze-tiny.undefined
 
+typing-build: typing-tiny-build
+typing-tiny-build:
+	mkdir -p build
+	$(CC) $(MINI_TINY_COMMON) $(MINI_TINY_LINK) typing-game/reference/typing.c typing-game/tiny/linux_x86_64.c -o build/typing-game-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/typing-game-linux-x86_64
+typing-test: typing-tiny-build
+	$(CC) $(CFLAGS) typing-game/reference/typing.c typing-game/tests/test.c -o /tmp/typing-test
+	/tmp/typing-test
+	python3 typing-game/tests/tiny_protocol_test.py build/typing-game-linux-x86_64
+	nm -u build/typing-game-linux-x86_64 > /tmp/typing-tiny.undefined
+	test ! -s /tmp/typing-tiny.undefined
+
 calculator-build:
 	mkdir -p build
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o build/calculator-linux-x86_64
 
-build: shogi-build othello-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build life-stream-build maze-tiny-build
+build: shogi-build othello-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build life-stream-build maze-tiny-build typing-tiny-build
 
 tetris-test:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-test
@@ -181,6 +193,7 @@ test: shogi-test
 	$(MAKE) connect-four-test
 	$(MAKE) life-test
 	$(MAKE) maze-test
+	$(MAKE) typing-test
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o /tmp/pong-reference-test
 	python3 computer-game/pong/tests/reference_terminal_test.py pong /tmp/pong-reference-test
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/reference/main.c -o /tmp/tetris-reference-test

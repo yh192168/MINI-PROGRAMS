@@ -38,11 +38,16 @@ Disabling jump tables alone did not change these sizes. Combining it with `-fno-
 |---|---:|---|
 | 8×8 Perfect Maze | **563 B** Linux x86-64 ELF | Deterministic xorshift32 + DFS; one 32-bit seed in, 64 wall-mask bytes out; 64 connected cells, 63 passages; 135 oracle seeds. |
 
+## In implementation / awaiting size verification
+
+| Project | Current scope | Next milestone |
+|---|---|---|
+| Fixed-Phrase Typing Test | Terminal challenge with monotonic timing, character-position accuracy, elapsed time, and WPM. | Verify five compiler profiles and establish a measured executable candidate. |
+
 ## Planned projects
 
 | Project | Minimum behavior contract | Difficulty |
 |---|---|:---:|
-| Typing game | Display a target phrase, accept keyboard input, and report elapsed time, speed, and accuracy. | ★★☆☆☆ |
 | Sudoku | Generate a valid puzzle with a unique solution and verify completed input. | ★★★★☆ |
 | Music player | Play a defined sequence of notes and durations through a documented audio interface. | ★★★☆☆ |
 | Image viewer | Read a defined image format and display pixels on a documented framebuffer or terminal graphics target. | ★★★☆☆ |

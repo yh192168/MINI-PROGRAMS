@@ -571,11 +571,16 @@
       "id": "typing-game",
       "name": "Smallest typing game",
       "category": "computer-game",
-      "status": "planned",
+      "status": "implemented-awaiting-size-verification",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/typing-game",
-      "minimal_contract": "Measure elapsed time, typing speed, and accuracy for a target phrase",
-      "difficulty": "★★☆☆☆"
+      "minimal_contract": "Fixed-phrase terminal typing speed test; reads one line, compares matching character positions with the 22-byte ASCII target, measures CLOCK_MONOTONIC elapsed time, reports accuracy and WPM",
+      "difficulty": "★★☆☆☆",
+      "readme": "programs/typing-game/README.md",
+      "spec": "programs/typing-game/SPEC.md",
+      "source": "programs/typing-game/reference and programs/typing-game/tiny",
+      "tests": "programs/typing-game/tests",
+      "limitations": "Fixed phrase only, case sensitive, Linux x86-64 direct syscall tiny profile; terminal canonical input/echo is expected; no backspace handling outside host terminal line discipline"
     },
     {
       "id": "sudoku",

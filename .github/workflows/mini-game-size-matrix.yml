@@ -9,6 +9,7 @@ on:
       - "programs/connect-four/**"
       - "programs/life/**"
       - "programs/maze/**"
+      - "programs/typing-game/**"
       - "programs/Makefile"
       - "programs/bench/measure-size.sh"
       - "programs/othello/tiny/elf-x86_64.ld"
@@ -21,6 +22,7 @@ on:
       - "programs/connect-four/**"
       - "programs/life/**"
       - "programs/maze/**"
+      - "programs/typing-game/**"
       - "programs/Makefile"
       - "programs/bench/measure-size.sh"
       - "programs/othello/tiny/elf-x86_64.ld"
@@ -61,6 +63,7 @@ jobs:
               connect-four) python3 programs/connect-four/tests/tiny_protocol_test.py "$binary" ;;
               life|life-bitboard|life-bitboard64|life-single-io) python3 programs/life/tests/tiny_protocol_test.py "$binary" ;;
               maze) python3 programs/maze/tests/tiny_protocol_test.py "$binary" ;;
+              typing-game) python3 programs/typing-game/tests/tiny_protocol_test.py "$binary" ;;
             esac
             test -z "$(nm -u "$binary")"
             test "$(readelf -l "$binary" | grep -c ' LOAD ')" -eq 1
@@ -76,11 +79,12 @@ jobs:
             build_one life-bitboard64 "$label" "$opt" "$extra" programs/life/experiments/bitboard64.c programs/life/tiny/linux_x86_64.c
             build_one life-single-io "$label" "$opt" "$extra" programs/life/reference/life.c programs/life/experiments/single_io_main.c
             build_one maze "$label" "$opt" "$extra" programs/maze/reference/maze.c programs/maze/tiny/linux_x86_64.c
+            build_one typing-game "$label" "$opt" "$extra" programs/typing-game/reference/typing.c programs/typing-game/tiny/linux_x86_64.c
           done
       - name: Exercise the repository Makefile build and test targets
         run: |
           sh -n programs/bench/measure-size.sh
-          make -C programs ttt-test nim-test connect-four-test life-test maze-test
+          make -C programs ttt-test nim-test connect-four-test life-test maze-test typing-test
       - name: Test complete reference rule implementations
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/tic-tac-toe/reference/tic_tac_toe.c programs/tic-tac-toe/tests/test.c -o "${RUNNER_TEMP}/ttt-test"
@@ -91,6 +95,8 @@ jobs:
           "${RUNNER_TEMP}/connect-four-test"
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/maze/reference/maze.c programs/maze/tests/test.c -o "${RUNNER_TEMP}/maze-test"
           "${RUNNER_TEMP}/maze-test"
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/typing-game/reference/typing.c programs/typing-game/tests/test.c -o "${RUNNER_TEMP}/typing-test"
+          "${RUNNER_TEMP}/typing-test"
       - name: Publish byte counts and SHA-256
         run: |
           OUT="${RUNNER_TEMP}/mini-game-size"
