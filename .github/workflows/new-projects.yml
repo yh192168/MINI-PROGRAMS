@@ -56,6 +56,22 @@ on:
       - "programs/web-server/**"
       - "programs/music-player/**"
       - "programs/operating-system/**"
+      - "programs/gomoku/**"
+      - "programs/checkers/**"
+      - "programs/snake/**"
+      - "programs/breakout/**"
+      - "programs/2048/**"
+      - "programs/minesweeper/**"
+      - "programs/brainfuck/**"
+      - "programs/forth/**"
+      - "programs/csv/**"
+      - "programs/json/**"
+      - "programs/base64/**"
+      - "programs/crc32/**"
+      - "programs/sha256/**"
+      - "programs/chip8/**"
+      - "programs/regex/**"
+      - "programs/tiny-codecs/**"
       - ".github/workflows/new-projects.yml"
 
 permissions:
@@ -112,7 +128,5 @@ jobs:
           "${RUNNER_TEMP}/mini-venv/bin/python" -m pip install unicorn
       - name: Verify BIOS monitor and speaker player
         run: |
-          make -C programs/operating-system all
-          "${RUNNER_TEMP}/mini-venv/bin/python" programs/operating-system/tests/boot_test.py programs/operating-system/monitor.img
-          make -C programs/music-player all
-          "${RUNNER_TEMP}/mini-venv/bin/python" programs/music-player/tests/dos_test.py programs/music-player/pc-speaker.com
+          make -C programs/music-player test NASM=nasm PYTHON="${RUNNER_TEMP}/mini-venv/bin/python"
+          make -C programs/operating-system test NASM=nasm PYTHON="${RUNNER_TEMP}/mini-venv/bin/python"
