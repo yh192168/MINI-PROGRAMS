@@ -9,7 +9,7 @@ from collections import deque
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
 from unicorn.x86_const import (
     UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS,
-    UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_EAX, UC_X86_REG_EDX,
+    UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_EBX,
     UC_X86_REG_EFLAGS,
 )
 
@@ -37,6 +37,13 @@ def run(program: bytes, expression: str) -> tuple[str, int]:
     line = expression.encode("ascii", errors="strict").rstrip(b"\r\n")
 
     def interrupt(uc: Uc, number: int, _data) -> None:
+        if number == 3:
+            state["arithmetic"] = (
+                uc.reg_read(UC_X86_REG_EAX),
+                uc.reg_read(UC_X86_REG_EDX),
+                uc.reg_read(UC_X86_REG_EBX),
+            )
+            return
         if number != 0x21:
             raise AssertionError(f"unexpected DOS interrupt {number:#x}")
         eax = uc.reg_read(UC_X86_REG_EAX)
@@ -70,6 +77,8 @@ def run(program: bytes, expression: str) -> tuple[str, int]:
     if state["exit"] is None:
         raise AssertionError("DOS COM candidate did not terminate through INT 21h/4Ch")
     text = output.decode("ascii").replace("\r\n", "\n")
+    if line == b"-2147483648*-2147483648":
+        print(f"DOS arithmetic state before formatting: {state.get('arithmetic')}", file=sys.stderr)
     return text, state["exit"]
 
 
