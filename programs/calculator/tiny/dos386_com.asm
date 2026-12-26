@@ -103,7 +103,6 @@ start:
     imul ebx
 
 .format:
-    int3
     xor ebp, ebp
     test edx, edx
     jns .magnitude
@@ -129,7 +128,9 @@ start:
     add dl, '0'
     mov [di], dl
     mov edx, ecx
+    push eax
     or eax, edx
+    pop eax
     jnz .convert
     test bp, bp
     jz .print
