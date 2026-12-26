@@ -166,7 +166,7 @@ int chess_make(ChessPosition*p,ChessMove m){
 #else
     if(!p||!ON(m.from)||!ON(m.to)||(p->side!=1&&p->side!=-1))return 0;
     int side=p->side,from=m.from,to=m.to,pc=p->board[from],cap=p->board[to];
-    int resets=0;
+    resets=0;
     if(!pc||pc*side<=0||cap*side>0||absp(cap)==6)return 0;
     if(m.flags&~(CHESS_EP|CHESS_CASTLE))return 0;
     if(m.flags&CHESS_EP){
