@@ -1,6 +1,6 @@
 # Tetris
 
-A complete, keyboard-playable terminal Tetris implementation and a separate rule kernel intended for executable-size experiments.
+A complete keyboard-playable POSIX terminal game, a separately tested rules kernel, and an initial freestanding Linux x86-64 implementation for size experiments.
 
 ## Build and run
 
@@ -11,10 +11,12 @@ make -C programs tetris-build
 
 Controls: A/D move, W rotate, S soft drop, Space hard drop, Q quit. Requires a POSIX terminal and C11 compiler.
 
-## Current scope
+## Tiny candidate
 
-Seven tetrominoes, collision detection, rotation with horizontal wall kicks, gravity, locking, completed-line clearing, score, level progression, and game over. The readable reference implementation is deliberately kept separate from future tiny binary candidates.
+`tiny/linux_x86_64.c` is a direct-syscall terminal frontend. It uses Linux x86-64 `read`, `write`, `ioctl`, `nanosleep`, and `exit`, links without libc or a dynamic loader, and reuses the separately tested rule kernel. It is measured as a complete static ELF; the PTY test is not included in the executable.
 
-## Size work
+The piece sequence remains deterministic (fixed seven-piece cycle), which keeps runs reproducible. This is not yet a randomized-bag implementation. No minimum-size or Guinness record claim is made until the new candidate's size and behavior are measured in CI.
 
-No minimum-size claim is made yet. First establish a complete, independently tested behavior baseline; then compare compact C, freestanding Linux, and DOS/8086 profiles under explicit input/output contracts.
+## Behavior
+
+Seven tetrominoes, wall/floor/board collision, clockwise rotation with horizontal kicks, gravity, locking, line clearing, score, levels, hard/soft drop, and game over. The independent kernel tests cover invalid inputs, top-out, line clearing and score, rotation, and gravity.
