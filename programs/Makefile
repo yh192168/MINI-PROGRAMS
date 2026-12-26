@@ -71,7 +71,7 @@ TETRIS_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl
 
 tetris-tiny-build:
 	mkdir -p build
-	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-tree-dominator-opts -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-linux-x86_64
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-ipa-cp -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-linux-x86_64
 	python3 othello/tiny/minimize_elf.py build/tetris-linux-x86_64
 
 tetris-tiny-test: tetris-test tetris-tiny-build
@@ -96,6 +96,9 @@ tetris-size:
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-no-sse
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-ipa-cp -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-no-ipa-cp
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-ipa-sra -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-no-ipa-sra
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-ipa-cp -fno-tree-dominator-opts -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-combo-1
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-ipa-cp -fno-ipa-sra -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-combo-2
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-ipa-cp -fno-early-inlining -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-combo-3
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-early-inlining -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-no-early-inline
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-inline-functions -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-no-inline-functions
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-gcse -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-no-gcse
