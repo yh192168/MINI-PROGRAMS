@@ -4,9 +4,9 @@ A keyboard-playable terminal Tetris game, a separately tested reference rules ke
 
 ## Current smallest verified profile
 
-**2,104 bytes** — loadable, stripped, static Linux x86-64 ELF, built with `-Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-tree-dominator-opts -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD`.
+**2,072 bytes** — loadable, stripped, static Linux x86-64 ELF, built with `-Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-ipa-cp -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD`.
 
-SHA-256: `673eeaf7c0d5e1580417e703a8637d535773a7d6781f9f9eacf399920eb534e8`
+SHA-256: `7dfc7cccfe459df3175f4dfe1085994ea28b50677a68530d33bee831a67f61d8`
 
 The build uses direct Linux `read`, `write`, `ioctl`, `nanosleep`, and `exit` syscalls. It has no C-library or dynamic-loader dependency. PTY integration tests exercise keyboard input, status rendering, exit, and terminal cursor restoration. The reference kernel suite separately tests movement, rotation, gravity, hard drop, top-out, clearing two lines, scoring, and invalid API inputs.
 
@@ -17,9 +17,10 @@ The build uses direct Linux `read`, `write`, `ioctl`, `nanosleep`, and `exit` sy
 | `-Oz -flto -DTETRIS_TINY_PROFILE` | 2,264 | `c4865d29f7fa94419bd011816f077401e6778a3d91d06404ac3679e460d433ff` |
 | Tiny profile + no SSE/SSE2/MMX | 2,232 | `d40e1ff83df79f72de5982d4b7137a4b3efb037dc268b187f89fa549755718a0` |
 | **Packed board + tiny profile + no SSE/SSE2/MMX** | **2,168** | `87ca74469b08291d5686733dbefe9412b882edb57278a284e730ad59ae9f0779` |
-| **Packed board + no SSE/SSE2/MMX + no tree dominator optimizations** | **2,104** | `673eeaf7c0d5e1580417e703a8637d535773a7d6781f9f9eacf399920eb534e8` |
+| Packed board + no SSE/SSE2/MMX + no tree dominator optimizations | 2,104 | `673eeaf7c0d5e1580417e703a8637d535773a7d6781f9f9eacf399920eb534e8` |
+| **Packed board + no SSE/SSE2/MMX + no IPA constant propagation** | **2,072** | `7dfc7cccfe459df3175f4dfe1085994ea28b50677a68530d33bee831a67f61d8` |
 
-All compiler candidates passed PTY tests and had no undefined external symbols in [GitHub Actions run #51913014321](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913014321). The 2,104-byte profile is 472 bytes smaller than the earlier 2,576-byte executable. The selected 2,104-byte profile uses packed rows and disables GCC tree-dominator optimizations; its kernel, PTY, and default-build tests all passed. This is an engineering candidate, not a Guinness-certified record.
+All compiler candidates passed PTY tests and had no undefined external symbols in [GitHub Actions run #51913014321](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913014321). The selected 2,072-byte profile is 504 bytes smaller than the earlier 2,576-byte executable and 32 bytes smaller than the 2,104-byte no-dominator candidate. The build uses packed rows and disables IPA constant propagation; its kernel, PTY, and default-build tests passed in [GitHub Actions run #51913561511](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913561511). This is an engineering candidate, not a Guinness-certified record.
 
 ## Build and run
 
