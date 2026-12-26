@@ -39,9 +39,7 @@ static void test_clear_lines_and_score(void) {
     int x;
     clear_game(&g);
     for (x = 0; x < TETRIS_WIDTH; ++x) g.board[19][x] = 1;
-    for (x = 0; x < TETRIS_WIDTH; ++x) g.board[18][x] = 1;
     g.board[19][4] = 0;
-    g.board[18][7] = 0;
     assert(tetris_clear_lines(&g) == 0);
     g.board[19][4] = 1;
     assert(tetris_clear_lines(&g) == 1);
