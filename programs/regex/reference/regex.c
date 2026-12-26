@@ -15,7 +15,7 @@ int mini_regex_match(const char *pat,const char *txt){
   if(i<n&&pat[i]=='*'){a[m].star=1;i++;}
   m++;
  }
- n=strlen(txt);
+ n=strlen(txt);if(n>4096)return 0;
  dp=(unsigned char*)calloc((m+1)*(n+1),1);if(!dp)return 0;
  #define D(I,J) dp[(I)*(n+1)+(J)]
  for(j=0;j<=n;j++)D(m,j)=(unsigned char)(endanch?j==n:1);
