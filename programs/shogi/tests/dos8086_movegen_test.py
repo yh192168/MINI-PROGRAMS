@@ -300,8 +300,8 @@ def main(full_path: str, test_path: str, df_clear: bool = False, normalized: boo
 
 if __name__ == "__main__":
     modes = {
-        "df0": (True, False, False),
-        "df0-normalized": (True, True, False),
+        "df0": (True, False, False, False),
+        "df0-normalized": (True, True, False, False),
         "df0-sparse-normalized": (True, True, True, False),
         "df0-predecoded-normalized": (True, True, False, True),
     }
