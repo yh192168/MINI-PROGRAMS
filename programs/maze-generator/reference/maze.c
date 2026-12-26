@@ -27,5 +27,5 @@ void maze_generate(char g[MAZE_SIZE][MAZE_SIZE], unsigned seed) {
             --top;x=sx[top];y=sy[top];
         }
     }
-    g[1][1]='S';g[19][19]='E';
+    g[1][1]='S';g[21][21]='E';
 }
