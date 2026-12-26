@@ -4,9 +4,9 @@ A keyboard-playable terminal Tetris game, a separately tested reference rules ke
 
 ## Current smallest verified profile
 
-**2,232 bytes** — loadable, stripped, static Linux x86-64 ELF, built with `-Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE`.
+**2,168 bytes** — loadable, stripped, static Linux x86-64 ELF, built with `-Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE`.
 
-SHA-256: `d40e1ff83df79f72de5982d4b7137a4b3efb037dc268b187f89fa549755718a0`
+SHA-256: `87ca74469b08291d5686733dbefe9412b882edb57278a284e730ad59ae9f0779`
 
 The build uses direct Linux `read`, `write`, `ioctl`, `nanosleep`, and `exit` syscalls. It has no C-library or dynamic-loader dependency. PTY integration tests exercise keyboard input, status rendering, exit, and terminal cursor restoration. The reference kernel suite separately tests movement, rotation, gravity, hard drop, top-out, clearing two lines, scoring, and invalid API inputs.
 
@@ -15,9 +15,10 @@ The build uses direct Linux `read`, `write`, `ioctl`, `nanosleep`, and `exit` sy
 | `-Os -flto` | 2,424 | `93d2999079ae09b8060480646238bf1d746af28432f5cc4b3e4d9fecfc7461e3` |
 | `-Oz -flto` | 2,360 | `2841d6ab7aff25f9882e25fbb2bf5875bf6d600c47fe799ae162dd9725321dc4` |
 | `-Oz -flto -DTETRIS_TINY_PROFILE` | 2,264 | `c4865d29f7fa94419bd011816f077401e6778a3d91d06404ac3679e460d433ff` |
-| **Tiny profile + no SSE/SSE2/MMX** | **2,232** | `d40e1ff83df79f72de5982d4b7137a4b3efb037dc268b187f89fa549755718a0` |
+| Tiny profile + no SSE/SSE2/MMX | 2,232 | `d40e1ff83df79f72de5982d4b7137a4b3efb037dc268b187f89fa549755718a0` |
+| **Packed board + tiny profile + no SSE/SSE2/MMX** | **2,168** | `87ca74469b08291d5686733dbefe9412b882edb57278a284e730ad59ae9f0779` |
 
-All tested candidates passed the PTY test and had no undefined external symbols in GitHub Actions run [#51911652699](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51911652699). The 2,232-byte profile is 344 bytes smaller than the earlier 2,576-byte executable. Its selected default build is also being rerun through the dedicated build-and-test target. This is an engineering candidate, not a Guinness-certified record.
+All tested candidates passed PTY tests and had no undefined external symbols in [GitHub Actions run #51912197638](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51912197638). The packed-board profile is 408 bytes smaller than the earlier 2,576-byte executable. The selected packed-board default build is being rerun with its dedicated build-and-test target. This is an engineering candidate, not a Guinness-certified record.
 
 ## Build and run
 
