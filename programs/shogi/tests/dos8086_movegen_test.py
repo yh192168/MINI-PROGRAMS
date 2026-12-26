@@ -124,7 +124,7 @@ def normalize_constant_position(board: bytearray, side: int) -> bytearray:
             elif ((value >> 7) & 1) == side:
                 result[row * WIDTH + col] = 0x80
             else:
-                result[row * WIDTH + col] = 0x01
+                result[row * WIDTH + col] = 0x00
     return result
 
 
