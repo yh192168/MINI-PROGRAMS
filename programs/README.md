@@ -28,6 +28,23 @@ Every project has its own proposed record scope, source, tests, and measurement 
 | file-compressor | Lossless File Compressor | Data compression | [file-compressor](file-compressor/README.md) | RLE encoder/decoder + round-trip tests |
 | operating-system | Minimal BIOS Monitor | Operating system | [operating-system](operating-system/README.md) | 512 B BIOS command-monitor prototype |
 
+| gomoku | Gomoku | Board game | [gomoku](gomoku/README.md) | 15×15 five-in-a-row reference engine |
+| checkers | Checkers | Board game | [checkers](checkers/README.md) | 8×8 men/kings movement and one-capture prototype |
+| snake | Snake | Computer game | [snake](snake/README.md) | 20×20 grid state, growth and collision prototype |
+| breakout | Breakout | Computer game | [breakout](breakout/README.md) | Paddle/ball/brick physics prototype |
+| 2048 | 2048 | Puzzle | [2048](2048/README.md) | 4×4 slide/merge and score engine |
+| minesweeper | Minesweeper | Puzzle | [minesweeper](minesweeper/README.md) | 9×9 seeded mine layout and reveal |
+| brainfuck | Brainfuck | Virtual machine | [brainfuck](brainfuck/README.md) | Eight-command bounded bytecode interpreter |
+| forth | Tiny Forth | Virtual machine | [forth](forth/README.md) | Integer stack-language interpreter |
+| csv | CSV Parser | Parser | [csv](csv/README.md) | Quoted single-record parser |
+| json | JSON Validator | Parser | [json](json/README.md) | Bounded recursive-descent syntax validator |
+| base64 | Base64 | Codec | [base64](base64/README.md) | RFC 4648 encoder/decoder |
+| crc32 | CRC-32 | Checksum | [crc32](crc32/README.md) | Tableless CRC-32/ISO-HDLC |
+| sha256 | SHA-256 | Checksum | [sha256](sha256/README.md) | FIPS 180-4 one-shot hash core |
+| chip8 | CHIP-8 | Virtual machine | [chip8](chip8/README.md) | 4 KiB VM core and monochrome display |
+| regex | Tiny Regex | Parser | [regex](regex/README.md) | Literal/dot/star/anchors DP matcher |
+| tiny-codecs | Tiny Integer Codecs | Codec | [tiny-codecs](tiny-codecs/README.md) | ULEB128 and ZigZag |
+
 ## Initial verification
 
 Run the portable C reference tests project-by-project with each directory's Makefile. The new-project CI workflow also assembles and emulates the DOS PC-speaker and BIOS-monitor profiles.
