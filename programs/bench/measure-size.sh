@@ -28,6 +28,13 @@ $CC $CFLAGS -ffreestanding -fno-builtin -fno-jump-tables -nostdlib -static -no-p
     -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
     -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
     "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/tiny/linux_x86_64.c" -o "$OUT_DIR/pong-linux-x86_64"
+
+# The calculator uses -Oz: CI measured 848 B versus 880 B with -Os.
+CALC_CFLAGS=${CALC_CFLAGS:--std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer}
+# shellcheck disable=SC2086
+$CC $CALC_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections \
+    -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
+    "$ROOT/calculator/tiny/linux_x86_64.c" -o "$OUT_DIR/calculator-linux-x86_64"
 # shellcheck disable=SC2086
 $CC $CFLAGS "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/reference/main.c" $LDFLAGS -o "$OUT_DIR/pong-terminal"
 
@@ -44,7 +51,8 @@ for item in \
     "chess-legal-opponent:$OUT_DIR/chess-legal-opponent" \
     "chess-linux-x86_64:$OUT_DIR/chess-linux-x86_64" \
     "pong-terminal:$OUT_DIR/pong-terminal" \
-    "pong-linux-x86_64:$OUT_DIR/pong-linux-x86_64"
+    "pong-linux-x86_64:$OUT_DIR/pong-linux-x86_64" \
+    "calculator-linux-x86_64:$OUT_DIR/calculator-linux-x86_64"
 do
     name=${item%%:*}
     path=${item#*:}
