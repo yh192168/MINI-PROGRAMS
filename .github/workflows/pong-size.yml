@@ -25,5 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test reference rules and terminal candidate profiles
         run: make -C programs pong-size
+      - name: Build and test selected smallest terminal executable
+        run: make -C programs pong-tiny-test
       - name: Build normal terminal frontend
         run: make -C programs pong-build
