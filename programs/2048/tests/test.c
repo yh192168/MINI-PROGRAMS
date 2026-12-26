@@ -7,6 +7,6 @@ int main(void){
  assert(g.score==8);assert(game2048_move(&g,G2048_LEFT));assert(g.cell[0][0]==8&&g.score==16);
  assert(!game2048_move(&g,G2048_LEFT));
  g.cell[1][0]=2;g.cell[2][0]=2;assert(game2048_move(&g,G2048_UP));
- assert(g.cell[0][0]==4&&g.cell[1][0]==0);
+ assert(g.cell[0][0]==8&&g.cell[1][0]==4);
  puts("2048 tests passed");return 0;
 }
