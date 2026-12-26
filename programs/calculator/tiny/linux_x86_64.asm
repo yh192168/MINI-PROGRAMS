@@ -128,7 +128,6 @@ _start:
     mov edx, 4
     syscall
     mov eax, 60
-    mov edi, 1
     syscall
 
 ; RSI points to the first character. Returns signed 64-bit RAX and advances
@@ -145,10 +144,10 @@ parse_number:
     jmp .skip_space
 
 .sign:
-    xor r8d, r8d
+    mov r8d, 7
     cmp al, '-'
     jne .plus
-    mov r8d, 1
+    inc r8d
     inc rsi
     jmp .digits
 .plus:
@@ -167,17 +166,11 @@ parse_number:
     cmp eax, 214748364
     ja .bad
     jb .accumulate
-    test r8d, r8d
-    jnz .negative_limit
-    cmp edx, 7
-    ja .bad
-    jmp .accumulate
-.negative_limit:
-    cmp edx, 8
+    cmp edx, r8d
     ja .bad
 .accumulate:
-    lea eax, [rax + rax*4]
-    lea eax, [rdx + rax*2]
+    imul eax, eax, 10
+    add eax, edx
     inc rsi
     inc r9d
     jmp .loop
