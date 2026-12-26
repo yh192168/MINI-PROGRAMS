@@ -185,7 +185,7 @@
       "category": "computer-game",
       "status": "reference-terminal-game-and-tested-kernel",
       "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/tetris",
+      "path": "programs/computer-game/tetris",
       "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
       "difficulty": "★★★★☆",
       "readme": "programs/computer-game/tetris/README.md",
