@@ -108,7 +108,7 @@ def expected_moves(board: bytearray, side: int):
     return out
 
 
-def run_program(program: bytes, board: bytearray | None, side: int):
+def run_program(program: bytes, board: bytearray | None, side: int, df_clear: bool = False):
     if len(program) >= BOARD - LOAD:
         raise SystemExit("COM image overlaps the reserved board workspace")
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
@@ -123,7 +123,7 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
     # DOS leaves general-purpose registers unspecified; also test a hostile DF=1.
     emu.reg_write(UC_X86_REG_CX, 0xA55A)
-    emu.reg_write(UC_X86_REG_EFLAGS, 0x400)
+    emu.reg_write(UC_X86_REG_EFLAGS, 0x0002 if df_clear else 0x0400)
     emu.reg_write(UC_X86_REG_IP, LOAD)
     if board is not None:
         emu.mem_write(BOARD, bytes(board))
@@ -159,8 +159,8 @@ def run_program(program: bytes, board: bytearray | None, side: int):
     return emu, generated
 
 
-def check_case(program: bytes, board: bytearray, side: int, label: str):
-    _emu, actual = run_program(program, board, side)
+def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear: bool = False):
+    _emu, actual = run_program(program, board, side, df_clear)
     expected = expected_moves(board, side)
     if Counter(actual) != Counter(expected):
         missing = list((Counter(expected) - Counter(actual)).elements())[:12]
@@ -169,12 +169,12 @@ def check_case(program: bytes, board: bytearray, side: int, label: str):
     return len(actual)
 
 
-def main(full_path: str, test_path: str):
+def main(full_path: str, test_path: str, df_clear: bool = False):
     full_program = Path(full_path).read_bytes()
     test_program = Path(test_path).read_bytes()
 
     # Full COM: initialize the standard position, then generate Black's moves.
-    emu, actual = run_program(full_program, None, 0)
+    emu, actual = run_program(full_program, None, 0, df_clear)
     board = bytearray(emu.mem_read(BOARD, BOARD_BYTES))
     # This fixed-Black standard profile does not read the side-to-move state byte.
     expected = expected_moves(board, 0)
@@ -192,7 +192,7 @@ def main(full_path: str, test_path: str):
         for kind in range(1, 15):
             b = empty_board()
             b[6 * WIDTH + 5] = kind | (side << 7)
-            check_case(test_program, b, side, f"piece={kind}, side={side}")
+            check_case(test_program, b, side, f"piece={kind}, side={side}", df_clear)
             cases += 1
 
     # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
@@ -203,7 +203,7 @@ def main(full_path: str, test_path: str):
     b[4 * WIDTH + 5] = 6       # Black bishop
     b[8 * WIDTH + 5] = 134     # White bishop
     b[5 * WIDTH + 4] = 3       # Black knight
-    check_case(test_program, b, 0, "mixed blockers and captures")
+    check_case(test_program, b, 0, "mixed blockers and captures", df_clear)
     cases += 1
 
     # Deterministic random boards compare against a separately written model.
@@ -217,7 +217,7 @@ def main(full_path: str, test_path: str):
             side = rng.randrange(2)
             b[row * WIDTH + col] = kind | (side << 7)
         side = n & 1
-        check_case(test_program, b, side, f"random-{n}")
+        check_case(test_program, b, side, f"random-{n}", df_clear)
         cases += 1
 
     print(
@@ -227,6 +227,6 @@ def main(full_path: str, test_path: str):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com")
-    main(sys.argv[1], sys.argv[2])
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "df0"):
+        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com [df0]")
+    main(sys.argv[1], sys.argv[2], len(sys.argv) == 4)
