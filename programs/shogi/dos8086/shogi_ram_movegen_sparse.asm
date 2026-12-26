@@ -16,6 +16,7 @@ moves      equ 0x1200
 start:
     mov di, moves
     mov si, piece_list
+    xor cx, cx
 .scan:
     lodsw
     or ax, ax
