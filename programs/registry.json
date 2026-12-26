@@ -484,11 +484,16 @@
       "id": "maze-generator",
       "name": "Smallest random maze generator",
       "category": "algorithm",
-      "status": "planned",
+      "status": "implemented-awaiting-size-verification",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/maze-generator",
-      "minimal_contract": "Generate a seeded connected maze with start, exit, and a valid route",
-      "difficulty": "★★★☆☆"
+      "minimal_contract": "8x8 perfect maze generator; deterministic xorshift32 seeded by a 32-bit little-endian input; returns 64 row-major bytes with N/E/S/W opening bits",
+      "difficulty": "★★★☆☆",
+      "readme": "programs/maze/README.md",
+      "spec": "programs/maze/SPEC.md",
+      "source": "programs/maze/reference and programs/maze/tiny",
+      "tests": "programs/maze/tests",
+      "limitations": "Generates a fixed 8x8 perfect maze as data; not a renderer or interactive maze game; tiny protocol expects all 4 seed bytes in one read and sends the 64-byte map in one write"
     },
     {
       "id": "music-player",
