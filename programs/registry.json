@@ -329,6 +329,16 @@
           "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
           "verification": "Same binary hash and size as selected profile; tests pass"
         }
+      ],
+      "rejected_experiments": [
+        {
+          "bytes": 602,
+          "profile": "Bit-sliced neighbor counter across eight row-byte lanes",
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "1311b5ebbcbbb2f224e80458986de4c94d5f935f0680cb5dbec0ccf3c06877c8",
+          "verification": "Same 602-byte result across all five compiler profiles; independent protocol oracle passed 1,206 cases and malformed-input checks; one PT_LOAD; no undefined symbols; GitHub Actions run 51894705530",
+          "decision": "Rejected: 61 bytes larger than the selected 541-byte scalar-kernel candidate"
+        }
       ]
     },
     {

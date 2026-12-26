@@ -31,6 +31,8 @@ Five profiles were compiled, reduced to the same one-`PT_LOAD` ELF format, and c
 
 The selected common project profile retains `-fno-inline-small-functions`, matching the other compact Linux mini-games; it ties the three other `-Oz` profiles.
 
+A bit-sliced row-byte implementation was also measured at **602 B** under every compiler profile (SHA-256 `1311b5ebbcbbb2f224e80458986de4c94d5f935f0680cb5dbec0ccf3c06877c8`). Although it computes all eight neighbor masks in parallel, its additional bit-plane operations increase code size by 61 bytes. It is preserved in `experiments/bitboard.c` but rejected as the size-minimized implementation.
+
 ## Verification and build
 
 - Reference tests passed: empty board, stable block, blinker, edge behavior, NULL arguments, and source/destination aliasing.
