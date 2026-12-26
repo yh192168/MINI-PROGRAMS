@@ -24,7 +24,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Nim | [programs/nim](programs/nim/README.md) | **418 B** stripped freestanding Linux x86-64 XOR solver; 506 positions tested |
 | Connect Four | [programs/connect-four](programs/connect-four/README.md) | **592 B** stripped freestanding Linux x86-64 column selector; 5,635 reachable positions tested |
 | Conway's Game of Life | [programs/life](programs/life/README.md) | **452 B** stripped freestanding Linux x86-64 8×8 simulator (single-read/write); 1,206 oracle cases tested; 541 B streaming alternative |
-| Maze generator | [programs/maze](programs/maze/README.md) | 8×8 perfect maze from a 32-bit seed; 135 deterministic protocol cases and structural checks; size verification in progress |
+| Maze generator | [programs/maze](programs/maze/README.md) | **563 B** stripped freestanding Linux x86-64 perfect-maze generator; 135 deterministic protocol cases |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
 These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 54-byte candidate selects a move from caller-supplied RAM; it does not apply flips or render a full game. Tetris has a 2,576-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.

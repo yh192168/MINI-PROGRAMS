@@ -484,7 +484,7 @@
       "id": "maze-generator",
       "name": "Smallest random maze generator",
       "category": "algorithm",
-      "status": "implemented-awaiting-size-verification",
+      "status": "freestanding-candidate-563B",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/maze-generator",
       "minimal_contract": "8x8 perfect maze generator; deterministic xorshift32 seeded by a 32-bit little-endian input; returns 64 row-major bytes with N/E/S/W opening bits",
@@ -493,7 +493,49 @@
       "spec": "programs/maze/SPEC.md",
       "source": "programs/maze/reference and programs/maze/tiny",
       "tests": "programs/maze/tests",
-      "limitations": "Generates a fixed 8x8 perfect maze as data; not a renderer or interactive maze game; tiny protocol expects all 4 seed bytes in one read and sends the 64-byte map in one write"
+      "limitations": "Generates a fixed 8x8 perfect maze as data; not a renderer or interactive maze game; tiny protocol expects all 4 seed bytes in one read and sends the 64-byte map in one write",
+      "verified_candidate": {
+        "bytes": 563,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "profile": "Deterministic 8x8 perfect maze generator; 32-bit little-endian seed in, 64-byte row-major N/E/S/W passage map out",
+        "sha256": "5dc22c36d020a7aeaed13c66b5c0ac77eaf414dfcfa746115c4f7ac6acbfd5ff",
+        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -Oz -flto -ffreestanding -fno-builtin; custom one-PT_LOAD linker script; ELF section-header table removed",
+        "runtime": "Linux x86-64 read/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
+        "input": "One 4-byte little-endian 32-bit seed delivered completely by a single blocking read; zero selects fixed seed 0x6d2b79f5",
+        "output": "64 bytes; one byte per cell with bits 0..3 open N/E/S/W passages",
+        "algorithm": "Iterative randomized depth-first search using xorshift32 (13,17,5); direction order N,E,S,W; PRNG value modulo unvisited direction count",
+        "correctness": "258 reference seeds and 135 independent-oracle seeds; all outputs compared byte-for-byte; every one of 64 cells reachable; exactly 63 undirected passages; reciprocal openings and closed outer boundary",
+        "verification": "All five GCC compiler profiles passed protocol, one-PT_LOAD, and no-undefined-symbol checks in workflow run 51895741508; 563-byte selected output is also measured by integrated pipeline after profile update",
+        "limitations": "Fixed 8x8 maze, data generator only; one-shot read/write requires whole record/output per syscall; not a renderer or interactive game; not Guinness-certified"
+      },
+      "size_trials": [
+        {
+          "bytes": 563,
+          "flags": "-Os -flto",
+          "sha256": "5dc22c36d020a7aeaed13c66b5c0ac77eaf414dfcfa746115c4f7ac6acbfd5ff"
+        },
+        {
+          "bytes": 563,
+          "flags": "-Oz -flto",
+          "sha256": "5dc22c36d020a7aeaed13c66b5c0ac77eaf414dfcfa746115c4f7ac6acbfd5ff"
+        },
+        {
+          "bytes": 564,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "59032a2c4abe826ecf484e04e5188e938818e0952cdd043698d68edb83341c11"
+        },
+        {
+          "bytes": 563,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "5dc22c36d020a7aeaed13c66b5c0ac77eaf414dfcfa746115c4f7ac6acbfd5ff"
+        },
+        {
+          "bytes": 564,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "59032a2c4abe826ecf484e04e5188e938818e0952cdd043698d68edb83341c11"
+        }
+      ]
     },
     {
       "id": "music-player",

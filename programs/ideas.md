@@ -32,11 +32,11 @@ The Tic-Tac-Toe, Nim, and Connect Four Linux executables were compiled under fiv
 
 Disabling jump tables alone did not change these sizes. Combining it with `-fno-inline-small-functions` also produced no further reduction. Full measurements and artifacts are in [GitHub Actions run #51893724602](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51893724602).
 
-## In implementation / awaiting size verification
+## Active and verified candidates
 
-| Project | Current scope | Next milestone |
-|---|---|---|
-| 8×8 Perfect Maze | Deterministic xorshift32 + iterative DFS; one 32-bit seed in, 64 wall-mask bytes out; 64 connected cells, 63 passages. | Verify compiler profiles and establish a measured ELF candidate. |
+| Project | Current candidate | Scope and next milestone |
+|---|---:|---|
+| 8×8 Perfect Maze | **563 B** Linux x86-64 ELF | Deterministic xorshift32 + DFS; one 32-bit seed in, 64 wall-mask bytes out; 64 connected cells, 63 passages; 135 oracle seeds. |
 
 ## Planned projects
 

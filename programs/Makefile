@@ -142,9 +142,10 @@ life-test: life-tiny-build life-stream-build
 	test ! -s /tmp/life-stream.undefined
 
 maze-build: maze-tiny-build
+MAZE_TINY_COMMON = $(filter-out -fno-inline-small-functions,$(MINI_TINY_COMMON))
 maze-tiny-build:
 	mkdir -p build
-	$(CC) $(MINI_TINY_COMMON) $(MINI_TINY_LINK) maze/reference/maze.c maze/tiny/linux_x86_64.c -o build/maze-linux-x86_64
+	$(CC) $(MAZE_TINY_COMMON) $(MINI_TINY_LINK) maze/reference/maze.c maze/tiny/linux_x86_64.c -o build/maze-linux-x86_64
 	python3 othello/tiny/minimize_elf.py build/maze-linux-x86_64
 maze-test: maze-tiny-build
 	$(CC) $(CFLAGS) maze/reference/maze.c maze/tests/test.c -o /tmp/maze-test
