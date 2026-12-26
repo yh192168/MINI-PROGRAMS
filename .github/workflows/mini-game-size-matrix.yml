@@ -57,7 +57,7 @@ jobs:
               tic-tac-toe) python3 programs/tic-tac-toe/tests/tiny_protocol_test.py "$binary" ;;
               nim) python3 programs/nim/tests/tiny_protocol_test.py "$binary" ;;
               connect-four) python3 programs/connect-four/tests/tiny_protocol_test.py "$binary" ;;
-              life) python3 programs/life/tests/tiny_protocol_test.py "$binary" ;;
+              life|life-bitboard) python3 programs/life/tests/tiny_protocol_test.py "$binary" ;;
             esac
             test -z "$(nm -u "$binary")"
             test "$(readelf -l "$binary" | grep -c ' LOAD ')" -eq 1
@@ -69,6 +69,7 @@ jobs:
             build_one nim "$label" "$opt" "$extra" programs/nim/reference/nim.c programs/nim/tiny/linux_x86_64.c
             build_one connect-four "$label" "$opt" "$extra" programs/connect-four/reference/connect_four.c programs/connect-four/tiny/linux_x86_64.c
             build_one life "$label" "$opt" "$extra" programs/life/reference/life.c programs/life/tiny/linux_x86_64.c
+            build_one life-bitboard "$label" "$opt" "$extra" programs/life/experiments/bitboard.c programs/life/tiny/linux_x86_64.c
           done
       - name: Exercise the repository Makefile build and test targets
         run: |
