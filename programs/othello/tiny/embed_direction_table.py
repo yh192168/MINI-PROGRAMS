@@ -20,8 +20,9 @@ def main(filename: str) -> None:
     path = pathlib.Path(filename)
     data = bytearray(path.read_bytes())
 
-    if len(data) != 416 + len(TABLE) or data[-len(TABLE):] != TABLE:
-        raise SystemExit("expected the 424-byte Othello table-shift ELF with its table at EOF")
+    table_offset = len(data) - len(TABLE)
+    if len(data) not in (416, 424) or data[-len(TABLE):] != TABLE:
+        raise SystemExit("expected a compact Othello table-shift ELF with its table at EOF")
     if data[:7] != b"\x7fELF\x02\x01\x01":
         raise SystemExit("expected little-endian ELF64")
     if struct.unpack_from("<HH", data, 16) != (2, 62):
@@ -41,7 +42,8 @@ def main(filename: str) -> None:
     ):
         raise SystemExit("unexpected PT_LOAD layout or nonzero p_paddr")
 
-    if data.count(OLD_REFERENCE) != 1:
+    old_reference = b"\\x8a\\x86" + struct.pack("<I", 0x400000 + table_offset)
+    if data.count(old_reference) != 1:
         raise SystemExit("expected exactly one absolute direction-table reference")
 
     # ELF64_Phdr.p_paddr occupies file bytes 88..95. For a conventional
@@ -49,7 +51,7 @@ def main(filename: str) -> None:
     # PT_LOAD using p_offset and p_vaddr, so these 8 bytes are addressable
     # in the mapped header at 0x400058.
     data[ph + 24:ph + 32] = TABLE
-    data[data.index(OLD_REFERENCE):data.index(OLD_REFERENCE) + len(OLD_REFERENCE)] = NEW_REFERENCE
+    data[data.index(old_reference):data.index(old_reference) + len(old_reference)] = NEW_REFERENCE
     data[-len(TABLE):] = b""
     struct.pack_into("<Q", data, ph + 32, len(data))
     struct.pack_into("<Q", data, ph + 40, len(data))
