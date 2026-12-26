@@ -20,7 +20,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Chess | [programs/chess](programs/chess/README.md) | Full legal-move baseline; 4,184 B ELF optimization candidate |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Playable terminal game; 1,608 B ELF optimization candidate |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot sector |
-| Tetris | [programs/tetris](programs/tetris/README.md) | Playable terminal reference engine and rule tests |
+| Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | Complete playable terminal game with wall kicks and level progression |
 | Tic-Tac-Toe | [programs/tic-tac-toe](programs/tic-tac-toe/README.md) | Two-player rules core |
 | Connect Four | [programs/connect-four](programs/connect-four/README.md) | Gravity board and win detection |
 | Nim | [programs/nim](programs/nim/README.md) | Optimal single-pile strategy |
