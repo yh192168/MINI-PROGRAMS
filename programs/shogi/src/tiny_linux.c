@@ -97,6 +97,22 @@ static int parse_square(char file_char, char rank_char, uint8_t *square)
     return 1;
 }
 
+#ifdef MINI_SHOGI_TRUST_GENERATED_MOVES
+/* The private freestanding profile skips the core's repeated generator
+   validation. Keep that contract at the USI boundary for untrusted input. */
+static int is_generated_move(const Position *position, Move move)
+{
+    Move generated[SHOGI_MAX_MOVES];
+    int count = generate_pseudo_legal(position, generated, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return 0;
+    for (int i = 0; i < count; ++i)
+        if (generated[i].from == move.from && generated[i].to == move.to)
+            return 1;
+    return 0;
+}
+#endif
+
 static int apply_move_token(Position *position, const char *token)
 {
     unsigned long length = 0;
@@ -133,6 +149,10 @@ static int apply_move_token(Position *position, const char *token)
         move.from = from;
         move.to = to;
         move.promote = (uint8_t)(length == 5);
+#ifdef MINI_SHOGI_TRUST_GENERATED_MOVES
+        if (!is_generated_move(position, move))
+            return 0;
+#endif
         return position_apply_legal_move(position, move);
     }
 }
