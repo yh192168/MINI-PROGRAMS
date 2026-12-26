@@ -36,10 +36,12 @@ def main(filename: str) -> None:
     p_offset, p_vaddr, p_paddr, p_filesz, p_memsz = struct.unpack_from(
         "<QQQQQ", data, ph + 8
     )
-    if (p_type, p_offset, p_vaddr, p_paddr, p_filesz, p_memsz) != (
-        1, 0, 0x400000, 0, len(data), len(data)
+    if (
+        p_type != 1 or p_offset != 0 or p_vaddr != 0x400000 or
+        p_paddr not in (0, p_vaddr) or
+        p_filesz != len(data) or p_memsz != len(data)
     ):
-        raise SystemExit("unexpected PT_LOAD layout or nonzero p_paddr")
+        raise SystemExit("unexpected PT_LOAD layout or p_paddr value")
 
     old_reference = b"\x8a\x86" + struct.pack("<I", 0x400000 + table_offset)
     if data.count(old_reference) != 1:
