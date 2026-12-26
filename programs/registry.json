@@ -561,11 +561,54 @@
       "id": "web-server",
       "name": "Smallest HTTP server",
       "category": "network",
-      "status": "planned",
+      "status": "freestanding-candidate-898B",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/web-server",
-      "minimal_contract": "Accept an HTTP request and return a valid documented response",
-      "difficulty": "★★★★☆"
+      "minimal_contract": "Bind to IPv4 loopback on an ephemeral port, accept one TCP client, read up to 128 bytes through HTTP header terminator, reply 200 to GET-prefix and 400 otherwise",
+      "difficulty": "★★★★☆",
+      "readme": "programs/web-server/README.md",
+      "spec": "programs/web-server/SPEC.md",
+      "source": "programs/web-server/reference and programs/web-server/tiny",
+      "tests": "programs/web-server/tests",
+      "limitations": "One connection/request only; loopback only; parses only first four method bytes; 128-byte header cap; one-shot process; not general purpose or public-facing",
+      "verified_candidate": {
+        "bytes": 898,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "profile": "One-request HTTP/1.0 server bound to 127.0.0.1; writes ephemeral port as two network-order bytes to stdout; accepts one client; reads headers through CRLFCRLF up to 128 bytes; GET prefix returns 200 Hello, world!, all else 400",
+        "sha256": "b2d3954f67368b72ccebf6b8898d0d2cd36aafcfa6ab79e2bc36367398618b7b",
+        "toolchain": "Ubuntu runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin; custom one-PT_LOAD linker script; ELF section-header table removed",
+        "runtime": "Linux x86-64 socket/bind/listen/getsockname/accept/read/write/close/exit syscalls; no C library or dynamic loader",
+        "verification": "C reference tests for GET, POST, short/NULL prefixes; live loopback TCP tests for HTTP 200, 400, incomplete header; all five compiler profiles one PT_LOAD and no undefined symbols; matrix run 51900498304; integrated run 51900498272",
+        "limitations": "Loopback only; one concurrent connection and one request; 128-byte header limit; validates method prefix only; not general-purpose or Guinness-certified"
+      },
+      "size_trials": [
+        {
+          "bytes": 898,
+          "flags": "-Os -flto",
+          "sha256": "45e2b3effae7c5196dda6bda6893668231af8be6a00c312e60fd62e05aef5dc0"
+        },
+        {
+          "bytes": 898,
+          "flags": "-Oz -flto",
+          "sha256": "b2d3954f67368b72ccebf6b8898d0d2cd36aafcfa6ab79e2bc36367398618b7b"
+        },
+        {
+          "bytes": 898,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "b2d3954f67368b72ccebf6b8898d0d2cd36aafcfa6ab79e2bc36367398618b7b"
+        },
+        {
+          "bytes": 898,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "b2d3954f67368b72ccebf6b8898d0d2cd36aafcfa6ab79e2bc36367398618b7b"
+        },
+        {
+          "bytes": 898,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "b2d3954f67368b72ccebf6b8898d0d2cd36367398618b7b"
+        }
+      ]
     },
     {
       "id": "typing-game",
