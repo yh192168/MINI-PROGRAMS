@@ -157,20 +157,20 @@
       "id": "pong",
       "name": "Pong",
       "category": "computer-game",
-      "status": "freestanding-complete-game-1200B",
+      "status": "freestanding-complete-game-1185B",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/computer-game/pong/README.md",
       "spec": "programs/computer-game/pong/SPEC.md",
       "path": "programs/computer-game/pong",
       "verified_candidate": {
-        "bytes": 1200,
+        "bytes": 1185,
         "platform": "Linux x86-64",
         "format": "stripped static freestanding ELF",
         "profile": "Interactive complete 40x20 terminal Pong vs deterministic CPU; paddle movement, collisions, scoring and first-to-five finish",
-        "sha256": "f098734730f28bfe3d10a87ad1a1e2e2a0362cd87681102cb5e110b9c4d77b58",
-        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -fno-jump-tables -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE; custom single-PT_LOAD linker script; ELF section-header table removed; no libc or dynamic loader",
+        "sha256": "712da4e5f959aa571355773d7f59241737c4ec3110fe0a1fe790f8de52aa4ded",
+        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -fno-jump-tables -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE; syscall wrappers macro-expanded; custom single-PT_LOAD linker script; ELF section-header table removed; no libc or dynamic loader",
         "runtime": "Linux x86-64 ioctl/read/write/nanosleep/exit syscalls; Linux TTY required",
-        "verification": "11 compiler/state candidates passed PTY keyboard-input, score-rendering, q-exit, cursor-restoration, and no-undefined-symbol checks; selected 1200-byte loadable ELF also passed pong-tiny-test; GitHub Actions runs 51911482529 and 51911623934",
+        "verification": "11 compiler/state variants passed PTY keyboard-input/score/render/exit/cursor-restore and no-undefined-symbol tests; reference kernel tests passed; selected default 1185-byte executable passed pong-tiny-test; GitHub Actions run 51912175217",
         "limitations": "Linux x86-64 terminal only; deterministic CPU; not Guinness-certified"
       },
       "size_trials": [
@@ -200,10 +200,10 @@
           "verification": "Post-link ELF metadata removed; PTY passed"
         },
         {
-          "bytes": 1200,
-          "flags": "-Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE",
-          "sha256": "f098734730f28bfe3d10a87ad1a1e2e2a0362cd87681102cb5e110b9c4d77b58",
-          "verification": "Selected smallest candidate; post-link ELF metadata removed; PTY passed; GitHub Actions run 51911482529"
+          "bytes": 1185,
+          "flags": "-Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE",
+          "sha256": "712da4e5f959aa571355773d7f59241737c4ec3110fe0a1fe790f8de52aa4ded",
+          "verification": "Selected minimum candidate; 15 B below 1200 B variant; reference kernel tests, PTY, no-undefined-symbol checks passed; GitHub Actions run 51912175217"
         }
       ]
     },
