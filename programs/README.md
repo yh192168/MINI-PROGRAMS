@@ -8,7 +8,7 @@ Each entry is an independent, Guinness-oriented engineering project. The final o
 | othello | Othello / Reversi | Board game | [othello](othello/README.md) | 54 B DOS COM v24 move selector; 115 B PASS/END profile; full reference game engine |
 | chess | Chess | Board game | [chess](chess/README.md) | 3,776 B stripped freestanding Linux x86-64 ELF; perft and 8-valid/7-invalid FEN differential tests |
 | pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | 1,185 B complete freestanding Linux terminal candidate; PTY-tested |
-| tetris | Tetris | Computer game | [computer-game/tetris](computer-game/tetris/README.md) | 2,232 B freestanding Linux x86-64 terminal candidate; PTY-tested |
+| tetris | Tetris | Computer game | [computer-game/tetris](computer-game/tetris/README.md) | 2,168 B freestanding Linux x86-64 terminal candidate; PTY-tested |
 | calculator | Calculator | Utility | [calculator](calculator/README.md) | 848 B freestanding Linux x86-64 candidate; 13 protocol tests |
 | tic-tac-toe | Tic-Tac-Toe | Board game | [tic-tac-toe](tic-tac-toe/README.md) | 480 B stripped Linux x86-64 selector; 1,008-position protocol test |
 | nim | Nim | Combinatorial game | [nim](nim/README.md) | 418 B stripped Linux x86-64 XOR solver; 506 valid protocol positions |
