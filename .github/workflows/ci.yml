@@ -12,6 +12,126 @@ defaults:
     working-directory: programs/shogi
 
 jobs:
+  dos8086-ram-size-candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+          nasm -v
+      - name: Install 16-bit emulator
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/shogi-venv"
+          "${RUNNER_TEMP}/shogi-venv/bin/python" -m pip install --upgrade pip
+          "${RUNNER_TEMP}/shogi-venv/bin/python" -m pip install unicorn
+      - name: Assemble and measure v2 and normalized candidates
+        run: |
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-full.com" dos8086/shogi_movegen.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-v2.com" dos8086/shogi_ram_movegen_v2.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-v2-opt.com" dos8086/shogi_ram_movegen_v2.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-normalized.com" dos8086/shogi_ram_movegen_normalized.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-normalized-opt.com" dos8086/shogi_ram_movegen_normalized.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-sparse.com" dos8086/shogi_ram_movegen_sparse.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-sparse-opt.com" dos8086/shogi_ram_movegen_sparse.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded.com" dos8086/shogi_ram_movegen_predecoded.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com" dos8086/shogi_ram_movegen_predecoded.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-ch0.com" dos8086/shogi_ram_movegen_predecoded_ch0.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-opt.com" dos8086/shogi_ram_movegen_predecoded_ch0.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" dos8086/shogi_ram_movegen_predecoded_v2.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com" dos8086/shogi_ram_movegen_predecoded_v2.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" dos8086/shogi_ram_movegen_predecoded_ch0_v2.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com" dos8086/shogi_ram_movegen_predecoded_ch0_v2.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" dos8086/shogi_ram_movegen_preloaded_payload.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com" dos8086/shogi_ram_movegen_preloaded_payload.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-external.com" dos8086/shogi_ram_movegen_preloaded_external.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-external-opt.com" dos8086/shogi_ram_movegen_preloaded_external.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" dos8086/shogi_ram_movegen_preloaded_external_v2.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com" dos8086/shogi_ram_movegen_preloaded_external_v2.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4.com" dos8086/shogi_ram_movegen_preloaded_constant_tags_v4.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4-opt.com" dos8086/shogi_ram_movegen_preloaded_constant_tags_v4.asm
+          wc -c "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2.com" | tr -d ' ')" = 144
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2-opt.com" | tr -d ' ')" = 144
+          cmp "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-normalized.com" "${RUNNER_TEMP}/shogi-ram-normalized-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-normalized.com" | tr -d ' ')" = 135
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-normalized-opt.com" | tr -d ' ')" = 135
+          cmp "${RUNNER_TEMP}/shogi-ram-normalized.com" "${RUNNER_TEMP}/shogi-ram-normalized-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-normalized.com" "${RUNNER_TEMP}/shogi-ram-normalized-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-sparse.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-sparse.com" | tr -d ' ')" = 134
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-sparse-opt.com" | tr -d ' ')" = 134
+          cmp "${RUNNER_TEMP}/shogi-ram-sparse.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-sparse.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-predecoded.com" "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded.com" | tr -d ' ')" = 109
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com" | tr -d ' ')" = 109
+          cmp "${RUNNER_TEMP}/shogi-ram-predecoded.com" "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded.com" "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-predecoded-ch0.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0.com" | tr -d ' ')" = 107
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-opt.com" | tr -d ' ')" = 107
+          cmp "${RUNNER_TEMP}/shogi-ram-predecoded-ch0.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded-ch0.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" | tr -d ' ')" = 110
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com" | tr -d ' ')" = 110
+          cmp "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" | tr -d ' ')" = 108
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com" | tr -d ' ')" = 108
+          cmp "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" | tr -d ' ')" = 99
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com" | tr -d ' ')" = 99
+          cmp "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-preloaded-external.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-external.com" | tr -d ' ')" = 59
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-external-opt.com" | tr -d ' ')" = 59
+          cmp "${RUNNER_TEMP}/shogi-ram-preloaded-external.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-external.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" | tr -d ' ')" = 55
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com" | tr -d ' ')" = 55
+          cmp "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4.com" | tr -d ' ')" = 49
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4-opt.com" | tr -d ' ')" = 49
+          cmp "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4-opt.com"
+      - name: Differential-test all piece classes and board positions
+        run: |
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-v2.com" df0
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com" df0
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-normalized.com" df0-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-normalized-opt.com" df0-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-sparse.com" df0-sparse-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com" df0-sparse-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded.com" df0-predecoded-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com" df0-predecoded-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0.com" df0-predecoded-normalized-ch0
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-opt.com" df0-predecoded-normalized-ch0
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" df0-predecoded-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com" df0-predecoded-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" df0-predecoded-normalized-ch0
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com" df0-predecoded-normalized-ch0
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" df0-predecoded-register-payload
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com" df0-predecoded-register-payload
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external.com" df0-predecoded-register-payload-ext
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-opt.com" df0-predecoded-register-payload-ext
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" df0-predecoded-register-payload-ext-border40
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com" df0-predecoded-register-payload-ext-border40
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4.com" df0-predecoded-constant-tags
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v4-opt.com" df0-predecoded-constant-tags
+
   build-and-test:
     strategy:
       fail-fast: false

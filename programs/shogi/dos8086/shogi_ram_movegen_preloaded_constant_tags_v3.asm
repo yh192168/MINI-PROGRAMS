@@ -1,0 +1,56 @@
+bits 16
+cpu 8086
+org 0x100
+
+; Shogi DOS COM callable payload: constant-tag board move generator without ray counter.
+; Entry ABI: SI=1100h (piece list), DI=1200h (output), CH=0, DF=0;
+; DS=SS=ES. The 10x13 mailbox is at DS:1000h.
+; Own pieces and border=80h; opponents=00h; empty=81h. Piece kind is in the direction-list pointer.
+; White-to-move positions are vertically mirrored by the caller.
+; Each list record is [source_address-1, direction_list_address], both words.
+; A source word FFFFh terminates the list.
+; Output is (from_index,to_index) byte pairs; DI returns one past the output.
+; Direction lists are caller-supplied at DS:E000h (40 bytes).
+; The caller provides the return address on the stack.
+
+piece_list equ 0x1100
+moves      equ 0x1200
+
+.scan:
+    lodsw
+    inc ax
+    jz .done
+    xchg ax, bp
+    lodsw
+    push si
+    xchg ax, si
+
+.direction:
+    lodsb
+    shl al, 1
+    jz .finished
+    sar al, 1
+    cbw
+    mov bx, bp
+    xchg ax, dx
+    add bx, dx
+
+.ray:
+    mov al, [bx]
+    xor al, [bp]
+    jz .direction
+
+.emit:
+    mov ax, bp
+    mov ah, bl
+    stosw
+    js .direction
+    add bx, dx
+    jmp short .ray
+
+.finished:
+    pop si
+    jmp short .scan
+
+.done:
+    ret

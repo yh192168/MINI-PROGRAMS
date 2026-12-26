@@ -3347,3 +3347,18 @@ GitHub Actions associated with the latest main commit at the time of this audit 
 3. Keep the website and registry synchronized with measured facts, not planned sizes.
 4. Start the smallest useful calculator and Tetris reference contracts after the Shogi experiment queue is reviewed.
 5. Minimize the development toolchain and build process separately from the measured runtime executable; publish both sets of dependencies.
+
+
+## 2026-12-26 — 134-byte normalized sparse-list DOS COM candidate
+
+Added a stricter caller-assisted profile to reduce the 145-byte RAM-input generator without changing the generated pseudo-legal board-move set.
+
+- Source: `dos8086/shogi_ram_movegen_sparse.asm`.
+- The board remains a 10×13 mailbox at DS:1000h. Own pieces use values 1..14, opponent pieces 81h..8Eh, empty cells 0, and border cells 0Fh. White-to-move boards are vertically mirrored by the caller.
+- DS:1100h contains the 16-bit offsets of all own pieces, terminated by a zero word. Output remains move pairs at ES:1200h, terminated by 00 00.
+- Preconditions: DS=SS=ES and DF=0.
+- NASM 3.01 measured **134 bytes** for both default and `-Ox` builds; both byte streams are identical.
+- SHA-256: `d367eced8fd344f03532edcf6ea8c9699bc891b2048fe0079f3979a269af9f2b`.
+- GitHub Actions run 51875267722 passed the 69 independent board cases for both builds, including all 14 piece classes in both orientations, mixed blockers/captures, and 40 deterministic random positions. The same workflow also confirmed the 209-byte standard-start image emits 30 starting moves.
+- A 132-byte first draft failed because the sparse iterator exposed an uninitialized upper byte of CX to the per-ray LOOP counter. Initializing CX at program entry corrected the behavior at a cost of two bytes; the 134-byte version is the passing candidate.
+- This profile has a stricter caller contract than the 145-byte general RAM-input candidate. The two byte counts are reported separately and are not equivalent-interface comparisons.
