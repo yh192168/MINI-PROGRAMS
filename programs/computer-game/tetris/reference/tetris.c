@@ -42,6 +42,19 @@ int tetris_fits(const Tetris*g,int p,int r,int x,int y){
 #ifndef TETRIS_TINY_PROFILE
     if(!g||p<0||p>=7||r<0||r>3)return 0;
 #endif
+#if defined(TETRIS_PACKED_BOARD) && defined(TETRIS_PACKED_FAST_FITS)
+    if(x>=0&&x<=TW-4){
+        for(b=0;b<4;b++){
+            unsigned row=(shape[p][r]>>(12-b*4))&15u;
+            int yy=y+b;
+            if(row){
+                if(yy>=TH)return 0;
+                if(yy>=0&&(g->board[yy]&(row<<x)))return 0;
+            }
+        }
+        return 1;
+    }
+#endif
     for(b=0;b<4;b++)for(a=0;a<4;a++)if(cell(p,r,a,b)){
         int xx=x+a,yy=y+b;
         if(xx<0||xx>=TW||yy>=TH)return 0;

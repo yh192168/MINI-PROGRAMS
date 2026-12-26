@@ -1,8 +1,49 @@
 #include "../reference/tetris.h"
 #include <assert.h>
 #include <stdio.h>
+
+static const unsigned short oracle_shape[7][4]={
+    {0x0f00,0x2222,0x00f0,0x4444},{0x6600,0x6600,0x6600,0x6600},
+    {0x0e40,0x4c40,0x4e00,0x4640},{0x06c0,0x8c40,0x6c00,0x4620},
+    {0x0c60,0x4c80,0x0c60,0x4c80},{0x0e80,0x6440,0x2e00,0x4460},
+    {0x02e0,0x44c0,0x0e00,0xc440}
+};
+static int oracle_fits(const Tetris*g,int p,int r,int x,int y){
+    for(int b=0;b<4;b++)for(int a=0;a<4;a++)
+        if(oracle_shape[p][r]&(0x8000u>>(b*4+a))){
+            int xx=x+a,yy=y+b;
+            if(xx<0||xx>=TW||yy>=TH)return 0;
+            if(yy>=0){
+#ifdef TETRIS_PACKED_BOARD
+                if(g->board[yy]&(1u<<xx))return 0;
+#else
+                if(g->board[yy][xx])return 0;
+#endif
+            }
+        }
+    return 1;
+}
+static void compare_fits(void){
+    Tetris g;
+    tetris_init(&g);
+    unsigned seed=0x192u;
+    for(int y=0;y<TH;y++)for(int x=0;x<TW;x++){
+        seed=seed*1664525u+1013904223u;
+#ifdef TETRIS_PACKED_BOARD
+        if(seed&0x80000000u)g.board[y]|=(unsigned short)(1u<<x);
+#else
+        if(seed&0x80000000u)g.board[y][x]=1;
+#endif
+    }
+    for(int p=0;p<7;p++)for(int r=0;r<4;r++)
+        for(int y=-3;y<=TH;y++)for(int x=-3;x<=TW;x++)
+            assert(tetris_fits(&g,p,r,x,y)==oracle_fits(&g,p,r,x,y));
+}
 int main(void){
     Tetris g,gravity,top;
+#ifdef TETRIS_PACKED_FAST_FITS
+    compare_fits();
+#endif
 #ifndef TETRIS_TINY_PROFILE
     assert(!tetris_at(0,0,0));
     assert(!tetris_fits(0,0,0,0,0));
