@@ -6,7 +6,6 @@
 #include <unistd.h>
 #include <termios.h>
 #include <sys/select.h>
-#include <time.h>
 
 static struct termios saved_term;
 static int have_term;
@@ -62,11 +61,6 @@ static void draw(const Tetris *g) {
     fflush(stdout);
 }
 
-static void sleep_tick(void) {
-    struct timespec ts = { 0, 450000000L };
-    nanosleep(&ts, NULL);
-}
-
 int main(void) {
     Tetris game;
     struct termios raw;
@@ -113,7 +107,6 @@ int main(void) {
             else if (key == ' ') tetris_hard_drop(&game);
             tetris_tick(&game);
         }
-        if (ready == 0) sleep_tick();
     }
     return 0;
 }
