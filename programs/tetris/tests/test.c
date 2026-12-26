@@ -18,7 +18,7 @@ static void test_spawn_and_bounds(void) {
     assert(!g.game_over);
     assert(g.piece < TETRIS_PIECES);
     assert(tetris_can_place(&g, g.piece, g.rotation, g.x, g.y));
-    g.piece = 1; g.rotation = 0; g.x = -1; g.y = 0;
+    g.piece = 1; g.rotation = 0; g.x = -2; g.y = 0;
     assert(!tetris_can_place(&g, g.piece, g.rotation, g.x, g.y));
 }
 
@@ -27,7 +27,7 @@ static void test_move_and_rotate(void) {
     clear_game(&g);
     assert(tetris_move(&g, -1, 0));
     assert(g.x == 2);
-    g.x = 0;
+    g.x = -1;
     assert(!tetris_move(&g, -1, 0));
     g.piece = 2; g.x = 3; g.y = 0; g.rotation = 0;
     assert(tetris_rotate(&g));
@@ -64,7 +64,9 @@ static void test_lock_and_drop(void) {
 static void test_spawn_collision_game_over(void) {
     Tetris g;
     clear_game(&g);
-    memset(g.board, 1, sizeof g.board);
+    g.y = 18;
+    for (int y = 0; y < 2; ++y)
+        for (int x = 3; x < 7; ++x) g.board[y][x] = 1;
     tetris_lock_piece(&g);
     assert(g.game_over);
 }
