@@ -1,0 +1,51 @@
+name: Othello Linux executable size search
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programs/othello/**"
+      - ".github/workflows/othello-size.yml"
+  pull_request:
+    paths:
+      - "programs/othello/**"
+      - ".github/workflows/othello-size.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record toolchain
+        run: |
+          cc --version
+          ld --version
+      - name: Verify readable Othello rules engine
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic \
+            programs/othello/reference/othello.c \
+            programs/othello/tests/test.c \
+            -o "${RUNNER_TEMP}/othello-reference-test"
+          "${RUNNER_TEMP}/othello-reference-test"
+      - name: Verify text-protocol compatibility
+        run: |
+          cc -std=c11 -Oz -flto \
+            programs/othello/tiny/core.h \
+            programs/othello/tiny/main.c \
+            -o "${RUNNER_TEMP}/othello-text"
+          python3 programs/othello/tests/differential.py "${RUNNER_TEMP}/othello-text"
+      - name: Build, minimize, and differential-test each binary candidate
+        run: |
+          mkdir -p "${RUNNER_TEMP}/othello-binary-matrix"
+          OUT_DIR="${RUNNER_TEMP}/othello-binary-matrix" \
+            sh programs/othello/bench/measure-linux-binary.sh
+      - name: Upload all verified candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-linux-binary-size-candidates
+          path: ${{ runner.temp }}/othello-binary-matrix/
+          if-no-files-found: error
+          retention-days: 30
