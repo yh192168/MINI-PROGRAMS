@@ -7,6 +7,7 @@ typedef struct {
     uint16_t box[9];
 } SearchState;
 
+#ifndef SUDOKU_FIRST_EMPTY
 static unsigned count_bits(uint16_t value) {
     unsigned count = 0;
     while (value) {
@@ -15,32 +16,48 @@ static unsigned count_bits(uint16_t value) {
     }
     return count;
 }
+#endif
 
 static void search(SearchState *state, Sudoku *first, unsigned *solutions) {
     unsigned best = 81;
-    unsigned fewest = 10;
     uint16_t choices = 0;
 
-    if (*solutions >= 2) return;
-
+#ifdef SUDOKU_FIRST_EMPTY
     for (unsigned cell = 0; cell < 81; ++cell) {
-        unsigned row, column, box, count;
-        uint16_t available;
+        unsigned row, column, box;
         if (state->cells[cell]) continue;
         row = cell / 9;
         column = cell % 9;
         box = (row / 3) * 3 + column / 3;
-        available = (uint16_t)(0x3feu &
+        choices = (uint16_t)(0x3feu &
             ~(state->row[row] | state->column[column] | state->box[box]));
-        count = count_bits(available);
-        if (!count) return;
-        if (count < fewest) {
-            best = cell;
-            fewest = count;
-            choices = available;
-            if (count == 1) break;
+        if (!choices) return;
+        best = cell;
+        break;
+    }
+#else
+    {
+        unsigned fewest = 10;
+        for (unsigned cell = 0; cell < 81; ++cell) {
+            unsigned row, column, box, count;
+            uint16_t available;
+            if (state->cells[cell]) continue;
+            row = cell / 9;
+            column = cell % 9;
+            box = (row / 3) * 3 + column / 3;
+            available = (uint16_t)(0x3feu &
+                ~(state->row[row] | state->column[column] | state->box[box]));
+            count = count_bits(available);
+            if (!count) return;
+            if (count < fewest) {
+                best = cell;
+                fewest = count;
+                choices = available;
+                if (count == 1) break;
+            }
         }
     }
+#endif
 
     if (best == 81) {
         if (!*solutions) {

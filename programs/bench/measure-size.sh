@@ -61,6 +61,7 @@ $CC $GAME_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,-
 $CC $GAME_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/typing-game/reference/typing.c" "$ROOT/typing-game/tiny/linux_x86_64.c" -o "$OUT_DIR/typing-game-stream-linux-x86_64"
 # shellcheck disable=SC2086
 $CC $GAME_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/sudoku/reference/sudoku.c" "$ROOT/sudoku/tiny/linux_x86_64.c" -o "$OUT_DIR/sudoku-linux-x86_64"
+$CC $GAME_CFLAGS -DSUDOKU_FIRST_EMPTY -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/sudoku/reference/sudoku.c" "$ROOT/sudoku/tiny/linux_x86_64.c" -o "$OUT_DIR/sudoku-first-empty-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/tic-tac-toe-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/nim-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/connect-four-linux-x86_64"
@@ -70,6 +71,7 @@ python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/maze-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/typing-game-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/typing-game-stream-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/sudoku-linux-x86_64"
+python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/sudoku-first-empty-linux-x86_64"
 python3 "$ROOT/tic-tac-toe/tests/tiny_protocol_test.py" "$OUT_DIR/tic-tac-toe-linux-x86_64"
 python3 "$ROOT/nim/tests/tiny_protocol_test.py" "$OUT_DIR/nim-linux-x86_64"
 python3 "$ROOT/connect-four/tests/tiny_protocol_test.py" "$OUT_DIR/connect-four-linux-x86_64"
@@ -79,7 +81,8 @@ python3 "$ROOT/maze/tests/tiny_protocol_test.py" "$OUT_DIR/maze-linux-x86_64"
 python3 "$ROOT/typing-game/tests/tiny_protocol_test.py" "$OUT_DIR/typing-game-linux-x86_64"
 python3 "$ROOT/typing-game/tests/tiny_protocol_test.py" "$OUT_DIR/typing-game-stream-linux-x86_64"
 python3 "$ROOT/sudoku/tests/tiny_protocol_test.py" "$OUT_DIR/sudoku-linux-x86_64"
-for candidate in "$OUT_DIR/tic-tac-toe-linux-x86_64" "$OUT_DIR/nim-linux-x86_64" "$OUT_DIR/connect-four-linux-x86_64" "$OUT_DIR/life-linux-x86_64" "$OUT_DIR/life-stream-linux-x86_64" "$OUT_DIR/maze-linux-x86_64" "$OUT_DIR/typing-game-linux-x86_64" "$OUT_DIR/typing-game-stream-linux-x86_64" "$OUT_DIR/sudoku-linux-x86_64"; do
+python3 "$ROOT/sudoku/tests/tiny_protocol_test.py" "$OUT_DIR/sudoku-first-empty-linux-x86_64"
+for candidate in "$OUT_DIR/tic-tac-toe-linux-x86_64" "$OUT_DIR/nim-linux-x86_64" "$OUT_DIR/connect-four-linux-x86_64" "$OUT_DIR/life-linux-x86_64" "$OUT_DIR/life-stream-linux-x86_64" "$OUT_DIR/maze-linux-x86_64" "$OUT_DIR/typing-game-linux-x86_64" "$OUT_DIR/typing-game-stream-linux-x86_64" "$OUT_DIR/sudoku-linux-x86_64" "$OUT_DIR/sudoku-first-empty-linux-x86_64"; do
     nm -u "$candidate" > "$candidate.undefined"
     test ! -s "$candidate.undefined"
 done
@@ -109,7 +112,8 @@ for item in \
     "maze-linux-x86_64:$OUT_DIR/maze-linux-x86_64" \
     "typing-game-linux-x86_64:$OUT_DIR/typing-game-linux-x86_64" \
     "typing-game-stream-linux-x86_64:$OUT_DIR/typing-game-stream-linux-x86_64" \
-    "sudoku-linux-x86_64:$OUT_DIR/sudoku-linux-x86_64"
+    "sudoku-linux-x86_64:$OUT_DIR/sudoku-linux-x86_64" \
+    "sudoku-first-empty-linux-x86_64:$OUT_DIR/sudoku-first-empty-linux-x86_64"
 do
     name=${item%%:*}
     path=${item#*:}

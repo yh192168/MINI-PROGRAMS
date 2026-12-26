@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-stream-build typing-test sudoku-build sudoku-tiny-build sudoku-test standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-stream-build typing-test sudoku-build sudoku-tiny-build sudoku-first-empty-build sudoku-test standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -173,17 +173,24 @@ typing-test: typing-tiny-build typing-stream-build
 	nm -u build/typing-game-stream-linux-x86_64 > /tmp/typing-stream.undefined
 	test ! -s /tmp/typing-stream.undefined
 
-sudoku-build: sudoku-tiny-build
+sudoku-build: sudoku-tiny-build sudoku-first-empty-build
 sudoku-tiny-build:
 	mkdir -p build
 	$(CC) $(MINI_TINY_COMMON) $(MINI_TINY_LINK) sudoku/reference/sudoku.c sudoku/tiny/linux_x86_64.c -o build/sudoku-linux-x86_64
 	python3 othello/tiny/minimize_elf.py build/sudoku-linux-x86_64
-sudoku-test: sudoku-tiny-build
+sudoku-first-empty-build:
+	mkdir -p build
+	$(CC) $(MINI_TINY_COMMON) -DSUDOKU_FIRST_EMPTY $(MINI_TINY_LINK) sudoku/reference/sudoku.c sudoku/tiny/linux_x86_64.c -o build/sudoku-first-empty-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/sudoku-first-empty-linux-x86_64
+sudoku-test: sudoku-tiny-build sudoku-first-empty-build
 	$(CC) $(CFLAGS) sudoku/reference/sudoku.c sudoku/tests/test.c -o /tmp/sudoku-test
 	/tmp/sudoku-test
 	python3 sudoku/tests/tiny_protocol_test.py build/sudoku-linux-x86_64
+	python3 sudoku/tests/tiny_protocol_test.py build/sudoku-first-empty-linux-x86_64
 	nm -u build/sudoku-linux-x86_64 > /tmp/sudoku-tiny.undefined
 	test ! -s /tmp/sudoku-tiny.undefined
+	nm -u build/sudoku-first-empty-linux-x86_64 > /tmp/sudoku-first-empty.undefined
+	test ! -s /tmp/sudoku-first-empty.undefined
 
 calculator-build:
 	mkdir -p build
@@ -250,7 +257,7 @@ size: shogi-size
 clean:
 	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
-	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64 build/typing-game-linux-x86_64 build/typing-game-stream-linux-x86_64 build/sudoku-linux-x86_64
+	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64 build/typing-game-linux-x86_64 build/typing-game-stream-linux-x86_64 build/sudoku-linux-x86_64 build/sudoku-first-empty-linux-x86_64
 	rm -rf build/pong-size build/tetris-size
 	$(MAKE) -C standalone-executable clean
 	rm -rf build/size
