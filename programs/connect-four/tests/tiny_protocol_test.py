@@ -5,6 +5,7 @@ def won(b):
     for c in range(7):
         for r in range(6):
             v=b[c][r]
+            if v==0:continue
             for dc,dr in ((1,0),(0,1),(1,1),(1,-1)):
                 if all(0<=c+k*dc<7 and 0<=r+k*dr<6 and b[c+k*dc][r+k*dr]==v for k in range(4)):
                     return v
