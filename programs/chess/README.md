@@ -27,7 +27,7 @@ The optimized build is not a separate chess implementation: it shares the refere
 
 ## Verification
 
-GitHub Actions run [#51912036059](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51912036059) passed the reference engine tests and all 18 size variants. The tiny executable was compared with the reference over **8 valid FEN positions**, including en passant, and both programs rejected **7 invalid FEN inputs**. Each compact variant passed the protocol comparison and had no undefined external symbols.
+GitHub Actions run [#51913886395](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913886395) passed the reference engine tests and all 22 size variants, including four combined IPA/tree-optimization profiles. The tiny executable was compared with the reference over **8 valid FEN positions**, including en passant, and both programs rejected **7 invalid FEN inputs**. Each compact variant passed the protocol comparison and had no undefined external symbols.
 
 The reference suite includes:
 - initial-position perft depth 4: 197,281 nodes;
