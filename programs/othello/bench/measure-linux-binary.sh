@@ -56,6 +56,27 @@ build_one binary-oz-nojt-table-nv-baseline "-Oz -flto -fno-jump-tables -march=x8
 build_one binary-oz-nojt-table-nv-nocet "-Oz -flto -fno-jump-tables -fcf-protection=none -DOTHELLO_TABLE_SHIFT -DOTHELLO_NONVOLATILE_INPUT"
 build_one binary-oz-nojt-table-nv-baseline-nocet "-Oz -flto -fno-jump-tables -march=x86-64 -mtune=generic -mno-bmi -mno-bmi2 -fcf-protection=none -DOTHELLO_TABLE_SHIFT -DOTHELLO_NONVOLATILE_INPUT"
 build_one binary-oz-nojt-table-nv-nobmi-nocet "-Oz -flto -fno-jump-tables -mno-bmi -mno-bmi2 -fcf-protection=none -DOTHELLO_TABLE_SHIFT -DOTHELLO_NONVOLATILE_INPUT"
+
+# Last-mile Linux ELF experiment: store the eight direction bytes in the
+# unspecified System V p_paddr field, then trim the old EOF table.
+header_binary="$OUT_DIR/binary-oz-nojt-table-elf-header"
+# shellcheck disable=SC2086
+"$CC" $COMMON -Oz -flto -fno-jump-tables -march=x86-64 -mtune=generic \
+    -mno-bmi -mno-bmi2 -fcf-protection=none \
+    -DOTHELLO_TABLE_SHIFT -DOTHELLO_NONVOLATILE_INPUT \
+    $LINK "$SOURCE" -o "$header_binary"
+python3 "$ROOT/tiny/minimize_elf.py" "$header_binary"
+python3 "$ROOT/tiny/embed_direction_table.py" "$header_binary"
+undefined=$(nm -u "$header_binary" 2>/dev/null || true)
+if [ -n "$undefined" ]; then
+    printf '%s\n' "Undefined symbols in header-table candidate:" "$undefined" >&2
+    exit 1
+fi
+python3 "$ROOT/tests/binary_differential.py" "$header_binary"
+test "$(readelf -lW "$header_binary" | grep -c ' LOAD ')" -eq 1
+printf '%-38s %6s bytes  %s\n' "binary-oz-nojt-table-elf-header" \
+    "$(wc -c < "$header_binary" | tr -d '[:space:]')" \
+    "$(sha256sum "$header_binary" | awk '{print $1}')"
 build_one binary-oz-branch "-Oz -flto -DOTHELLO_BRANCH_SHIFT"
 build_one binary-oz-table "-Oz -flto -DOTHELLO_TABLE_SHIFT"
 
