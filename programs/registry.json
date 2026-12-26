@@ -452,7 +452,7 @@
       "id": "tetris",
       "name": "Smallest Tetris",
       "category": "computer-game",
-      "status": "freestanding-terminal-candidate-2576B",
+      "status": "freestanding-terminal-candidate-2232B",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/computer-game/tetris",
       "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
@@ -462,34 +462,38 @@
       "source": "programs/computer-game/tetris/reference and tiny",
       "tests": "programs/computer-game/tetris/tests",
       "verified_candidate": {
-        "bytes": 2576,
+        "bytes": 2232,
         "platform": "Linux x86-64",
         "format": "stripped static freestanding ELF",
         "profile": "Complete keyboard-playable terminal Tetris: seven tetrominoes, movement, rotation, soft/hard drop, gravity, line clearing, score, levels and game over",
-        "sha256": "ab99fb9b97df5b2f959aead825e9780ff8006dc0571f94f8cd84088523ae44de",
-        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -ffreestanding -fno-builtin -Oz -flto; no libc or dynamic loader",
+        "sha256": "d40e1ff83df79f72de5982d4b7137a4b3efb037dc268b187f89fa549755718a0",
+        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -ffreestanding -fno-builtin -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE; custom single-PT_LOAD linker script; ELF section-header table removed; no libc or dynamic loader",
         "runtime": "Linux x86-64 read/write/ioctl/nanosleep/exit syscalls; Linux TTY required",
-        "verification": "Reference kernel tests and PTY control/terminal-restore tests passed; three build profiles had no undefined symbols; GitHub Actions run 51886484245",
+        "verification": "Reference Tetris kernel tests; all compiler candidates including 2232-byte no-SSE tiny profile passed PTY input/control/render/exit/cursor-restoration tests and no-undefined-symbol check; GitHub Actions run 51911652699",
         "limitations": "Fixed deterministic seven-piece cycle, not randomized bag; Linux x86-64 terminal only; not Guinness-certified"
       },
       "size_trials": [
         {
-          "bytes": 2640,
+          "bytes": 2424,
           "flags": "-Os -flto",
-          "sha256": "0ca23b0e92538015adc0120eda6897de6a92c166a2249b498f4db72568a7cbf8",
-          "verification": "PTY test passed; no undefined symbols"
+          "verification": "Post-link ELF metadata removed; PTY pass"
         },
         {
-          "bytes": 2576,
+          "bytes": 2360,
           "flags": "-Oz -flto",
-          "sha256": "ab99fb9b97df5b2f959aead825e9780ff8006dc0571f94f8cd84088523ae44de",
-          "verification": "Selected smallest candidate; PTY test passed; no undefined symbols"
+          "verification": "Post-link ELF metadata removed; PTY pass"
         },
         {
-          "bytes": 2576,
-          "flags": "-Oz -flto -fno-inline-small-functions",
-          "sha256": "f8b206c1437b53a373f0f5e3fb36619d5e41ee3c44b4316c7d0aaa928710747e",
-          "verification": "PTY test passed; no undefined symbols"
+          "bytes": 2264,
+          "flags": "-Oz -flto -DTETRIS_TINY_PROFILE",
+          "sha256": "c4865d29f7fa94419bd011816f077401e6778a3d91d06404ac3679e460d433ff",
+          "verification": "Post-link ELF metadata removed; tiny behavior profile; PTY pass"
+        },
+        {
+          "bytes": 2232,
+          "flags": "-Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE",
+          "sha256": "d40e1ff83df79f72de5982d4b7137a4b3efb037dc268b187f89fa549755718a0",
+          "verification": "Selected smallest candidate from size matrix; PTY pass; no undefined symbols; GitHub Actions run 51911652699"
         }
       ]
     },
