@@ -48,8 +48,8 @@ pong-size:
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-ipa-cp-clone -fno-partial-inlining -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-ipa-clone
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-ipa-sra -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-ipa-sra
 	@for candidate in build/pong-size/*; do \
-		python3 othello/tiny/minimize_elf.py "$candidate" || exit 1; \
-		python3 computer-game/pong/tests/tiny_terminal_test.py "$candidate" || exit 1; \
+		python3 othello/tiny/minimize_elf.py "$$candidate" || exit 1; \
+		python3 computer-game/pong/tests/tiny_terminal_test.py "$$candidate" || exit 1; \
 		nm -u "$$candidate" > /tmp/pong-size.undefined; test ! -s /tmp/pong-size.undefined || exit 1; \
 	done
 	wc -c build/pong-size/*
@@ -84,8 +84,8 @@ tetris-size:
 	$(CC) $(CFLAGS) -DTETRIS_TINY_PROFILE -DTETRIS_TINY_STATE computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-profile-test
 	/tmp/tetris-profile-test
 	@for candidate in build/tetris-size/*; do \
-		python3 othello/tiny/minimize_elf.py "$candidate" || exit 1; \
-		python3 computer-game/tetris/tests/tiny_terminal_test.py "$candidate" || exit 1; \
+		python3 othello/tiny/minimize_elf.py "$$candidate" || exit 1; \
+		python3 computer-game/tetris/tests/tiny_terminal_test.py "$$candidate" || exit 1; \
 		nm -u "$$candidate" > /tmp/tetris-size.undefined; test ! -s /tmp/tetris-size.undefined || exit 1; \
 	done
 	wc -c build/tetris-size/tetris-*
