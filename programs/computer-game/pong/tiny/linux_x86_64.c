@@ -40,17 +40,28 @@ static long append_number(char *b,long n,int v){
 static void draw(const Pong *p){
     char out[900];long n=0;
     n=append_text(out,n,"\033[H");
+#ifdef PONG_ROW_DRAW
+    for(int y=0;y<20;y++){
+        long row=n;
+        for(int x=0;x<40;x++)out[n++]=(x==20&&!(y&1))?':':' ';
+        if(y>=p->player_y&&y<p->player_y+5)out[row+2]='|';
+        if(y>=p->cpu_y&&y<p->cpu_y+5)out[row+37]='|';
+        if(y==p->y)out[row+p->x]='o';
+        out[n++]='\r';out[n++]='\n';
+    }
+#else
     for(int y=0;y<20;y++){
         for(int x=0;x<40;x++){
             char c=' ';
             if(x==2&&y>=p->player_y&&y<p->player_y+5)c='|';
             if(x==37&&y>=p->cpu_y&&y<p->cpu_y+5)c='|';
-            if(x==20&&y%2==0)c=':';
+            if(x==20&&!(y&1))c=':';
             if(x==p->x&&y==p->y)c='o';
             out[n++]=c;
         }
         out[n++]='\r';out[n++]='\n';
     }
+#endif
     n=append_text(out,n,"YOU ");
     n=append_number(out,n,p->player_score);
     n=append_text(out,n," : ");
