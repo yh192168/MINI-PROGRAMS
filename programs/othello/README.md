@@ -6,6 +6,7 @@ Status: readable reference engine plus independently tested size candidates. The
 
 | Candidate | Bytes | Contract | SHA-256 |
 |---|---:|---|---|
+| DOS 8086 COM v24 (candidate) | 54 (expected) | v23 contract; sentinel-terminated direction table; CI pending | pending |
 | DOS 8086 COM v23 | **57** | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `a9dace255df585b3bc54e92a8198babebb5804fd81037aa83124f2b85ade4b1c` |
 | DOS 8086 COM v21 | 58 | Standalone COM; DF=0; SCASB scan; DI returns legal mailbox address | `fe3ed41276ac3883af31ea4866fc92aa32f62968fd7de2733a0a71168d0e8021` |
 | DOS 8086 COM v22 | 56 | Failed experiment; biased step breaks rays longer than one opponent disc | `853bf0a0030427f06fb31f1c521458bcc6c46703141ce4a2fd67c4370a6d0680` |
@@ -48,3 +49,6 @@ The DOS COM profiles are position selectors only. They do not flip discs, retain
 - The complete DOS COM file size includes executable code and embedded data. The Python test harness and Unicorn emulator are not part of the measured image.
 
 This repository does not claim an official Guinness record. See [the binary protocol](SPEC-BINARY.md), [the DOS COM contract](dos8086/README.md), and the [chronological optimization log](DEVELOPMENT-LOG.md).
+
+
+A new 54-byte v24 sentinel-table candidate is under CI verification. It is an experiment only; v23 remains the verified minimum until both standard and NASM `-Ox` builds pass the independent Unicorn tests.
