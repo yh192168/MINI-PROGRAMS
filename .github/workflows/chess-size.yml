@@ -1,0 +1,57 @@
+name: Chess freestanding ELF size probes
+
+on:
+  push:
+    paths:
+      - "programs/chess/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - ".github/workflows/chess-size.yml"
+  pull_request:
+    paths:
+      - "programs/chess/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - ".github/workflows/chess-size.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64-size-probes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record toolchain
+        run: |
+          cc --version
+          ld --version
+      - name: Build reference and compact variants
+        run: |
+          mkdir -p "${RUNNER_TEMP}/chess-size"
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/chess/reference/chess.c programs/chess/reference/main.c -o "${RUNNER_TEMP}/chess-size/chess-reference"
+          COMMON="-std=c11 -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -fno-jump-tables -fvisibility=hidden -ffunction-sections -fdata-sections"
+          LINK="-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,programs/othello/tiny/elf-x86_64.ld -s"
+          cc $COMMON -Os -flto programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-os"
+          cc $COMMON -Oz -flto programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz"
+          cc $COMMON -Oz -flto -fno-tree-switch-conversion programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz-noswitch"
+          cc $COMMON -Oz -flto -fno-inline-small-functions programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz-noinline"
+      - name: Verify reference engine
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/chess/reference/chess.c programs/chess/tests/test.c -o "${RUNNER_TEMP}/chess-size/chess-tests"
+          "${RUNNER_TEMP}/chess-size/chess-tests"
+      - name: Differential-test each compact executable
+        run: |
+          for candidate in "${RUNNER_TEMP}"/chess-size/chess-os "${RUNNER_TEMP}"/chess-size/chess-oz "${RUNNER_TEMP}"/chess-size/chess-oz-noswitch "${RUNNER_TEMP}"/chess-size/chess-oz-noinline; do
+            python3 programs/chess/tests/tiny_protocol_test.py "$candidate" "${RUNNER_TEMP}/chess-size/chess-reference"
+            test -z "$(nm -u "$candidate")"
+          done
+      - name: Report complete ELF sizes and hashes
+        run: |
+          wc -c "${RUNNER_TEMP}"/chess-size/chess-os "${RUNNER_TEMP}"/chess-size/chess-oz "${RUNNER_TEMP}"/chess-size/chess-oz-noswitch "${RUNNER_TEMP}"/chess-size/chess-oz-noinline
+          sha256sum "${RUNNER_TEMP}"/chess-size/chess-os "${RUNNER_TEMP}"/chess-size/chess-oz "${RUNNER_TEMP}"/chess-size/chess-oz-noswitch "${RUNNER_TEMP}"/chess-size/chess-oz-noinline
+      - name: Upload candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-elf-size-probes
+          path: ${{ runner.temp }}/chess-size/
+          if-no-files-found: error
+          retention-days: 30

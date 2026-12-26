@@ -30,7 +30,7 @@ test: shogi-test
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/tests/test.c -o /tmp/chess-test
 	/tmp/chess-test
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o /tmp/chess-reference-test
-	$(CC) -std=c11 -Os -flto -fno-jump-tables -fomit-frame-pointer -fvisibility=hidden -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s chess/reference/chess.c chess/tiny/linux_x86_64.c -o /tmp/chess-linux-tiny-test
+	$(CC) -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer -fvisibility=hidden -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s chess/reference/chess.c chess/tiny/linux_x86_64.c -o /tmp/chess-linux-tiny-test
 	python3 chess/tests/tiny_protocol_test.py /tmp/chess-linux-tiny-test /tmp/chess-reference-test
 	test -z "$(nm -u /tmp/chess-linux-tiny-test)"
 	$(MAKE) tetris-test
