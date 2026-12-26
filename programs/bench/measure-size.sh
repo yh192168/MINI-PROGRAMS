@@ -55,7 +55,10 @@ MAZE_CFLAGS=$(printf '%s\n' "$GAME_CFLAGS" | sed 's/ -fno-inline-small-functions
 # shellcheck disable=SC2086
 $CC $MAZE_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/maze/reference/maze.c" "$ROOT/maze/tiny/linux_x86_64.c" -o "$OUT_DIR/maze-linux-x86_64"
 # shellcheck disable=SC2086
-$CC $GAME_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/typing-game/reference/typing.c" "$ROOT/typing-game/tiny/linux_x86_64.c" -o "$OUT_DIR/typing-game-linux-x86_64"
+$CC $GAME_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/typing-game/reference/typing.c" "$ROOT/typing-game/experiments/short_io_main.c" -o "$OUT_DIR/typing-game-linux-x86_64"
+# Keep the partial-I/O tolerant typing frontend as a second candidate.
+# shellcheck disable=SC2086
+$CC $GAME_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/typing-game/reference/typing.c" "$ROOT/typing-game/tiny/linux_x86_64.c" -o "$OUT_DIR/typing-game-stream-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/tic-tac-toe-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/nim-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/connect-four-linux-x86_64"
@@ -63,6 +66,7 @@ python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/life-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/life-stream-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/maze-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/typing-game-linux-x86_64"
+python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/typing-game-stream-linux-x86_64"
 python3 "$ROOT/tic-tac-toe/tests/tiny_protocol_test.py" "$OUT_DIR/tic-tac-toe-linux-x86_64"
 python3 "$ROOT/nim/tests/tiny_protocol_test.py" "$OUT_DIR/nim-linux-x86_64"
 python3 "$ROOT/connect-four/tests/tiny_protocol_test.py" "$OUT_DIR/connect-four-linux-x86_64"
@@ -70,7 +74,8 @@ python3 "$ROOT/life/tests/tiny_protocol_test.py" "$OUT_DIR/life-linux-x86_64"
 python3 "$ROOT/life/tests/tiny_protocol_test.py" "$OUT_DIR/life-stream-linux-x86_64"
 python3 "$ROOT/maze/tests/tiny_protocol_test.py" "$OUT_DIR/maze-linux-x86_64"
 python3 "$ROOT/typing-game/tests/tiny_protocol_test.py" "$OUT_DIR/typing-game-linux-x86_64"
-for candidate in "$OUT_DIR/tic-tac-toe-linux-x86_64" "$OUT_DIR/nim-linux-x86_64" "$OUT_DIR/connect-four-linux-x86_64" "$OUT_DIR/life-linux-x86_64" "$OUT_DIR/life-stream-linux-x86_64" "$OUT_DIR/maze-linux-x86_64" "$OUT_DIR/typing-game-linux-x86_64"; do
+python3 "$ROOT/typing-game/tests/tiny_protocol_test.py" "$OUT_DIR/typing-game-stream-linux-x86_64"
+for candidate in "$OUT_DIR/tic-tac-toe-linux-x86_64" "$OUT_DIR/nim-linux-x86_64" "$OUT_DIR/connect-four-linux-x86_64" "$OUT_DIR/life-linux-x86_64" "$OUT_DIR/life-stream-linux-x86_64" "$OUT_DIR/maze-linux-x86_64" "$OUT_DIR/typing-game-linux-x86_64" "$OUT_DIR/typing-game-stream-linux-x86_64"; do
     nm -u "$candidate" > "$candidate.undefined"
     test ! -s "$candidate.undefined"
 done
@@ -98,7 +103,8 @@ for item in \
     "life-linux-x86_64:$OUT_DIR/life-linux-x86_64" \
     "life-stream-linux-x86_64:$OUT_DIR/life-stream-linux-x86_64" \
     "maze-linux-x86_64:$OUT_DIR/maze-linux-x86_64" \
-    "typing-game-linux-x86_64:$OUT_DIR/typing-game-linux-x86_64"
+    "typing-game-linux-x86_64:$OUT_DIR/typing-game-linux-x86_64" \
+    "typing-game-stream-linux-x86_64:$OUT_DIR/typing-game-stream-linux-x86_64"
 do
     name=${item%%:*}
     path=${item#*:}

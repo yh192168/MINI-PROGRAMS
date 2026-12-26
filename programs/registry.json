@@ -571,7 +571,7 @@
       "id": "typing-game",
       "name": "Smallest typing game",
       "category": "computer-game",
-      "status": "implemented-awaiting-size-verification",
+      "status": "freestanding-candidate-830B-single-io",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/typing-game",
       "minimal_contract": "Fixed-phrase terminal typing speed test; reads one line, compares matching character positions with the 22-byte ASCII target, measures CLOCK_MONOTONIC elapsed time, reports accuracy and WPM",
@@ -580,7 +580,56 @@
       "spec": "programs/typing-game/SPEC.md",
       "source": "programs/typing-game/reference and programs/typing-game/tiny",
       "tests": "programs/typing-game/tests",
-      "limitations": "Fixed phrase only, case sensitive, Linux x86-64 direct syscall tiny profile; terminal canonical input/echo is expected; no backspace handling outside host terminal line discipline"
+      "limitations": "Fixed phrase only, case sensitive, Linux x86-64 direct syscall tiny profile; terminal canonical input/echo is expected; no backspace handling outside host terminal line discipline",
+      "verified_candidate": {
+        "bytes": 830,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "profile": "Fixed phrase terminal typing test; writes prompt in one syscall, accepts one newline-terminated line in one read, emits result in one write",
+        "sha256": "f133ea0b43f5a8e66130448a65056e829f02b8ee27a997dbc3c0f46a807d2beb",
+        "toolchain": "Ubuntu runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin; custom one-PT_LOAD linker script; ELF section-header table removed",
+        "runtime": "Linux x86-64 read/write/clock_gettime/exit syscalls; no C library, dynamic loader, or undefined symbols",
+        "challenge": "SMALL CODE BUILDS FAST (22 ASCII bytes), case-sensitive position-by-position matching",
+        "metrics": "Correct positions, integer accuracy percentage, CLOCK_MONOTONIC elapsed milliseconds, integer WPM = correct*12000/elapsed_ms",
+        "io_contract": "One blocking read must return the newline-terminated line within 64 bytes; prompt and result each use one write; no partial-transfer retry",
+        "verification": "Reference score API tests and 4 protocol score cases plus EOF rejection passed under five compiler profiles; all candidates single PT_LOAD with no undefined symbols; matrix run 51896759206 and integrated run 51896759177",
+        "limitations": "Fixed phrase only; uses terminal canonical echo/editing; one-shot I/O protocol; not a general typing tutor or Guinness-certified"
+      },
+      "robust_streaming_candidate": {
+        "bytes": 878,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "sha256": "dcfee7ce87c8c72ae31bee687a4ae0ad5264b5412428c7e979aa3ce2044e31d5",
+        "profile": "Reads input one character at a time until LF/CR and retries partial output writes",
+        "verification": "4 score cases and EOF rejection across five compiler profiles; integrated workflow run 51896759177"
+      },
+      "size_trials": [
+        {
+          "bytes": 878,
+          "flags": "-Os -flto",
+          "sha256": "10f1833bc0fc97b097912229d9fb8f95d775189a6d2ada802491692f67cf3758"
+        },
+        {
+          "bytes": 830,
+          "flags": "-Oz -flto",
+          "sha256": "f133ea0b43f5a8e66130448a65056e829f02b8ee27a997dbc3c0f46a807d2beb"
+        },
+        {
+          "bytes": 830,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "f133ea0b43f5a8e66130448a65056e829f02b8ee27a997dbc3c0f46a807d2beb"
+        },
+        {
+          "bytes": 830,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "f133ea0b43f5a8e66130448a65056e829f02b8ee27a997dbc3c0f46a807d2beb"
+        },
+        {
+          "bytes": 830,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "f133ea0b43f5a8e66130448a65056e829f02b8ee27a997dbc3c0f46a807d2beb"
+        }
+      ]
     },
     {
       "id": "sudoku",
