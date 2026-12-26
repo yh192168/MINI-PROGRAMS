@@ -103,8 +103,8 @@ jobs:
           cmp "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com"
           wc -c "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3-opt.com"
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3.com" | tr -d ' ')" = 45
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3-opt.com" | tr -d ' ')" = 45
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3.com" | tr -d ' ')" = 43
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3-opt.com" | tr -d ' ')" = 43
           cmp "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-v3-opt.com"
       - name: Differential-test all piece classes and board positions
