@@ -20,7 +20,7 @@ The build uses direct Linux `read`, `write`, `ioctl`, `nanosleep`, and `exit` sy
 | Packed board + no SSE/SSE2/MMX + no tree dominator optimizations | 2,104 | `673eeaf7c0d5e1580417e703a8637d535773a7d6781f9f9eacf399920eb534e8` |
 | **Packed board + no SSE/SSE2/MMX + no IPA constant propagation** | **2,072** | `7dfc7cccfe459df3175f4dfe1085994ea28b50677a68530d33bee831a67f61d8` |
 
-All compiler candidates passed PTY tests and had no undefined external symbols in [GitHub Actions run #51913014321](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913014321). The selected 2,072-byte profile is 504 bytes smaller than the earlier 2,576-byte executable and 32 bytes smaller than the 2,104-byte no-dominator candidate. The build uses packed rows and disables IPA constant propagation; its kernel, PTY, and default-build tests passed in [GitHub Actions run #51913561511](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913561511). This is an engineering candidate, not a Guinness-certified record.
+The expanded size matrix, including packed-row collision-check experiments, passed its kernel/PTY/no-undefined-symbol checks in [GitHub Actions run #51913979157](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913979157). The selected 2,072-byte profile is 504 bytes smaller than the earlier 2,576-byte executable and 32 bytes smaller than the 2,104-byte no-dominator candidate. A separate packed-row fast-fit experiment passed its correctness comparison but produced 2,264 bytes, so it was not adopted. The selected default build, packed-board kernel tests, PTY tests, and no-undefined-symbol check all passed. This is an engineering candidate, not a Guinness-certified record.
 
 ## Build and run
 
