@@ -1,0 +1,26 @@
+name: Tetris reference game tests
+
+on:
+  push:
+    paths:
+      - "programs/tetris/**"
+      - ".github/workflows/tetris.yml"
+  pull_request:
+    paths:
+      - "programs/tetris/**"
+      - ".github/workflows/tetris.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tetris-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the rules engine
+        run: |
+          make -C programs/tetris test
+          make -C programs/tetris
+          file programs/tetris/tetris
+          wc -c programs/tetris/tetris
