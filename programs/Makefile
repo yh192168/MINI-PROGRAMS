@@ -26,6 +26,7 @@ PONG_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,-
 pong-tiny-build:
 	mkdir -p build
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/pong-linux-x86_64
 
 pong-tiny-test: pong-tiny-build
 	$(CC) $(CFLAGS) -DPONG_TINY_STATE computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
@@ -47,7 +48,8 @@ pong-size:
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-ipa-cp-clone -fno-partial-inlining -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-ipa-clone
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-ipa-sra -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-ipa-sra
 	@for candidate in build/pong-size/*; do \
-		python3 computer-game/pong/tests/tiny_terminal_test.py "$$candidate" || exit 1; \
+		python3 othello/tiny/minimize_elf.py "$candidate" || exit 1; \
+		python3 computer-game/pong/tests/tiny_terminal_test.py "$candidate" || exit 1; \
 		nm -u "$$candidate" > /tmp/pong-size.undefined; test ! -s /tmp/pong-size.undefined || exit 1; \
 	done
 	wc -c build/pong-size/*
@@ -62,6 +64,7 @@ TETRIS_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl
 tetris-tiny-build:
 	mkdir -p build
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/tetris-linux-x86_64
 
 tetris-tiny-test: tetris-test tetris-tiny-build
 	python3 computer-game/tetris/tests/tiny_terminal_test.py build/tetris-linux-x86_64
