@@ -32,6 +32,9 @@ static void test_move_and_rotate(void) {
     g.piece = 2; g.x = 3; g.y = 0; g.rotation = 0;
     assert(tetris_rotate(&g));
     assert(g.rotation == 1);
+    g.piece = 1; g.rotation = 0;
+    assert(tetris_rotate(&g));
+    assert(g.rotation == 0);
 }
 
 static void test_clear_lines_and_score(void) {
@@ -61,6 +64,18 @@ static void test_lock_and_drop(void) {
     assert(!g.game_over);
 }
 
+static void test_hard_drop(void) {
+    Tetris g;
+    int x,y,cells=0;
+    clear_game(&g);
+    assert(tetris_hard_drop(&g));
+    for(y=0;y<TETRIS_HEIGHT;y++)
+        for(x=0;x<TETRIS_WIDTH;x++) cells+=!!g.board[y][x];
+    assert(cells==4);
+    assert(g.board[18][4]&&g.board[18][5]);
+    assert(g.board[19][4]&&g.board[19][5]);
+}
+
 static void test_spawn_collision_game_over(void) {
     Tetris g;
     clear_game(&g);
@@ -76,6 +91,7 @@ int main(void) {
     test_move_and_rotate();
     test_clear_lines_and_score();
     test_lock_and_drop();
+    test_hard_drop();
     test_spawn_collision_game_over();
     puts("Tetris reference tests passed");
     return 0;
