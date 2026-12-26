@@ -12,7 +12,6 @@ import struct
 import sys
 
 TABLE = bytes((8, 39, 73, 49, 65, 57, 24, 87))
-OLD_REFERENCE = b"\x8a\x86\xa0\x01\x40\x00"
 NEW_REFERENCE = b"\x8a\x86\x58\x00\x40\x00"
 
 
@@ -42,7 +41,7 @@ def main(filename: str) -> None:
     ):
         raise SystemExit("unexpected PT_LOAD layout or nonzero p_paddr")
 
-    old_reference = b"\\x8a\\x86" + struct.pack("<I", 0x400000 + table_offset)
+    old_reference = b"\x8a\x86" + struct.pack("<I", 0x400000 + table_offset)
     if data.count(old_reference) != 1:
         raise SystemExit("expected exactly one absolute direction-table reference")
 
