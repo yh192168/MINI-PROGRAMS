@@ -34,8 +34,9 @@ __attribute__((noreturn)) void _start(void) {
         "Connection: close\r\n\r\n";
     uint8_t address[16] = {2, 0, 0, 0, 127, 0, 0, 1};
     uint32_t address_length = sizeof address;
-    uint8_t prefix[4];
+    uint8_t request[128];
     unsigned received = 0;
+    int complete = 0;
     long server = syscall3(41, 2, 1, 0);
 
     if (server < 0) exit_now(1);
@@ -49,14 +50,24 @@ __attribute__((noreturn)) void _start(void) {
 
     long client = syscall3(43, server, 0, 0);
     if (client < 0) exit_now(1);
-    while (received < sizeof prefix) {
-        long n = syscall3(0, client, (long)(prefix + received),
-                          sizeof prefix - received);
+    while (received < sizeof request) {
+        unsigned previous = received;
+        long n = syscall3(0, client, (long)(request + received),
+                          sizeof request - received);
         if (n <= 0) break;
         received += (unsigned)n;
+        for (unsigned i = previous > 3 ? previous - 3 : 0;
+             i + 4 <= received; ++i) {
+            if (request[i] == '\r' && request[i + 1] == '\n' &&
+                request[i + 2] == '\r' && request[i + 3] == '\n') {
+                complete = 1;
+                break;
+            }
+        }
+        if (complete) break;
     }
 
-    unsigned status = http_status_for_prefix(prefix, received);
+    unsigned status = complete ? http_status_for_prefix(request, received) : 400;
     if (status == 200)
         (void)write_all(client, ok, sizeof ok - 1);
     else

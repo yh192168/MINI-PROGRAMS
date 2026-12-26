@@ -9,10 +9,10 @@
 
 ## Request policy
 
-- The server reads up to the first four bytes of the request stream.
-- A prefix exactly equal to `GET ` receives HTTP/1.0 200 with a fixed text body `Hello, world!`.
-- Any other or shorter prefix receives HTTP/1.0 400 with an empty body.
-- The method prefix is the only request validation. The path, HTTP version, headers, and body are not parsed.
+- The server reads the request header through \`\r\n\r\n\`, with a 128-byte maximum.
+- A completed header whose first four bytes are exactly \`GET \` receives HTTP/1.0 200 with a fixed text body \`Hello, world!\`.
+- Any other method prefix, short request, incomplete header, or header over 128 bytes receives HTTP/1.0 400 with an empty body.
+- The method prefix is the only request validation. The path, HTTP version, individual headers, and body are not parsed.
 - The server accepts a single client connection and then exits.
 
 ## Response

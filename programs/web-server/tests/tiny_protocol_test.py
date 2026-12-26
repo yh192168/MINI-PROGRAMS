@@ -22,6 +22,7 @@ def exercise(exe, request, expected_status, expected_body):
         with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
             client.settimeout(5)
             client.sendall(request)
+            client.shutdown(socket.SHUT_WR)
             chunks = []
             while True:
                 block = client.recv(4096)
