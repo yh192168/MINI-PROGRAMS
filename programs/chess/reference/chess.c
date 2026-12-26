@@ -54,7 +54,10 @@ void chess_start(ChessPosition*p){
 static int parse_fen_buffer(ChessPosition*p,char*buf){
     char *cursor,*tok;
     int rank=7,file=0,wk=0,bk=0,ok;
-    zero_bytes(p,sizeof(*p));p->ep=-1;p->fullmove=1;
+    zero_bytes(p,sizeof(*p));p->ep=-1;
+#ifndef CHESS_TINY_PROFILE
+    p->fullmove=1;
+#endif
     cursor=buf;tok=next_field(&cursor);if(!tok)return 0;
     for(const char*q=tok;*q;q++){
         if(*q=='/'){if(file!=8||rank==0)return 0;rank--;file=0;}
