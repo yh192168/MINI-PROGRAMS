@@ -3,7 +3,7 @@ name: Start all new miniature program projects
 on:
   push:
     paths:
-      - "programs/tetris/**"
+      - "programs/computer-game/tetris/**"
       - "programs/tic-tac-toe/**"
       - "programs/connect-four/**"
       - "programs/nim/**"
@@ -39,7 +39,7 @@ on:
       - ".github/workflows/new-projects.yml"
   pull_request:
     paths:
-      - "programs/tetris/**"
+      - "programs/computer-game/tetris/**"
       - "programs/tic-tac-toe/**"
       - "programs/connect-four/**"
       - "programs/nim/**"
@@ -68,7 +68,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run portable reference tests
         run: |
-          make -C programs/tetris test all
+          make -C programs tetris-test
+          make -C programs tetris-build
           make -C programs/tic-tac-toe test
           make -C programs/connect-four test
           make -C programs/nim test
