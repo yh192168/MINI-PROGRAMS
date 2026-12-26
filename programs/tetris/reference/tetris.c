@@ -86,6 +86,7 @@ int tetris_move(Tetris *game, int dx, int dy) {
 int tetris_rotate(Tetris *game) {
     int next;
     if (!game || game->game_over) return 0;
+    if (game->piece == 1) return 1; /* O is rotation-invariant. */
     next = (game->rotation + 1) & 3;
     if (!tetris_can_place(game, game->piece, next, game->x, game->y)) return 0;
     game->rotation = (uint8_t)next;
