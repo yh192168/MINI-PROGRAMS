@@ -2,7 +2,7 @@
 
 MINI-PROGRAMS is a collection of small, independently verifiable software projects. **The final objective is to submit each project separately to Guinness World Records and seek official recognition for each one.**
 
-The series includes Shogi, Othello, Chess, computer games such as Pong, and independent BIOS-bootable programs. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
+The series now has 23 separately scoped projects across board games, arcade games, utilities, algorithms, media, networking, OCR, compression, and bare-metal software. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
 
 ## Project website
 
@@ -14,12 +14,29 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 
 | Project | Work directory | Current direction |
 |---|---|---|
-| Shogi | [programs/shogi](programs/shogi/README.md) | Full rules baseline, freestanding engine, 209 B / 145 B DOS COM candidates; 100 B target |
-| Calculator | [programs/calculator](programs/calculator/README.md) | 880 B freestanding Linux x86-64 four-operation candidate |
-| Othello | [programs/othello](programs/othello/README.md) | 57 B DOS COM position selector; 520 B compact Linux ELF profile |
-| Chess | [programs/chess](programs/chess/README.md) | Legal-move opponent and executable minimization |
-| Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Complete terminal game and tiny runtime experiments |
-| Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
+| Shogi | [programs/shogi](programs/shogi/README.md) | Full-rules baseline; active 8086 size optimization |
+| Calculator | [programs/calculator](programs/calculator/README.md) | C baseline plus 540 B NASM Linux ELF development candidate; DOS COM comparison started |
+| Othello | [programs/othello](programs/othello/README.md) | 54 B DOS COM selector and separate Linux ELF profiles |
+| Chess | [programs/chess](programs/chess/README.md) | Full legal-move baseline; 4,184 B ELF optimization candidate |
+| Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Playable terminal game; 1,608 B ELF optimization candidate |
+| Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot sector |
+| Tetris | [programs/tetris](programs/tetris/README.md) | Playable terminal reference engine and rule tests |
+| Tic-Tac-Toe | [programs/tic-tac-toe](programs/tic-tac-toe/README.md) | Two-player rules core |
+| Connect Four | [programs/connect-four](programs/connect-four/README.md) | Gravity board and win detection |
+| Nim | [programs/nim](programs/nim/README.md) | Optimal single-pile strategy |
+| Game of Life | [programs/life](programs/life/README.md) | Finite-grid cellular automaton |
+| Maze Generator | [programs/maze-generator](programs/maze-generator/README.md) | Seeded perfect-maze generation |
+| Music Player | [programs/music-player](programs/music-player/README.md) | DOS PC-speaker/PIT melody sequencer |
+| Image Viewer | [programs/image-viewer](programs/image-viewer/README.md) | PPM P6 to ANSI true-colour terminal |
+| HTTP Server | [programs/web-server](programs/web-server/README.md) | Loopback-only static HTTP responder |
+| Typing Game | [programs/typing-game](programs/typing-game/README.md) | Accuracy and WPM scoring core |
+| Sudoku | [programs/sudoku](programs/sudoku/README.md) | Validator and backtracking solver |
+| Arcade Shooter | [programs/shooter](programs/shooter/README.md) | Abstract, non-graphic grid game |
+| Password Generator | [programs/password-generator](programs/password-generator/README.md) | Unbiased 62-character selection core |
+| 3×5 OCR | [programs/ocr](programs/ocr/README.md) | Fixed-font decimal digit recognition |
+| Tiny Chatbot | [programs/chat-ai](programs/chat-ai/README.md) | Deterministic keyword chatbot; not an LLM |
+| File Compressor | [programs/file-compressor](programs/file-compressor/README.md) | Lossless run-length encoding |
+| Minimal BIOS Monitor | [programs/operating-system](programs/operating-system/README.md) | Bootable 512 B BIOS command-monitor prototype |
 
 ## Verified binary packages
 
@@ -53,6 +70,8 @@ make programs-size  # Measure active project baselines
 make standalone-build # Build BIOS boot-sector profiles
 make standalone-test  # Test both standalone profiles
 make standalone-size  # Report full image and code sizes
+make -C programs all-new-projects-build  # Build newly started runtime projects
+make -C programs all-new-projects-test   # Run tests for all 17 new projects
 ```
 
 See [the record strategy](docs/record-strategy.md), [measurement policy](docs/measurement-policy.md), and [project registry](programs/registry.json).
