@@ -110,6 +110,24 @@ def expected_moves(board: bytearray, side: int):
     return out
 
 
+def normalize_constant_position(board: bytearray, side: int) -> bytearray:
+    """Normalize side-to-move ownership into one tag per cell class."""
+    result = bytearray(BOARD_BYTES)
+    for row in range(ROWS):
+        source_row = ROWS - 1 - row if side else row
+        for col in range(WIDTH):
+            value = board[source_row * WIDTH + col]
+            if value == SENTINEL:
+                result[row * WIDTH + col] = 0x80
+            elif value == 0:
+                result[row * WIDTH + col] = 0x81
+            elif ((value >> 7) & 1) == side:
+                result[row * WIDTH + col] = 0x80
+            else:
+                result[row * WIDTH + col] = 0x01
+    return result
+
+
 def normalize_position(board: bytearray, side: int, border_tag: int = SENTINEL) -> bytearray:
     """Normalize own pieces to positive/Black-forward coordinates."""
     result = bytearray(BOARD_BYTES)
@@ -148,7 +166,7 @@ def direction_table_bytes() -> bytes:
     ))
 
 
-def predecoded_piece_list(program: bytes, board: bytearray, biased_source: bool = False, external_direction_table: bool = False) -> bytes:
+def predecoded_piece_list(program: bytes, board: bytearray, biased_source: bool = False, external_direction_table: bool = False, constant_tags: bool = False, side: int = 0) -> bytes:
     """Build [source address, direction-table pointer] records for normalized own pieces."""
     table = direction_table_bytes()
     offset = (DIRECTION_TABLE_ADDRESS - LOAD) if external_direction_table else program.find(table)
@@ -158,12 +176,22 @@ def predecoded_piece_list(program: bytes, board: bytearray, biased_source: bool 
     direction_offsets = (0, 2, 4, 7, 15, 26, 35, 13, 15, 15, 15, 15, 22, 31)
     records = bytearray()
     for index, piece in enumerate(board):
-        if 1 <= piece <= 14:
+        if constant_tags:
+            if piece in (0, SENTINEL) or ((piece >> 7) & 1) != side:
+                continue
+            row, col = divmod(index, WIDTH)
+            normalized_index = (ROWS - 1 - row) * WIDTH + col if side else index
             kind = piece & 15
-            source = BOARD + index - (1 if biased_source else 0)
-            directions = LOAD + offset + direction_offsets[kind - 1]
-            records += source.to_bytes(2, "little")
-            records += directions.to_bytes(2, "little")
+            source_index = normalized_index
+        else:
+            if not 1 <= piece <= 14:
+                continue
+            kind = piece & 15
+            source_index = index
+        source = BOARD + source_index - (1 if biased_source else 0)
+        directions = LOAD + offset + direction_offsets[kind - 1]
+        records += source.to_bytes(2, "little")
+        records += directions.to_bytes(2, "little")
     records += b"\xff\xff" if biased_source else b"\x00\x00"
     return bytes(records)
 
@@ -234,8 +262,8 @@ def run_program(program: bytes, board: bytearray | None, side: int, df_clear: bo
     return emu, generated
 
 
-def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear: bool = False, normalized: bool = False, sparse: bool = False, predecoded: bool = False, cx_high_zero: bool = False, preloaded_payload: bool = False, external_directions: bool = False, border_40: bool = False):
-    input_board = normalize_position(board, side, 0x40 if border_40 else SENTINEL) if normalized else board
+def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear: bool = False, normalized: bool = False, sparse: bool = False, predecoded: bool = False, cx_high_zero: bool = False, preloaded_payload: bool = False, external_directions: bool = False, border_40: bool = False, constant_tags: bool = False):
+    input_board = (normalize_constant_position(board, side) if constant_tags else normalize_position(board, side, 0x40 if border_40 else SENTINEL)) if normalized else board
     piece_list = None
     if sparse:
         entries = [
@@ -245,7 +273,7 @@ def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear
         ]
         piece_list = b"".join(entries) + b"\x00\x00"
     if predecoded or preloaded_payload:
-        piece_list = predecoded_piece_list(program, input_board, biased_source=preloaded_payload, external_direction_table=external_directions)
+        piece_list = predecoded_piece_list(program, board if constant_tags else input_board, biased_source=preloaded_payload, external_direction_table=external_directions, constant_tags=constant_tags, side=side)
     _emu, actual = run_program(
         program, input_board, 0 if normalized else side, df_clear, piece_list, cx_high_zero, preloaded_payload, external_directions
     )
@@ -262,7 +290,7 @@ def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear
     return len(actual)
 
 
-def main(full_path: str, test_path: str, df_clear: bool = False, normalized: bool = False, sparse: bool = False, predecoded: bool = False, cx_high_zero: bool = False, preloaded_payload: bool = False, external_directions: bool = False, border_40: bool = False):
+def main(full_path: str, test_path: str, df_clear: bool = False, normalized: bool = False, sparse: bool = False, predecoded: bool = False, cx_high_zero: bool = False, preloaded_payload: bool = False, external_directions: bool = False, border_40: bool = False, constant_tags: bool = False):
     full_program = Path(full_path).read_bytes()
     test_program = Path(test_path).read_bytes()
 
@@ -285,7 +313,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False, normalized: boo
         for kind in range(1, 15):
             b = empty_board()
             b[6 * WIDTH + 5] = kind | (side << 7)
-            check_case(test_program, b, side, f"piece={kind}, side={side}", df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40)
+            check_case(test_program, b, side, f"piece={kind}, side={side}", df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40, constant_tags)
             cases += 1
 
     # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
@@ -296,7 +324,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False, normalized: boo
     b[4 * WIDTH + 5] = 6       # Black bishop
     b[8 * WIDTH + 5] = 134     # White bishop
     b[5 * WIDTH + 4] = 3       # Black knight
-    check_case(test_program, b, 0, "mixed blockers and captures", df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40)
+    check_case(test_program, b, 0, "mixed blockers and captures", df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40, constant_tags)
     cases += 1
 
     # Deterministic random boards compare against a separately written model.
@@ -310,7 +338,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False, normalized: boo
             side = rng.randrange(2)
             b[row * WIDTH + col] = kind | (side << 7)
         side = n & 1
-        check_case(test_program, b, side, f"random-{n}", df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40)
+        check_case(test_program, b, side, f"random-{n}", df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40, constant_tags)
         cases += 1
 
     print(
@@ -321,16 +349,17 @@ def main(full_path: str, test_path: str, df_clear: bool = False, normalized: boo
 
 if __name__ == "__main__":
     modes = {
-        "df0": (True, False, False, False, False, False, False, False),
-        "df0-normalized": (True, True, False, False, False, False, False, False),
-        "df0-sparse-normalized": (True, True, True, False, False, False, False, False),
-        "df0-predecoded-normalized": (True, True, False, True, False, False, False, False),
-        "df0-predecoded-normalized-ch0": (True, True, False, True, True, False, False, False),
-        "df0-predecoded-register-payload": (True, True, False, True, True, True, False, False),
-        "df0-predecoded-register-payload-ext": (True, True, False, True, True, True, True, False),
-        "df0-predecoded-register-payload-ext-border40": (True, True, False, True, True, True, True, True),
+        "df0": (True, False, False, False, False, False, False, False, False),
+        "df0-normalized": (True, True, False, False, False, False, False, False, False),
+        "df0-sparse-normalized": (True, True, True, False, False, False, False, False, False),
+        "df0-predecoded-normalized": (True, True, False, True, False, False, False, False, False),
+        "df0-predecoded-normalized-ch0": (True, True, False, True, True, False, False, False, False),
+        "df0-predecoded-register-payload": (True, True, False, True, True, True, False, False, False),
+        "df0-predecoded-register-payload-ext": (True, True, False, True, True, True, True, False, False),
+        "df0-predecoded-register-payload-ext-border40": (True, True, False, True, True, True, True, True, False),
+        "df0-predecoded-constant-tags": (True, True, False, True, True, True, True, False, True),
     }
     if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] not in modes):
-        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com [df0|df0-normalized|df0-sparse-normalized|df0-predecoded-normalized|df0-predecoded-normalized-ch0|df0-predecoded-register-payload|df0-predecoded-register-payload-ext|df0-predecoded-register-payload-ext-border40]")
-    df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40 = modes[sys.argv[3]] if len(sys.argv) == 4 else (False, False, False, False, False, False, False, False)
-    main(sys.argv[1], sys.argv[2], df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40)
+        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com [df0|df0-normalized|df0-sparse-normalized|df0-predecoded-normalized|df0-predecoded-normalized-ch0|df0-predecoded-register-payload|df0-predecoded-register-payload-ext|df0-predecoded-register-payload-ext-border40|df0-predecoded-constant-tags]")
+    df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40, constant_tags = modes[sys.argv[3]] if len(sys.argv) == 4 else (False, False, False, False, False, False, False, False, False)
+    main(sys.argv[1], sys.argv[2], df_clear, normalized, sparse, predecoded, cx_high_zero, preloaded_payload, external_directions, border_40, constant_tags)
