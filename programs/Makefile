@@ -73,7 +73,7 @@ standalone-clean:
 
 # Initial reference implementations for the newly activated projects.
 all-new-projects-build:
-	$(MAKE) -C tetris all
+	$(MAKE) tetris-build
 	$(MAKE) -C image-viewer all
 	$(MAKE) -C web-server all
 	$(MAKE) -C music-player all
@@ -96,7 +96,7 @@ all-new-projects-test:
 	$(MAKE) -C chip8 test
 	$(MAKE) -C regex test
 	$(MAKE) -C tiny-codecs test
-	$(MAKE) -C tetris test
+	$(MAKE) tetris-test
 	$(MAKE) -C tic-tac-toe test
 	$(MAKE) -C connect-four test
 	$(MAKE) -C nim test
