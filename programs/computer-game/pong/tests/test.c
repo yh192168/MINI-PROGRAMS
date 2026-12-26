@@ -2,7 +2,10 @@
 #include <assert.h>
 #include <stdio.h>
 int main(void){
-    Pong p;pong_init(&p);
+    Pong p;
+    pong_init(0);
+    pong_step(0,0);
+    pong_init(&p);
     assert(p.x==20&&p.y==10&&p.player_score==0);
     p.player_y=0;pong_step(&p,-1);assert(p.player_y==0);
     p.player_y=15;pong_step(&p,1);assert(p.player_y==15);
@@ -14,5 +17,10 @@ int main(void){
     assert(p.cpu_score==1&&p.x==20&&p.y==10);
     p.player_score=4;p.x=36;p.y=0;p.dx=1;p.dy=0;p.cpu_y=10;pong_step(&p,0);
     assert(p.player_score==5&&p.finished);
+    {
+        int y=p.player_y,x=p.x,score=p.player_score;
+        pong_step(&p,-1);
+        assert(p.player_y==y&&p.x==x&&p.player_score==score);
+    }
     puts("Pong kernel tests: PASS");return 0;
 }

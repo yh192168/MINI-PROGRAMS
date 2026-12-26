@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size tetris-build tetris-test standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build tetris-build tetris-test calculator-build standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -11,18 +11,27 @@ shogi-test:
 shogi-size:
 	$(MAKE) -C shogi size
 
+othello-build:
+	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o othello/reference/othello
+
+chess-build:
+	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o chess/reference/chess
+
+pong-build:
+	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o computer-game/pong/reference/pong
+
 tetris-build:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/reference/main.c -o computer-game/tetris/reference/tetris
+
+calculator-build:
+	mkdir -p build
+	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o build/calculator-linux-x86_64
+
+build: shogi-build othello-build chess-build pong-build tetris-build calculator-build
 
 tetris-test:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-test
 	/tmp/tetris-test
-
-build: shogi-build
-	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o othello/reference/othello
-	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o chess/reference/chess
-	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o computer-game/pong/reference/pong
-	$(MAKE) tetris-build
 
 test: shogi-test
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/tests/test.c -o /tmp/othello-test
@@ -51,8 +60,6 @@ test: shogi-test
 	python3 othello/tests/binary_differential.py /tmp/othello-binary-tiny-test
 	printf "Othello binary-protocol ELF bytes: "; wc -c < /tmp/othello-binary-tiny-test
 	sha256sum /tmp/othello-binary-tiny-test
-
-
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o /tmp/calculator-linux-tiny-test
 	python3 calculator/tests/test.py /tmp/calculator-linux-tiny-test
 	test -z "$(nm -u /tmp/calculator-linux-tiny-test)"
@@ -65,6 +72,7 @@ size: shogi-size
 clean:
 	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
+	rm -f build/calculator-linux-x86_64
 	$(MAKE) -C standalone-executable clean
 	rm -rf build/size
 

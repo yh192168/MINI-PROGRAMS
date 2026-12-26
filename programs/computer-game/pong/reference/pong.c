@@ -5,13 +5,14 @@
 #define WIN 5
 static int clamp(int x,int lo,int hi){return x<lo?lo:x>hi?hi:x;}
 void pong_init(Pong*p){
+    if(!p)return;
     p->x=W/2;p->y=H/2;p->dx=-1;p->dy=1;
     p->player_y=(H-PH)/2;p->cpu_y=(H-PH)/2;
     p->player_score=0;p->cpu_score=0;p->ai_phase=0;p->finished=0;
 }
 static void serve(Pong*p,int dir){p->x=W/2;p->y=H/2;p->dx=dir;p->dy=p->dy?-p->dy:1;}
 void pong_step(Pong*p,int input){
-    if(p->finished)return;
+    if(!p||p->finished)return;
     p->player_y=clamp(p->player_y+(input<0?-1:input>0?1:0),0,H-PH);
     p->ai_phase^=1;
     if(p->ai_phase){

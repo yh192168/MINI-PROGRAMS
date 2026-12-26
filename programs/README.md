@@ -1,21 +1,23 @@
 # Program catalogue
 
-Every directory in this catalogue is an independent Guinness-oriented project. The final goal is to propose and submit an individually defined record for each project and seek official Guinness World Records recognition.
+Each entry is an independent, Guinness-oriented engineering project. The final objective is to define a precise record scope and seek official recognition; no title or record is currently certified.
 
-| ID | Program | Category | Work directory | Status |
+| ID | Program | Category | Work directory | Current status |
 |---|---|---|---|---|
-| shogi | Japanese Shogi | Board game | [shogi](shogi/README.md) | Active; complete project migrated here |
-| othello | Othello / Reversi | Board game | [othello](othello/README.md) | 1,000 B freestanding Linux move selector |
-| chess | Chess | Board game | [chess](chess/README.md) | Legal-move baseline |
-| pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | Complete POSIX terminal game baseline |
+| shogi | Japanese Shogi | Board game | [shogi](shogi/README.md) | 145 B DOS COM pseudo-legal generator; 100 B target; full C engine and rule tests |
+| othello | Othello / Reversi | Board game | [othello](othello/README.md) | 54 B DOS COM v24 move selector; 115 B PASS/END profile; full reference game engine |
+| chess | Chess | Board game | [chess](chess/README.md) | 4,184 B freestanding Linux FEN-to-UCI candidate; perft and special-rule tests |
+| pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | 1,728 B complete freestanding Linux terminal game |
+| tetris | Tetris | Computer game | [computer-game/tetris](computer-game/tetris/README.md) | Complete POSIX terminal game; kernel tests expanded; size candidate not yet measured |
+| calculator | Calculator | Utility | [calculator](calculator/README.md) | 848 B freestanding Linux x86-64 candidate; 13 protocol tests |
 
-Each project maintains its own rules contract, readable reference, tiny implementation, tests, size report, prior-art research, and proposed Guinness record definition. The series website and shared policies remain under `site/` and `docs/`.
+The archived v1.0.0 package release predates the Tetris addition and later Chess/Calculator size reductions. Its contents remain documented as a historical package set; newer candidates must be rebuilt and published as a new version rather than silently changing the old release.
 
 ## Development targets
 
-- Default to static files and standard compiler/assembler tools.
-- Avoid package-manager installs and heavyweight frameworks in the production build.
-- Minimize the executable format, loader, system interface, and runtime dependencies.
-- Retain a readable reference and independent verifier so binary-size reductions remain trustworthy.
+- Use the smallest practical language, executable format, loader, system interface, and runtime dependency set for each function contract.
+- Keep complete readable reference implementations separate from deliberately narrowed size-record profiles.
+- Preserve independent tests and differential oracles; an optimization is accepted only when correctness and the complete output size are measured.
+- Record every candidate's toolchain, flags, byte count, SHA-256, input/output contract, preconditions, and excluded behavior.
 
-`make build`, `make test`, and `make size` run the project collection. Use `make -C shogi test` to test Shogi alone.
+From the repository root, `make programs-build` builds all active game and calculator targets, `make programs-test` runs the integrated test suite, and `make programs-size` records current size baselines. Individual game tests and size experiments remain available in their own project folders.
