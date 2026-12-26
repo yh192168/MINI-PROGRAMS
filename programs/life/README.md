@@ -1,10 +1,12 @@
 # Conway's Game of Life
 
-**Verified candidate: 541 bytes** — stripped static freestanding Linux x86-64 ELF.
+**Smallest verified candidate: 452 bytes** — stripped static freestanding Linux x86-64 ELF.
 
-SHA-256: `775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770`
+SHA-256: `e6918608b11a984b3e5221c3542e0e0e92c1b2e5a81ac695da09a6300b1adecc`
 
-The selected profile is built with GCC `-Oz -flto -fno-inline-small-functions`. The complete ELF has one `PT_LOAD` segment, no section-header table, no C library, no dynamic loader, and no undefined external symbols.
+This is the single-read/single-write profile, built with GCC `-Oz -flto -fno-inline-small-functions`. It requires one blocking `read` to return the full 9-byte input record and one `write` to return the full 8-byte result. Partial reads or writes are not retried. For callers that need partial-I/O tolerance, the repository also retains a **541-byte streaming candidate** (SHA-256 `775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770`) which loops until all bytes are transferred.
+
+Both binaries have one `PT_LOAD` segment, no section-header table, no C library, no dynamic loader, and no undefined external symbols.
 
 ## Behavior contract
 
@@ -14,36 +16,45 @@ The selected profile is built with GCC `-Oz -flto -fno-inline-small-functions`. 
 - Input: one generation-count byte (0–255), followed by eight row bytes.
 - Output: eight row bytes after the requested number of generations.
 - Zero generations return the initial grid. Short input exits non-zero without output; trailing bytes are ignored.
+- The 452-byte profile uses one blocking read and one blocking write; the 541-byte profile retries partial transfers.
 
-The reference API supports one step or multiple generations and safely supports in-place updates. The tiny executable is a deterministic finite-grid simulator, not a graphical interactive game.
+The reference API supports one step or multiple generations and safely supports in-place updates. Neither tiny executable is a graphical interactive game.
 
 ## Compiler comparison
 
-Five profiles were compiled, reduced to the same one-`PT_LOAD` ELF format, and checked against the independent Python oracle:
+Five compiler profiles were tested for each protocol profile, with identical ELF minimization and the independent Python oracle:
 
-| Compiler profile | Bytes |
-|---|---:|
-| `-Os -flto` | 547 |
-| `-Oz -flto` | **541** |
-| `-Oz -flto -fno-inline-small-functions` | **541** |
-| `-Oz -flto -fno-jump-tables` | **541** |
-| `-Oz -flto -fno-inline-small-functions -fno-jump-tables` | **541** |
+| Profile | Single-I/O candidate | Streaming candidate |
+|---|---:|---:|
+| `-Os -flto` | 458 B | 547 B |
+| `-Oz -flto` | **452 B** | 541 B |
+| `-Oz -flto -fno-inline-small-functions` | **452 B** | **541 B** |
+| `-Oz -flto -fno-jump-tables` | **452 B** | **541 B** |
+| `-Oz -flto -fno-inline-small-functions -fno-jump-tables` | **452 B** | **541 B** |
 
-The selected common project profile retains `-fno-inline-small-functions`, matching the other compact Linux mini-games; it ties the three other `-Oz` profiles.
+The selected common project build uses `-fno-inline-small-functions`; on the single-I/O candidate it ties the three other `-Oz` profiles.
 
-A bit-sliced row-byte implementation was also measured at **602 B** under every compiler profile (SHA-256 `1311b5ebbcbbb2f224e80458986de4c94d5f935f0680cb5dbec0ccf3c06877c8`). Although it computes all eight neighbor masks in parallel, its additional bit-plane operations increase code size by 61 bytes. It is preserved in `experiments/bitboard.c` but rejected as the size-minimized implementation.
+## Rejected kernel experiments
+
+| Kernel | Bytes | Decision |
+|---|---:|---|
+| Bit-sliced row-byte neighbor counter | 602 B | Rejected; 150 B larger than the single-I/O candidate. |
+| 64-bit whole-board bit-sliced counter | 704 B | Rejected; 252 B larger than the single-I/O candidate. |
+
+Both sources remain under `experiments/` with hashes and protocol-oracle evidence in `programs/registry.json`. Neither bit-sliced approach reduced code size on this target.
 
 ## Verification and build
 
 - Reference tests passed: empty board, stable block, blinker, edge behavior, NULL arguments, and source/destination aliasing.
-- The independent Python oracle passed **1,206 deterministic board/generation cases**, 3 short-input rejections, and trailing-input behavior, across all five compiler profiles.
-- Every candidate had one load segment and no undefined external symbols.
-- The full repository Makefile test and size workflow passed in [GitHub Actions run #51894425065](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51894425065); the five-profile compiler matrix passed in [run #51894425060](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51894425060).
+- The independent Python oracle passed **1,206 deterministic board/generation cases**, 3 short-input rejections, and trailing-input behavior for all tested variants.
+- All candidates had one load segment and no undefined external symbols.
+- Full repository tests and size reporting passed in [GitHub Actions run #51895059035](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51895059035).
+- Five-profile compiler matrix for scalar, bit-sliced, 64-bit, and single-I/O variants passed in [run #51895059032](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51895059032).
 
 ```sh
-make -C programs life-build
+make -C programs life-build       # 452 B single-I/O profile + 541 B streaming profile
 make -C programs life-test
 make -C programs size
 ```
 
-The 541-byte result is a reproducible engineering candidate, not a Guinness-certified record.
+These are reproducible engineering candidates, not Guinness-certified records.

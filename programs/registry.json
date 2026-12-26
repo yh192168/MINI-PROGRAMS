@@ -276,27 +276,27 @@
       "id": "life",
       "name": "Conway's Game of Life",
       "category": "cellular-automaton",
-      "status": "freestanding-candidate-541B",
+      "status": "freestanding-candidate-452B-single-io",
       "path": "programs/life",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/life/README.md",
       "spec": "programs/life/SPEC.md",
       "source": "programs/life/reference and programs/life/tiny",
       "tests": "programs/life/tests",
-      "minimal_contract": "8x8 finite-grid Conway B3/S23 simulator; input is a generation-count byte plus eight row bytes; output is the resulting eight-row board",
+      "minimal_contract": "8x8 finite-grid Conway B3/S23 simulator; input is a generation-count byte plus eight row bytes; output is the resulting eight-row board; the 452B profile requires one read call to return the full packet and one write call to emit the full board",
       "limitations": "Finite 8x8 board with dead exterior boundary; binary simulator, not a graphical interactive game",
       "verified_candidate": {
-        "bytes": 541,
+        "bytes": 452,
         "platform": "Linux x86-64",
         "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
-        "profile": "8x8 finite-grid Conway B3/S23 simulator; computes 0-255 generations from a binary grid input",
-        "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
-        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "profile": "8x8 finite-grid Conway B3/S23 simulator; computes 0-255 generations from one 9-byte input record and emits one 8-byte result record",
+        "sha256": "e6918608b11a984b3e5221c3542e0e0e92c1b2e5a81ac695da09a6300b1adecc",
+        "toolchain": "Ubuntu runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin; custom single-PT_LOAD linker script; ELF section-header table removed",
         "runtime": "Linux x86-64 read/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
-        "input": "9 bytes: generation count (0-255) then eight row bytes; bit 0 is leftmost cell",
-        "output": "8 bytes: resulting row bytes after the specified generations",
-        "verification": "Reference tests for empty grid, still life, blinker, edges, NULL, and aliasing; independent Python oracle passed 1,206 valid cases plus 3 short-input and trailing-input tests across five compiler profiles; full repository test and size workflow run 51894425065, matrix run 51894425060",
-        "limitations": "Finite 8x8 grid with permanently dead exterior boundary; not an unbounded or graphical interactive simulation; not Guinness-certified"
+        "input": "One blocking read(0, packet, 9) call must return the full record: generation count byte (0-255) then eight row bytes; trailing input after these bytes is ignored",
+        "output": "One blocking write(1, rows, 8) call must return 8; partial reads/writes are not retried",
+        "verification": "Reference tests for empty grid, still life, blinker, edges, NULL, and aliasing; independent Python oracle passed 1,206 valid cases plus 3 short-input and trailing-input tests across five compiler profiles; full repository tests/size run 51895059035 and compiler matrix run 51895059032",
+        "limitations": "Finite 8x8 grid with permanently dead exterior boundary; one-shot I/O assumes the complete record is available to one blocking read and the complete output can be sent by one write; not graphical or Guinness-certified"
       },
       "size_trials": [
         {
@@ -336,8 +336,83 @@
           "profile": "Bit-sliced neighbor counter across eight row-byte lanes",
           "flags": "-Oz -flto -fno-inline-small-functions",
           "sha256": "1311b5ebbcbbb2f224e80458986de4c94d5f935f0680cb5dbec0ccf3c06877c8",
-          "verification": "Same 602-byte result across all five compiler profiles; independent protocol oracle passed 1,206 cases and malformed-input checks; one PT_LOAD; no undefined symbols; GitHub Actions run 51894705530",
-          "decision": "Rejected: 61 bytes larger than the selected 541-byte scalar-kernel candidate"
+          "verification": "Same 602-byte result across all five compiler profiles; independent protocol oracle passed 1,206 cases and malformed-input checks; one PT_LOAD; no undefined symbols; GitHub Actions run 51894705530; matrix run 51894705530",
+          "decision": "Rejected: 150 bytes larger than the 452-byte single-I/O candidate"
+        },
+        {
+          "bytes": 704,
+          "profile": "64-bit whole-board bit-sliced neighbor counter",
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "20dfd895a2c2a9175edc0825065ec3b9d056062d35b9687747e8398259bb988e",
+          "verification": "Same 704-byte result across all five compiler profiles; independent protocol oracle passed 1,206 cases and malformed-input checks; one PT_LOAD; no undefined symbols; matrix run 51894886067",
+          "decision": "Rejected: 252 bytes larger than the 452-byte single-I/O candidate"
+        }
+      ],
+      "robust_streaming_candidate": {
+        "bytes": 541,
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+        "toolchain": "Ubuntu runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "io_contract": "Retries partial reads/writes until the full 9-byte input and 8-byte output are transferred",
+        "verification": "Same 1,206 deterministic valid oracle cases, 3 short-input rejections, and trailing-input behavior across five compiler profiles; full repository CI run 51895059035"
+      },
+      "io_profile_trials": [
+        {
+          "bytes": 458,
+          "flags": "-Os -flto",
+          "sha256": "7508ae2bb1c876a1dacaf6b2e83aced8240d05a86f35d2e1afa9cb6233a9615b"
+        },
+        {
+          "bytes": 452,
+          "flags": "-Oz -flto",
+          "sha256": "e6918608b11a984b3e5221c3542e0e0e92c1b2e5a81ac695da09a6300b1adecc"
+        },
+        {
+          "bytes": 452,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "e6918608b11a984b3e5221c3542e0e0e92c1b2e5a81ac695da09a6300b1adecc"
+        },
+        {
+          "bytes": 452,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "e6918608b11a984b3e5221c3542e0e0e92c1b2e5a81ac695da09a6300b1adecc"
+        },
+        {
+          "bytes": 452,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "e6918608b11a984b3e5221c3542e0e0e92c1b2e5a81ac695da09a6300b1adecc"
+        }
+      ],
+      "robust_streaming_size_trials": [
+        {
+          "bytes": 547,
+          "flags": "-Os -flto",
+          "sha256": "16af33609a066eed695cce5e70456a4f38fff29540ebf3e8777b74b63ecfc8f5",
+          "verification": "Reference/oracle tests pass; one PT_LOAD segment; no undefined symbols"
+        },
+        {
+          "bytes": 541,
+          "flags": "-Oz -flto",
+          "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+          "verification": "Smallest tied result; reference/oracle tests pass; one PT_LOAD segment; no undefined symbols"
+        },
+        {
+          "bytes": 541,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+          "verification": "Selected shared project profile; reference/oracle tests pass; one PT_LOAD segment; no undefined symbols"
+        },
+        {
+          "bytes": 541,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+          "verification": "Same binary hash and size as selected profile; tests pass"
+        },
+        {
+          "bytes": 541,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+          "verification": "Same binary hash and size as selected profile; tests pass"
         }
       ]
     },

@@ -18,7 +18,7 @@ All byte counts are tied to an exact behavior, target, executable format, loader
 | Nim | **418 B** Linux x86-64 ELF | Normal-play XOR move solver; not an interactive terminal match. |
 | Connect Four | **592 B** Linux x86-64 ELF | Gravity-aware first-available-column selector with four-in-a-row and draw detection; not a strategic opponent. |
 | Standalone executable | **512 B** BIOS boot sector | One observable bare-metal VGA task; includes the entire 512-byte boot sector and signature, not just the code bytes. |
-| Conway's Game of Life | **541 B** Linux x86-64 ELF | 8×8 finite grid, standard B3/S23; 1,206 oracle cases, 3 short-input cases; fixed dead border. |
+| Conway's Game of Life | **452 B** Linux x86-64 ELF | 8×8 finite grid, standard B3/S23; single-read/write protocol; 1,206 oracle cases, 3 short-input cases; 541 B streaming alternative. |
 
 ## Recent compiler experiment
 

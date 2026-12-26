@@ -16,8 +16,12 @@ Input is exactly 9 required bytes:
 1. Generation count, unsigned 8-bit value from 0 to 255.
 2. Eight row bytes, from top to bottom.
 
-The program computes that many generations. It writes exactly 8 output bytes, one for each row. A generation count of zero returns the input grid unchanged. Additional bytes after the first 9 are ignored. EOF before all 9 required bytes causes a non-zero exit status and no output.
+The compact 452-byte profile (`life-linux-x86_64`) requires a single blocking `read(0, packet, 9)` call to return all nine bytes. A short or interrupted read is treated as an error. It then performs one `write(1, rows, 8)` call and requires all eight bytes to be written; a short write is an error. This makes the protocol smallest when the complete packet is supplied at once (for example, as one write to a pipe). It does not retry partial reads or writes.
+
+The 541-byte streaming profile (`life-stream-linux-x86_64`) retries partial reads and writes until the complete packet and result have been transferred. Both profiles have identical board rules and input/output byte layouts. Additional input bytes after the first 9 are ignored. EOF before the full packet causes a non-zero exit status.
+
+A generation count of zero returns the input grid unchanged.
 
 ## Measured target
 
-The tiny profile is a Linux x86-64 statically linked freestanding ELF using only read, write, and exit syscalls. The full ELF, including headers and its single load segment, is measured. The C reference and Python oracle are verification tools, not runtime dependencies of the binary.
+Both tiny profiles are Linux x86-64 statically linked freestanding ELF files using only `read`, `write`, and `exit` syscalls. The full ELF, including headers and its single load segment, is measured. The C reference and Python oracle are verification tools, not runtime dependencies of either binary.

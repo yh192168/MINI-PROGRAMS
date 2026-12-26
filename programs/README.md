@@ -13,7 +13,7 @@ Each entry is an independent, Guinness-oriented engineering project. The final o
 | tic-tac-toe | Tic-Tac-Toe | Board game | [tic-tac-toe](tic-tac-toe/README.md) | 480 B stripped Linux x86-64 selector; 1,008-position protocol test |
 | nim | Nim | Combinatorial game | [nim](nim/README.md) | 418 B stripped Linux x86-64 XOR solver; 506 valid protocol positions |
 | connect-four | Connect Four | Board game | [connect-four](connect-four/README.md) | 592 B stripped Linux x86-64 column selector; 5,635 reachable protocol positions |
-| life | Conway's Game of Life | Cellular automaton | [life](life/README.md) | 541 B stripped Linux x86-64 8×8 simulator; 1,206 oracle cases tested |
+| life | Conway's Game of Life | Cellular automaton | [life](life/README.md) | 452 B stripped Linux x86-64 8×8 simulator (single-read/write); 541 B streaming alternative; 1,206 oracle cases tested |
 
 The archived v1.0.0 package release predates the Tetris addition and later Chess/Calculator size reductions. Its contents remain documented as a historical package set; newer candidates must be rebuilt and published as a new version rather than silently changing the old release.
 
