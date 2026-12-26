@@ -54,8 +54,8 @@ jobs:
           cmp "${RUNNER_TEMP}/shogi-ram-sparse.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-sparse.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com"
           wc -c "${RUNNER_TEMP}/shogi-ram-predecoded.com" "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com"
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded.com" | tr -d ' ')" = 110
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com" | tr -d ' ')" = 110
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded.com" | tr -d ' ')" = 109
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com" | tr -d ' ')" = 109
           cmp "${RUNNER_TEMP}/shogi-ram-predecoded.com" "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded.com" "${RUNNER_TEMP}/shogi-ram-predecoded-opt.com"
       - name: Differential-test all piece classes and board positions
