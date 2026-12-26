@@ -31,8 +31,14 @@ $CC $PONG_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,-
     -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
     "$ROOT/computer-game/pong/reference/pong.c" "$ROOT/computer-game/pong/tiny/linux_x86_64.c" -o "$OUT_DIR/pong-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/pong-linux-x86_64"
+TETRIS_CFLAGS=${TETRIS_CFLAGS:--std=c11 -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE -fomit-frame-pointer -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections}
+# shellcheck disable=SC2086
+$CC $TETRIS_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \\
+    -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \\
+    "$ROOT/computer-game/tetris/reference/tetris.c" "$ROOT/computer-game/tetris/tiny/linux_x86_64.c" -o "$OUT_DIR/tetris-linux-x86_64"
+python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/tetris-linux-x86_64"
 
-# Pong's verified 1,416 B minimum adds compact state/single-write and disables SSE-family codegen; Calculator uses -Oz (848 B).
+# Pong's selected profile uses compact state/single-write and disables SSE-family codegen; Tetris also uses its tiny behavior profile. Both are full ELF sizes after section-metadata removal.
 CALC_CFLAGS=${CALC_CFLAGS:--std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer}
 # shellcheck disable=SC2086
 $CC $CALC_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections \
@@ -113,6 +119,7 @@ for item in \
     "chess-linux-x86_64:$OUT_DIR/chess-linux-x86_64" \
     "pong-terminal:$OUT_DIR/pong-terminal" \
     "pong-linux-x86_64:$OUT_DIR/pong-linux-x86_64" \
+    "tetris-linux-x86_64:$OUT_DIR/tetris-linux-x86_64" \
     "calculator-linux-x86_64:$OUT_DIR/calculator-linux-x86_64" \
     "tic-tac-toe-linux-x86_64:$OUT_DIR/tic-tac-toe-linux-x86_64" \
     "nim-linux-x86_64:$OUT_DIR/nim-linux-x86_64" \
@@ -145,7 +152,7 @@ done
     printf '\n'
     cat "$OUT_DIR/sizes.tsv"
     printf '\nExecutable formats and load segments:\n'
-    for path in "$OUT_DIR"/othello-* "$OUT_DIR"/chess-* "$OUT_DIR"/pong-* "$OUT_DIR"/tic-tac-toe-* "$OUT_DIR"/nim-* "$OUT_DIR"/connect-four-* "$OUT_DIR"/life-* "$OUT_DIR"/maze-* "$OUT_DIR"/typing-game-* "$OUT_DIR"/sudoku-* "$OUT_DIR"/password-generator-* "$OUT_DIR"/file-compressor-* "$OUT_DIR"/web-server-*; do
+    for path in "$OUT_DIR"/othello-* "$OUT_DIR"/chess-* "$OUT_DIR"/pong-* "$OUT_DIR"/tetris-* "$OUT_DIR"/tic-tac-toe-* "$OUT_DIR"/nim-* "$OUT_DIR"/connect-four-* "$OUT_DIR"/life-* "$OUT_DIR"/maze-* "$OUT_DIR"/typing-game-* "$OUT_DIR"/sudoku-* "$OUT_DIR"/password-generator-* "$OUT_DIR"/file-compressor-* "$OUT_DIR"/web-server-*; do
         file "$path"
         readelf -l "$path" 2>/dev/null | grep -E 'LOAD|INTERP' || true
     done
