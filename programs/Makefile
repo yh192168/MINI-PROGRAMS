@@ -105,6 +105,10 @@ test: shogi-test
 	nm -u /tmp/chess-linux-tiny-test > /tmp/-tmp-chess-linux-tiny-test.undefined
 	test ! -s /tmp/-tmp-chess-linux-tiny-test.undefined
 	$(MAKE) tetris-tiny-test
+	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o /tmp/pong-reference-test
+	python3 computer-game/pong/tests/reference_terminal_test.py pong /tmp/pong-reference-test
+	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/reference/main.c -o /tmp/tetris-reference-test
+	python3 computer-game/tetris/tests/reference_terminal_test.py tetris /tmp/tetris-reference-test
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
 	/tmp/pong-test
 	$(CC) -std=c11 -Oz -flto -fno-inline-small-functions -fno-jump-tables -fomit-frame-pointer -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o /tmp/pong-linux-tiny-test

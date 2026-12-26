@@ -7,7 +7,11 @@
 #include <termios.h>
 #include <sys/select.h>
 static struct termios oldt;
-static void restore(void){tcsetattr(STDIN_FILENO,TCSANOW,&oldt);printf("\033[?25h\n");}
+static int terminal_active;
+static void restore(void){
+    if(terminal_active){tcsetattr(STDIN_FILENO,TCSANOW,&oldt);terminal_active=0;}
+    printf("\033[?25h\n");
+}
 static int key(void){
     fd_set f;struct timeval t={0,0};FD_ZERO(&f);FD_SET(STDIN_FILENO,&f);
     if(select(STDIN_FILENO+1,&f,0,0,&t)<=0)return 0;
@@ -17,7 +21,10 @@ int main(void){
     struct termios raw;Pong p;pong_init(&p);
     if(!isatty(STDIN_FILENO)||tcgetattr(STDIN_FILENO,&oldt))return 2;
     raw=oldt;raw.c_lflag&=(tcflag_t)~(ICANON|ECHO);raw.c_cc[VMIN]=0;raw.c_cc[VTIME]=0;
-    tcsetattr(STDIN_FILENO,TCSANOW,&raw);atexit(restore);printf("\033[?25l");
+    if(tcsetattr(STDIN_FILENO,TCSANOW,&raw))return 2;
+    terminal_active=1;
+    if(atexit(restore)){tcsetattr(STDIN_FILENO,TCSANOW,&oldt);terminal_active=0;return 2;}
+    printf("\033[?25l");
     while(!p.finished){
         int k=key();if(k==99)break;pong_step(&p,k);
         printf("\033[H\033[2J");
