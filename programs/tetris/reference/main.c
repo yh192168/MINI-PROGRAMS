@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <time.h>
 #include <termios.h>
 #include <sys/select.h>
 
@@ -105,8 +106,8 @@ int main(void) {
             else if (key == 's') tetris_move(&game, 0, 1);
             else if (key == 'w') tetris_rotate(&game);
             else if (key == ' ') tetris_hard_drop(&game);
-            tetris_tick(&game);
         }
+        if (ready == 0 && !game.game_over) tetris_tick(&game);
     }
     return 0;
 }
