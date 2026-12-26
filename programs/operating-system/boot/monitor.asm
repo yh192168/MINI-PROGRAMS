@@ -3,7 +3,11 @@ cpu 8086
 org 7C00h
 
 start:
+    jmp 0000h:boot
+
+boot:
     cli
+    cld
     xor ax, ax
     mov ds, ax
     mov ss, ax
