@@ -183,11 +183,15 @@
       "id": "tetris",
       "name": "Smallest Tetris",
       "category": "computer-game",
-      "status": "planned",
+      "status": "reference-terminal-game-and-tested-kernel",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/tetris",
       "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
-      "difficulty": "★★★★☆"
+      "difficulty": "★★★★☆",
+      "readme": "programs/computer-game/tetris/README.md",
+      "spec": "programs/computer-game/tetris/SPEC.md",
+      "source": "programs/computer-game/tetris/reference",
+      "tests": "programs/computer-game/tetris/tests"
     },
     {
       "id": "maze-generator",

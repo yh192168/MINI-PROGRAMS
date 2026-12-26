@@ -19,6 +19,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Othello | [programs/othello](programs/othello/README.md) | 57 B DOS COM position selector; 520 B compact Linux ELF profile |
 | Chess | [programs/chess](programs/chess/README.md) | Legal-move opponent and executable minimization |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | Complete terminal game and tiny runtime experiments |
+| Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | Complete terminal game; tested rule kernel and size-minimization baseline |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
 ## Verified binary packages
