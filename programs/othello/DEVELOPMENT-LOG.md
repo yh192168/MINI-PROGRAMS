@@ -7,7 +7,7 @@
 | Initial Linux ASCII protocol | 1,000 | Text board and side in; move/PASS/END out |
 | First Linux binary protocol | 776 | Explicitly assembled two 64-bit input values |
 | Linux direct-read + compact ELF | 520 | ELF section-header table removed; 737 positions passed; previous baseline |
-| Linux compiler-minimized ELF | **481** | `-Oz -flto -fno-jump-tables`; 737 positions passed; no undefined symbols |
+| Linux compiler-minimized ELF | 481 | `-Oz -flto -fno-jump-tables`; 737 positions passed; no undefined symbols; previous best |
 | DOS COM v1 | 124 | Full move/PASS/END result; 737 positions + 19 ray cases |
 | DOS COM v2 | **115** | Full move/PASS/END result; 737 positions + 19 ray cases |
 | DOS COM v3 | 83 | Move or NO_MOVE only; 737 + 19 |
@@ -140,3 +140,16 @@ These candidates use an output contract that trades result information for fewer
 - Independent Python oracle: 737 positions passed; no undefined external symbols.
 - Reproduction: `sh programs/othello/bench/measure-linux-binary.sh`; the selected profile is also available through `make -C programs othello-binary-size`.
 - GitHub Actions: [Othello Linux executable size search](https://github.com/yh192168/MINI-PROGRAMS/actions).
+
+
+### Linux binary ELF, 424 bytes — encoded direction-shift table
+
+- Source: `tiny/linux_binary.c` and `tiny/core.h`, compiled with `OTHELLO_TABLE_SHIFT`.
+- Direction handling is encoded as eight one-byte descriptors (8 bytes total). Each descriptor stores the shift amount, left/right direction, and optional A/H file-edge mask.
+- Exact profile: GCC 15.2.0, `-Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT`, freestanding static link, one `PT_LOAD` segment, ELF section-header table removed.
+- Size: **424 bytes**, 57 bytes below the 481-byte predecessor and 96 bytes below the original 520-byte binary ELF.
+- SHA-256: `4d11525c61cfe708fabe964499d43091b5a59e27f4bfe4967170cb6d20d5e3d2`.
+- The 16-byte binary input and one-byte move/PASS/END output contract is unchanged.
+- Independent Python oracle: 737 positions passed; no undefined external symbols.
+- The same 424-byte result was produced both with and without `-fno-jump-tables`.
+- Reproduce with `make -C programs othello-binary-size` or run the complete compiler/kernel comparison with `sh programs/othello/bench/measure-linux-binary.sh`.
