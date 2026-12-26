@@ -23,7 +23,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Tic-Tac-Toe | [programs/tic-tac-toe](programs/tic-tac-toe/README.md) | **480 B** stripped freestanding Linux x86-64 move selector; 1,008 positions tested |
 | Nim | [programs/nim](programs/nim/README.md) | **418 B** stripped freestanding Linux x86-64 XOR solver; 506 positions tested |
 | Connect Four | [programs/connect-four](programs/connect-four/README.md) | **592 B** stripped freestanding Linux x86-64 column selector; 5,635 reachable positions tested |
-| Conway's Game of Life | [programs/life](programs/life/README.md) | Initial 8×8 finite-grid simulator; compiler matrix and protocol tests in progress |
+| Conway's Game of Life | [programs/life](programs/life/README.md) | **541 B** stripped freestanding Linux x86-64 8×8 simulator; 1,206 oracle cases tested |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
 These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 54-byte candidate selects a move from caller-supplied RAM; it does not apply flips or render a full game. Tetris has a 2,576-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.

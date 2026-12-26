@@ -276,7 +276,7 @@
       "id": "life",
       "name": "Conway's Game of Life",
       "category": "cellular-automaton",
-      "status": "implemented-awaiting-size-verification",
+      "status": "freestanding-candidate-541B",
       "path": "programs/life",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/life/README.md",
@@ -284,7 +284,52 @@
       "source": "programs/life/reference and programs/life/tiny",
       "tests": "programs/life/tests",
       "minimal_contract": "8x8 finite-grid Conway B3/S23 simulator; input is a generation-count byte plus eight row bytes; output is the resulting eight-row board",
-      "limitations": "Finite 8x8 board with dead exterior boundary; binary simulator, not a graphical interactive game"
+      "limitations": "Finite 8x8 board with dead exterior boundary; binary simulator, not a graphical interactive game",
+      "verified_candidate": {
+        "bytes": 541,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "profile": "8x8 finite-grid Conway B3/S23 simulator; computes 0-255 generations from a binary grid input",
+        "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "runtime": "Linux x86-64 read/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
+        "input": "9 bytes: generation count (0-255) then eight row bytes; bit 0 is leftmost cell",
+        "output": "8 bytes: resulting row bytes after the specified generations",
+        "verification": "Reference tests for empty grid, still life, blinker, edges, NULL, and aliasing; independent Python oracle passed 1,206 valid cases plus 3 short-input and trailing-input tests across five compiler profiles; full repository test and size workflow run 51894425065, matrix run 51894425060",
+        "limitations": "Finite 8x8 grid with permanently dead exterior boundary; not an unbounded or graphical interactive simulation; not Guinness-certified"
+      },
+      "size_trials": [
+        {
+          "bytes": 547,
+          "flags": "-Os -flto",
+          "sha256": "16af33609a066eed695cce5e70456a4f38fff29540ebf3e8777b74b63ecfc8f5",
+          "verification": "Reference/oracle tests pass; one PT_LOAD segment; no undefined symbols"
+        },
+        {
+          "bytes": 541,
+          "flags": "-Oz -flto",
+          "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+          "verification": "Smallest tied result; reference/oracle tests pass; one PT_LOAD segment; no undefined symbols"
+        },
+        {
+          "bytes": 541,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+          "verification": "Selected shared project profile; reference/oracle tests pass; one PT_LOAD segment; no undefined symbols"
+        },
+        {
+          "bytes": 541,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+          "verification": "Same binary hash and size as selected profile; tests pass"
+        },
+        {
+          "bytes": 541,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770",
+          "verification": "Same binary hash and size as selected profile; tests pass"
+        }
+      ]
     },
     {
       "id": "calculator",

@@ -1,24 +1,47 @@
 # Conway's Game of Life
 
-**Initial implementation:** 8x8 finite-grid simulator. The compact profile computes 0–255 generations from a binary input packet and emits the resulting grid.
+**Verified candidate: 541 bytes** — stripped static freestanding Linux x86-64 ELF.
 
-This project starts with a tightly specified finite board instead of an unbounded or display-dependent simulation. The border outside the 8x8 grid is always dead; the grid does not wrap.
+SHA-256: `775fa11d07b56c9ca4564d62cc6f679fd6941f43541e65f3ece0b358491dc770`
+
+The selected profile is built with GCC `-Oz -flto -fno-inline-small-functions`. The complete ELF has one `PT_LOAD` segment, no section-header table, no C library, no dynamic loader, and no undefined external symbols.
 
 ## Behavior contract
 
-- Eight rows, eight cells per row; one byte per row, bit 0 is the leftmost cell.
-- Conway's standard B3/S23 rules, with all cells updated simultaneously.
-- Input: generation count byte followed by eight row bytes.
+- The grid is exactly 8 columns by 8 rows; each row is one byte, bit 0 is the leftmost cell.
+- Conway's standard B3/S23 rules apply. All cells update simultaneously.
+- Cells outside the 8x8 grid are permanently dead. The grid does not wrap.
+- Input: one generation-count byte (0–255), followed by eight row bytes.
 - Output: eight row bytes after the requested number of generations.
-- Zero generations return the initial grid; short input exits non-zero without writing output.
+- Zero generations return the initial grid. Short input exits non-zero without output; trailing bytes are ignored.
 
-The reference API supports a single step or an arbitrary number of steps and allows in-place updates. The tiny executable is a deterministic simulator, not a graphical interactive game.
+The reference API supports one step or multiple generations and safely supports in-place updates. The tiny executable is a deterministic finite-grid simulator, not a graphical interactive game.
+
+## Compiler comparison
+
+Five profiles were compiled, reduced to the same one-`PT_LOAD` ELF format, and checked against the independent Python oracle:
+
+| Compiler profile | Bytes |
+|---|---:|
+| `-Os -flto` | 547 |
+| `-Oz -flto` | **541** |
+| `-Oz -flto -fno-inline-small-functions` | **541** |
+| `-Oz -flto -fno-jump-tables` | **541** |
+| `-Oz -flto -fno-inline-small-functions -fno-jump-tables` | **541** |
+
+The selected common project profile retains `-fno-inline-small-functions`, matching the other compact Linux mini-games; it ties the three other `-Oz` profiles.
 
 ## Verification and build
 
-The reference tests cover empty space, a still-life block, a blinker, finite-edge behavior, null arguments, and aliased input/output. The independent Python oracle checks randomized positions and generation counts.
+- Reference tests passed: empty board, stable block, blinker, edge behavior, NULL arguments, and source/destination aliasing.
+- The independent Python oracle passed **1,206 deterministic board/generation cases**, 3 short-input rejections, and trailing-input behavior, across all five compiler profiles.
+- Every candidate had one load segment and no undefined external symbols.
+- The full repository Makefile test and size workflow passed in [GitHub Actions run #51894425065](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51894425065); the five-profile compiler matrix passed in [run #51894425060](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51894425060).
 
-    make -C programs life-build
-    make -C programs life-test
+```sh
+make -C programs life-build
+make -C programs life-test
+make -C programs size
+```
 
-The first measured candidate and its hash will be recorded after the compiler matrix and CI tests complete. This is an engineering candidate, not a Guinness-certified record.
+The 541-byte result is a reproducible engineering candidate, not a Guinness-certified record.

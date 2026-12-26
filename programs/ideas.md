@@ -18,6 +18,7 @@ All byte counts are tied to an exact behavior, target, executable format, loader
 | Nim | **418 B** Linux x86-64 ELF | Normal-play XOR move solver; not an interactive terminal match. |
 | Connect Four | **592 B** Linux x86-64 ELF | Gravity-aware first-available-column selector with four-in-a-row and draw detection; not a strategic opponent. |
 | Standalone executable | **512 B** BIOS boot sector | One observable bare-metal VGA task; includes the entire 512-byte boot sector and signature, not just the code bytes. |
+| Conway's Game of Life | **541 B** Linux x86-64 ELF | 8×8 finite grid, standard B3/S23; 1,206 oracle cases, 3 short-input cases; fixed dead border. |
 
 ## Recent compiler experiment
 
@@ -30,10 +31,6 @@ The Tic-Tac-Toe, Nim, and Connect Four Linux executables were compiled under fiv
 | Connect Four | 640 B | 608 B | **592 B** | 592 B |
 
 Disabling jump tables alone did not change these sizes. Combining it with `-fno-inline-small-functions` also produced no further reduction. Full measurements and artifacts are in [GitHub Actions run #51893724602](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51893724602).
-
-## Current implementation in progress
-
-**Conway's Game of Life:** an 8×8 finite-grid simulator using standard B3/S23 rules, a permanently dead exterior boundary, and a binary generation-count/board protocol. Reference tests and an independent randomized Python oracle are being integrated before publishing a byte count.
 
 ## Planned projects
 
