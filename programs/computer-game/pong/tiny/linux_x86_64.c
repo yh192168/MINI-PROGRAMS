@@ -16,9 +16,9 @@ static long syscall3(long n,long a,long b,long c){
     __asm__ volatile("syscall":"=a"(r):"0"(n),"D"(a),"S"(b),"d"(c):"rcx","r11","memory");
     return r;
 }
-static long sys_read(long fd,void *p,long n){return syscall3(SYS_READ,fd,(long)p,n);}
-static long sys_write(long fd,const void *p,long n){return syscall3(SYS_WRITE,fd,(long)p,n);}
-static long sys_ioctl(long fd,long request,void *p){return syscall3(SYS_IOCTL,fd,request,(long)p);}
+#define sys_read(fd,p,n) syscall3(SYS_READ,fd,(long)(p),n)
+#define sys_write(fd,p,n) syscall3(SYS_WRITE,fd,(long)(p),n)
+#define sys_ioctl(fd,request,p) syscall3(SYS_IOCTL,fd,request,(long)(p))
 __attribute__((noreturn)) static void finish(long n){syscall3(SYS_EXIT,n,0,0);__builtin_unreachable();}
 static void write_all(const char *p,long n){
 #ifdef PONG_SINGLE_WRITE
