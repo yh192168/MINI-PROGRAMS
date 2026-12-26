@@ -100,7 +100,9 @@ static int attacked(const ChessPosition*p,int sq,int by){
     return 0;
 }
 int chess_in_check(const ChessPosition*p,int side){
+#ifndef CHESS_TINY_PROFILE
     if(!p||(side!=1&&side!=-1))return 1;
+#endif
     int k=-1;for(int s=0;s<128;s++)if(ON(s)&&p->board[s]==side*6){k=s;break;}
     return k<0||attacked(p,k,-side);
 }
@@ -150,24 +152,16 @@ static size_t pseudo(const ChessPosition*p,ChessMove*a,size_t cap){
     return n;
 }
 int chess_make(ChessPosition*p,ChessMove m){
-    int side,from,to,pc,cap,resets;
 #ifdef CHESS_TINY_PROFILE
-    /* Moves reaching this function come from the verified internal generator.
-       Keep the counter and en-passant bounds needed for safe CLI positions. */
-    if(!p||!ON(m.from)||!ON(m.to))return 0;
-    side=p->side;from=m.from;to=m.to;pc=p->board[from];cap=p->board[to];
+    if(!ON(m.from)||!ON(m.to))return 0;
+    int side=p->side,from=m.from,to=m.to,pc=p->board[from],cap=p->board[to];
     if(!pc)return 0;
     if(!(m.flags&CHESS_EP)&&absp(cap)==6)return 0;
-    if(m.flags&CHESS_EP){
-        if(!ON(to-16*side))return 0;
-        cap=p->board[to-16*side];if(cap!=-side)return 0;
-    }
-    resets=(absp(pc)==1||cap||(m.flags&CHESS_EP));
-    if(!resets&&p->halfmove==~0u)return 0;
-    if(side<0&&p->fullmove==~0u)return 0;
+    if(m.flags&CHESS_EP){cap=p->board[to-16*side];if(cap!=-side)return 0;p->board[to-16*side]=0;}
 #else
     if(!p||!ON(m.from)||!ON(m.to)||(p->side!=1&&p->side!=-1))return 0;
-    side=p->side;from=m.from;to=m.to;pc=p->board[from];cap=p->board[to];
+    int side=p->side,from=m.from,to=m.to,pc=p->board[from],cap=p->board[to];
+    int resets=0;
     if(!pc||pc*side<=0||cap*side>0||absp(cap)==6)return 0;
     if(m.flags&~(CHESS_EP|CHESS_CASTLE))return 0;
     if(m.flags&CHESS_EP){
@@ -183,8 +177,8 @@ int chess_make(ChessPosition*p,ChessMove m){
         int home=side>0?4:116;
         if(pc!=side*6||from!=home||(to!=home+2&&to!=home-2))return 0;
     }
-#endif
     if(m.flags&CHESS_EP)p->board[to-16*side]=0;
+#endif
     p->board[to]=m.promotion?(int8_t)(side*m.promotion):(int8_t)pc;p->board[from]=0;
     if(m.flags&CHESS_CASTLE){int rf=to>from?from+3:from-4,rt=to>from?from+1:from-1;p->board[rt]=p->board[rf];p->board[rf]=0;}
     if(pc==6)p->castle&=(uint8_t)~3;
@@ -192,13 +186,19 @@ int chess_make(ChessPosition*p,ChessMove m){
     if(absp(pc)==4){if(from==0)p->castle&=(uint8_t)~2;if(from==7)p->castle&=(uint8_t)~1;if(from==112)p->castle&=(uint8_t)~8;if(from==119)p->castle&=(uint8_t)~4;}
     if(absp(cap)==4){if(to==0)p->castle&=(uint8_t)~2;if(to==7)p->castle&=(uint8_t)~1;if(to==112)p->castle&=(uint8_t)~8;if(to==119)p->castle&=(uint8_t)~4;}
     p->ep=(absp(pc)==1&&absp(to-from)==32)?(int8_t)((to+from)/2):-1;
+#ifdef CHESS_TINY_PROFILE
+    p->halfmove=(absp(pc)==1||cap||(m.flags&CHESS_EP))?0:p->halfmove+1;
+#else
     p->halfmove=resets?0:p->halfmove+1;
+#endif
     if(side<0)p->fullmove++;
     p->side=(int8_t)-side;
     return 1;
 }
 size_t chess_legal_moves(const ChessPosition*p,ChessMove*out,size_t cap){
+#ifndef CHESS_TINY_PROFILE
     if(!p||(!out&&cap)||(p->side!=1&&p->side!=-1))return 0;
+#endif
     ChessMove tmp[256];size_t n=pseudo(p,tmp,256),z=0;
     for(size_t i=0;i<n;i++){ChessPosition q=*p;int mover=p->side;if(chess_make(&q,tmp[i])&&!chess_in_check(&q,mover)&&z<cap)out[z++]=tmp[i];}
     return z;
@@ -209,12 +209,16 @@ int chess_status(const ChessPosition*p){
     return chess_in_check(p,p->side)?CHESS_CHECKMATE:CHESS_STALEMATE;
 }
 int chess_bestmove(const ChessPosition*p,ChessMove*out){
+#ifndef CHESS_TINY_PROFILE
     if(!p||!out)return 0;
+#endif
     ChessMove m[256];size_t n=chess_legal_moves(p,m,256);if(!n)return 0;*out=m[0];return 1;
 }
 void chess_format_uci(ChessMove m,char out[6]){
+#ifndef CHESS_TINY_PROFILE
     if(!out)return;
     if(!ON(m.from)||!ON(m.to)){out[0]=0;return;}
+#endif
     out[0]=(char)('a'+fileof(m.from));out[1]=(char)('1'+rankof(m.from));
     out[2]=(char)('a'+fileof(m.to));out[3]=(char)('1'+rankof(m.to));
     if(m.promotion){out[4]=(char)(m.promotion==5?'q':m.promotion==4?'r':m.promotion==3?'b':'n');out[5]=0;}else out[4]=0;
