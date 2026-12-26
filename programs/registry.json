@@ -8,38 +8,270 @@
   "record_strategy": "docs/record-strategy.md",
   "programs": [
     {
-      "id": "shogi",
-      "name": "Japanese Shogi",
-      "category": "board-game",
-      "status": "active-100-byte-target",
+      "id": "2048",
+      "name": "2048",
+      "category": "puzzle",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/2048",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "4x4 slide and merge engine"
+    },
+    {
+      "id": "base64",
+      "name": "Base64 Codec",
+      "category": "codec",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/base64",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "RFC 4648 Base64 encoder/decoder"
+    },
+    {
+      "id": "brainfuck",
+      "name": "Brainfuck Interpreter",
+      "category": "virtual-machine",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/brainfuck",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "eight-op bounded bytecode interpreter"
+    },
+    {
+      "id": "breakout",
+      "name": "Breakout",
+      "category": "computer-game",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/breakout",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "paddle/ball/brick collision core"
+    },
+    {
+      "id": "calculator",
+      "name": "Smallest calculator",
+      "category": "utility",
+      "status": "tiny-candidate-880B",
       "record_goal": "separate Guinness title proposal and recognition",
-      "readme": "programs/shogi/README.md",
-      "path": "programs/shogi",
-      "source": "programs/shogi/src",
-      "tests": "programs/shogi/tests",
-      "bench": "programs/shogi/bench",
-      "docs": "programs/shogi/docs",
+      "path": "programs/calculator",
+      "minimal_contract": "4 arithmetic operations on integers; explicit division-by-zero and overflow behavior",
+      "difficulty": "★★☆☆☆",
       "verified_candidate": {
-        "bytes": 145,
-        "platform": "DOS COM / 8086 real mode",
-        "toolchain": "NASM 3.01",
-        "profile": "RAM-input pseudo-legal board move generator",
-        "sha256": "31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8",
-        "verification": "69 independent Unicorn board cases; GitHub Actions run 51773628728",
-        "scope": "RAM-input pseudo-legal board-move generator; not a playable Shogi engine"
+        "bytes": 880,
+        "platform": "Linux x86_64",
+        "format": "static ELF",
+        "profile": "one bounded signed-integer expression; + - * /",
+        "sha256": "e14942f01a5eab236484fedeb0b08266ea633e0f06fa83676a0f3f434f026400",
+        "verification": "13 protocol cases passed; no undefined symbols; GitHub Actions run 51848767969",
+        "runtime": "Linux x86-64 kernel read/write/exit syscalls; no libc or dynamic loader"
       },
-      "target_bytes": 100,
-      "historical_candidates": [
-        {
-          "bytes": 209,
-          "profile": "standard-start pseudo-legal move generator",
-          "sha256": "441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5"
-        },
-        {
-          "bytes": 152,
-          "profile": "RAM-input pseudo-legal move generator; historical NASM toolchain"
-        }
-      ]
+      "development_candidate": {
+        "bytes": 540,
+        "platform": "Linux x86-64 static ELF",
+        "profile": "hand-written NASM; four arithmetic operations; C -Oz baseline comparison; all 13 protocol + 582 property cases passed",
+        "sha256": "78261a4738250b33ac75bad4cdf9e450df0930c86c541eaceed3867cf9fe76ce",
+        "workflow_run": 51881310499,
+        "scope": "candidate after stripping non-loadable section metadata; Linux x86-64 syscalls"
+      }
+    },
+    {
+      "id": "chat-ai",
+      "name": "Smallest chat AI",
+      "category": "artificial-intelligence",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/chat-ai",
+      "minimal_contract": "Generate context-dependent natural-language replies using an actual bundled language model",
+      "difficulty": "★★★★★",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "checkers",
+      "name": "Checkers",
+      "category": "board-game",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/checkers",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "8x8 men/kings move and capture core"
+    },
+    {
+      "id": "chess",
+      "name": "Chess",
+      "category": "board-game",
+      "status": "freestanding-candidate-4248B",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "readme": "programs/chess/README.md",
+      "spec": "programs/chess/SPEC.md",
+      "path": "programs/chess",
+      "verified_candidate": {
+        "bytes": 4248,
+        "platform": "Linux x86_64",
+        "format": "static ELF",
+        "profile": "FEN-to-legal-UCI move",
+        "sha256": "b0296e2c41ba3553f4bca73a15a011f931cec7b6766b0af28cebfcc2a50e3f69",
+        "verification": "7-position differential test; Chess perft/special-rule tests; no undefined symbols",
+        "workflow_run": 51775454261
+      },
+      "development_candidate": {
+        "bytes": 4184,
+        "platform": "Linux x86-64 static ELF",
+        "profile": "freestanding C -Oz -flto FEN-to-UCI",
+        "sha256": "6c7bbd9990a843e02e47fee6f7eaf36087c080a79a3699a3cbf658c9fc96946b",
+        "workflow_run": 51877467422,
+        "scope": "candidate on development branch; 7 FEN protocol comparisons and engine special-rule tests passed"
+      }
+    },
+    {
+      "id": "chip8",
+      "name": "CHIP-8 VM",
+      "category": "virtual-machine",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/chip8",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "subset interpreter with 64x32 display"
+    },
+    {
+      "id": "connect-four",
+      "name": "Connect Four",
+      "category": "board-game",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/connect-four",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "record_goal": "separate Guinness title proposal and recognition"
+    },
+    {
+      "id": "crc32",
+      "name": "CRC-32",
+      "category": "checksum",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/crc32",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "tableless CRC-32/ISO-HDLC"
+    },
+    {
+      "id": "csv",
+      "name": "CSV Parser",
+      "category": "parser",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/csv",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "single-record quoted-field parser"
+    },
+    {
+      "id": "file-compressor",
+      "name": "Smallest lossless file compressor",
+      "category": "data-compression",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/file-compressor",
+      "minimal_contract": "Compress and restore files losslessly with a specified format and round-trip tests",
+      "difficulty": "★★★★☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "forth",
+      "name": "Tiny Forth VM",
+      "category": "virtual-machine",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/forth",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "integer stack-machine interpreter"
+    },
+    {
+      "id": "gomoku",
+      "name": "Gomoku",
+      "category": "board-game",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/gomoku",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "15x15 five-in-a-row rules engine"
+    },
+    {
+      "id": "image-viewer",
+      "name": "Smallest image viewer",
+      "category": "media",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/image-viewer",
+      "minimal_contract": "Read a defined image format and display pixels on a documented output target",
+      "difficulty": "★★★☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "json",
+      "name": "JSON Validator",
+      "category": "parser",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/json",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "recursive-descent JSON syntax validator"
+    },
+    {
+      "id": "life",
+      "name": "Conway's Game of Life",
+      "category": "cellular-automaton",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/life",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "record_goal": "separate Guinness title proposal and recognition"
+    },
+    {
+      "id": "maze-generator",
+      "name": "Smallest random maze generator",
+      "category": "algorithm",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/maze-generator",
+      "minimal_contract": "Generate a seeded connected maze with start, exit, and a valid route",
+      "difficulty": "★★★☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "minesweeper",
+      "name": "Minesweeper",
+      "category": "puzzle",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/minesweeper",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "9x9 seeded mine field and reveal logic"
+    },
+    {
+      "id": "music-player",
+      "name": "Smallest music player",
+      "category": "media",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/music-player",
+      "minimal_contract": "Play a defined sequence of pitches and durations through a documented audio or tone interface",
+      "difficulty": "★★★☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "nim",
+      "name": "Nim",
+      "category": "board-game",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/nim",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "record_goal": "separate Guinness title proposal and recognition"
+    },
+    {
+      "id": "ocr",
+      "name": "Smallest OCR program",
+      "category": "computer-vision",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/ocr",
+      "minimal_contract": "Recognize a documented character set from specified image/font conditions",
+      "difficulty": "★★★★★",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "operating-system",
+      "name": "Smallest operating system",
+      "category": "operating-system",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/operating-system",
+      "minimal_contract": "Boot, initialize basic I/O, accept keyboard input, and process commands",
+      "difficulty": "★★★★★",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "othello",
@@ -95,31 +327,15 @@
       ]
     },
     {
-      "id": "chess",
-      "name": "Chess",
-      "category": "board-game",
-      "status": "freestanding-candidate-4248B",
+      "id": "password-generator",
+      "name": "Smallest password generator",
+      "category": "utility",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
-      "readme": "programs/chess/README.md",
-      "spec": "programs/chess/SPEC.md",
-      "path": "programs/chess",
-      "verified_candidate": {
-        "bytes": 4248,
-        "platform": "Linux x86_64",
-        "format": "static ELF",
-        "profile": "FEN-to-legal-UCI move",
-        "sha256": "b0296e2c41ba3553f4bca73a15a011f931cec7b6766b0af28cebfcc2a50e3f69",
-        "verification": "7-position differential test; Chess perft/special-rule tests; no undefined symbols",
-        "workflow_run": 51775454261
-      },
-      "development_candidate": {
-        "bytes": 4184,
-        "platform": "Linux x86-64 static ELF",
-        "profile": "freestanding C -Oz -flto FEN-to-UCI",
-        "sha256": "6c7bbd9990a843e02e47fee6f7eaf36087c080a79a3699a3cbf658c9fc96946b",
-        "workflow_run": 51877467422,
-        "scope": "candidate on development branch; 7 FEN protocol comparisons and engine special-rule tests passed"
-      }
+      "path": "programs/password-generator",
+      "minimal_contract": "Generate requested-length passwords from a defined alphabet using a documented random source",
+      "difficulty": "★☆☆☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "pong",
@@ -149,144 +365,56 @@
       }
     },
     {
-      "id": "tic-tac-toe",
-      "name": "Tic-Tac-Toe",
+      "id": "regex",
+      "name": "Tiny Regex Engine",
+      "category": "parser",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/regex",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "literal/dot/star/anchors DP matcher"
+    },
+    {
+      "id": "sha256",
+      "name": "SHA-256",
+      "category": "checksum",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/sha256",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "FIPS 180-4 SHA-256 one-shot implementation"
+    },
+    {
+      "id": "shogi",
+      "name": "Japanese Shogi",
       "category": "board-game",
-      "status": "reference-prototype-and-tests",
-      "path": "programs/tic-tac-toe",
-      "development_stage": "initial-contract-reference-implementation-independent-tests",
-      "record_goal": "separate Guinness title proposal and recognition"
-    },
-    {
-      "id": "connect-four",
-      "name": "Connect Four",
-      "category": "board-game",
-      "status": "reference-prototype-and-tests",
-      "path": "programs/connect-four",
-      "development_stage": "initial-contract-reference-implementation-independent-tests",
-      "record_goal": "separate Guinness title proposal and recognition"
-    },
-    {
-      "id": "nim",
-      "name": "Nim",
-      "category": "board-game",
-      "status": "reference-prototype-and-tests",
-      "path": "programs/nim",
-      "development_stage": "initial-contract-reference-implementation-independent-tests",
-      "record_goal": "separate Guinness title proposal and recognition"
-    },
-    {
-      "id": "life",
-      "name": "Conway's Game of Life",
-      "category": "cellular-automaton",
-      "status": "reference-prototype-and-tests",
-      "path": "programs/life",
-      "development_stage": "initial-contract-reference-implementation-independent-tests",
-      "record_goal": "separate Guinness title proposal and recognition"
-    },
-    {
-      "id": "calculator",
-      "name": "Smallest calculator",
-      "category": "utility",
-      "status": "tiny-candidate-880B",
+      "status": "active-100-byte-target",
       "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/calculator",
-      "minimal_contract": "4 arithmetic operations on integers; explicit division-by-zero and overflow behavior",
-      "difficulty": "★★☆☆☆",
+      "readme": "programs/shogi/README.md",
+      "path": "programs/shogi",
+      "source": "programs/shogi/src",
+      "tests": "programs/shogi/tests",
+      "bench": "programs/shogi/bench",
+      "docs": "programs/shogi/docs",
       "verified_candidate": {
-        "bytes": 880,
-        "platform": "Linux x86_64",
-        "format": "static ELF",
-        "profile": "one bounded signed-integer expression; + - * /",
-        "sha256": "e14942f01a5eab236484fedeb0b08266ea633e0f06fa83676a0f3f434f026400",
-        "verification": "13 protocol cases passed; no undefined symbols; GitHub Actions run 51848767969",
-        "runtime": "Linux x86-64 kernel read/write/exit syscalls; no libc or dynamic loader"
+        "bytes": 145,
+        "platform": "DOS COM / 8086 real mode",
+        "toolchain": "NASM 3.01",
+        "profile": "RAM-input pseudo-legal board move generator",
+        "sha256": "31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8",
+        "verification": "69 independent Unicorn board cases; GitHub Actions run 51773628728",
+        "scope": "RAM-input pseudo-legal board-move generator; not a playable Shogi engine"
       },
-      "development_candidate": {
-        "bytes": 540,
-        "platform": "Linux x86-64 static ELF",
-        "profile": "hand-written NASM; four arithmetic operations; C -Oz baseline comparison; all 13 protocol + 582 property cases passed",
-        "sha256": "78261a4738250b33ac75bad4cdf9e450df0930c86c541eaceed3867cf9fe76ce",
-        "workflow_run": 51881310499,
-        "scope": "candidate after stripping non-loadable section metadata; Linux x86-64 syscalls"
-      }
-    },
-    {
-      "id": "tetris",
-      "name": "Smallest Tetris",
-      "category": "computer-game",
-      "status": "reference-prototype-playable-terminal",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/tetris",
-      "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
-      "difficulty": "★★★★☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "maze-generator",
-      "name": "Smallest random maze generator",
-      "category": "algorithm",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/maze-generator",
-      "minimal_contract": "Generate a seeded connected maze with start, exit, and a valid route",
-      "difficulty": "★★★☆☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "music-player",
-      "name": "Smallest music player",
-      "category": "media",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/music-player",
-      "minimal_contract": "Play a defined sequence of pitches and durations through a documented audio or tone interface",
-      "difficulty": "★★★☆☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "image-viewer",
-      "name": "Smallest image viewer",
-      "category": "media",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/image-viewer",
-      "minimal_contract": "Read a defined image format and display pixels on a documented output target",
-      "difficulty": "★★★☆☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "web-server",
-      "name": "Smallest HTTP server",
-      "category": "network",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/web-server",
-      "minimal_contract": "Accept an HTTP request and return a valid documented response",
-      "difficulty": "★★★★☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "typing-game",
-      "name": "Smallest typing game",
-      "category": "computer-game",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/typing-game",
-      "minimal_contract": "Measure elapsed time, typing speed, and accuracy for a target phrase",
-      "difficulty": "★★☆☆☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "sudoku",
-      "name": "Smallest Sudoku program",
-      "category": "puzzle",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/sudoku",
-      "minimal_contract": "Generate a valid puzzle with a unique solution and allow input/completion checking",
-      "difficulty": "★★★★☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
+      "target_bytes": 100,
+      "historical_candidates": [
+        {
+          "bytes": 209,
+          "profile": "standard-start pseudo-legal move generator",
+          "sha256": "441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5"
+        },
+        {
+          "bytes": 152,
+          "profile": "RAM-input pseudo-legal move generator; historical NASM toolchain"
+        }
+      ]
     },
     {
       "id": "shooter",
@@ -300,59 +428,13 @@
       "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
-      "id": "password-generator",
-      "name": "Smallest password generator",
-      "category": "utility",
+      "id": "snake",
+      "name": "Snake",
+      "category": "computer-game",
       "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/password-generator",
-      "minimal_contract": "Generate requested-length passwords from a defined alphabet using a documented random source",
-      "difficulty": "★☆☆☆☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "ocr",
-      "name": "Smallest OCR program",
-      "category": "computer-vision",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/ocr",
-      "minimal_contract": "Recognize a documented character set from specified image/font conditions",
-      "difficulty": "★★★★★",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "chat-ai",
-      "name": "Smallest chat AI",
-      "category": "artificial-intelligence",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/chat-ai",
-      "minimal_contract": "Generate context-dependent natural-language replies using an actual bundled language model",
-      "difficulty": "★★★★★",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "file-compressor",
-      "name": "Smallest lossless file compressor",
-      "category": "data-compression",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/file-compressor",
-      "minimal_contract": "Compress and restore files losslessly with a specified format and round-trip tests",
-      "difficulty": "★★★★☆",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
-    },
-    {
-      "id": "operating-system",
-      "name": "Smallest operating system",
-      "category": "operating-system",
-      "status": "reference-prototype-and-tests",
-      "record_goal": "separate Guinness title proposal and recognition",
-      "path": "programs/operating-system",
-      "minimal_contract": "Boot, initialize basic I/O, accept keyboard input, and process commands",
-      "difficulty": "★★★★★",
-      "development_stage": "initial-contract-reference-implementation-independent-tests"
+      "path": "programs/snake",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "20x20 grid state engine with food and collisions"
     },
     {
       "id": "standalone-executable",
@@ -390,6 +472,68 @@
           "dependencies": "BIOS video teletype service and an initialized text mode/page-zero cursor"
         }
       ]
+    },
+    {
+      "id": "sudoku",
+      "name": "Smallest Sudoku program",
+      "category": "puzzle",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/sudoku",
+      "minimal_contract": "Generate a valid puzzle with a unique solution and allow input/completion checking",
+      "difficulty": "★★★★☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "tetris",
+      "name": "Smallest Tetris",
+      "category": "computer-game",
+      "status": "reference-prototype-playable-terminal",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/tetris",
+      "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
+      "difficulty": "★★★★☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "tic-tac-toe",
+      "name": "Tic-Tac-Toe",
+      "category": "board-game",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/tic-tac-toe",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "record_goal": "separate Guinness title proposal and recognition"
+    },
+    {
+      "id": "tiny-codecs",
+      "name": "Tiny Integer Codecs",
+      "category": "codec",
+      "status": "reference-prototype-and-tests",
+      "path": "programs/tiny-codecs",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "minimal_contract": "ULEB128 and ZigZag encode/decode"
+    },
+    {
+      "id": "typing-game",
+      "name": "Smallest typing game",
+      "category": "computer-game",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/typing-game",
+      "minimal_contract": "Measure elapsed time, typing speed, and accuracy for a target phrase",
+      "difficulty": "★★☆☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
+    },
+    {
+      "id": "web-server",
+      "name": "Smallest HTTP server",
+      "category": "network",
+      "status": "reference-prototype-and-tests",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "path": "programs/web-server",
+      "minimal_contract": "Accept an HTTP request and return a valid documented response",
+      "difficulty": "★★★★☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     }
   ]
 }
