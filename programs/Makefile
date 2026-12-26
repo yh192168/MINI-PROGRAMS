@@ -32,14 +32,23 @@ tetris-tiny-build:
 
 tetris-tiny-test: tetris-test tetris-tiny-build
 	python3 computer-game/tetris/tests/tiny_terminal_test.py build/tetris-linux-x86_64
-	test -z "$(nm -u build/tetris-linux-x86_64)"
+	nm -u build/tetris-linux-x86_64 > /tmp/build-tetris-linux-x86_64.undefined
+	test ! -s /tmp/build-tetris-linux-x86_64.undefined
 
 tetris-size:
 	mkdir -p build/tetris-size
 	$(CC) $(TETRIS_TINY_COMMON) -Os -flto $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-os
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-oz
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-oz-noinline
-	set -eu; for f in build/tetris-size/*; do python3 computer-game/tetris/tests/tiny_terminal_test.py "$f"; test -z "$(nm -u "$f")"; done
+	python3 computer-game/tetris/tests/tiny_terminal_test.py build/tetris-size/tetris-os
+	nm -u build/tetris-size/tetris-os > /tmp/tetris-os.undefined
+	test ! -s /tmp/tetris-os.undefined
+	python3 computer-game/tetris/tests/tiny_terminal_test.py build/tetris-size/tetris-oz
+	nm -u build/tetris-size/tetris-oz > /tmp/tetris-oz.undefined
+	test ! -s /tmp/tetris-oz.undefined
+	python3 computer-game/tetris/tests/tiny_terminal_test.py build/tetris-size/tetris-oz-noinline
+	nm -u build/tetris-size/tetris-oz-noinline > /tmp/tetris-oz-noinline.undefined
+	test ! -s /tmp/tetris-oz-noinline.undefined
 	wc -c build/tetris-size/*
 	sha256sum build/tetris-size/*
 
@@ -61,13 +70,15 @@ test: shogi-test
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o /tmp/chess-reference-test
 	$(CC) -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer -fvisibility=hidden -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s chess/reference/chess.c chess/tiny/linux_x86_64.c -o /tmp/chess-linux-tiny-test
 	python3 chess/tests/tiny_protocol_test.py /tmp/chess-linux-tiny-test /tmp/chess-reference-test
-	test -z "$(nm -u /tmp/chess-linux-tiny-test)"
+	nm -u /tmp/chess-linux-tiny-test > /tmp/-tmp-chess-linux-tiny-test.undefined
+	test ! -s /tmp/-tmp-chess-linux-tiny-test.undefined
 	$(MAKE) tetris-tiny-test
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
 	/tmp/pong-test
 	$(CC) -std=c11 -Os -flto -fno-jump-tables -fomit-frame-pointer -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o /tmp/pong-linux-tiny-test
 	python3 computer-game/pong/tests/tiny_terminal_test.py /tmp/pong-linux-tiny-test
-	test -z "$(nm -u /tmp/pong-linux-tiny-test)"
+	nm -u /tmp/pong-linux-tiny-test > /tmp/-tmp-pong-linux-tiny-test.undefined
+	test ! -s /tmp/-tmp-pong-linux-tiny-test.undefined
 	$(CC) $(CFLAGS) othello/tiny/main.c -o /tmp/othello-tiny-test
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o /tmp/othello-reference-test
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s othello/tiny/linux_x86_64.c -o /tmp/othello-linux-tiny-test
@@ -75,14 +86,16 @@ test: shogi-test
 	python3 othello/tests/differential.py /tmp/othello-reference-test
 	python3 othello/tests/differential.py /tmp/othello-linux-tiny-test
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s othello/tiny/linux_binary.c -o /tmp/othello-binary-tiny-test
-	test -z "$(nm -u /tmp/othello-binary-tiny-test)"
+	nm -u /tmp/othello-binary-tiny-test > /tmp/-tmp-othello-binary-tiny-test.undefined
+	test ! -s /tmp/-tmp-othello-binary-tiny-test.undefined
 	python3 othello/tiny/minimize_elf.py /tmp/othello-binary-tiny-test
 	python3 othello/tests/binary_differential.py /tmp/othello-binary-tiny-test
 	printf "Othello binary-protocol ELF bytes: "; wc -c < /tmp/othello-binary-tiny-test
 	sha256sum /tmp/othello-binary-tiny-test
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o /tmp/calculator-linux-tiny-test
 	python3 calculator/tests/test.py /tmp/calculator-linux-tiny-test
-	test -z "$(nm -u /tmp/calculator-linux-tiny-test)"
+	nm -u /tmp/calculator-linux-tiny-test > /tmp/-tmp-calculator-linux-tiny-test.undefined
+	test ! -s /tmp/-tmp-calculator-linux-tiny-test.undefined
 	printf "Calculator freestanding ELF bytes: "; wc -c < /tmp/calculator-linux-tiny-test
 	sha256sum /tmp/calculator-linux-tiny-test
 
