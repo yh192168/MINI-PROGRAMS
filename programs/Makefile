@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size standalone-build standalone-test standalone-size standalone-clean all-new-projects-build all-new-projects-test
+.PHONY: test build size clean shogi-test shogi-build shogi-size standalone-build standalone-test standalone-size standalone-clean all-new-projects-build all-new-projects-test all-new-projects-realmode-test
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -111,5 +111,8 @@ all-new-projects-test:
 	$(MAKE) -C chat-ai test
 	$(MAKE) -C image-viewer test
 	$(MAKE) -C web-server test
+
+# Requires NASM and Python 3 with the Unicorn emulator installed.
+all-new-projects-realmode-test:
 	$(MAKE) -C music-player test
 	$(MAKE) -C operating-system test
