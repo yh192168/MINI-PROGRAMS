@@ -10,9 +10,9 @@ Each entry is an independent, Guinness-oriented engineering project. The final o
 | pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | 1,632 B complete freestanding Linux terminal candidate; PTY-tested |
 | tetris | Tetris | Computer game | [computer-game/tetris](computer-game/tetris/README.md) | 2,576 B freestanding Linux x86-64 terminal candidate; PTY-tested |
 | calculator | Calculator | Utility | [calculator](calculator/README.md) | 848 B freestanding Linux x86-64 candidate; 13 protocol tests |
-| tic-tac-toe | Tic-Tac-Toe | Board game | [tic-tac-toe](tic-tac-toe/README.md) | Reference rules + tiny bitboard move selector; CI measurement pending |
-| nim | Nim | Combinatorial game | [nim](nim/README.md) | Reference XOR solver + tiny binary selector; CI measurement pending |
-| connect-four | Connect Four | Board game | [connect-four](connect-four/README.md) | Reference rules + tiny gravity-aware column selector; CI measurement pending |
+| tic-tac-toe | Tic-Tac-Toe | Board game | [tic-tac-toe](tic-tac-toe/README.md) | 496 B stripped Linux x86-64 selector; 1,008-position protocol test |
+| nim | Nim | Combinatorial game | [nim](nim/README.md) | 446 B stripped Linux x86-64 XOR solver; 506 valid protocol positions |
+| connect-four | Connect Four | Board game | [connect-four](connect-four/README.md) | 608 B stripped Linux x86-64 column selector; 5,635 reachable protocol positions |
 
 The archived v1.0.0 package release predates the Tetris addition and later Chess/Calculator size reductions. Its contents remain documented as a historical package set; newer candidates must be rebuilt and published as a new version rather than silently changing the old release.
 
