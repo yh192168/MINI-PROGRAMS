@@ -45,6 +45,7 @@ Disabling jump tables alone did not change these sizes. Combining it with `-fno-
 | Fixed-Phrase Typing Test | **830 B** Linux x86-64 ELF | Terminal challenge; one-read/write variant; 878 B streaming alternative; 5 compiler profiles and score tests. |
 | Sudoku Solver | **821 B** Linux x86-64 ELF | 9×9 solver; first-empty backtracking; classifies no/unique/multiple solutions; 991 B MRV alternative; sparse hard puzzle tested. |
 | Password Generator | **447 B** Linux x86-64 ELF | Kernel getrandom, 62-character alphabet, rejection sampling without modulo bias; 8 output lengths and invalid-input tests. |
+| Compact RLE File Compressor | **762 B** Linux x86-64 ELF | PackBits-style lossless byte RLE for up to 127 bytes; 308 round trips and malformed-stream tests. |
 
 ## Planned projects
 
@@ -56,7 +57,6 @@ Disabling jump tables alone did not change these sizes. Combining it with `-fno-
 | Shooter game | Accept player movement and firing, update targets, detect hits, award score, and end the game. | ★★★☆☆ |
 | OCR | Recognize a documented character set under specified image/font conditions. | ★★★★★ |
 | Chat AI | Generate context-dependent replies using an actual bundled or embedded language model, not a fixed phrase lookup. | ★★★★★ |
-| File compressor | Compress and restore files losslessly with a specified format and round-trip tests. | ★★★★☆ |
 | Operating system | Boot, initialize basic I/O, accept keyboard input, and process commands. | ★★★★★ |
 
 ## Standalone executable versus operating system

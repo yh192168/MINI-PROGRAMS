@@ -820,11 +820,57 @@
       "id": "file-compressor",
       "name": "Smallest lossless file compressor",
       "category": "data-compression",
-      "status": "planned",
+      "status": "freestanding-candidate-762B",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/file-compressor",
-      "minimal_contract": "Compress and restore files losslessly with a specified format and round-trip tests",
-      "difficulty": "★★★★☆"
+      "minimal_contract": "PackBits-style RLE compressor/decompressor for payloads up to 127 uncompressed bytes, with exact-output-length validation",
+      "difficulty": "★★★★☆",
+      "readme": "programs/file-compressor/README.md",
+      "spec": "programs/file-compressor/SPEC.md",
+      "source": "programs/file-compressor/reference and programs/file-compressor/tiny",
+      "tests": "programs/file-compressor/tests",
+      "limitations": "Constrained RLE only; input up to 127 raw bytes; may expand incompressible data; one-shot Linux x86-64 syscall protocol; not a general-purpose archive format",
+      "verified_candidate": {
+        "bytes": 762,
+        "platform": "Linux x86-64",
+        "format": "Compressed payload begins with original size; control 0..127 = control+1 literal bytes; control 128..255 = (control&127)+1 copies of next byte; decoder requires exact declared expanded size",
+        "profile": "PackBits-style lossless RLE compressor and decompressor; mode byte + length byte + payload in, length-prefixed result out; raw payload limited to 127 bytes",
+        "sha256": "18aeb050f9ec3302ea8799925e6f29e8c4c4c81bc59d9d771fe77df2012d6254",
+        "toolchain": "Ubuntu runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "runtime": "Linux x86-64 read/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
+        "input": "Two-byte header (mode 0 compress / 1 decompress, payload length) followed by payload; separate one-shot reads; mode-0 payload <=127 bytes and mode-1 payload <=129 bytes",
+        "output": "One length byte followed by compressed or decompressed payload, one blocking write",
+        "correctness": "Reference tests cover empty, all-run, literal-heavy, max-size, malformed, overrun, and trailing token cases; independent Python oracle passed 308 deterministic round trips plus malformed inputs; all five profiles one PT_LOAD/no undefined symbols",
+        "verification": "Compiler matrix run 51899632046; integrated repository build/size run 51899632153",
+        "limitations": "RLE can expand incompressible data; maximum uncompressed length 127 bytes; not ZIP/gzip/zstd; not Guinness-certified"
+      },
+      "size_trials": [
+        {
+          "bytes": 763,
+          "flags": "-Os -flto",
+          "sha256": "f2d0ae20b165536376b7abeb2b54ebbb24c1298a07dfa1f24ec79b3e06d40313"
+        },
+        {
+          "bytes": 762,
+          "flags": "-Oz -flto",
+          "sha256": "18aeb050f9ec3302ea8799925e6f29e8c4c4c81bc59d9d771fe77df2012d6254"
+        },
+        {
+          "bytes": 762,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "18aeb050f9ec3302ea8799925e6f29e8c4c4c81bc59d9d771fe77df2012d6254"
+        },
+        {
+          "bytes": 762,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "18aeb050f9ec3302ea8799925e6f29e8c4c4c81bc59d9d771fe77df2012d6254"
+        },
+        {
+          "bytes": 762,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "18aeb050f9ec3302ea8799925e6f29e8c4c4c81bc59d9d771fe77df2012d6254"
+        }
+      ]
     },
     {
       "id": "operating-system",

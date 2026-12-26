@@ -28,6 +28,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Typing game | [programs/typing-game](programs/typing-game/README.md) | **830 B** stripped Linux x86-64 terminal typing test; 878 B partial-I/O alternative |
 | Sudoku solver | [programs/sudoku](programs/sudoku/README.md) | **821 B** stripped Linux x86-64 solver; distinguishes no, unique, and multiple solutions; 991 B MRV alternative |
 | Password generator | [programs/password-generator](programs/password-generator/README.md) | **447 B** stripped Linux x86-64 alphanumeric generator using kernel randomness and unbiased selection |
+| File compressor | [programs/file-compressor](programs/file-compressor/README.md) | **762 B** stripped Linux x86-64 lossless RLE compressor/decompressor; 308 round trips tested |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
 These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 54-byte candidate selects a move from caller-supplied RAM; it does not apply flips or render a full game. Tetris has a 2,576-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.
@@ -62,6 +63,6 @@ make standalone-size
 make packages
 ```
 
-The full program build includes Shogi, Othello, Chess, Pong, Tetris, Calculator, Tic-Tac-Toe, Nim, Connect Four, Conway's Game of Life, the 8×8 maze generator, the fixed-phrase typing test, the Sudoku solver, and the password generator. The test target also runs the reference, compact-protocol, and integration checks. Size comparisons remain profile-specific.
+The full program build includes Shogi, Othello, Chess, Pong, Tetris, Calculator, Tic-Tac-Toe, Nim, Connect Four, Conway's Game of Life, the 8×8 maze generator, the fixed-phrase typing test, the Sudoku solver, the password generator, and the compact RLE file compressor. The test target also runs the reference, compact-protocol, and integration checks. Size comparisons remain profile-specific.
 
 See [the record strategy](docs/record-strategy.md), [measurement policy](docs/measurement-policy.md), and [project registry](programs/registry.json).
