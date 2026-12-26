@@ -6,7 +6,8 @@
 |---|---:|---|
 | Initial Linux ASCII protocol | 1,000 | Text board and side in; move/PASS/END out |
 | First Linux binary protocol | 776 | Explicitly assembled two 64-bit input values |
-| Linux direct-read + compact ELF | **520** | ELF section-header table removed; 737 positions passed |
+| Linux direct-read + compact ELF | 520 | ELF section-header table removed; 737 positions passed; previous baseline |
+| Linux compiler-minimized ELF | **481** | `-Oz -flto -fno-jump-tables`; 737 positions passed; no undefined symbols |
 | DOS COM v1 | 124 | Full move/PASS/END result; 737 positions + 19 ray cases |
 | DOS COM v2 | **115** | Full move/PASS/END result; 737 positions + 19 ray cases |
 | DOS COM v3 | 83 | Move or NO_MOVE only; 737 + 19 |
@@ -127,3 +128,15 @@ These candidates use an output contract that trades result information for fewer
 - SHA-256 for both images: `3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f`.
 - GitHub Actions run 51868583241 assembled both images, reported identical 54-byte sizes and hashes, and passed the independent Unicorn differential suite on 737 game positions plus 19 directional-ray cases.
 - v24 replaces v23 as the verified 54-byte standalone DOS COM minimum; v23 (57 bytes) remains preserved as a prior known-good candidate.
+
+
+### Linux binary ELF, 481 bytes — compiler and kernel compression
+
+- Current source: `tiny/linux_binary.c` with the direction-shift kernel in `tiny/core.h`.
+- Exact profile: GCC 15.2.0, `-Oz -flto -fno-jump-tables`, freestanding static link, one `PT_LOAD` segment, ELF section-header table removed.
+- Size: **481 bytes**, down from 520 bytes (39 bytes / 7.5% smaller).
+- SHA-256: `6b6ee0ed10da907cd9749bca2d0d855e7529d343909316b2400c7c3c79c2686e`.
+- The 16-byte binary input and one-byte move/PASS/END output contract is unchanged.
+- Independent Python oracle: 737 positions passed; no undefined external symbols.
+- Reproduction: `sh programs/othello/bench/measure-linux-binary.sh`; the selected profile is also available through `make -C programs othello-binary-size`.
+- GitHub Actions: [Othello Linux executable size search](https://github.com/yh192168/MINI-PROGRAMS/actions).
