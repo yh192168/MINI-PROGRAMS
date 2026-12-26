@@ -22,12 +22,22 @@ static void draw(const Tetris*g){
 #ifdef TETRIS_ROW_RENDER
         {
             unsigned overlay=tetris_overlay_row(g,y);
-            for(int x=0;x<TW;x++)
+            for(int x=0;x<TW;x++){
+#ifdef TETRIS_PACKED_BOARD
                 b[n++]=((g->board[y]&(1u<<x))||(overlay&(1u<<x)))?'#':' ';
+#else
+                b[n++]=(g->board[y][x]||(overlay&(1u<<x)))?'#':' ';
+#endif
+            }
         }
 #else
-        for(int x=0;x<TW;x++)
+        for(int x=0;x<TW;x++){
+#ifdef TETRIS_PACKED_BOARD
             b[n++]=((g->board[y]&(1u<<x))||tetris_at(g,x,y))?'#':' ';
+#else
+            b[n++]=(g->board[y][x]||tetris_at(g,x,y))?'#':' ';
+#endif
+        }
 #endif
         b[n++]='|';b[n++]='\r';b[n++]='\n';
     }
