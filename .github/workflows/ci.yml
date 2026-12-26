@@ -44,6 +44,8 @@ jobs:
           nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com" dos8086/shogi_ram_movegen_predecoded_v2.asm
           nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" dos8086/shogi_ram_movegen_predecoded_ch0_v2.asm
           nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com" dos8086/shogi_ram_movegen_predecoded_ch0_v2.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" dos8086/shogi_ram_movegen_preloaded_payload.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com" dos8086/shogi_ram_movegen_preloaded_payload.asm
           wc -c "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2.com" | tr -d ' ')" = 144
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2-opt.com" | tr -d ' ')" = 144
@@ -79,6 +81,11 @@ jobs:
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com" | tr -d ' ')" = 108
           cmp "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" | tr -d ' ')" = 99
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com" | tr -d ' ')" = 99
+          cmp "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com"
       - name: Differential-test all piece classes and board positions
         run: |
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-v2.com" df0
@@ -95,6 +102,8 @@ jobs:
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com" df0-predecoded-normalized
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" df0-predecoded-normalized-ch0
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com" df0-predecoded-normalized-ch0
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload.com" df0-predecoded-register-payload
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-payload-opt.com" df0-predecoded-register-payload
 
   build-and-test:
     strategy:
