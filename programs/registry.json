@@ -98,20 +98,60 @@
       "id": "chess",
       "name": "Chess",
       "category": "board-game",
-      "status": "freestanding-candidate-4184B",
+      "status": "freestanding-candidate-3904B",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/chess/README.md",
       "spec": "programs/chess/SPEC.md",
       "path": "programs/chess",
       "verified_candidate": {
-        "bytes": 4184,
-        "platform": "Linux x86_64",
-        "format": "static ELF",
-        "profile": "FEN-to-legal-UCI move",
-        "sha256": "6c7bbd9990a843e02e47fee6f7eaf36087c080a79a3699a3cbf658c9fc96946b",
-        "verification": "7-position differential test; perft/special-rule tests; no undefined symbols; GitHub Actions run 51883217521",
-        "workflow_run": 51883217521
-      }
+        "bytes": 3904,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "profile": "FEN input; deterministic first legal UCI move output",
+        "sha256": "037b0c839f333f1fc01944443de9a0c35dc1da87256b3339b74928bd7eaa1d94",
+        "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -std=c11 -Oz -flto -DCHESS_TINY_PROFILE -ffreestanding; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "runtime": "Linux x86-64 read/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
+        "verification": "Reference engine perft/special-rule tests; compact executable matched reference on 8 valid FENs including en passant and rejected 7 invalid FENs; four variants PTY-independent protocol/differential tests and no undefined symbols; GitHub Actions run 51889438033",
+        "limitations": "Repetition history and full draw adjudication excluded; fixed first-legal-move selection; Linux x86-64 CLI only; not Guinness-certified"
+      },
+      "size_trials": [
+        {
+          "bytes": 3968,
+          "flags": "-Os -flto",
+          "sha256": "e5e4dcb481c5cce36bb0cd80196c8c2de394d9c40e20f989f52784606bb549e6",
+          "verification": "Post-minimization complete ELF; protocol pass; no undefined symbols"
+        },
+        {
+          "bytes": 3904,
+          "flags": "-Oz -flto",
+          "sha256": "037b0c839f333f1fc01944443de9a0c35dc1da87256b3339b74928bd7eaa1d94",
+          "verification": "Selected smallest complete ELF; protocol pass; no undefined symbols"
+        },
+        {
+          "bytes": 3936,
+          "flags": "-Oz -flto -fno-tree-switch-conversion",
+          "sha256": "e4a93dae7dd29bac0a0983d43007ad046f8598d7399086eb296b72706557c8da",
+          "verification": "Post-minimization complete ELF; protocol pass; no undefined symbols"
+        },
+        {
+          "bytes": 3904,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "9153c7533c9e90be5fe922d68446e18c0a866d91edf8532f03deca514bb14f06",
+          "verification": "Same size as selected profile; protocol pass; no undefined symbols"
+        }
+      ],
+      "historical_candidates": [
+        {
+          "bytes": 4184,
+          "format": "static freestanding ELF before section-header removal",
+          "sha256": "6c7bbd9990a843e02e47fee6f7eaf36087c080a79a3699a3cbf658c9fc96946b"
+        },
+        {
+          "bytes": 4120,
+          "format": "-Oz static freestanding ELF before section-header removal",
+          "sha256": "e4d717392847776def428399fce5aa25e7a0890d1a4b660e402e90809e004888"
+        }
+      ]
     },
     {
       "id": "pong",
