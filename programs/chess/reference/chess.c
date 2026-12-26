@@ -8,7 +8,6 @@ static void zero_bytes(void *ptr,size_t n){unsigned char *p=ptr;while(n--)*p++=0
 static size_t text_length(const char *s){size_t n=0;while(s[n])n++;return n;}
 static char *text_copy(char *d,const char *s){char *r=d;while((*d++=*s++));return r;}
 static int text_equal(const char *a,const char *b){while(*a&&*a==*b){a++;b++;}return (unsigned char)*a==(unsigned char)*b;}
-static int upper_ascii(unsigned char c){return c>='A'&&c<='Z';}
 static int lower_ascii(unsigned char c){return c|32;}
 static char *next_field(char **cursor){
     char *p=*cursor,*start;
@@ -57,7 +56,7 @@ static int parse_fen_buffer(ChessPosition*p,char*buf){
     for(const char*q=tok;*q;q++){
         if(*q=='/'){if(file!=8||rank==0)return 0;rank--;file=0;}
         else if(*q>='1'&&*q<='8')file+=*q-'0';
-        else{int v=pchar(*q);if(!v||file>=8||rank<0)return 0;p->board[rank*16+file++]=(int8_t)(upper_ascii((unsigned char)*q)?v:-v);}
+        else{int v=pchar(*q);if(!v||file>=8||rank<0)return 0;p->board[rank*16+file++]=(int8_t)((*q&32)?-v:v);}
         if(file>8)return 0;
     }
     if(rank!=0||file!=8)return 0;
