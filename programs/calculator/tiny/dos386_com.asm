@@ -103,6 +103,7 @@ start:
     imul ebx
 
 .format:
+    int3
     xor ebp, ebp
     test edx, edx
     jns .magnitude
