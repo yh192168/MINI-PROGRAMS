@@ -71,7 +71,7 @@ TETRIS_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl
 
 tetris-tiny-build:
 	mkdir -p build
-	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-linux-x86_64
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-tree-dominator-opts -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-linux-x86_64
 	python3 othello/tiny/minimize_elf.py build/tetris-linux-x86_64
 
 tetris-tiny-test: tetris-test tetris-tiny-build
