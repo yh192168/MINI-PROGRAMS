@@ -45,11 +45,10 @@ void chess_start(ChessPosition*p){
     zero_bytes(p,sizeof(*p));p->side=1;p->castle=15;p->ep=-1;p->fullmove=1;
     for(int f=0;f<8;f++){p->board[f]=back[f];p->board[16+f]=1;p->board[96+f]=-1;p->board[112+f]=-back[f];}
 }
-static int parse_fen_into(ChessPosition*p,const char*fen){
-    char buf[256],*cursor,*tok;
+static int parse_fen_buffer(ChessPosition*p,char*buf){
+    char *cursor,*tok;
     int rank=7,file=0,wk=0,bk=0,ok;
-    if(!fen||text_length(fen)>=sizeof(buf))return 0;
-    text_copy(buf,fen);zero_bytes(p,sizeof(*p));p->ep=-1;p->fullmove=1;
+    zero_bytes(p,sizeof(*p));p->ep=-1;p->fullmove=1;
     cursor=buf;tok=next_field(&cursor);if(!tok)return 0;
     for(const char*q=tok;*q;q++){
         if(*q=='/'){if(file!=8||rank==0)return 0;rank--;file=0;}
@@ -76,15 +75,20 @@ static int parse_fen_into(ChessPosition*p,const char*fen){
     return wk==1&&bk==1;
 }
 int chess_parse_fen(ChessPosition*p,const char*fen){
-#ifdef CHESS_TINY_PROFILE
-    /* The standalone CLI exits immediately on invalid input; no later caller
-       can observe a partially parsed position. */
-    return p&&parse_fen_into(p,fen);
-#else
+    char buf[256];
     ChessPosition parsed;
-    if(!p||!parse_fen_into(&parsed,fen))return 0;
+    if(!p||!fen||text_length(fen)>=sizeof(buf))return 0;
+    text_copy(buf,fen);
+    if(!parse_fen_buffer(&parsed,buf))return 0;
     *p=parsed;
     return 1;
+}
+int chess_parse_fen_mutable(ChessPosition*p,char*fen){
+#ifdef CHESS_TINY_PROFILE
+    /* The standalone CLI owns this input buffer and exits on parse failure. */
+    return p&&fen&&parse_fen_buffer(p,fen);
+#else
+    return chess_parse_fen(p,fen);
 #endif
 }
 static int attacked(const ChessPosition*p,int sq,int by){

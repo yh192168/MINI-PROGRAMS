@@ -14,6 +14,7 @@ enum { CHESS_EP=1,CHESS_CASTLE=2 };
 enum { CHESS_ONGOING=0,CHESS_CHECKMATE=1,CHESS_STALEMATE=2,CHESS_FIFTY_MOVE=3 };
 void chess_start(ChessPosition *p);
 int chess_parse_fen(ChessPosition *p,const char *fen);
+int chess_parse_fen_mutable(ChessPosition *p,char *fen);
 size_t chess_legal_moves(const ChessPosition *p,ChessMove *out,size_t cap);
 int chess_make(ChessPosition *p,ChessMove m);
 int chess_in_check(const ChessPosition *p,int side);

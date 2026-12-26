@@ -17,7 +17,7 @@ __attribute__((noreturn,used)) void _start(void){
     long n=sys_read(0,fen,255);
     if(n<=0)finish(2);
     fen[n]=0;
-    if(!chess_parse_fen(&p,fen))finish(2);
+    if(!chess_parse_fen_mutable(&p,fen))finish(2);
     long outlen;
     if(!chess_bestmove(&p,&m)){
         out[0]='0';out[1]='0';out[2]='0';out[3]='0';out[4]='\n';outlen=5;
