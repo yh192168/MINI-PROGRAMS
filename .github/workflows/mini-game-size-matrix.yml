@@ -1,0 +1,90 @@
+name: Mini-game ELF compiler size matrix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programs/tic-tac-toe/**"
+      - "programs/nim/**"
+      - "programs/connect-four/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - "programs/othello/tiny/minimize_elf.py"
+      - ".github/workflows/mini-game-size-matrix.yml"
+  pull_request:
+    paths:
+      - "programs/tic-tac-toe/**"
+      - "programs/nim/**"
+      - "programs/connect-four/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - "programs/othello/tiny/minimize_elf.py"
+      - ".github/workflows/mini-game-size-matrix.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record compiler and linker
+        run: |
+          cc --version
+          ld --version
+      - name: Build every game under each compiler profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/mini-game-size"
+          mkdir -p "$OUT"
+          COMMON="-std=c11 -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections"
+          LINK="-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,programs/othello/tiny/elf-x86_64.ld -s"
+
+          build_one() {
+            local game="$1" label="$2" opt="$3" extra="$4" source1="$5" source2="$6"
+            local binary="$OUT/${game}-${label}"
+            # shellcheck disable=SC2086
+            cc $COMMON "$opt" -flto $extra $LINK "$source1" "$source2" -o "$binary"
+            cp "$binary" "$binary.raw"
+            python3 programs/othello/tiny/minimize_elf.py "$binary"
+            case "$game" in
+              tic-tac-toe) python3 programs/tic-tac-toe/tests/tiny_protocol_test.py "$binary" ;;
+              nim) python3 programs/nim/tests/tiny_protocol_test.py "$binary" ;;
+              connect-four) python3 programs/connect-four/tests/tiny_protocol_test.py "$binary" ;;
+            esac
+            test -z "$(nm -u "$binary")"
+            test "$(readelf -l "$binary" | grep -c ' LOAD ')" -eq 1
+          }
+
+          for profile in "Os|-Os|" "Oz|-Oz|" "Oz-noinline|-Oz|-fno-inline-small-functions" "Oz-nojt|-Oz|-fno-jump-tables" "Oz-noinline-nojt|-Oz|-fno-inline-small-functions -fno-jump-tables"; do
+            IFS='|' read -r label opt extra <<< "$profile"
+            build_one tic-tac-toe "$label" "$opt" "$extra" programs/tic-tac-toe/reference/tic_tac_toe.c programs/tic-tac-toe/tiny/linux_x86_64.c
+            build_one nim "$label" "$opt" "$extra" programs/nim/reference/nim.c programs/nim/tiny/linux_x86_64.c
+            build_one connect-four "$label" "$opt" "$extra" programs/connect-four/reference/connect_four.c programs/connect-four/tiny/linux_x86_64.c
+          done
+      - name: Test complete reference rule implementations
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/tic-tac-toe/reference/tic_tac_toe.c programs/tic-tac-toe/tests/test.c -o "${RUNNER_TEMP}/ttt-test"
+          "${RUNNER_TEMP}/ttt-test"
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/nim/reference/nim.c programs/nim/tests/test.c -o "${RUNNER_TEMP}/nim-test"
+          "${RUNNER_TEMP}/nim-test"
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/connect-four/reference/connect_four.c programs/connect-four/tests/test.c -o "${RUNNER_TEMP}/connect-four-test"
+          "${RUNNER_TEMP}/connect-four-test"
+      - name: Publish byte counts and SHA-256
+        run: |
+          OUT="${RUNNER_TEMP}/mini-game-size"
+          printf 'candidate\tbytes\tsha256\n' | tee "$OUT/summary.tsv"
+          for binary in "$OUT"/*; do
+            case "$binary" in *.raw) continue ;; esac
+            bytes=$(wc -c < "$binary" | tr -d '[:space:]')
+            hash=$(sha256sum "$binary" | awk '{print $1}')
+            printf '%s\t%s\t%s\n' "$(basename "$binary")" "$bytes" "$hash" | tee -a "$OUT/summary.tsv"
+          done
+          cat "$OUT/summary.tsv"
+      - name: Upload all size candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-game-elf-size-matrix
+          path: ${{ runner.temp }}/mini-game-size/
+          if-no-files-found: error
+          retention-days: 30

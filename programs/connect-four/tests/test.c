@@ -13,6 +13,10 @@ int main(void){
     assert(!cf_play(&p,4));
     cf_start(&p);play(&p,0);play(&p,1);play(&p,0);play(&p,1);play(&p,0);play(&p,1);play(&p,0);
     assert(cf_status(&p)==CF_X_WINS);
+    /* O can also win in a horizontal line after X makes harmless edge moves. */
+    cf_start(&p);play(&p,6);play(&p,0);play(&p,6);play(&p,1);
+    play(&p,5);play(&p,2);play(&p,5);play(&p,3);
+    assert(cf_status(&p)==CF_O_WINS&&cf_first_column(&p)==-1);
     cf_start(&p);
     set(&p,0,0,1);set(&p,1,0,0);set(&p,1,1,1);
     set(&p,2,0,0);set(&p,2,1,0);set(&p,2,2,1);
