@@ -12,10 +12,11 @@ size_t b64_encode(const unsigned char *in,size_t n,char *out,size_t cap){
  size_t need=((n+2)/3)*4,i=0,o=0;
  if((!in&&n)||!out||cap<need+1)return (size_t)-1;
  while(i<n){
-  uint32_t a=in[i++],b=i<n?in[i++]:0,c=i<n?in[i++]:0;
+  size_t rem=n-i;
+  uint32_t a=in[i++],b=rem>1?in[i++]:0,c=rem>2?in[i++]:0;
   out[o++]=tab[a>>2];out[o++]=tab[((a&3)<<4)|(b>>4)];
-  out[o++]=(i-1>n-1)?'=':tab[((b&15)<<2)|(c>>6)];
-  out[o++]=(i>n)?'=':tab[c&63];
+  out[o++]=rem>1?tab[((b&15)<<2)|(c>>6)]:'=';
+  out[o++]=rem>2?tab[c&63]:'=';
  }
  out[o]=0;return o;
 }
