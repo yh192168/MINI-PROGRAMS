@@ -1,12 +1,13 @@
 # Othello / Reversi
 
-Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate is **57 bytes** (v23; requires ES=DS and DF=0), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. None is a complete interactive game or a Guinness-recognized record.
+Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate is **54 bytes** (v24; requires ES=DS and DF=0), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. None is a complete interactive game or a Guinness-recognized record.
 
 ## Minimum-size candidates
 
 | Candidate | Bytes | Contract | SHA-256 |
 |---|---:|---|---|
-| DOS 8086 COM v23 | **57** | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `a9dace255df585b3bc54e92a8198babebb5804fd81037aa83124f2b85ade4b1c` |
+| DOS 8086 COM v24 | **54** | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f` |
+| DOS 8086 COM v23 | 57 | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `a9dace255df585b3bc54e92a8198babebb5804fd81037aa83124f2b85ade4b1c` |
 | DOS 8086 COM v21 | 58 | Standalone COM; DF=0; SCASB scan; DI returns legal mailbox address | `fe3ed41276ac3883af31ea4866fc92aa32f62968fd7de2733a0a71168d0e8021` |
 | DOS 8086 COM v22 | 56 | Failed experiment; biased step breaks rays longer than one opponent disc | `853bf0a0030427f06fb31f1c521458bcc6c46703141ce4a2fd67c4370a6d0680` |
 | DOS 8086 COM v17 | 58 | Standalone COM; DF=0 required; 10×10 signed mailbox; mailbox offset or 100 for NO_MOVE | `f040877740cf69bc55fe39ac8ce3ab3c26d65c47b2d00bb25dd286afd91e9277` |
@@ -48,3 +49,6 @@ The DOS COM profiles are position selectors only. They do not flip discs, retain
 - The complete DOS COM file size includes executable code and embedded data. The Python test harness and Unicorn emulator are not part of the measured image.
 
 This repository does not claim an official Guinness record. See [the binary protocol](SPEC-BINARY.md), [the DOS COM contract](dos8086/README.md), and the [chronological optimization log](DEVELOPMENT-LOG.md).
+
+
+The v24 54-byte image is the current verified standalone DOS COM minimum in this experiment series. Default and NASM `-Ox` builds are byte-identical and both pass 737 deterministic game positions plus 19 directional-ray cases. The v24 profile retains the same caller contract as v23; only the direction-loop termination strategy changes.

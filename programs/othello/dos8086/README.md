@@ -103,3 +103,12 @@ v23 is the smallest verified standalone DOS COM image in this experiment series.
 - This is a position-to-move selector only; it does not apply flips or maintain a game.
 
 v22 is intentionally retained in the repository and assembled/disassembled in CI as a failed experiment, but it is not part of the passing test gate. The v23 change restores the original direction delta immediately after testing the first neighbor, so subsequent ray steps use the correct stride.
+
+
+## v24 standalone COM — verified 54 bytes
+
+- Source: `othello_movegen_v24.asm`.
+- SHA-256: `3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f` (default NASM and `-Ox` outputs are identical).
+- GitHub Actions run 51868583241: 737 deterministic game positions and 19 directional-ray cases passed for both builds.
+- The direction table ends with byte `1`, which doubles as the `SCASB` empty-cell marker. Loading this sentinel permits an immediate return to the candidate scan with AL already set correctly, eliminating the eight-direction counter and the later AL reload.
+- Execution contract is unchanged from v23: Intel 8086, flat DOS COM, DS mailbox at 1000h, ES=DS, DF=0; empty=1, own=0, opponent=80h, border=2. DI is one byte past the selected legal square, or 1064h when there is no legal move.
