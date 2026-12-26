@@ -635,11 +635,100 @@
       "id": "sudoku",
       "name": "Smallest Sudoku program",
       "category": "puzzle",
-      "status": "planned",
+      "status": "freestanding-candidate-821B-first-empty",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/sudoku",
-      "minimal_contract": "Generate a valid puzzle with a unique solution and allow input/completion checking",
-      "difficulty": "★★★★☆"
+      "minimal_contract": "Solve a standard 9x9 Sudoku from 81 row-major bytes; output status no-solution/unique/multiple and first solution; stop after two solutions",
+      "difficulty": "★★★★☆",
+      "readme": "programs/sudoku/README.md",
+      "spec": "programs/sudoku/SPEC.md",
+      "source": "programs/sudoku/reference and programs/sudoku/tiny",
+      "tests": "programs/sudoku/tests",
+      "limitations": "Solver only, not a puzzle generator; fixed 9x9 format; one-shot Linux x86-64 syscall I/O; first-empty search may explore more branches than MRV",
+      "verified_candidate": {
+        "bytes": 821,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "profile": "Standard 9x9 Sudoku solver using first-empty-cell recursive backtracking; counts solutions to a maximum of two",
+        "sha256": "216bbab8965eb5fc01b1f2bfc78066d11e571ff0e5179ccd6546b196e0e75236",
+        "toolchain": "Ubuntu runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -DSUDOKU_FIRST_EMPTY -ffreestanding -fno-builtin; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "runtime": "Linux x86-64 read/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
+        "input": "One 81-byte raw board in row-major order; 0 empty; 1-9 givens; single blocking read must return all 81 bytes",
+        "output": "82 bytes: status 0 invalid/unsatisfiable, 1 unique, 2 multiple; then 81-byte first solution or all zeroes when status 0; single blocking write",
+        "verification": "Reference and independent protocol tests passed six puzzle classes including sparse hard unique puzzle, empty multiple-solution grid, duplicates, invalid range, unsatisfiable clues, and two truncated-input cases; tested under five GCC profiles with one PT_LOAD/no undefined symbols; matrix run 51898358318; integrated run 51898358358",
+        "limitations": "Fixed 9x9 Sudoku only; first-empty search may be slower than MRV on other hard puzzles; one-shot I/O; solver rather than generator; not Guinness-certified"
+      },
+      "alternative_mrv_candidate": {
+        "bytes": 991,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "sha256": "76c42f6f5960f5e9ca414217d1681b1c1a81010626f5a2e27c933426ed0d3535",
+        "profile": "Same 9x9 solver and output protocol, but selects the cell with the fewest remaining candidates (MRV)",
+        "toolchain": "Ubuntu runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions; same linker/ELF minimization",
+        "verification": "Same six puzzle classes and protocol tests under five GCC profiles; matrix run 51898358318; integrated run 51898358358"
+      },
+      "size_trials": [
+        {
+          "algorithm": "first-empty",
+          "bytes": 858,
+          "flags": "-Os -flto",
+          "sha256": "27e29122b7403d83eff439d6dfba5edc7a01e0c9c88be60732b025b5b28ea6a7"
+        },
+        {
+          "algorithm": "first-empty",
+          "bytes": 821,
+          "flags": "-Oz -flto",
+          "sha256": "36cd0964876530fc3869d23d8ee62f1d67e38c57e4d4bfb9d0dc3e478e5c6400"
+        },
+        {
+          "algorithm": "first-empty",
+          "bytes": 821,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "216bbab8965eb5fc01b1f2bfc78066d11e571ff0e5179ccd6546b196e0e75236"
+        },
+        {
+          "algorithm": "first-empty",
+          "bytes": 821,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "36cd0964876530fc3869d23d8ee62f1d67e38c57e4d4bfb9d0dc3e478e5c6400"
+        },
+        {
+          "algorithm": "first-empty",
+          "bytes": 821,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "216bbab8965eb5fc01b1f2bfc78066d11e571ff0e5179ccd6546b196e0e75236"
+        },
+        {
+          "algorithm": "MRV",
+          "bytes": 1038,
+          "flags": "-Os -flto",
+          "sha256": "56d498e0ebb74d0c6b7418ca1472c6cc7aafddb4315431ad554a5126f4b5c4ba"
+        },
+        {
+          "algorithm": "MRV",
+          "bytes": 991,
+          "flags": "-Oz -flto",
+          "sha256": "364780dad897eba5458b99aed1b45e8a1d51e823331ba9b3b81f00a096ee9b3f"
+        },
+        {
+          "algorithm": "MRV",
+          "bytes": 991,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "76c42f6f5960f5e9ca414217d1681b1c1a81010626f5a2e27c933426ed0d3535"
+        },
+        {
+          "algorithm": "MRV",
+          "bytes": 991,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "364780dad897eba5458b99aed1b45e8a1d51e823331ba9b3b81f00a096ee9b3f"
+        },
+        {
+          "algorithm": "MRV",
+          "bytes": 991,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "76c42f6f5960f5e9ca414217d1681b1c1a81010626f5a2e27c933426ed0d3535"
+        }
+      ]
     },
     {
       "id": "shooter",

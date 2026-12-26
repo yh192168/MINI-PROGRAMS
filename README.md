@@ -26,6 +26,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Conway's Game of Life | [programs/life](programs/life/README.md) | **452 B** stripped freestanding Linux x86-64 8×8 simulator (single-read/write); 1,206 oracle cases tested; 541 B streaming alternative |
 | Maze generator | [programs/maze](programs/maze/README.md) | **563 B** stripped freestanding Linux x86-64 perfect-maze generator; 135 deterministic protocol cases |
 | Typing game | [programs/typing-game](programs/typing-game/README.md) | **830 B** stripped Linux x86-64 terminal typing test; 878 B partial-I/O alternative |
+| Sudoku solver | [programs/sudoku](programs/sudoku/README.md) | **821 B** stripped Linux x86-64 solver; distinguishes no, unique, and multiple solutions; 991 B MRV alternative |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
 These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 54-byte candidate selects a move from caller-supplied RAM; it does not apply flips or render a full game. Tetris has a 2,576-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.
@@ -60,6 +61,6 @@ make standalone-size
 make packages
 ```
 
-The full program build includes Shogi, Othello, Chess, Pong, Tetris, Calculator, Tic-Tac-Toe, Nim, Connect Four, Conway's Game of Life, the 8×8 maze generator, and the fixed-phrase typing test. The test target also runs the reference, compact-protocol, and integration checks. Size comparisons remain profile-specific.
+The full program build includes Shogi, Othello, Chess, Pong, Tetris, Calculator, Tic-Tac-Toe, Nim, Connect Four, Conway's Game of Life, the 8×8 maze generator, the fixed-phrase typing test, and the Sudoku solver. The test target also runs the reference, compact-protocol, and integration checks. Size comparisons remain profile-specific.
 
 See [the record strategy](docs/record-strategy.md), [measurement policy](docs/measurement-policy.md), and [project registry](programs/registry.json).

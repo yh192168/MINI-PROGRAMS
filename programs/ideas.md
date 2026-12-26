@@ -43,12 +43,12 @@ Disabling jump tables alone did not change these sizes. Combining it with `-fno-
 | Project | Current candidate | Scope and next milestone |
 |---|---:|---|
 | Fixed-Phrase Typing Test | **830 B** Linux x86-64 ELF | Terminal challenge; one-read/write variant; 878 B streaming alternative; 5 compiler profiles and score tests. |
+| Sudoku Solver | **821 B** Linux x86-64 ELF | 9×9 solver; first-empty backtracking; classifies no/unique/multiple solutions; 991 B MRV alternative; sparse hard puzzle tested. |
 
 ## Planned projects
 
 | Project | Minimum behavior contract | Difficulty |
 |---|---|:---:|
-| Sudoku | Generate a valid puzzle with a unique solution and verify completed input. | ★★★★☆ |
 | Music player | Play a defined sequence of notes and durations through a documented audio interface. | ★★★☆☆ |
 | Image viewer | Read a defined image format and display pixels on a documented framebuffer or terminal graphics target. | ★★★☆☆ |
 | Web server | Accept an HTTP request and return a valid response under a documented protocol subset. | ★★★★☆ |
