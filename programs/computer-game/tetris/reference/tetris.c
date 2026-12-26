@@ -46,6 +46,7 @@ int tetris_fits(const Tetris*g,int p,int r,int x,int y){
     if(x>=0&&x<=TW-4){
         for(b=0;b<4;b++){
             unsigned row=(shape[p][r]>>(12-b*4))&15u;
+            row=((row&1u)<<3)|((row&2u)<<1)|((row&4u)>>1)|((row&8u)>>3);
             int yy=y+b;
             if(row){
                 if(yy>=TH)return 0;
