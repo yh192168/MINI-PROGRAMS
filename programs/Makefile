@@ -25,7 +25,7 @@ PONG_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,-
 
 pong-tiny-build:
 	mkdir -p build
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-linux-x86_64
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-linux-x86_64
 	python3 othello/tiny/minimize_elf.py build/pong-linux-x86_64
 
 pong-tiny-test: pong-tiny-build
@@ -41,12 +41,12 @@ pong-size:
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-oz
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-oz-noinline
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-single-io
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-packed-state
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-sse
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-tree-loop-vectorize -fno-tree-slp-vectorize -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-vectorize
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-unroll-loops -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-unroll
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-ipa-cp-clone -fno-partial-inlining -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-ipa-clone
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-ipa-sra -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-ipa-sra
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-packed-state
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-sse
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-tree-loop-vectorize -fno-tree-slp-vectorize -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-vectorize
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-unroll-loops -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-unroll
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-ipa-cp-clone -fno-partial-inlining -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-ipa-clone
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-ipa-sra -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -DPONG_TINY_PROFILE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-ipa-sra
 	@for candidate in build/pong-size/*; do \
 		python3 othello/tiny/minimize_elf.py "$$candidate" || exit 1; \
 		python3 computer-game/pong/tests/tiny_terminal_test.py "$$candidate" || exit 1; \
