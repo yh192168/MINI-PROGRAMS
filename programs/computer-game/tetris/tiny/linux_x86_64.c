@@ -19,7 +19,13 @@ static void draw(const Tetris*g){
     n=txt(b,n,"\r\n+--------------------+\r\n");
     for(int y=0;y<TH;y++){
         b[n++]='|';
-        for(int x=0;x<TW;x++)b[n++]=(g->board[y][x]||tetris_at(g,x,y))?'#':' ';
+        for(int x=0;x<TW;x++){
+#ifdef TETRIS_PACKED_BOARD
+            b[n++]=((g->board[y]&(1u<<x))||tetris_at(g,x,y))?'#':' ';
+#else
+            b[n++]=(g->board[y][x]||tetris_at(g,x,y))?'#':' ';
+#endif
+        }
         b[n++]='|';b[n++]='\r';b[n++]='\n';
     }
     n=txt(b,n,"+--------------------+\r\nA/D move W rotate S down Space drop Q quit\r\n");

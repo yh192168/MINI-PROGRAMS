@@ -31,7 +31,11 @@ int tetris_fits(const Tetris*g,int p,int r,int x,int y){
     for(b=0;b<4;b++)for(a=0;a<4;a++)if(cell(p,r,a,b)){
         int xx=x+a,yy=y+b;
         if(xx<0||xx>=TW||yy>=TH)return 0;
+#ifdef TETRIS_PACKED_BOARD
+        if(yy>=0&&(g->board[yy]&(1u<<xx)))return 0;
+#else
         if(yy>=0&&g->board[yy][xx])return 0;
+#endif
     }
     return 1;
 }
@@ -54,13 +58,24 @@ static void lock_piece(Tetris*g){
     for(b=0;b<4;b++)for(a=0;a<4;a++)if(cell(g->piece,g->rotation,a,b)){
         int x=g->x+a,y=g->y+b;
         if(y<0){g->over=1;return;}
+#ifdef TETRIS_PACKED_BOARD
+        g->board[y]|=(unsigned short)(1u<<x);
+#else
         g->board[y][x]=(unsigned char)(g->piece+1);
+#endif
     }
     for(b=TH-1;b>=0;b--){
+#ifdef TETRIS_PACKED_BOARD
+        if(g->board[b]==((1u<<TW)-1u)){
+#else
         for(a=0;a<TW&&g->board[b][a];a++);
         if(a==TW){
+#endif
             int y;cleared++;
-#ifdef TETRIS_TINY_PROFILE
+#ifdef TETRIS_PACKED_BOARD
+            for(y=b;y>0;y--)g->board[y]=g->board[y-1];
+            g->board[0]=0;
+#elif defined(TETRIS_TINY_PROFILE)
             for(y=b;y>0;y--)
                 for(a=0;a<TW;a++)g->board[y][a]=g->board[y-1][a];
             for(a=0;a<TW;a++)g->board[0][a]=0;

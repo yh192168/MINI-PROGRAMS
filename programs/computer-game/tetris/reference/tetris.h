@@ -8,7 +8,11 @@ typedef signed char TetrisField;
 typedef int TetrisField;
 #endif
 typedef struct {
+#ifdef TETRIS_PACKED_BOARD
+    unsigned short board[TH];
+#else
     unsigned char board[TH][TW];
+#endif
     TetrisField piece, rotation, x, y;
     int score, lines, level;
     TetrisField over;
