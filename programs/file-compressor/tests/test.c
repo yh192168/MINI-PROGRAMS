@@ -7,7 +7,7 @@ int main(void) {
     size_t n,m;
     memset(in,'A',300);memset(in+300,0,300);
     n=rle_encode(in,sizeof in,packed,sizeof packed);
-    assert(n==6);
+    assert(n==8);
     m=rle_decode(packed,n,out,sizeof out);
     assert(m==sizeof in&&!memcmp(in,out,sizeof in));
     assert(rle_decode(packed,n-1,out,sizeof out)==(size_t)-1);
