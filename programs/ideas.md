@@ -44,6 +44,7 @@ Disabling jump tables alone did not change these sizes. Combining it with `-fno-
 |---|---:|---|
 | Fixed-Phrase Typing Test | **830 B** Linux x86-64 ELF | Terminal challenge; one-read/write variant; 878 B streaming alternative; 5 compiler profiles and score tests. |
 | Sudoku Solver | **821 B** Linux x86-64 ELF | 9×9 solver; first-empty backtracking; classifies no/unique/multiple solutions; 991 B MRV alternative; sparse hard puzzle tested. |
+| Password Generator | **447 B** Linux x86-64 ELF | Kernel getrandom, 62-character alphabet, rejection sampling without modulo bias; 8 output lengths and invalid-input tests. |
 
 ## Planned projects
 
@@ -53,7 +54,6 @@ Disabling jump tables alone did not change these sizes. Combining it with `-fno-
 | Image viewer | Read a defined image format and display pixels on a documented framebuffer or terminal graphics target. | ★★★☆☆ |
 | Web server | Accept an HTTP request and return a valid response under a documented protocol subset. | ★★★★☆ |
 | Shooter game | Accept player movement and firing, update targets, detect hits, award score, and end the game. | ★★★☆☆ |
-| Password generator | Generate a requested-length output from a defined alphabet using a documented random source. | ★☆☆☆☆ |
 | OCR | Recognize a documented character set under specified image/font conditions. | ★★★★★ |
 | Chat AI | Generate context-dependent replies using an actual bundled or embedded language model, not a fixed phrase lookup. | ★★★★★ |
 | File compressor | Compress and restore files losslessly with a specified format and round-trip tests. | ★★★★☆ |

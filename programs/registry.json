@@ -744,11 +744,57 @@
       "id": "password-generator",
       "name": "Smallest password generator",
       "category": "utility",
-      "status": "planned",
+      "status": "freestanding-candidate-447B",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/password-generator",
-      "minimal_contract": "Generate requested-length passwords from a defined alphabet using a documented random source",
-      "difficulty": "★☆☆☆☆"
+      "minimal_contract": "Generate 1-255 alphanumeric characters from Linux getrandom; use rejection sampling over 62 characters to avoid modulo bias",
+      "difficulty": "★☆☆☆☆",
+      "readme": "programs/password-generator/README.md",
+      "spec": "programs/password-generator/SPEC.md",
+      "source": "programs/password-generator/reference and programs/password-generator/tiny",
+      "tests": "programs/password-generator/tests",
+      "limitations": "Linux x86-64 only for tiny build; one-byte length input and one-shot output; no password storage or management",
+      "verified_candidate": {
+        "bytes": 447,
+        "platform": "Linux x86-64",
+        "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
+        "profile": "1-255 character uniformly selected alphanumeric password generated from kernel random bytes",
+        "sha256": "bea339cfcdf7f48bc0e25d6a1814cfd3015158c",
+        "toolchain": "Ubuntu runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "runtime": "Linux x86-64 read/getrandom/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
+        "input": "One byte length 1-255 delivered by a single blocking read",
+        "output": "Exactly length ASCII characters from A-Z, a-z, and 0-9; single blocking write; no newline",
+        "random_source": "Linux getrandom syscall; loops to fill random byte buffers; rejects values 248-255, maps 0-247 modulo 62, giving four equally represented byte values per alphabet character",
+        "verification": "Reference API tests include invalid lengths, null callback/output, RNG failure, deterministic injected test source, and max length; protocol checks for 8 requested lengths, zero, short, and trailing input; five GCC profiles and no undefined symbol/one PT_LOAD checks; matrix run 51898975200; integrated run 51898975151",
+        "limitations": "Single output syscall; Linux x86-64 syscall ABI; generator only, not a password manager; not Guinness-certified"
+      },
+      "size_trials": [
+        {
+          "bytes": 479,
+          "flags": "-Os -flto",
+          "sha256": "1daf29bc01e7f2e8fc7fd1261e39099115122f256b4c35823cf7383f7a18f76f"
+        },
+        {
+          "bytes": 479,
+          "flags": "-Oz -flto",
+          "sha256": "67eed222f114d205d456c8eb288c789b7820e63fccef638b5602509d9dc6f03a"
+        },
+        {
+          "bytes": 447,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "bea339cfcdf7f48bc0e25d6a1814cfd3015158c"
+        },
+        {
+          "bytes": 479,
+          "flags": "-Oz -flto -fno-jump-tables",
+          "sha256": "67eed222f114d205d456c8eb288c789b7820e63fccef638b5602509d9dc6f03a"
+        },
+        {
+          "bytes": 447,
+          "flags": "-Oz -flto -fno-inline-small-functions -fno-jump-tables",
+          "sha256": "bea339cfcdf7f48bc0e25d6a1814cfd3015158c"
+        }
+      ]
     },
     {
       "id": "ocr",
