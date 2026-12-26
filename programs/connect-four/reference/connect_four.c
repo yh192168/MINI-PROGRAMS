@@ -1,5 +1,6 @@
 #include "connect_four.h"
 #define BOARD_MASK ((UINT64_C(1)<<49)-1)
+static unsigned count_bits(uint64_t x){unsigned n=0;while(x){x&=x-1;n++;}return n;}
 static int has_four(uint64_t b){
     static const unsigned shift[4]={1,6,7,8};
     for(unsigned i=0;i<4;i++){uint64_t q=b&(b>>shift[i]);if(q&(q>>(2*shift[i])))return 1;}
@@ -24,7 +25,7 @@ int cf_status(const ConnectFourPosition*p){
     if(xw&&ow)return CF_INVALID;
     if(xw)return CF_X_WINS;
     if(ow)return CF_O_WINS;
-    return (__builtin_popcountll(p->x|p->o)==42)?CF_DRAW:CF_ONGOING;
+    return (count_bits(p->x|p->o)==42)?CF_DRAW:CF_ONGOING;
 }
 uint8_t cf_legal_columns(const ConnectFourPosition*p){
     uint8_t out=0;

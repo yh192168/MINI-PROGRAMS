@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 int main(void){
-    NimPosition p={{0}},before;NimMove m;
+    NimPosition p={0},before;NimMove m;
     assert(nim_choose(0,&m)==-1&&nim_choose(&p,0)==-1);
     p.count=0;assert(nim_choose(&p,&m)==-1);
     p.count=3;p.piles[0]=3;p.piles[1]=4;p.piles[2]=5;
