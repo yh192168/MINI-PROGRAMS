@@ -14,7 +14,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 
 | Project | Work directory | Current verified direction |
 |---|---|---|
-| Shogi | [programs/shogi](programs/shogi/README.md) | 145 B DOS COM pseudo-legal move generator; 100 B target; separate full C engine |
+| Shogi | [programs/shogi](programs/shogi/README.md) | 145 B DOS COM pseudo-legal move generator; 100 B target; 5,264 B freestanding Linux x86-64 standard-start USI profile |
 | Othello | [programs/othello](programs/othello/README.md) | 54 B DOS COM v24 first-legal-move selector; 115 B profile preserves PASS/END |
 | Chess | [programs/chess](programs/chess/README.md) | **3,600 B** stripped freestanding Linux x86-64 FEN-to-legal-UCI ELF; 8 valid / 7 invalid FEN tests |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,185 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
