@@ -80,6 +80,22 @@ all-new-projects-build:
 	$(MAKE) -C operating-system all
 
 all-new-projects-test:
+	$(MAKE) -C gomoku test
+	$(MAKE) -C checkers test
+	$(MAKE) -C snake test
+	$(MAKE) -C breakout test
+	$(MAKE) -C 2048 test
+	$(MAKE) -C minesweeper test
+	$(MAKE) -C brainfuck test
+	$(MAKE) -C forth test
+	$(MAKE) -C csv test
+	$(MAKE) -C json test
+	$(MAKE) -C base64 test
+	$(MAKE) -C crc32 test
+	$(MAKE) -C sha256 test
+	$(MAKE) -C chip8 test
+	$(MAKE) -C regex test
+	$(MAKE) -C tiny-codecs test
 	$(MAKE) -C tetris test
 	$(MAKE) -C tic-tac-toe test
 	$(MAKE) -C connect-four test
