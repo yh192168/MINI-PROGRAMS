@@ -131,7 +131,7 @@ test: shogi-test
 	sha256sum /tmp/calculator-linux-tiny-test
 
 size: shogi-size
-	./bench/measure-size.sh
+	sh ./bench/measure-size.sh
 
 clean:
 	$(MAKE) -C shogi clean
