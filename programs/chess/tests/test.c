@@ -30,8 +30,11 @@ static void test_api_guards(void){
     p.halfmove=UINT_MAX;before=p;
     assert(!chess_make(&p,m)&&memcmp(&p,&before,sizeof p)==0);
     assert(chess_parse_fen(&p,"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 4294967295"));
-    assert(chess_find_uci(&p,"e7e5",&m));
+    m=(ChessMove){100,68,0,0};
     before=p;assert(!chess_make(&p,m)&&memcmp(&p,&before,sizeof p)==0);
+    chess_start(&p);p.board[0]=0;p.ep=0;
+    m=(ChessMove){16,0,0,CHESS_EP};before=p;
+    assert(!chess_make(&p,m)&&memcmp(&p,&before,sizeof p)==0);
 }
 int main(void){
     ChessPosition p;ChessMove m,a[256];char s[6];

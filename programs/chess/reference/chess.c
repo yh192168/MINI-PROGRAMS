@@ -150,7 +150,7 @@ int chess_make(ChessPosition*p,ChessMove m){
     if(!pc||pc*side<=0||cap*side>0||absp(cap)==6)return 0;
     if(m.flags&~(CHESS_EP|CHESS_CASTLE))return 0;
     if(m.flags&CHESS_EP){
-        if(absp(pc)!=1||to!=p->ep||cap)return 0;
+        if(absp(pc)!=1||to!=p->ep||cap||!ON(to-16*side))return 0;
         cap=p->board[to-16*side];if(cap!=-side)return 0;
     }
     if(m.promotion&&(absp(pc)!=1||(m.promotion!=2&&m.promotion!=3&&m.promotion!=4&&m.promotion!=5)||(rankof(to)!=(side>0?7:0))))return 0;
