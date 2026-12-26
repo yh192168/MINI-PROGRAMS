@@ -82,8 +82,8 @@ tetris-size:
 		python3 computer-game/tetris/tests/tiny_terminal_test.py "$candidate" || exit 1; \
 		nm -u "$candidate" > /tmp/tetris-size.undefined; test ! -s /tmp/tetris-size.undefined || exit 1; \
 	done
-	wc -c build/tetris-size/*
-	sha256sum build/tetris-size/*
+	wc -c build/tetris-size/tetris-*
+	sha256sum build/tetris-size/tetris-*
 
 MINI_TINY_COMMON = -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections
 MINI_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s
