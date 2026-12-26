@@ -33,7 +33,6 @@ jobs:
       - name: Verify text-protocol compatibility
         run: |
           cc -std=c11 -Oz -flto \
-            programs/othello/tiny/core.h \
             programs/othello/tiny/main.c \
             -o "${RUNNER_TEMP}/othello-text"
           python3 programs/othello/tests/differential.py "${RUNNER_TEMP}/othello-text"
