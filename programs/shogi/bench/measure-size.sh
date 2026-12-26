@@ -898,6 +898,20 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-No
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-LTOPartitionOne -Oz -flto -flto-partition=one -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
 
+# Combined GCC IPA/tree optimization probes for the current smallest playable profile.
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoIPACPNoDominator -Oz -flto -fno-ipa-cp -fno-tree-dominator-opts -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoIPACPNoEarlyInline -Oz -flto -fno-ipa-cp -fno-early-inlining -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoIPACPNoIPASRA -Oz -flto -fno-ipa-cp -fno-ipa-sra -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoIPACPNoTailMerge -Oz -flto -fno-ipa-cp -fno-tree-tail-merge -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoIPACPNoIPACPClone -Oz -flto -fno-ipa-cp -fno-ipa-cp-clone -fno-partial-inlining -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoIPACPNoInlineFunctions -Oz -flto -fno-ipa-cp -fno-inline-functions -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
+
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
 if [ "$FREESTANDING_SMALLEST" -gt 0 ]; then
