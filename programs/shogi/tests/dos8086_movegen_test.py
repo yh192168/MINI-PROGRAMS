@@ -108,6 +108,29 @@ def expected_moves(board: bytearray, side: int):
     return out
 
 
+def normalize_position(board: bytearray, side: int) -> bytearray:
+    """Normalize own pieces to positive/Black-forward coordinates."""
+    result = bytearray(BOARD_BYTES)
+    for row in range(ROWS):
+        source_row = ROWS - 1 - row if side else row
+        for col in range(WIDTH):
+            value = board[source_row * WIDTH + col]
+            if value in (0, SENTINEL):
+                result[row * WIDTH + col] = value
+                continue
+            kind = value & 0x7F
+            is_own = (value & 0x80) == (side << 7)
+            result[row * WIDTH + col] = kind if is_own else kind | 0x80
+    return result
+
+
+def denormalize_index(index: int, side: int) -> int:
+    if not side:
+        return index
+    row, col = divmod(index, WIDTH)
+    return (ROWS - 1 - row) * WIDTH + col
+
+
 def run_program(program: bytes, board: bytearray | None, side: int, df_clear: bool = False):
     if len(program) >= BOARD - LOAD:
         raise SystemExit("COM image overlaps the reserved board workspace")
@@ -159,8 +182,14 @@ def run_program(program: bytes, board: bytearray | None, side: int, df_clear: bo
     return emu, generated
 
 
-def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear: bool = False):
-    _emu, actual = run_program(program, board, side, df_clear)
+def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear: bool = False, normalized: bool = False):
+    input_board = normalize_position(board, side) if normalized else board
+    _emu, actual = run_program(program, input_board, 0 if normalized else side, df_clear)
+    if normalized:
+        actual = [
+            (denormalize_index(src, side), denormalize_index(dst, side))
+            for src, dst in actual
+        ]
     expected = expected_moves(board, side)
     if Counter(actual) != Counter(expected):
         missing = list((Counter(expected) - Counter(actual)).elements())[:12]
@@ -169,7 +198,7 @@ def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear
     return len(actual)
 
 
-def main(full_path: str, test_path: str, df_clear: bool = False):
+def main(full_path: str, test_path: str, df_clear: bool = False, normalized: bool = False):
     full_program = Path(full_path).read_bytes()
     test_program = Path(test_path).read_bytes()
 
@@ -192,7 +221,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False):
         for kind in range(1, 15):
             b = empty_board()
             b[6 * WIDTH + 5] = kind | (side << 7)
-            check_case(test_program, b, side, f"piece={kind}, side={side}", df_clear)
+            check_case(test_program, b, side, f"piece={kind}, side={side}", df_clear, normalized)
             cases += 1
 
     # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
@@ -203,7 +232,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False):
     b[4 * WIDTH + 5] = 6       # Black bishop
     b[8 * WIDTH + 5] = 134     # White bishop
     b[5 * WIDTH + 4] = 3       # Black knight
-    check_case(test_program, b, 0, "mixed blockers and captures", df_clear)
+    check_case(test_program, b, 0, "mixed blockers and captures", df_clear, normalized)
     cases += 1
 
     # Deterministic random boards compare against a separately written model.
@@ -217,7 +246,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False):
             side = rng.randrange(2)
             b[row * WIDTH + col] = kind | (side << 7)
         side = n & 1
-        check_case(test_program, b, side, f"random-{n}", df_clear)
+        check_case(test_program, b, side, f"random-{n}", df_clear, normalized)
         cases += 1
 
     print(
@@ -227,6 +256,11 @@ def main(full_path: str, test_path: str, df_clear: bool = False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "df0"):
-        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com [df0]")
-    main(sys.argv[1], sys.argv[2], len(sys.argv) == 4)
+    modes = {
+        "df0": (True, False),
+        "df0-normalized": (True, True),
+    }
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] not in modes):
+        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com [df0|df0-normalized]")
+    df_clear, normalized = modes[sys.argv[3]] if len(sys.argv) == 4 else (False, False)
+    main(sys.argv[1], sys.argv[2], df_clear, normalized)
