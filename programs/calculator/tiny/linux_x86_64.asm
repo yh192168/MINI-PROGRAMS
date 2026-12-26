@@ -178,8 +178,8 @@ parse_number:
 .end_digits:
     test ecx, ecx
     jz .bad
-    test r8d, r8d
-    jz .good
+    cmp r8d, 8
+    jne .good
     neg rax
 .good:
     clc
