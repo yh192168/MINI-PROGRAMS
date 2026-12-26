@@ -39,6 +39,20 @@
           "bytes": 152,
           "profile": "RAM-input pseudo-legal move generator; historical NASM toolchain"
         }
+      ],
+      "playable_profiles": [
+        {
+          "name": "Freestanding Linux x86-64 standard-start USI player",
+          "bytes": 5264,
+          "platform": "Linux x86-64",
+          "format": "stripped static freestanding ELF",
+          "sha256": "b76f0132746714904fd0315b06fccc57cb32df258a0d54c2a4fba2010990f548",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -fno-tree-dominator-opts; MINI_SHOGI_MAILBOX and MINI_SHOGI_MAILBOX_SHARED_DIRS; -Wl,-N",
+          "scope": "Standard initial-position USI workflow and legal move replay. Arbitrary SFEN loading, in-process repetition history/perpetual-check detection, and move-number tracking are omitted. Direct Linux x86-64 syscalls; no libc, dynamic loader, or undefined external symbols.",
+          "verification": "Freestanding release protocol test passed before and after stripping; no undefined symbols; selected smallest of extended compiler profiles; GitHub Actions run 51913014049",
+          "readme": "programs/shogi/README.md",
+          "measurement": "programs/shogi/docs/size-measurement.md"
+        }
       ]
     },
     {
