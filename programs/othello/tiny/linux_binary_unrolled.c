@@ -9,7 +9,7 @@ typedef uint64_t U;
 #define NW(x) (((x)&~A)>>9)
 #define E(x) (((x)&~H)<<1)
 #define W(x) (((x)&~A)>>1)
-#define SE(x) (((x)&~H)<<7)
+#define SE(x) (((x)&~H)<<9)
 #define S(x) ((x)<<8)
 #define SW(x) (((x)&~A)<<7)
 
