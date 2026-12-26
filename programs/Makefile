@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-stream-build typing-test sudoku-build sudoku-tiny-build sudoku-mrv-build sudoku-test password-build password-tiny-build password-test file-compressor-build file-compressor-tiny-build file-compressor-test web-server-build web-server-tiny-build web-server-test standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build othello-binary-build othello-binary-test othello-binary-size chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-stream-build typing-test sudoku-build sudoku-tiny-build sudoku-mrv-build sudoku-test password-build password-tiny-build password-test file-compressor-build file-compressor-tiny-build file-compressor-test web-server-build web-server-tiny-build web-server-test standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -13,6 +13,23 @@ shogi-size:
 
 othello-build:
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o othello/reference/othello
+
+OTHELLO_BINARY_COMMON = -std=c11 -Oz -flto -fno-jump-tables -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections
+OTHELLO_BINARY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s
+
+othello-binary-build:
+	mkdir -p build
+	$(CC) $(OTHELLO_BINARY_COMMON) $(OTHELLO_BINARY_LINK) othello/tiny/linux_binary.c -o build/othello-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/othello-linux-x86_64
+
+othello-binary-test: othello-binary-build
+	nm -u build/othello-linux-x86_64 > /tmp/othello-binary.undefined
+	test ! -s /tmp/othello-binary.undefined
+	python3 othello/tests/binary_differential.py build/othello-linux-x86_64
+
+othello-binary-size: othello-binary-test
+	printf "Othello binary-protocol ELF bytes: "; wc -c < build/othello-linux-x86_64
+	sha256sum build/othello-linux-x86_64
 
 chess-build:
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o chess/reference/chess
@@ -285,7 +302,7 @@ calculator-build:
 	mkdir -p build
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o build/calculator-linux-x86_64
 
-build: shogi-build othello-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build life-stream-build maze-tiny-build typing-tiny-build typing-stream-build sudoku-tiny-build sudoku-mrv-build password-tiny-build file-compressor-tiny-build web-server-tiny-build
+build: shogi-build othello-build othello-binary-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build life-stream-build maze-tiny-build typing-tiny-build typing-stream-build sudoku-tiny-build sudoku-mrv-build password-tiny-build file-compressor-tiny-build web-server-tiny-build
 
 tetris-test:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-test
@@ -329,13 +346,7 @@ test: shogi-test
 	python3 othello/tests/differential.py /tmp/othello-tiny-test
 	python3 othello/tests/differential.py /tmp/othello-reference-test
 	python3 othello/tests/differential.py /tmp/othello-linux-tiny-test
-	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s othello/tiny/linux_binary.c -o /tmp/othello-binary-tiny-test
-	nm -u /tmp/othello-binary-tiny-test > /tmp/-tmp-othello-binary-tiny-test.undefined
-	test ! -s /tmp/-tmp-othello-binary-tiny-test.undefined
-	python3 othello/tiny/minimize_elf.py /tmp/othello-binary-tiny-test
-	python3 othello/tests/binary_differential.py /tmp/othello-binary-tiny-test
-	printf "Othello binary-protocol ELF bytes: "; wc -c < /tmp/othello-binary-tiny-test
-	sha256sum /tmp/othello-binary-tiny-test
+	$(MAKE) othello-binary-size
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o /tmp/calculator-linux-tiny-test
 	python3 calculator/tests/test.py /tmp/calculator-linux-tiny-test
 	nm -u /tmp/calculator-linux-tiny-test > /tmp/-tmp-calculator-linux-tiny-test.undefined
