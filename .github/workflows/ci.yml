@@ -50,6 +50,8 @@ jobs:
           nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-external-opt.com" dos8086/shogi_ram_movegen_preloaded_external.asm
           nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" dos8086/shogi_ram_movegen_preloaded_external_v2.asm
           nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com" dos8086/shogi_ram_movegen_preloaded_external_v2.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags.com" dos8086/shogi_ram_movegen_preloaded_constant_tags.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-opt.com" dos8086/shogi_ram_movegen_preloaded_constant_tags.asm
           wc -c "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2.com" | tr -d ' ')" = 144
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2-opt.com" | tr -d ' ')" = 144
@@ -100,6 +102,11 @@ jobs:
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com" | tr -d ' ')" = 55
           cmp "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags.com" | tr -d ' ')" = 51
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-opt.com" | tr -d ' ')" = 51
+          cmp "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-opt.com"
       - name: Differential-test all piece classes and board positions
         run: |
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-v2.com" df0
@@ -122,6 +129,8 @@ jobs:
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-opt.com" df0-predecoded-register-payload-ext
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2.com" df0-predecoded-register-payload-ext-border40
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-external-v2-opt.com" df0-predecoded-register-payload-ext-border40
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags.com" df0-predecoded-constant-tags
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-preloaded-constant-tags-opt.com" df0-predecoded-constant-tags
 
   build-and-test:
     strategy:
