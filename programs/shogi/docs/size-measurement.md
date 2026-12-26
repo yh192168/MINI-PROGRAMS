@@ -362,3 +362,15 @@ The standard entry label falls through to `init_position`; TEST_MODE keeps its j
 | DOS 8086 COM | Standard start, Black to move, pseudo-legal moves for the initialized standard position; DF=0 startup contract | **211** | `b6c1b7bc7384248d127f72021f339fa99ce848d1f39b040af9372e4d3f955d06` |
 
 GitHub Actions Run #245 generated 30 starting moves and passed all 69 independent TEST_MODE board cases.
+
+## Freestanding Linux x86-64 standard-start profile (current compact playable candidate)
+
+GitHub Actions run #51913014049 completed successfully on 2026-12-26. This profile is built separately from the hosted C-runtime candidates above. It is a static, freestanding Linux x86-64 executable using direct syscalls; it has no dynamic system-library dependencies or undefined external symbols.
+
+| Target | Compiler | Profile | Stripped executable | SHA-256 |
+|---|---|---|---:|---|
+| Linux x86-64 | GCC 15.2.0 | `-Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -fno-tree-dominator-opts`, mailbox board and shared direction tables, `-Wl,-N` | **5,264 bytes** | `b76f0132746714904fd0315b06fccc57cb32df258a0d54c2a4fba2010990f548` |
+
+The profile uses the standard initial position and the USI-facing legal-move replay workflow. It omits arbitrary SFEN position loading, in-process repetition/perpetual-check history, and move-number tracking. These are explicit input/state-contract reductions; the result must not be described as a full-SFEN, tournament-adjudicating Shogi engine. Its purpose is to provide a compact freestanding executable for standard-start play. The build passed `tests/freestanding_test.sh` both before and after stripping, and `nm -u` found no undefined external symbols. The benchmark tested additional compiler profiles; `-fno-tree-dominator-opts` produced the smallest 5,264-byte candidate.
+
+The 5,264-byte result is 8 bytes below the earlier 5,272-byte freestanding candidate. It is not directly comparable to the 145-byte or 209-byte DOS COM move generators, which are pseudo-legal move-generation components rather than playable engines. It is an engineering measurement, not an official Guinness record.
