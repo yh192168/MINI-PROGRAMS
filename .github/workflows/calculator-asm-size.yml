@@ -1,0 +1,74 @@
+name: Calculator architecture and language size comparison
+
+on:
+  push:
+    paths:
+      - "programs/calculator/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - ".github/workflows/calculator-asm-size.yml"
+  pull_request:
+    paths:
+      - "programs/calculator/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - ".github/workflows/calculator-asm-size.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+      - name: Record toolchain
+        run: |
+          cc --version
+          nasm -v
+          ld --version
+          python3 -m venv "${RUNNER_TEMP}/calculator-venv"
+          "${RUNNER_TEMP}/calculator-venv/bin/python" -m pip install unicorn
+      - name: Build comparable C and assembly executables
+        run: |
+          mkdir -p "${RUNNER_TEMP}/calculator-size"
+          COMMON="-std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer"
+          LINK="-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,programs/othello/tiny/elf-x86_64.ld -s"
+          cc $COMMON $LINK programs/calculator/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/calculator-size/calc-c-oz"
+          nasm -f elf64 programs/calculator/tiny/linux_x86_64.asm -o "${RUNNER_TEMP}/calculator-size/calc-x64.o"
+          ld -s -static --build-id=none -T programs/othello/tiny/elf-x86_64.ld -o "${RUNNER_TEMP}/calculator-size/calc-x64-asm" "${RUNNER_TEMP}/calculator-size/calc-x64.o"
+          nasm -f bin programs/calculator/tiny/dos386_com.asm -o "${RUNNER_TEMP}/calculator-size/calc-dos386.com"
+          python3 programs/othello/tiny/minimize_elf.py "${RUNNER_TEMP}/calculator-size/calc-c-oz"
+          python3 programs/othello/tiny/minimize_elf.py "${RUNNER_TEMP}/calculator-size/calc-x64-asm"
+      - name: Run original protocol tests
+        run: |
+          for candidate in "${RUNNER_TEMP}"/calculator-size/calc-c-oz "${RUNNER_TEMP}"/calculator-size/calc-x64-asm; do
+            python3 programs/calculator/tests/test.py "$candidate"
+          done
+          "${RUNNER_TEMP}/calculator-venv/bin/python" programs/calculator/tests/dos386_test.py "${RUNNER_TEMP}/calculator-size/calc-dos386.com"
+      - name: Run arithmetic boundary and randomized tests
+        run: |
+          for candidate in "${RUNNER_TEMP}"/calculator-size/calc-c-oz "${RUNNER_TEMP}"/calculator-size/calc-x64-asm; do
+            python3 programs/calculator/tests/property_test.py "$candidate"
+          done
+          wc -c "${RUNNER_TEMP}/calculator-size/calc-dos386.com"
+      - name: Verify freestanding ELF properties
+        run: |
+          for candidate in "${RUNNER_TEMP}"/calculator-size/calc-c-oz "${RUNNER_TEMP}"/calculator-size/calc-x64-asm; do
+            test -z "$(nm -u "$candidate")"
+            readelf -h "$candidate"
+            readelf -l "$candidate"
+          done
+      - name: Compare complete executable sizes and hashes
+        run: |
+          wc -c "${RUNNER_TEMP}"/calculator-size/calc-c-oz "${RUNNER_TEMP}"/calculator-size/calc-x64-asm "${RUNNER_TEMP}"/calculator-size/calc-dos386.com
+          sha256sum "${RUNNER_TEMP}"/calculator-size/calc-c-oz "${RUNNER_TEMP}"/calculator-size/calc-x64-asm "${RUNNER_TEMP}"/calculator-size/calc-dos386.com
+      - name: Upload verified candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculator-c-vs-x64-assembly
+          path: ${{ runner.temp }}/calculator-size/
+          if-no-files-found: error
+          retention-days: 30
