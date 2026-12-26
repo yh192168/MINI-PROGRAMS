@@ -70,13 +70,13 @@ jobs:
           cmp "${RUNNER_TEMP}/shogi-ram-predecoded-ch0.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded-ch0.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-opt.com"
           wc -c "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com"
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" | tr -d ' ')" = 108
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com" | tr -d ' ')" = 108
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" | tr -d ' ')" = 110
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com" | tr -d ' ')" = 110
           cmp "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-v2-opt.com"
           wc -c "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com"
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" | tr -d ' ')" = 106
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com" | tr -d ' ')" = 106
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" | tr -d ' ')" = 108
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com" | tr -d ' ')" = 108
           cmp "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2.com" "${RUNNER_TEMP}/shogi-ram-predecoded-ch0-v2-opt.com"
       - name: Differential-test all piece classes and board positions
