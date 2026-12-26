@@ -24,4 +24,7 @@ int tetris_move(Tetris *g,int dx);
 int tetris_rotate(Tetris *g);
 int tetris_drop(Tetris *g);
 int tetris_tick(Tetris *g);
+#ifdef TETRIS_ROW_RENDER
+unsigned tetris_overlay_row(const Tetris *g,int y);
+#endif
 #endif

@@ -12,6 +12,13 @@ int main(void){
     assert(g.level==1&&!g.over&&g.x==3&&g.y==-1);
     assert(tetris_fits(&g,g.piece,g.rotation,g.x,g.y));
     assert(tetris_at(&g,3,0));
+#ifdef TETRIS_ROW_RENDER
+    for(int row=0;row<TH;row++){
+        unsigned mask=tetris_overlay_row(&g,row);
+        for(int col=0;col<TW;col++)
+            assert(!!(mask&(1u<<col))==!!tetris_at(&g,col,row));
+    }
+#endif
     assert(!tetris_at(&g,-1,0)&&!tetris_at(&g,0,TH));
 #ifndef TETRIS_TINY_PROFILE
     assert(!tetris_fits(&g,7,0,0,0)&&!tetris_fits(&g,0,4,0,0));

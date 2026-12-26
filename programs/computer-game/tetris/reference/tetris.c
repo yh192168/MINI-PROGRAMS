@@ -15,6 +15,20 @@ static int cell(int p,int r,int x,int y){
     return !!(shape[p][r&3]&(0x8000u>>(y*4+x)));
 #endif
 }
+
+#ifdef TETRIS_ROW_RENDER
+unsigned tetris_overlay_row(const Tetris*g,int y){
+    int row=y-g->y;
+    unsigned bits,mask=0;
+    if(row<0||row>3)return 0;
+    bits=(shape[g->piece][g->rotation]>>(12-row*4))&15u;
+    for(int x=0;x<4;x++)if(bits&(8u>>x)){
+        int px=g->x+x;
+        if(px>=0&&px<TW)mask|=1u<<px;
+    }
+    return mask;
+}
+#endif
 int tetris_at(const Tetris*g,int x,int y){
     int a,b;
 #ifndef TETRIS_TINY_PROFILE

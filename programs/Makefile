@@ -94,6 +94,9 @@ tetris-size:
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD -DTETRIS_TINY_STATE $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-state
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-packed-board-no-sse
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD -DTETRIS_ROW_RENDER $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-row-render
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD -DTETRIS_ROW_RENDER $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-row-render-noinline
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD -DTETRIS_ROW_RENDER $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-row-render-no-sse
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions -DTETRIS_TINY_PROFILE $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-noinline
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-tree-loop-vectorize -fno-tree-slp-vectorize -DTETRIS_TINY_PROFILE $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-no-vectorize
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-unroll-loops -DTETRIS_TINY_PROFILE $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-profile-no-unroll
@@ -105,6 +108,8 @@ tetris-size:
 	/tmp/tetris-packed-test
 	$(CC) $(CFLAGS) -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD -DTETRIS_TINY_STATE computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-packed-state-test
 	/tmp/tetris-packed-state-test
+	$(CC) $(CFLAGS) -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD -DTETRIS_ROW_RENDER computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-row-render-test
+	/tmp/tetris-row-render-test
 	@for candidate in build/tetris-size/*; do \
 		python3 othello/tiny/minimize_elf.py "$$candidate" || exit 1; \
 		python3 computer-game/tetris/tests/tiny_terminal_test.py "$$candidate" || exit 1; \
