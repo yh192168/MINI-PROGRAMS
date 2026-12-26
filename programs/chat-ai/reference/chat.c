@@ -10,7 +10,7 @@ static int contains(const char *s,const char *p) {
     return 0;
 }
 const char *chat_reply(const char *s) {
-    if(contains(s,"hello")||contains(s,"hi")) return "Hello.";
+    if(contains(s,"hello")||contains(s,"hi ")||contains(s," hi")||!strcmp(s,"hi")) return "Hello.";
     if(contains(s,"help")) return "Try: hello, name, help.";
     if(contains(s,"name")) return "I am MINI.";
     return "I do not know yet.";
