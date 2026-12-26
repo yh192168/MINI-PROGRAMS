@@ -39,7 +39,7 @@ tetris-size:
 	$(CC) $(TETRIS_TINY_COMMON) -Os -flto $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-os
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-oz
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-oz-noinline
-	for f in build/tetris-size/*; do python3 computer-game/tetris/tests/tiny_terminal_test.py "$f"; test -z "$(nm -u "$f")"; done
+	set -eu; for f in build/tetris-size/*; do python3 computer-game/tetris/tests/tiny_terminal_test.py "$f"; test -z "$(nm -u "$f")"; done
 	wc -c build/tetris-size/*
 	sha256sum build/tetris-size/*
 
