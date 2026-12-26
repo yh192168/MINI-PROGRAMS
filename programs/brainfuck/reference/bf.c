@@ -5,7 +5,7 @@ int bf_run(const char *c,size_t n,unsigned char *t,size_t tn,
            const unsigned char *in,size_t il,unsigned char *out,
            size_t oc,size_t *ol,unsigned long budget) {
     size_t *jump, *stack,sp=0,ip=0,dp=0,ii=0,oo=0;unsigned long steps=0;
-    if(!c||!t||!tn||!out||!ol)return 0;
+    if(!c||!t||!tn||(!in&&il)||!out||!ol)return 0;
     *ol=0;memset(t,0,tn);
     jump=(size_t*)malloc((n?n:1)*sizeof *jump);stack=(size_t*)malloc((n?n:1)*sizeof *stack);
     if(!jump||!stack){free(jump);free(stack);return 0;}
