@@ -34,7 +34,6 @@ python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/pong-linux-x86_64"
 TETRIS_CFLAGS=${TETRIS_CFLAGS:--std=c11 -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD -fomit-frame-pointer -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections}
 # shellcheck disable=SC2086
 $CC $TETRIS_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/computer-game/tetris/reference/tetris.c" "$ROOT/computer-game/tetris/tiny/linux_x86_64.c" -o "$OUT_DIR/tetris-linux-x86_64"
-    "$ROOT/computer-game/tetris/reference/tetris.c" "$ROOT/computer-game/tetris/tiny/linux_x86_64.c" -o "$OUT_DIR/tetris-linux-x86_64"
 python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/tetris-linux-x86_64"
 
 # Pong's selected profile uses compact state/single-write and disables SSE-family codegen; Tetris also uses its tiny behavior profile. Both are full ELF sizes after section-metadata removal.
