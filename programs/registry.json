@@ -98,46 +98,46 @@
       "id": "chess",
       "name": "Chess",
       "category": "board-game",
-      "status": "freestanding-candidate-3904B",
+      "status": "freestanding-candidate-3776B",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/chess/README.md",
       "spec": "programs/chess/SPEC.md",
       "path": "programs/chess",
       "verified_candidate": {
-        "bytes": 3904,
+        "bytes": 3776,
         "platform": "Linux x86-64",
         "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
         "profile": "FEN input; deterministic first legal UCI move output",
-        "sha256": "037b0c839f333f1fc01944443de9a0c35dc1da87256b3339b74928bd7eaa1d94",
-        "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -std=c11 -Oz -flto -DCHESS_TINY_PROFILE -ffreestanding; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "sha256": "e7a4d70d0c7efa467127cb6c3c688d83b198c14ec5902ebb71180a65110d752b",
+        "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -std=c11 -Oz -flto -fno-inline-small-functions -DCHESS_TINY_PROFILE -ffreestanding; custom single-PT_LOAD linker script; ELF section-header table removed",
         "runtime": "Linux x86-64 read/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
-        "verification": "Reference engine perft/special-rule tests; compact executable matched reference on 8 valid FENs including en passant and rejected 7 invalid FENs; four variants PTY-independent protocol/differential tests and no undefined symbols; GitHub Actions run 51889438033",
+        "verification": "Reference engine perft/special-rule tests; compact executable matched reference on 8 valid FENs including en passant and rejected 7 invalid FENs; all nine compiler variants passed protocol comparison with no undefined symbols; GitHub Actions run 51911805521",
         "limitations": "Repetition history and full draw adjudication excluded; fixed first-legal-move selection; Linux x86-64 CLI only; not Guinness-certified"
       },
       "size_trials": [
         {
-          "bytes": 3968,
+          "bytes": 3872,
           "flags": "-Os -flto",
-          "sha256": "e5e4dcb481c5cce36bb0cd80196c8c2de394d9c40e20f989f52784606bb549e6",
+          "sha256": "6537493d920b84095ed9467527cb2971fd8d99a4e765e51e54515652b3c82d31",
           "verification": "Post-minimization complete ELF; protocol pass; no undefined symbols"
         },
         {
-          "bytes": 3904,
+          "bytes": 3792,
           "flags": "-Oz -flto",
-          "sha256": "037b0c839f333f1fc01944443de9a0c35dc1da87256b3339b74928bd7eaa1d94",
+          "sha256": "0429d8c6c973ef6591d84c4c45cdcea60b5a1723bd2b46085c163f10b09b1b9f",
+          "verification": "Post-minimization complete ELF; protocol pass; no undefined symbols"
+        },
+        {
+          "bytes": 3776,
+          "flags": "-Oz -flto -fno-inline-small-functions",
+          "sha256": "e7a4d70d0c7efa467127cb6c3c688d83b198c14ec5902ebb71180a65110d752b",
           "verification": "Selected smallest complete ELF; protocol pass; no undefined symbols"
         },
         {
-          "bytes": 3936,
+          "bytes": 3808,
           "flags": "-Oz -flto -fno-tree-switch-conversion",
-          "sha256": "e4a93dae7dd29bac0a0983d43007ad046f8598d7399086eb296b72706557c8da",
+          "sha256": "bb57c8549bdf4468f2f3bdb760e7c1b09ed7fa444f7d53536047f32ec4840a25",
           "verification": "Post-minimization complete ELF; protocol pass; no undefined symbols"
-        },
-        {
-          "bytes": 3904,
-          "flags": "-Oz -flto -fno-inline-small-functions",
-          "sha256": "9153c7533c9e90be5fe922d68446e18c0a866d91edf8532f03deca514bb14f06",
-          "verification": "Same size as selected profile; protocol pass; no undefined symbols"
         }
       ],
       "historical_candidates": [
