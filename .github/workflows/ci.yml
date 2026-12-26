@@ -34,6 +34,8 @@ jobs:
           nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-v2-opt.com" dos8086/shogi_ram_movegen_v2.asm
           nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-normalized.com" dos8086/shogi_ram_movegen_normalized.asm
           nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-normalized-opt.com" dos8086/shogi_ram_movegen_normalized.asm
+          nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-sparse.com" dos8086/shogi_ram_movegen_sparse.asm
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-sparse-opt.com" dos8086/shogi_ram_movegen_sparse.asm
           wc -c "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2.com" | tr -d ' ')" = 144
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2-opt.com" | tr -d ' ')" = 144
@@ -44,12 +46,19 @@ jobs:
           test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-normalized-opt.com" | tr -d ' ')" = 135
           cmp "${RUNNER_TEMP}/shogi-ram-normalized.com" "${RUNNER_TEMP}/shogi-ram-normalized-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-normalized.com" "${RUNNER_TEMP}/shogi-ram-normalized-opt.com"
+          wc -c "${RUNNER_TEMP}/shogi-ram-sparse.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com"
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-sparse.com" | tr -d ' ')" = 132
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-sparse-opt.com" | tr -d ' ')" = 132
+          cmp "${RUNNER_TEMP}/shogi-ram-sparse.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com"
+          sha256sum "${RUNNER_TEMP}/shogi-ram-sparse.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com"
       - name: Differential-test all piece classes and board positions
         run: |
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-v2.com" df0
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com" df0
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-normalized.com" df0-normalized
           "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-normalized-opt.com" df0-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-sparse.com" df0-sparse-normalized
+          "${RUNNER_TEMP}/shogi-venv/bin/python" tests/dos8086_movegen_test.py "${RUNNER_TEMP}/shogi-full.com" "${RUNNER_TEMP}/shogi-ram-sparse-opt.com" df0-sparse-normalized
 
   build-and-test:
     strategy:
