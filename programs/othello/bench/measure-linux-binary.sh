@@ -62,3 +62,7 @@ for binary in "$OUT_DIR"/*; do
     [ -f "$binary" ] || continue
     printf '%s\t%s\n' "$(wc -c < "$binary" | tr -d '[:space:]')" "$(basename "$binary")"
 done | sort -n
+
+printf '\nSelected 424-byte image disassembly and ELF headers:\n'
+objdump -D "$OUT_DIR/binary-oz-table"
+readelf -h -lW "$OUT_DIR/binary-oz-table"
