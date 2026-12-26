@@ -17,7 +17,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Shogi | [programs/shogi](programs/shogi/README.md) | 145 B DOS COM pseudo-legal move generator; 100 B target; separate full C engine |
 | Othello | [programs/othello](programs/othello/README.md) | 54 B DOS COM v24 first-legal-move selector; 115 B profile preserves PASS/END |
 | Chess | [programs/chess](programs/chess/README.md) | 4,184 B freestanding Linux x86-64 FEN-to-legal-UCI candidate |
-| Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | 1,728 B complete freestanding Linux x86-64 terminal game |
+| Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,632 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
 | Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | **2,576 B** complete freestanding Linux x86-64 terminal game; PTY-tested; fixed deterministic piece cycle |
 | Calculator | [programs/calculator](programs/calculator/README.md) | 848 B freestanding Linux x86-64 four-operation candidate |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
