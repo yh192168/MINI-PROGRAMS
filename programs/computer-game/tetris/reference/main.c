@@ -12,7 +12,7 @@ static void restore(void){if(active)tcsetattr(STDIN_FILENO,TCSAFLUSH,&saved);fpu
 static void draw(const Tetris*g){
     int x,y;printf("\033[HScore %d  Lines %d  Level %d\n",g->score,g->lines,g->level);
     puts("+----------------------+");
-    for(y=0;y<TH;y++){putchar('|');for(x=0;x<TW;x++)putchar(g->board[y][x]?'#':' ');puts("|");}
+    for(y=0;y<TH;y++){putchar('|');for(x=0;x<TW;x++)putchar((g->board[y][x]||tetris_at(g,x,y))?'#':' ');puts("|");}
     puts("+----------------------+\nA/D move  W rotate  S down  Space drop  Q quit");
     fflush(stdout);
 }

@@ -7,6 +7,7 @@ static const unsigned short shape[7][4]={
  {0x02e0,0x44c0,0x0e00,0xc440}
 };
 static int cell(int p,int r,int x,int y){return !!(shape[p][r&3]&(0x8000u>>(y*4+x)));}
+int tetris_at(const Tetris*g,int x,int y){int a=x-g->x,b=y-g->y;return a>=0&&a<4&&b>=0&&b<4&&cell(g->piece,g->rotation,a,b);}
 int tetris_fits(const Tetris*g,int p,int r,int x,int y){
  int a,b;for(b=0;b<4;b++)for(a=0;a<4;a++)if(cell(p,r,a,b)){
  int xx=x+a,yy=y+b;if(xx<0||xx>=TW||yy>=TH)return 0;

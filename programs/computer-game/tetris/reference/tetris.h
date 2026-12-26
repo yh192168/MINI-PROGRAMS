@@ -7,6 +7,7 @@ typedef struct {
     int piece, rotation, x, y, score, lines, level, over;
 } Tetris;
 void tetris_init(Tetris *g);
+int tetris_at(const Tetris *g,int x,int y);
 int tetris_fits(const Tetris *g,int piece,int rotation,int x,int y);
 int tetris_move(Tetris *g,int dx);
 int tetris_rotate(Tetris *g);
