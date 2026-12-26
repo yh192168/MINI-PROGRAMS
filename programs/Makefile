@@ -145,7 +145,7 @@ maze-build: maze-tiny-build
 MAZE_TINY_COMMON = $(filter-out -fno-inline-small-functions,$(MINI_TINY_COMMON))
 maze-tiny-build:
 	mkdir -p build
-	$(CC) $(MAZE_TINY_COMMON) $(MINI_TINY_LINK) maze/reference/maze.c maze/tiny/linux_x86_64.c -o build/maze-linux-x86_64 build/typing-game-linux-x86_64
+	$(CC) $(MAZE_TINY_COMMON) $(MINI_TINY_LINK) maze/reference/maze.c maze/tiny/linux_x86_64.c -o build/maze-linux-x86_64
 	python3 othello/tiny/minimize_elf.py build/maze-linux-x86_64
 maze-test: maze-tiny-build
 	$(CC) $(CFLAGS) maze/reference/maze.c maze/tests/test.c -o /tmp/maze-test
@@ -230,7 +230,7 @@ size: shogi-size
 clean:
 	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
-	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64
+	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64 build/typing-game-linux-x86_64
 	rm -rf build/pong-size build/tetris-size
 	$(MAKE) -C standalone-executable clean
 	rm -rf build/size
