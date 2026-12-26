@@ -78,13 +78,13 @@
       },
       "other_verified_candidates": [
         {
-          "bytes": 481,
+          "bytes": 424,
           "platform": "Linux x86-64",
           "format": "static ELF",
           "profile": "16-byte little-endian two-bitboard input; one-byte lowest-index move/PASS/END output",
-          "sha256": "6b6ee0ed10da907cd9749bca2d0d855e7529d343909316b2400c7c3c79c2686e",
+          "sha256": "4d11525c61cfe708fabe964499d43091b5a59e27f4bfe4967170cb6d20d5e3d2",
           "verification": "737-position independent Python differential oracle; no undefined symbols; GitHub Actions Othello Linux executable size search",
-          "toolchain": "GCC 15.2.0; -std=c11 -Oz -flto -fno-jump-tables; freestanding static ELF with custom one-PT_LOAD linker script; section-header table removed"
+          "toolchain": "GCC 15.2.0; -std=c11 -Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT; eight one-byte direction descriptors; freestanding static ELF with custom one-PT_LOAD linker script; section-header table removed"
         },
         {
           "bytes": 115,
@@ -114,6 +114,14 @@
           "profile": "previous 16-byte binary bitboard input; one-byte move/PASS/END output",
           "sha256": "3d96cb43a62cf5dc5b5ec7bc4871c92d00b4417976ee4c1040c6f21a15f72927",
           "verification": "737-position independent Python differential oracle; superseded by 481-byte -fno-jump-tables profile"
+        },
+        {
+          "bytes": 481,
+          "platform": "Linux x86-64",
+          "format": "static ELF",
+          "profile": "previous 16-byte binary bitboard input; one-byte move/PASS/END output; -fno-jump-tables",
+          "sha256": "6b6ee0ed10da907cd9749bca2d0d855e7529d343909316b2400c7c3c79c2686e",
+          "verification": "737-position independent Python differential oracle; superseded by 424-byte direction-table profile"
         }
       ]
     },
