@@ -20,11 +20,22 @@ static long sys_read(long fd,void *p,long n){return syscall3(SYS_READ,fd,(long)p
 static long sys_write(long fd,const void *p,long n){return syscall3(SYS_WRITE,fd,(long)p,n);}
 static long sys_ioctl(long fd,long request,void *p){return syscall3(SYS_IOCTL,fd,request,(long)p);}
 __attribute__((noreturn)) static void finish(long n){syscall3(SYS_EXIT,n,0,0);__builtin_unreachable();}
-static void write_all(const char *p,long n){while(n>0){long r=sys_write(1,p,n);if(r<=0)return;p+=r;n-=r;}}
+static void write_all(const char *p,long n){
+#ifdef PONG_SINGLE_WRITE
+    (void)sys_write(1,p,n);
+#else
+    while(n>0){long r=sys_write(1,p,n);if(r<=0)return;p+=r;n-=r;}
+#endif
+}
 static long append_text(char *b,long n,const char *s){while(*s)b[n++]=*s++;return n;}
 static long append_number(char *b,long n,int v){
+#ifdef PONG_COMPACT_SCORE
+    b[n++]=(char)('0'+v);
+#else
     if(v>=10)b[n++]=(char)('0'+v/10);
-    b[n++]=(char)('0'+v%10);return n;
+    b[n++]=(char)('0'+v%10);
+#endif
+    return n;
 }
 static void draw(const Pong *p){
     char out[900];long n=0;

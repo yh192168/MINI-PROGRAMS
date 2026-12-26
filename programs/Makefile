@@ -25,10 +25,10 @@ PONG_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,-
 
 pong-tiny-build:
 	mkdir -p build
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-linux-x86_64
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-linux-x86_64
 
 pong-tiny-test: pong-tiny-build
-	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
+	$(CC) $(CFLAGS) -DPONG_TINY_STATE computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
 	/tmp/pong-test
 	python3 computer-game/pong/tests/tiny_terminal_test.py build/pong-linux-x86_64
 	nm -u build/pong-linux-x86_64 > /tmp/pong-tiny.undefined
@@ -39,15 +39,13 @@ pong-size:
 	$(CC) $(PONG_TINY_COMMON) -Os -flto -fno-jump-tables $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-os
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-oz
 	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-oz-noinline
-	python3 computer-game/pong/tests/tiny_terminal_test.py build/pong-size/pong-os
-	nm -u build/pong-size/pong-os > /tmp/pong-os.undefined
-	test ! -s /tmp/pong-os.undefined
-	python3 computer-game/pong/tests/tiny_terminal_test.py build/pong-size/pong-oz
-	nm -u build/pong-size/pong-oz > /tmp/pong-oz.undefined
-	test ! -s /tmp/pong-oz.undefined
-	python3 computer-game/pong/tests/tiny_terminal_test.py build/pong-size/pong-oz-noinline
-	nm -u build/pong-size/pong-oz-noinline > /tmp/pong-oz-noinline.undefined
-	test ! -s /tmp/pong-oz-noinline.undefined
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-single-io
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-packed-state
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-no-sse
+	@for candidate in build/pong-size/*; do \
+		python3 computer-game/pong/tests/tiny_terminal_test.py "$$candidate" || exit 1; \
+		nm -u "$$candidate" > /tmp/pong-size.undefined; test ! -s /tmp/pong-size.undefined || exit 1; \
+	done
 	wc -c build/pong-size/*
 	sha256sum build/pong-size/*
 
@@ -266,7 +264,7 @@ test: shogi-test
 	python3 computer-game/tetris/tests/reference_terminal_test.py tetris /tmp/tetris-reference-test
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
 	/tmp/pong-test
-	$(CC) -std=c11 -Oz -flto -fno-inline-small-functions -fno-jump-tables -fomit-frame-pointer -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o /tmp/pong-linux-tiny-test
+	$(CC) -std=c11 -Oz -flto -fno-inline-small-functions -fno-jump-tables -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE -fomit-frame-pointer -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o /tmp/pong-linux-tiny-test
 	python3 computer-game/pong/tests/tiny_terminal_test.py /tmp/pong-linux-tiny-test
 	nm -u /tmp/pong-linux-tiny-test > /tmp/-tmp-pong-linux-tiny-test.undefined
 	test ! -s /tmp/-tmp-pong-linux-tiny-test.undefined
