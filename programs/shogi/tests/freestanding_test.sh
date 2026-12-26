@@ -66,4 +66,18 @@ if ! printf '%s\n' "$invalid_output" |
     exit 1
 fi
 
+invalid_move_output=$(
+    printf '%s\n' \
+        'position startpos moves 7g7e' \
+        'go' \
+        'quit' |
+        "$engine"
+)
+if ! printf '%s\n' "$invalid_move_output" |
+    grep -F -x 'info string invalid position' >/dev/null; then
+    printf '%s\n' 'Freestanding engine accepted an illegal external USI move.' >&2
+    printf '%s\n' "$invalid_move_output" >&2
+    exit 1
+fi
+
 printf '%s\n' 'Freestanding Linux protocol tests passed.'
