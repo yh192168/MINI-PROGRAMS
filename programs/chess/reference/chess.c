@@ -1,11 +1,15 @@
 #include "chess.h"
+#ifdef CHESS_TINY_PROFILE
+#define ON(s) (!((s)&0x88))
+#else
 #define ON(s) ((unsigned)(s)<128u&&!((s)&0x88))
+#endif
 static void zero_bytes(void *ptr,size_t n){unsigned char *p=ptr;while(n--)*p++=0;}
 static size_t text_length(const char *s){size_t n=0;while(s[n])n++;return n;}
 static char *text_copy(char *d,const char *s){char *r=d;while((*d++=*s++));return r;}
 static int text_equal(const char *a,const char *b){while(*a&&*a==*b){a++;b++;}return (unsigned char)*a==(unsigned char)*b;}
 static int upper_ascii(unsigned char c){return c>='A'&&c<='Z';}
-static int lower_ascii(unsigned char c){return c>='A'&&c<='Z'?c+('a'-'A'):c;}
+static int lower_ascii(unsigned char c){return c|32;}
 static char *next_field(char **cursor){
     char *p=*cursor,*start;
     while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n')p++;
@@ -26,10 +30,10 @@ static unsigned parse_decimal(const char *s,int *ok){
     }
     *ok=1;return value;
 }
-static const int knight[]={-33,-31,-18,-14,14,18,31,33};
-static const int kingdir[]={-17,-16,-15,-1,1,15,16,17};
-static const int bishop[]={-17,-15,15,17};
-static const int rook[]={-16,-1,1,16};
+static const signed char knight[]={-33,-31,-18,-14,14,18,31,33};
+static const signed char kingdir[]={-17,-16,-15,-1,1,15,16,17};
+static const signed char bishop[]={-17,-15,15,17};
+static const signed char rook[]={-16,-1,1,16};
 static int absp(int p){return p<0?-p:p;}
 static int fileof(int s){return s&7;}
 static int rankof(int s){return s>>4;}
@@ -97,7 +101,7 @@ static int attacked(const ChessPosition*p,int sq,int by){
         if(k==1){if(f+by*16-1==sq||f+by*16+1==sq)return 1;continue;}
         if(k==2){for(unsigned i=0;i<8;i++)if(f+knight[i]==sq)return 1;continue;}
         if(k==6){for(unsigned i=0;i<8;i++)if(f+kingdir[i]==sq)return 1;continue;}
-        const int*ds;unsigned n;
+        const signed char*ds;unsigned n;
         if(k==3){ds=bishop;n=4;}else if(k==4){ds=rook;n=4;}else{ds=kingdir;n=8;}
         for(unsigned i=0;i<n;i++){int t=f+ds[i];while(ON(t)){if(t==sq)return 1;if(p->board[t])break;t+=ds[i];}}
     }
@@ -132,7 +136,7 @@ static size_t pseudo(const ChessPosition*p,ChessMove*a,size_t cap){
                 }
             }
         }else{
-            const int*ds;unsigned nd;int slide=0;
+            const signed char*ds;unsigned nd;int slide=0;
             if(k==2){ds=knight;nd=8;}else if(k==3){ds=bishop;nd=4;slide=1;}
             else if(k==4){ds=rook;nd=4;slide=1;}else if(k==5){ds=kingdir;nd=8;slide=1;}
             else{ds=kingdir;nd=8;}
