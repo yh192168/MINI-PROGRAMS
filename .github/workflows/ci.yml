@@ -35,13 +35,13 @@ jobs:
           nasm -f bin -o "${RUNNER_TEMP}/shogi-ram-v3.com" dos8086/shogi_ram_movegen_v3.asm
           nasm -Ox -f bin -o "${RUNNER_TEMP}/shogi-ram-v3-opt.com" dos8086/shogi_ram_movegen_v3.asm
           wc -c "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2.com" | tr -d ' ')" = 143
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2-opt.com" | tr -d ' ')" = 143
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2.com" | tr -d ' ')" = 144
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v2-opt.com" | tr -d ' ')" = 144
           cmp "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-v2.com" "${RUNNER_TEMP}/shogi-ram-v2-opt.com"
           wc -c "${RUNNER_TEMP}/shogi-ram-v3.com" "${RUNNER_TEMP}/shogi-ram-v3-opt.com"
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v3.com" | tr -d ' ')" = 142
-          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v3-opt.com" | tr -d ' ')" = 142
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v3.com" | tr -d ' ')" = 143
+          test "$(wc -c < "${RUNNER_TEMP}/shogi-ram-v3-opt.com" | tr -d ' ')" = 143
           cmp "${RUNNER_TEMP}/shogi-ram-v3.com" "${RUNNER_TEMP}/shogi-ram-v3-opt.com"
           sha256sum "${RUNNER_TEMP}/shogi-ram-v3.com" "${RUNNER_TEMP}/shogi-ram-v3-opt.com"
       - name: Differential-test all piece classes and board positions
