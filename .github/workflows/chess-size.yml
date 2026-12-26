@@ -34,6 +34,11 @@ jobs:
           cc $COMMON -Oz -flto programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz"
           cc $COMMON -Oz -flto -fno-tree-switch-conversion programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz-noswitch"
           cc $COMMON -Oz -flto -fno-inline-small-functions programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz-noinline"
+          cc $COMMON -Oz -flto -mno-sse -mno-sse2 -mno-mmx programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-sse"
+          cc $COMMON -Oz -flto -fno-tree-loop-vectorize -fno-tree-slp-vectorize programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-vectorize"
+          cc $COMMON -Oz -flto -fno-unroll-loops programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-unroll"
+          cc $COMMON -Oz -flto -fno-ipa-cp-clone -fno-partial-inlining programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-ipa-clone"
+          cc $COMMON -Oz -flto -fno-ipa-sra programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-ipa-sra"
           for candidate in "${RUNNER_TEMP}"/chess-size/chess-*; do
             case "$candidate" in *chess-reference|*chess-tests) continue ;; esac
             python3 programs/othello/tiny/minimize_elf.py "$candidate"
@@ -44,14 +49,18 @@ jobs:
           "${RUNNER_TEMP}/chess-size/chess-tests"
       - name: Differential-test each compact executable
         run: |
-          for candidate in "${RUNNER_TEMP}"/chess-size/chess-os "${RUNNER_TEMP}"/chess-size/chess-oz "${RUNNER_TEMP}"/chess-size/chess-oz-noswitch "${RUNNER_TEMP}"/chess-size/chess-oz-noinline; do
+          for candidate in "${RUNNER_TEMP}"/chess-size/chess-*; do
+            case "$candidate" in *chess-reference|*chess-tests) continue ;; esac
             python3 programs/chess/tests/tiny_protocol_test.py "$candidate" "${RUNNER_TEMP}/chess-size/chess-reference"
             test -z "$(nm -u "$candidate")"
           done
       - name: Report complete ELF sizes and hashes
         run: |
-          wc -c "${RUNNER_TEMP}"/chess-size/chess-os "${RUNNER_TEMP}"/chess-size/chess-oz "${RUNNER_TEMP}"/chess-size/chess-oz-noswitch "${RUNNER_TEMP}"/chess-size/chess-oz-noinline
-          sha256sum "${RUNNER_TEMP}"/chess-size/chess-os "${RUNNER_TEMP}"/chess-size/chess-oz "${RUNNER_TEMP}"/chess-size/chess-oz-noswitch "${RUNNER_TEMP}"/chess-size/chess-oz-noinline
+          for candidate in "${RUNNER_TEMP}"/chess-size/chess-*; do
+            case "$candidate" in *chess-reference|*chess-tests) continue ;; esac
+            wc -c "$candidate"
+            sha256sum "$candidate"
+          done
       - name: Upload candidates
         uses: actions/upload-artifact@v4
         with:
