@@ -112,20 +112,20 @@
       "id": "chess",
       "name": "Chess",
       "category": "board-game",
-      "status": "freestanding-candidate-3600B",
+      "status": "freestanding-candidate-3536B",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/chess/README.md",
       "spec": "programs/chess/SPEC.md",
       "path": "programs/chess",
       "verified_candidate": {
-        "bytes": 3600,
+        "bytes": 3536,
         "platform": "Linux x86-64",
         "format": "stripped static freestanding ELF64 with one PT_LOAD segment",
         "profile": "FEN input; deterministic first legal UCI move output",
-        "sha256": "2dffcd215b874c87bf75acad5f5c32422ced6550b26d21d8e372305cbe30428e",
-        "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -std=c11 -Oz -flto -fno-ipa-cp -DCHESS_TINY_PROFILE -ffreestanding; custom single-PT_LOAD linker script; ELF section-header table removed",
+        "sha256": "b1a87bbf33280fe47460f03a42aca4f5d8ad915349a68647da3f016524da291c",
+        "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -std=c11 -Oz -flto -fno-ipa-cp -DCHESS_TINY_PROFILE; ChessPosition omits halfmove/fullmove storage in tiny profile while preserving FEN counter validation; custom single-PT_LOAD linker script; ELF section-header table removed",
         "runtime": "Linux x86-64 read/write/exit syscalls; no C library, dynamic loader, or undefined external symbols",
-        "verification": "Reference engine tests; FEN/UCI differential checks (8 valid and 7 invalid FENs); all 22 compiler candidates passed protocol comparison and no-undefined-symbol checks; selected minimum 3600 bytes, GitHub Actions run 51913886395.",
+        "verification": "Reference engine perft/special-rule tests; compact executable matched reference on 8 valid FENs including en passant and rejected 7 invalid FENs; all 22 compiler variants passed protocol comparison with no undefined symbols; GitHub Actions run 51915201523",
         "limitations": "Repetition history and full draw adjudication excluded; fixed first-legal-move selection; Linux x86-64 CLI only; not Guinness-certified"
       },
       "size_trials": [
@@ -152,6 +152,12 @@
           "flags": "-Os -flto",
           "sha256": "2f21d98c40c765413db28e06e7b321b27655e6aa8ef9f076237e1ceba6f87f54",
           "verification": "Protocol pass; no undefined symbols"
+        },
+        {
+          "bytes": 3536,
+          "flags": "-Oz -flto -fno-ipa-cp -DCHESS_TINY_PROFILE; omit counters from tiny runtime state",
+          "sha256": "b1a87bbf33280fe47460f03a42aca4f5d8ad915349a68647da3f016524da291c",
+          "verification": "Selected smallest candidate in 22-profile matrix; all valid/invalid FEN differential tests passed; no undefined symbols; GitHub Actions run 51915201523"
         }
       ],
       "historical_candidates": [
