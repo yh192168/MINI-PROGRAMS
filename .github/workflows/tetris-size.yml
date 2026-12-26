@@ -27,5 +27,7 @@ jobs:
         run: make -C programs tetris-test
       - name: Build, PTY-test, and measure freestanding candidates
         run: make -C programs tetris-size
+      - name: Build and test selected smallest terminal executable
+        run: make -C programs tetris-tiny-test
       - name: Build normal terminal frontend
         run: make -C programs tetris-build
