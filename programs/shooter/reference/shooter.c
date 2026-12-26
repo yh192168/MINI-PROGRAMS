@@ -19,7 +19,7 @@ void shooter_step(Shooter *s,char a) {
         }
     }
     ++s->ticks;
-    if(s->ticks%8==0) {
+    if(s->ticks%16==0) {
         ++s->target_y;
         if(s->target_y>=9) s->game_over=1;
     }
