@@ -132,6 +132,34 @@ def denormalize_index(index: int, side: int) -> int:
     return (ROWS - 1 - row) * WIDTH + col
 
 
+def predecoded_piece_list(program: bytes, board: bytearray) -> bytes:
+    """Build [source address, direction-table pointer] records for normalized own pieces."""
+    table = bytes((
+        0x76, 0x00, 0xF6, 0x00, 0x6B, 0x6D, 0x00,
+        0x75, 0x76, 0x77, 0x09, 0x0B, 0x00, 0x09, 0x0B,
+        0x75, 0x76, 0x77, 0x7F, 0x01, 0x0A, 0x00,
+        0x76, 0x7F, 0x01, 0x0A,
+        0xF5, 0xF7, 0x89, 0x8B, 0x00,
+        0x75, 0x77, 0x09, 0x0B,
+        0xF6, 0xFF, 0x81, 0x8A, 0x00,
+    ))
+    offset = program.find(table)
+    if offset < 0:
+        raise AssertionError("direction table signature not found in predecoded COM")
+    # Offsets from the direction-table start for piece kinds 1..14.
+    direction_offsets = (0, 2, 4, 7, 15, 26, 35, 13, 15, 15, 15, 15, 22, 31)
+    records = bytearray()
+    for index, piece in enumerate(board):
+        if 1 <= piece <= 14:
+            kind = piece & 15
+            source = BOARD + index
+            directions = LOAD + offset + direction_offsets[kind - 1]
+            records += source.to_bytes(2, "little")
+            records += directions.to_bytes(2, "little")
+    records += b"\x00\x00"
+    return bytes(records)
+
+
 def run_program(program: bytes, board: bytearray | None, side: int, df_clear: bool = False, piece_list: bytes | None = None):
     if len(program) >= BOARD - LOAD:
         raise SystemExit("COM image overlaps the reserved board workspace")
@@ -185,7 +213,7 @@ def run_program(program: bytes, board: bytearray | None, side: int, df_clear: bo
     return emu, generated
 
 
-def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear: bool = False, normalized: bool = False, sparse: bool = False):
+def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear: bool = False, normalized: bool = False, sparse: bool = False, predecoded: bool = False):
     input_board = normalize_position(board, side) if normalized else board
     piece_list = None
     if sparse:
@@ -195,6 +223,8 @@ def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear
             if 1 <= value <= 14
         ]
         piece_list = b"".join(entries) + b"\x00\x00"
+    if predecoded:
+        piece_list = predecoded_piece_list(program, input_board)
     _emu, actual = run_program(
         program, input_board, 0 if normalized else side, df_clear, piece_list
     )
@@ -211,7 +241,7 @@ def check_case(program: bytes, board: bytearray, side: int, label: str, df_clear
     return len(actual)
 
 
-def main(full_path: str, test_path: str, df_clear: bool = False, normalized: bool = False, sparse: bool = False):
+def main(full_path: str, test_path: str, df_clear: bool = False, normalized: bool = False, sparse: bool = False, predecoded: bool = False):
     full_program = Path(full_path).read_bytes()
     test_program = Path(test_path).read_bytes()
 
@@ -234,7 +264,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False, normalized: boo
         for kind in range(1, 15):
             b = empty_board()
             b[6 * WIDTH + 5] = kind | (side << 7)
-            check_case(test_program, b, side, f"piece={kind}, side={side}", df_clear, normalized, sparse)
+            check_case(test_program, b, side, f"piece={kind}, side={side}", df_clear, normalized, sparse, predecoded)
             cases += 1
 
     # Mixed position: friendly blockers, enemy capture, sliders and jumpers.
@@ -245,7 +275,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False, normalized: boo
     b[4 * WIDTH + 5] = 6       # Black bishop
     b[8 * WIDTH + 5] = 134     # White bishop
     b[5 * WIDTH + 4] = 3       # Black knight
-    check_case(test_program, b, 0, "mixed blockers and captures", df_clear, normalized, sparse)
+    check_case(test_program, b, 0, "mixed blockers and captures", df_clear, normalized, sparse, predecoded)
     cases += 1
 
     # Deterministic random boards compare against a separately written model.
@@ -259,7 +289,7 @@ def main(full_path: str, test_path: str, df_clear: bool = False, normalized: boo
             side = rng.randrange(2)
             b[row * WIDTH + col] = kind | (side << 7)
         side = n & 1
-        check_case(test_program, b, side, f"random-{n}", df_clear, normalized, sparse)
+        check_case(test_program, b, side, f"random-{n}", df_clear, normalized, sparse, predecoded)
         cases += 1
 
     print(
@@ -272,9 +302,10 @@ if __name__ == "__main__":
     modes = {
         "df0": (True, False, False),
         "df0-normalized": (True, True, False),
-        "df0-sparse-normalized": (True, True, True),
+        "df0-sparse-normalized": (True, True, True, False),
+        "df0-predecoded-normalized": (True, True, False, True),
     }
     if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] not in modes):
-        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com [df0|df0-normalized|df0-sparse-normalized]")
-    df_clear, normalized, sparse = modes[sys.argv[3]] if len(sys.argv) == 4 else (False, False, False)
-    main(sys.argv[1], sys.argv[2], df_clear, normalized, sparse)
+        raise SystemExit("usage: dos8086_movegen_test.py FULL.com TEST.com [df0|df0-normalized|df0-sparse-normalized|df0-predecoded-normalized]")
+    df_clear, normalized, sparse, predecoded = modes[sys.argv[3]] if len(sys.argv) == 4 else (False, False, False, False)
+    main(sys.argv[1], sys.argv[2], df_clear, normalized, sparse, predecoded)
