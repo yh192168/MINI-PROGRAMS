@@ -157,58 +157,53 @@
       "id": "pong",
       "name": "Pong",
       "category": "computer-game",
-      "status": "freestanding-complete-game-1416B",
+      "status": "freestanding-complete-game-1200B",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/computer-game/pong/README.md",
       "spec": "programs/computer-game/pong/SPEC.md",
       "path": "programs/computer-game/pong",
       "verified_candidate": {
-        "bytes": 1416,
+        "bytes": 1200,
         "platform": "Linux x86-64",
         "format": "stripped static freestanding ELF",
         "profile": "Interactive complete 40x20 terminal Pong vs deterministic CPU; paddle movement, collisions, scoring and first-to-five finish",
-        "sha256": "e1873ccebbb59459e546609387a32ae61c8cca87d7588f5818937037dfb16b6e",
-        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -fno-jump-tables -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE; no libc or dynamic loader",
+        "sha256": "f098734730f28bfe3d10a87ad1a1e2e2a0362cd87681102cb5e110b9c4d77b58",
+        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -Oz -flto -fno-inline-small-functions -fno-jump-tables -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE; custom single-PT_LOAD linker script; ELF section-header table removed; no libc or dynamic loader",
         "runtime": "Linux x86-64 ioctl/read/write/nanosleep/exit syscalls; Linux TTY required",
-        "verification": "Reference kernel tests; 11 compact candidate variants passed PTY keyboard-input, score-rendering, q-exit, and cursor-restoration tests; no undefined external symbols; GitHub Actions run 51911004905",
+        "verification": "11 compiler/state candidates passed PTY keyboard-input, score-rendering, q-exit, cursor-restoration, and no-undefined-symbol checks; selected 1200-byte loadable ELF also passed pong-tiny-test; GitHub Actions runs 51911482529 and 51911623934",
         "limitations": "Linux x86-64 terminal only; deterministic CPU; not Guinness-certified"
       },
       "size_trials": [
         {
-          "bytes": 1728,
+          "bytes": 1516,
           "flags": "-Os -flto -fno-jump-tables",
-          "sha256": "6f684797446ebbc05153245a49765897b84bad04ce5f28cbb5130211113d0d3a",
-          "verification": "PTY test passed; no undefined symbols"
+          "verification": "Post-link ELF metadata removed; PTY passed"
         },
         {
-          "bytes": 1640,
+          "bytes": 1429,
           "flags": "-Oz -flto -fno-jump-tables",
-          "sha256": "0d56e9c035ea0a15514dda121e5e66aaf50da1ecd6b3dcd299bb6d0ef3be8ee1",
-          "verification": "PTY test passed; no undefined symbols"
+          "verification": "Post-link ELF metadata removed; PTY passed"
         },
         {
-          "bytes": 1632,
+          "bytes": 1417,
           "flags": "-Oz -flto -fno-jump-tables -fno-inline-small-functions",
-          "sha256": "cfe717bf358fd211d222d181ce0d6a70cfa2548a63757067fd255df2587d2973",
-          "verification": "Selected smallest candidate; PTY test passed; no undefined symbols"
+          "verification": "Post-link ELF metadata removed; PTY passed"
         },
         {
-          "bytes": 1520,
+          "bytes": 1309,
           "flags": "-Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE",
-          "sha256": "885ea6da8983c53755bdf9933fc2081205612519ecf242cb72248967a77f0d74",
-          "verification": "PTY test passed; no undefined symbols"
+          "verification": "Post-link ELF metadata removed; PTY passed"
         },
         {
-          "bytes": 1448,
+          "bytes": 1232,
           "flags": "-Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE",
-          "sha256": "bbc8ef8eb846322cb1f4fdd5b61635c0caadf970b4cf3897e6959f8f4a6c26ba",
-          "verification": "PTY test passed; no undefined symbols; identical result from multiple backend-flag variants"
+          "verification": "Post-link ELF metadata removed; PTY passed"
         },
         {
-          "bytes": 1416,
+          "bytes": 1200,
           "flags": "-Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE",
-          "sha256": "e1873ccebbb59459e546609387a32ae61c8cca87d7588f5818937037dfb16b6e",
-          "verification": "Selected smallest candidate; PTY test passed; no undefined symbols; GitHub Actions run 51911004905"
+          "sha256": "f098734730f28bfe3d10a87ad1a1e2e2a0362cd87681102cb5e110b9c4d77b58",
+          "verification": "Selected smallest candidate; post-link ELF metadata removed; PTY passed; GitHub Actions run 51911482529"
         }
       ]
     },
