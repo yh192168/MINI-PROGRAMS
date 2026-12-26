@@ -30,15 +30,15 @@ _start:
     jmp .skip_operator_space
 
 .operator:
-    movzx r14d, byte [rsi]
+    mov bl, al
     inc rsi
-    cmp r14d, '+'
+    cmp bl, '+'
     je .parse_rhs
-    cmp r14d, '-'
+    cmp bl, '-'
     je .parse_rhs
-    cmp r14d, '*'
+    cmp bl, '*'
     je .parse_rhs
-    cmp r14d, '/'
+    cmp bl, '/'
     jne .error
 
 .parse_rhs:
@@ -66,11 +66,11 @@ _start:
 
 .calculate:
     mov rax, r12
-    cmp r14d, '+'
+    cmp bl, '+'
     je .add
-    cmp r14d, '-'
+    cmp bl, '-'
     je .subtract
-    cmp r14d, '*'
+    cmp bl, '*'
     je .multiply
     test r13, r13
     jz .error
@@ -157,7 +157,7 @@ parse_number:
 
 .digits:
     xor eax, eax
-    xor r9d, r9d
+    xor ecx, ecx
 .loop:
     movzx edx, byte [rsi]
     sub edx, '0'
@@ -172,11 +172,11 @@ parse_number:
     imul eax, eax, 10
     add eax, edx
     inc rsi
-    inc r9d
+    inc ecx
     jmp .loop
 
 .end_digits:
-    test r9d, r9d
+    test ecx, ecx
     jz .bad
     test r8d, r8d
     jz .good
