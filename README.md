@@ -19,10 +19,10 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Chess | [programs/chess](programs/chess/README.md) | **3,904 B** stripped freestanding Linux x86-64 FEN-to-legal-UCI ELF; 8 valid / 7 invalid FEN tests |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,632 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
 | Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | **2,576 B** complete freestanding Linux x86-64 terminal game; PTY-tested; fixed deterministic piece cycle |
-| Calculator | [programs/calculator](programs/calculator/README.md) | 848 B freestanding Linux x86-64 four-operation candidate |
-| Tic-Tac-Toe | [programs/tic-tac-toe](programs/tic-tac-toe/README.md) | **496 B** stripped freestanding Linux x86-64 move selector; 1,008 positions tested |
-| Nim | [programs/nim](programs/nim/README.md) | **446 B** stripped freestanding Linux x86-64 XOR solver; 506 positions tested |
-| Connect Four | [programs/connect-four](programs/connect-four/README.md) | **608 B** stripped freestanding Linux x86-64 column selector; 5,635 reachable positions tested |
+| Calculator | [programs/calculator](programs/calculator/README.md) | **848 B** freestanding Linux x86-64 four-operation candidate |
+| Tic-Tac-Toe | [programs/tic-tac-toe](programs/tic-tac-toe/README.md) | **480 B** stripped freestanding Linux x86-64 move selector; 1,008 positions tested |
+| Nim | [programs/nim](programs/nim/README.md) | **418 B** stripped freestanding Linux x86-64 XOR solver; 506 positions tested |
+| Connect Four | [programs/connect-four](programs/connect-four/README.md) | **592 B** stripped freestanding Linux x86-64 column selector; 5,635 reachable positions tested |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
 These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 54-byte candidate selects a move from caller-supplied RAM; it does not apply flips or render a full game. Tetris has a 2,576-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.

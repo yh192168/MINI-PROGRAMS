@@ -1,60 +1,69 @@
 # MINI-PROGRAMS — candidate register
 
-Maintained by **YH192-Studio**. Every project is an independent attempt to develop a measurable, reproducible minimum-size program and, subject to Guinness World Records accepting the proposed title and rules, seek official recognition.
+Maintained by **YH192-Studio**. The goal is to propose a distinct, measurable Guinness World Records title for each suitable project. No title is currently approved and no record is certified.
 
-Difficulty is an engineering estimate, not a prediction of Guinness acceptance. Every byte result must identify the exact behavior, target, executable format, loader/runtime assumptions, toolchain, tests, and binary hash.
+All byte counts are tied to an exact behavior, target, executable format, loader/runtime assumption, toolchain, and test suite. Move selectors, full playable terminal games, DOS COM images, Linux ELF files, and BIOS boot sectors are separate scopes; their byte counts must not be ranked as equivalent programs.
 
-## Requested project ideas
+## Active and verified candidates
 
-| No. | Project | Minimum behavior contract | Difficulty | Status |
-|---:|---|---|:---:|---|
-| 1 | Calculator | Read two integers and an operator; perform addition, subtraction, multiplication, and division; define division-by-zero and overflow behavior. | ★★☆☆☆ | 880 B freestanding candidate; 13 tests pass |
-| 2 | Tetris | Move and rotate falling pieces, detect collisions, clear completed lines, score, and end the game. | ★★★★☆ | Planned |
-| 3 | Maze generator | Generate a seeded random maze with a start and exit; output a connected maze with a valid route. | ★★★☆☆ | Planned |
-| 4 | Chess | Play a legal game against a computer opponent. First complete the move-selection prototype; then expand to the agreed rules, input, and end conditions. | ★★★★★ | Active prototype |
-| 5 | Music player | Parse or embed a defined sequence of notes and play the melody with documented pitch and duration behavior. | ★★★☆☆ | Planned |
-| 6 | Image viewer | Read a defined image format and display its pixels on a documented framebuffer or terminal graphics target. | ★★★☆☆ | Planned |
-| 7 | Web server | Accept an HTTP request and return a valid response; define the supported HTTP version, methods, headers, and connection policy. | ★★★★☆ | Planned |
-| 8 | Typing game | Display a target phrase, accept keyboard input, and calculate elapsed time, speed, and accuracy. | ★★☆☆☆ | Planned |
-| 9 | Sudoku | Generate a valid puzzle with a unique solution, accept player input, and detect completion. | ★★★★☆ | Planned |
-| 10 | Shooter game | Accept player movement and firing, update enemies, detect hits, award score, and end the game. | ★★★☆☆ | Planned |
-| 11 | Password generator | Generate a password of a requested length from a defined alphabet using an explicitly documented random source. | ★☆☆☆☆ | Planned |
-| 12 | OCR | Read a defined image input and recognize a documented character set; publish the font, noise, and image conditions used for testing. | ★★★★★ | Planned |
-| 13 | Chat AI | Accept natural-language text and generate context-dependent responses using an actual embedded or bundled language model, not a fixed phrase lookup. | ★★★★★ | Planned |
-| 14 | File compressor | Compress and restore files losslessly; define the format, metadata, edge cases, and round-trip tests. | ★★★★☆ | Planned |
-| 15 | Operating system | Boot on a documented machine or emulator, initialize a minimal console, accept keyboard input, and process commands. Include the boot path and kernel in the measured image. | ★★★★★ | Planned |
-| 16 | Standalone executable program | Boot and perform a defined observable task without a host OS, interpreter, dynamic loader, or external language runtime. Measure the complete bootable image and document firmware assumptions. | ★★★★☆ | Planned |
+| Project | Current candidate | Scope and next milestone |
+|---|---:|---|
+| Shogi | **145 B** DOS COM, 8086 | Caller-supplied RAM mailbox pseudo-legal board-move generator; target 100 B. The full C11 rules engine is maintained separately. |
+| Othello | **54 B** DOS COM, 8086 | First-legal-move selector over caller-supplied mailbox RAM; the caller handles PASS/END. A 115 B profile retains explicit PASS/END output. |
+| Chess | **3,904 B** Linux x86-64 ELF | FEN input to deterministic first legal UCI move. Continue shrinking and expand the declared playable-game contract before claiming a complete chess opponent. |
+| Pong | **1,632 B** Linux x86-64 ELF | Complete interactive terminal Pong against deterministic CPU play; PTY-tested. |
+| Tetris | **2,576 B** Linux x86-64 ELF | Complete interactive terminal Tetris with movement, rotation, gravity, drops, line clearing, score, and game over. Piece order is a fixed deterministic cycle, not a randomized bag. |
+| Calculator | **848 B** Linux x86-64 ELF | Four arithmetic operations with explicit input/error contract. |
+| Tic-Tac-Toe | **480 B** Linux x86-64 ELF | First-empty-square selector with win/draw/invalid-position detection; not a strategic opponent. |
+| Nim | **418 B** Linux x86-64 ELF | Normal-play XOR move solver; not an interactive terminal match. |
+| Connect Four | **592 B** Linux x86-64 ELF | Gravity-aware first-available-column selector with four-in-a-row and draw detection; not a strategic opponent. |
+| Standalone executable | **512 B** BIOS boot sector | One observable bare-metal VGA task; includes the entire 512-byte boot sector and signature, not just the code bytes. |
+
+## Recent compiler experiment
+
+The Tic-Tac-Toe, Nim, and Connect Four Linux executables were compiled under five GCC profiles, ELF-section metadata was removed consistently, and every output was checked with its independent protocol oracle. The selected profile for all three is `-Oz -flto -fno-inline-small-functions`.
+
+| Project | `-Os` | `-Oz` | `-Oz -fno-inline-small-functions` | Selected |
+|---|---:|---:|---:|---:|
+| Tic-Tac-Toe | 528 B | 496 B | **480 B** | 480 B |
+| Nim | 460 B | 446 B | **418 B** | 418 B |
+| Connect Four | 640 B | 608 B | **592 B** | 592 B |
+
+Disabling jump tables alone did not change these sizes. Combining it with `-fno-inline-small-functions` also produced no further reduction. Full measurements and artifacts are in [GitHub Actions run #51893724602](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51893724602).
+
+## Planned projects
+
+| Project | Minimum behavior contract | Difficulty |
+|---|---|:---:|
+| Conway's Game of Life | Compute a generation on a precisely defined finite grid; compare a compact bitboard implementation against an independent cell-by-cell oracle. | ★★★☆☆ |
+| Maze generator | Generate a seeded connected maze with a start, exit, and valid route. | ★★★☆☆ |
+| Typing game | Display a target phrase, accept keyboard input, and report elapsed time, speed, and accuracy. | ★★☆☆☆ |
+| Sudoku | Generate a valid puzzle with a unique solution and verify completed input. | ★★★★☆ |
+| Music player | Play a defined sequence of notes and durations through a documented audio interface. | ★★★☆☆ |
+| Image viewer | Read a defined image format and display pixels on a documented framebuffer or terminal graphics target. | ★★★☆☆ |
+| Web server | Accept an HTTP request and return a valid response under a documented protocol subset. | ★★★★☆ |
+| Shooter game | Accept player movement and firing, update targets, detect hits, award score, and end the game. | ★★★☆☆ |
+| Password generator | Generate a requested-length output from a defined alphabet using a documented random source. | ★☆☆☆☆ |
+| OCR | Recognize a documented character set under specified image/font conditions. | ★★★★★ |
+| Chat AI | Generate context-dependent replies using an actual bundled or embedded language model, not a fixed phrase lookup. | ★★★★★ |
+| File compressor | Compress and restore files losslessly with a specified format and round-trip tests. | ★★★★☆ |
+| Operating system | Boot, initialize basic I/O, accept keyboard input, and process commands. | ★★★★★ |
 
 ## Standalone executable versus operating system
 
-These are deliberately separate categories.
+These are separate categories.
 
-- **Standalone executable:** one self-contained bootable program performs one small, externally observable task and then halts or loops. It does not claim to provide an operating-system service layer.
+- **Standalone executable:** one self-contained bootable program performs one observable task and then halts or loops. It does not claim to provide an operating-system service layer.
 - **Operating system:** a bootable kernel provides an ongoing environment, accepts input, manages basic device interaction, and runs a command or application loop.
 
-A BIOS/UEFI or emulator firmware interface is still a platform dependency and must be documented. Any boot sector, loader, executable payload, and embedded data that are required for the program to boot must be included in the measured image. A raw code snippet that needs an undisclosed loader is not a standalone result.
-
-## Existing series projects
-
-| Project | Current verified candidate | Next milestone |
-|---|---|---|
-| Shogi | 145 B DOS COM RAM-input pseudo-legal move generator | Reach the 100 B engineering target; then define and implement the smallest complete legal-game contract |
-| Othello | 1,000 B freestanding Linux move selector | Build a complete legal-play opponent and minimize it |
-| Chess | 4,248 B freestanding Linux FEN-to-legal-UCI candidate | Minimize move generation and complete the declared game contract |
-| Pong | 1,728 B freestanding Linux terminal game | Reduce game state, output, syscalls, and binary format |
-
-These sizes have different functional scopes and target assumptions. They are project baselines, not a cross-category ranking and not Guinness certifications.
-
-## Additional backlog
-
-Tic-Tac-Toe, Nim, Connect Four, Gomoku, Checkers, Snake, Breakout, 2048, Minesweeper, Conway's Game of Life, Brainfuck, Forth-like virtual machines, JSON/CSV parsers, Base64, CRC-32, SHA-256, CHIP-8, regular-expression engines, and small codecs remain candidate extensions.
+A BIOS/UEFI or emulator firmware interface is still a platform dependency and must be documented. Every boot sector, loader, executable payload, and embedded data required to boot must be included in the measured image.
 
 ## Development policy
 
 1. Define the behavior contract before optimizing.
-2. Build a readable reference and an independent test oracle.
-3. Minimize the executable, headers, loader, runtime, system interface, and development toolchain.
-4. Keep test dependencies separate from the program being measured; never remove verification merely to lower a byte count.
-5. Research prior art and propose a distinct record title for every project.
-6. Obtain the official Guinness definition and evidence requirements before treating a candidate as an approved attempt.
-7. Preserve every experiment, including failed and larger variants, with source revision, size, hash, and test result.
+2. Build a readable reference implementation and independent test oracle.
+3. Minimize the complete executable image, binary format overhead, loader/runtime assumptions, and system interface.
+4. Keep verification dependencies separate from the measured program; never remove correctness tests merely to reduce the byte count.
+5. Preserve every experiment—including larger and failed variants—with source revision, exact flags, size, hash, and test result.
+6. Research prior art and propose a distinct record title.
+7. Obtain Guinness's official title definition and evidence requirements before treating any attempt as approved.

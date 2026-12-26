@@ -37,7 +37,7 @@ CALC_CFLAGS=${CALC_CFLAGS:--std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-i
 $CC $CALC_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections \
     -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
     "$ROOT/calculator/tiny/linux_x86_64.c" -o "$OUT_DIR/calculator-linux-x86_64"
-GAME_CFLAGS=${GAME_CFLAGS:--std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections}
+GAME_CFLAGS=${GAME_CFLAGS:--std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections}
 # shellcheck disable=SC2086
 $CC $GAME_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s "$ROOT/tic-tac-toe/reference/tic_tac_toe.c" "$ROOT/tic-tac-toe/tiny/linux_x86_64.c" -o "$OUT_DIR/tic-tac-toe-linux-x86_64"
 # shellcheck disable=SC2086

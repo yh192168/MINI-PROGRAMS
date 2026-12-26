@@ -83,7 +83,7 @@ tetris-size:
 	wc -c build/tetris-size/*
 	sha256sum build/tetris-size/*
 
-MINI_TINY_COMMON = -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections
+MINI_TINY_COMMON = -std=c11 -Oz -flto -fno-inline-small-functions -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections
 MINI_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s
 
 ttt-build: ttt-tiny-build
