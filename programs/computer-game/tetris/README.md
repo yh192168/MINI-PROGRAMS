@@ -4,19 +4,20 @@ A keyboard-playable terminal Tetris game, a separately tested reference rules ke
 
 ## Current smallest verified profile
 
-**2,576 bytes** — stripped, static Linux x86-64 ELF, built with `-Oz -flto`.
+**2,232 bytes** — loadable, stripped, static Linux x86-64 ELF, built with `-Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE`.
 
-SHA-256: `ab99fb9b97df5b2f959aead825e9780ff8006dc0571f94f8cd84088523ae44de`
+SHA-256: `d40e1ff83df79f72de5982d4b7137a4b3efb037dc268b187f89fa549755718a0`
 
 The build uses direct Linux `read`, `write`, `ioctl`, `nanosleep`, and `exit` syscalls. It has no C-library or dynamic-loader dependency. PTY integration tests exercise keyboard input, status rendering, exit, and terminal cursor restoration. The reference kernel suite separately tests movement, rotation, gravity, hard drop, top-out, clearing two lines, scoring, and invalid API inputs.
 
 | Profile | Complete ELF bytes | SHA-256 |
 |---|---:|---|
-| `-Os -flto` | 2,640 | `0ca23b0e92538015adc0120eda6897de6a92c166a2249b498f4db72568a7cbf8` |
-| `-Oz -flto` | **2,576** | `ab99fb9b97df5b2f959aead825e9780ff8006dc0571f94f8cd84088523ae44de` |
-| `-Oz -flto -fno-inline-small-functions` | 2,576 | `f8b206c1437b53a373f0f5e3fb36619d5e41ee3c44b4316c7d0aaa928710747e` |
+| `-Os -flto` | 2,424 | `93d2999079ae09b8060480646238bf1d746af28432f5cc4b3e4d9fecfc7461e3` |
+| `-Oz -flto` | 2,360 | `2841d6ab7aff25f9882e25fbb2bf5875bf6d600c47fe799ae162dd9725321dc4` |
+| `-Oz -flto -DTETRIS_TINY_PROFILE` | 2,264 | `c4865d29f7fa94419bd011816f077401e6778a3d91d06404ac3679e460d433ff` |
+| **Tiny profile + no SSE/SSE2/MMX** | **2,232** | `d40e1ff83df79f72de5982d4b7137a4b3efb037dc268b187f89fa549755718a0` |
 
-All three candidates passed the PTY test and had no undefined external symbols in GitHub Actions run [#51886484245](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51886484245). The 2,576-byte result is an engineering baseline, not a Guinness-certified record.
+All tested candidates passed the PTY test and had no undefined external symbols in GitHub Actions run [#51911652699](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51911652699). The 2,232-byte profile is 344 bytes smaller than the earlier 2,576-byte executable. Its selected default build is also being rerun through the dedicated build-and-test target. This is an engineering candidate, not a Guinness-certified record.
 
 ## Build and run
 
