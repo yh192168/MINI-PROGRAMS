@@ -1,0 +1,54 @@
+name: Calculator ELF size optimization probes
+
+on:
+  push:
+    paths:
+      - "programs/calculator/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - ".github/workflows/calculator-size.yml"
+  pull_request:
+    paths:
+      - "programs/calculator/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - ".github/workflows/calculator-size.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64-size-probes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record toolchain
+        run: |
+          cc --version
+          ld --version
+      - name: Build candidate variants
+        run: |
+          mkdir -p "${RUNNER_TEMP}/calculator-size"
+          COMMON="-std=c11 -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer"
+          LINK="-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,programs/othello/tiny/elf-x86_64.ld -s"
+          cc $COMMON -Os -flto $LINK programs/calculator/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/calculator-size/calc-os"
+          cc $COMMON -Oz -flto $LINK programs/calculator/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/calculator-size/calc-oz"
+          cc $COMMON -Oz -flto -fno-jump-tables -ffunction-sections -fdata-sections $LINK programs/calculator/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/calculator-size/calc-oz-nojt"
+          cc $COMMON -Os -flto -fno-jump-tables -ffunction-sections -fdata-sections $LINK programs/calculator/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/calculator-size/calc-os-nojt"
+      - name: Differential protocol tests
+        run: |
+          for candidate in "${RUNNER_TEMP}"/calculator-size/calc-*; do
+            python3 programs/calculator/tests/test.py "$candidate"
+            test -z "$(nm -u "$candidate")"
+          done
+      - name: Report complete ELF sizes and hashes
+        run: |
+          wc -c "${RUNNER_TEMP}"/calculator-size/calc-*
+          sha256sum "${RUNNER_TEMP}"/calculator-size/calc-*
+          readelf -h "${RUNNER_TEMP}/calculator-size/calc-os"
+          readelf -l "${RUNNER_TEMP}/calculator-size/calc-os"
+      - name: Upload candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculator-elf-size-probes
+          path: ${{ runner.temp }}/calculator-size/
+          if-no-files-found: error
+          retention-days: 30
