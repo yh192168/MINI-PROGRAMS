@@ -7,6 +7,8 @@ on:
       - "programs/tic-tac-toe/**"
       - "programs/nim/**"
       - "programs/connect-four/**"
+      - "programs/Makefile"
+      - "programs/bench/measure-size.sh"
       - "programs/othello/tiny/elf-x86_64.ld"
       - "programs/othello/tiny/minimize_elf.py"
       - ".github/workflows/mini-game-size-matrix.yml"
@@ -15,6 +17,8 @@ on:
       - "programs/tic-tac-toe/**"
       - "programs/nim/**"
       - "programs/connect-four/**"
+      - "programs/Makefile"
+      - "programs/bench/measure-size.sh"
       - "programs/othello/tiny/elf-x86_64.ld"
       - "programs/othello/tiny/minimize_elf.py"
       - ".github/workflows/mini-game-size-matrix.yml"
@@ -62,6 +66,10 @@ jobs:
             build_one nim "$label" "$opt" "$extra" programs/nim/reference/nim.c programs/nim/tiny/linux_x86_64.c
             build_one connect-four "$label" "$opt" "$extra" programs/connect-four/reference/connect_four.c programs/connect-four/tiny/linux_x86_64.c
           done
+      - name: Exercise the repository Makefile build and test targets
+        run: |
+          sh -n programs/bench/measure-size.sh
+          make -C programs ttt-test nim-test connect-four-test
       - name: Test complete reference rule implementations
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/tic-tac-toe/reference/tic_tac_toe.c programs/tic-tac-toe/tests/test.c -o "${RUNNER_TEMP}/ttt-test"
