@@ -12,6 +12,7 @@ on:
       - "programs/typing-game/**"
       - "programs/sudoku/**"
       - "programs/password-generator/**"
+      - "programs/file-compressor/**"
       - "programs/Makefile"
       - "programs/bench/measure-size.sh"
       - "programs/othello/tiny/elf-x86_64.ld"
@@ -27,6 +28,7 @@ on:
       - "programs/typing-game/**"
       - "programs/sudoku/**"
       - "programs/password-generator/**"
+      - "programs/file-compressor/**"
       - "programs/Makefile"
       - "programs/bench/measure-size.sh"
       - "programs/othello/tiny/elf-x86_64.ld"
@@ -70,6 +72,7 @@ jobs:
               typing-game|typing-game-short-io) python3 programs/typing-game/tests/tiny_protocol_test.py "$binary" ;;
               sudoku|sudoku-first-empty) python3 programs/sudoku/tests/tiny_protocol_test.py "$binary" ;;
               password-generator) python3 programs/password-generator/tests/tiny_protocol_test.py "$binary" ;;
+              file-compressor) python3 programs/file-compressor/tests/tiny_protocol_test.py "$binary" ;;
             esac
             test -z "$(nm -u "$binary")"
             test "$(readelf -l "$binary" | grep -c ' LOAD ')" -eq 1
@@ -90,11 +93,12 @@ jobs:
             build_one sudoku "$label" "$opt" "$extra" programs/sudoku/reference/sudoku.c programs/sudoku/tiny/linux_x86_64.c
             build_one sudoku-first-empty "$label" "$opt" "$extra -DSUDOKU_FIRST_EMPTY" programs/sudoku/reference/sudoku.c programs/sudoku/tiny/linux_x86_64.c
             build_one password-generator "$label" "$opt" "$extra" programs/password-generator/reference/password.c programs/password-generator/tiny/linux_x86_64.c
+            build_one file-compressor "$label" "$opt" "$extra" programs/file-compressor/reference/rle.c programs/file-compressor/tiny/linux_x86_64.c
           done
       - name: Exercise the repository Makefile build and test targets
         run: |
           sh -n programs/bench/measure-size.sh
-          make -C programs ttt-test nim-test connect-four-test life-test maze-test typing-test sudoku-test password-test
+          make -C programs ttt-test nim-test connect-four-test life-test maze-test typing-test sudoku-test password-test file-compressor-test
       - name: Test complete reference rule implementations
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/tic-tac-toe/reference/tic_tac_toe.c programs/tic-tac-toe/tests/test.c -o "${RUNNER_TEMP}/ttt-test"
@@ -111,6 +115,8 @@ jobs:
           "${RUNNER_TEMP}/sudoku-test"
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/password-generator/reference/password.c programs/password-generator/tests/test.c -o "${RUNNER_TEMP}/password-test"
           "${RUNNER_TEMP}/password-test"
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/file-compressor/reference/rle.c programs/file-compressor/tests/test.c -o "${RUNNER_TEMP}/file-compressor-test"
+          "${RUNNER_TEMP}/file-compressor-test"
       - name: Publish byte counts and SHA-256
         run: |
           OUT="${RUNNER_TEMP}/mini-game-size"
