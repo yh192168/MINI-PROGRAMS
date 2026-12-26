@@ -34,6 +34,10 @@ jobs:
           cc $COMMON -Oz -flto programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz"
           cc $COMMON -Oz -flto -fno-tree-switch-conversion programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz-noswitch"
           cc $COMMON -Oz -flto -fno-inline-small-functions programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-oz-noinline"
+          for candidate in "${RUNNER_TEMP}"/chess-size/chess-*; do
+            case "$candidate" in *chess-reference|*chess-tests) continue ;; esac
+            python3 programs/othello/tiny/minimize_elf.py "$candidate"
+          done
       - name: Verify reference engine
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/chess/reference/chess.c programs/chess/tests/test.c -o "${RUNNER_TEMP}/chess-size/chess-tests"

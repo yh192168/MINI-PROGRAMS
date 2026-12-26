@@ -24,6 +24,7 @@ $CC $CHESS_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start \
     -Wl,--gc-sections -Wl,--build-id=none \
     -Wl,-T,"$ROOT/othello/tiny/elf-x86_64.ld" -s \
     "$ROOT/chess/reference/chess.c" "$ROOT/chess/tiny/linux_x86_64.c" -o "$OUT_DIR/chess-linux-x86_64"
+python3 "$ROOT/othello/tiny/minimize_elf.py" "$OUT_DIR/chess-linux-x86_64"
 PONG_CFLAGS=${PONG_CFLAGS:--std=c11 -Oz -flto -fno-inline-small-functions -fno-jump-tables -fomit-frame-pointer -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections}
 # shellcheck disable=SC2086
 $CC $PONG_CFLAGS -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
