@@ -90,6 +90,7 @@ ttt-build: ttt-tiny-build
 ttt-tiny-build:
 	mkdir -p build
 	$(CC) $(MINI_TINY_COMMON) $(MINI_TINY_LINK) tic-tac-toe/reference/tic_tac_toe.c tic-tac-toe/tiny/linux_x86_64.c -o build/tic-tac-toe-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/tic-tac-toe-linux-x86_64
 ttt-test: ttt-tiny-build
 	$(CC) $(CFLAGS) tic-tac-toe/reference/tic_tac_toe.c tic-tac-toe/tests/test.c -o /tmp/ttt-test
 	/tmp/ttt-test
@@ -101,6 +102,7 @@ nim-build: nim-tiny-build
 nim-tiny-build:
 	mkdir -p build
 	$(CC) $(MINI_TINY_COMMON) $(MINI_TINY_LINK) nim/reference/nim.c nim/tiny/linux_x86_64.c -o build/nim-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/nim-linux-x86_64
 nim-test: nim-tiny-build
 	$(CC) $(CFLAGS) nim/reference/nim.c nim/tests/test.c -o /tmp/nim-test
 	/tmp/nim-test
@@ -112,6 +114,7 @@ connect-four-build: connect-four-tiny-build
 connect-four-tiny-build:
 	mkdir -p build
 	$(CC) $(MINI_TINY_COMMON) $(MINI_TINY_LINK) connect-four/reference/connect_four.c connect-four/tiny/linux_x86_64.c -o build/connect-four-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/connect-four-linux-x86_64
 connect-four-test: connect-four-tiny-build
 	$(CC) $(CFLAGS) connect-four/reference/connect_four.c connect-four/tests/test.c -o /tmp/connect-four-test
 	/tmp/connect-four-test
