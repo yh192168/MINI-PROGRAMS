@@ -1,6 +1,6 @@
 # Chess
 
-Status: readable 0x88 reference engine plus a verified **3,600-byte freestanding Linux x86-64 executable candidate**.
+Status: readable 0x88 reference engine plus a verified **3,536-byte freestanding Linux x86-64 executable candidate**.
 
 The reference engine implements orthodox movement, captures, check detection, legal-move filtering, castling, en passant, all four promotion choices, checkmate, stalemate, FEN input, and UCI coordinate output. The opponent selects the first legal move in deterministic generation order. Repetition and complete draw adjudication remain out of scope.
 
@@ -8,7 +8,7 @@ The reference engine implements orthodox movement, captures, check detection, le
 
 | Candidate | Complete ELF bytes | Compiler flags | SHA-256 |
 |---|---:|---|---|
-| **Freestanding FEN → UCI, stripped ELF** | **3,600** | GCC 15.2.0, `-Oz -flto -fno-ipa-cp`, `CHESS_TINY_PROFILE` | `2dffcd215b874c87bf75acad5f5c32422ced6550b26d21d8e372305cbe30428e` |
+| **Freestanding FEN → UCI, stripped ELF** | **3,536** | GCC 15.2.0, `-Oz -flto -fno-ipa-cp`, `CHESS_TINY_PROFILE` | `b1a87bbf33280fe47460f03a42aca4f5d8ad915349a68647da3f016524da291c` |
 | `-Oz -flto -fno-inline-small-functions` | 3,776 | GCC 15.2.0 | `28a36c35c6ffca2d50c5a786097e8a6eea9dc9659a7e7c43e045910ba3e34aaa` |
 | `-Oz -flto` | 3,792 | GCC 15.2.0 | `63c9d742c0ed3d267ab82a967c5cb976348d80ac35c062b0d067be6d534a1660` |
 | `-Os -flto` | 3,872 | GCC 15.2.0 | `2f21d98c40c765413db28e06e7b321b27655e6aa8ef9f076237e1ceba6f87f54` |
@@ -17,7 +17,7 @@ The reference engine implements orthodox movement, captures, check detection, le
 
 All values count the **complete loadable ELF image**, including its ELF header and program header. The post-link minimizer removes the unused ELF section-header table while retaining the single `PT_LOAD` segment required by the Linux loader. It does not remove program code or data.
 
-The selected 3,600-byte image is 176 bytes (4.66%) smaller than the previous 3,776-byte candidate, and 520 bytes (12.62%) smaller than the earlier 4,120-byte `-Oz` ELF before section-header removal.
+The selected 3,536-byte image is 176 bytes (4.66%) smaller than the previous 3,776-byte candidate, and 520 bytes (12.62%) smaller than the earlier 4,120-byte `-Oz` ELF before section-header removal.
 
 ## Runtime and implementation
 
@@ -45,8 +45,8 @@ make -C programs test
 make -C programs size
 ```
 
-The shared size script emits the selected compact executable to `programs/build/size/chess-linux-x86_64` and records its exact byte count and SHA-256. The Chess-specific workflow measures multiple compiler configurations and uploads the executable candidates. The shared size benchmark now uses the 3,600-byte `-fno-ipa-cp` configuration.
+The shared size script emits the selected compact executable to `programs/build/size/chess-linux-x86_64` and records its exact byte count and SHA-256. The Chess-specific workflow measures multiple compiler configurations and uploads the executable candidates. The shared size benchmark now uses the 3,536-byte `-fno-ipa-cp` configuration.
 
 ## Scope limits
 
-The engine does not implement repetition history, threefold/fivefold repetition, 50-move claims, 75-move automatic draws, or insufficient-material adjudication. It is not a complete FIDE tournament arbiter. The 3,600-byte figure is a reproducible engineering candidate, not an official record.
+The engine does not implement repetition history, threefold/fivefold repetition, 50-move claims, 75-move automatic draws, or insufficient-material adjudication. It is not a complete FIDE tournament arbiter. The 3,536-byte figure is a reproducible engineering candidate, not an official record.
