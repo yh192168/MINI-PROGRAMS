@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size standalone-build standalone-test standalone-size standalone-clean all-new-projects-build all-new-projects-test
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -70,3 +70,30 @@ standalone-size:
 
 standalone-clean:
 	$(MAKE) -C standalone-executable clean
+
+# Initial reference implementations for the newly activated projects.
+all-new-projects-build:
+	$(MAKE) -C tetris all
+	$(MAKE) -C image-viewer all
+	$(MAKE) -C web-server all
+	$(MAKE) -C music-player all
+	$(MAKE) -C operating-system all
+
+all-new-projects-test:
+	$(MAKE) -C tetris test
+	$(MAKE) -C tic-tac-toe test
+	$(MAKE) -C connect-four test
+	$(MAKE) -C nim test
+	$(MAKE) -C life test
+	$(MAKE) -C maze-generator test
+	$(MAKE) -C sudoku test
+	$(MAKE) -C typing-game test
+	$(MAKE) -C shooter test
+	$(MAKE) -C file-compressor test
+	$(MAKE) -C ocr test
+	$(MAKE) -C password-generator test
+	$(MAKE) -C chat-ai test
+	$(MAKE) -C image-viewer test
+	$(MAKE) -C web-server test
+	$(MAKE) -C music-player test
+	$(MAKE) -C operating-system test
