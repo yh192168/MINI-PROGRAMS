@@ -1,0 +1,59 @@
+name: Pong freestanding ELF size probes
+
+on:
+  push:
+    paths:
+      - "programs/computer-game/pong/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - ".github/workflows/pong-size.yml"
+  pull_request:
+    paths:
+      - "programs/computer-game/pong/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - ".github/workflows/pong-size.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64-size-probes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record compiler and linker
+        run: |
+          cc --version
+          ld --version
+      - name: Build size candidates
+        run: |
+          mkdir -p "${RUNNER_TEMP}/pong-size"
+          COMMON="-std=c11 -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer"
+          LINK="-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,programs/othello/tiny/elf-x86_64.ld -s"
+          cc $COMMON -Os -flto -fno-jump-tables $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-os"
+          cc $COMMON -Oz -flto -fno-jump-tables $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-oz"
+          cc $COMMON -Oz -flto -fno-jump-tables -fno-inline-small-functions $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-oz-noinline"
+          cc $COMMON -Oz -flto -fno-jump-tables -fno-tree-switch-conversion $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-oz-noswitch"
+      - name: Run kernel tests
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tests/test.c -o "${RUNNER_TEMP}/pong-size/pong-kernel-tests"
+          "${RUNNER_TEMP}/pong-size/pong-kernel-tests"
+      - name: Run PTY integration tests
+        run: |
+          for candidate in "${RUNNER_TEMP}"/pong-size/pong-*; do
+            case "$candidate" in *kernel-tests) continue;; esac
+            python3 programs/computer-game/pong/tests/tiny_terminal_test.py "$candidate"
+            test -z "$(nm -u "$candidate")"
+          done
+      - name: Report complete ELF sizes and hashes
+        run: |
+          wc -c "${RUNNER_TEMP}"/pong-size/pong-os "${RUNNER_TEMP}"/pong-size/pong-oz "${RUNNER_TEMP}"/pong-size/pong-oz-noinline "${RUNNER_TEMP}"/pong-size/pong-oz-noswitch
+          sha256sum "${RUNNER_TEMP}"/pong-size/pong-os "${RUNNER_TEMP}"/pong-size/pong-oz "${RUNNER_TEMP}"/pong-size/pong-oz-noinline "${RUNNER_TEMP}"/pong-size/pong-oz-noswitch
+          readelf -h "${RUNNER_TEMP}/pong-size/pong-oz"
+          readelf -l "${RUNNER_TEMP}/pong-size/pong-oz"
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: pong-elf-size-probes
+          path: ${{ runner.temp }}/pong-size/
+          if-no-files-found: error
+          retention-days: 30
