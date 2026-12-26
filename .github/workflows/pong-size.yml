@@ -33,6 +33,7 @@ jobs:
           cc $COMMON -Oz -flto -fno-jump-tables $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-oz"
           cc $COMMON -Oz -flto -fno-jump-tables -fno-inline-small-functions $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-oz-noinline"
           cc $COMMON -Oz -flto -fno-jump-tables -fno-tree-switch-conversion $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-oz-noswitch"
+          cc $COMMON -Oz -flto -fno-jump-tables -fno-inline-small-functions -fno-tree-switch-conversion $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-oz-combined"
       - name: Run kernel tests
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tests/test.c -o "${RUNNER_TEMP}/pong-size/pong-kernel-tests"
@@ -46,8 +47,8 @@ jobs:
           done
       - name: Report complete ELF sizes and hashes
         run: |
-          wc -c "${RUNNER_TEMP}"/pong-size/pong-os "${RUNNER_TEMP}"/pong-size/pong-oz "${RUNNER_TEMP}"/pong-size/pong-oz-noinline "${RUNNER_TEMP}"/pong-size/pong-oz-noswitch
-          sha256sum "${RUNNER_TEMP}"/pong-size/pong-os "${RUNNER_TEMP}"/pong-size/pong-oz "${RUNNER_TEMP}"/pong-size/pong-oz-noinline "${RUNNER_TEMP}"/pong-size/pong-oz-noswitch
+          wc -c "${RUNNER_TEMP}"/pong-size/pong-os "${RUNNER_TEMP}"/pong-size/pong-oz "${RUNNER_TEMP}"/pong-size/pong-oz-noinline "${RUNNER_TEMP}"/pong-size/pong-oz-noswitch "${RUNNER_TEMP}"/pong-size/pong-oz-combined
+          sha256sum "${RUNNER_TEMP}"/pong-size/pong-os "${RUNNER_TEMP}"/pong-size/pong-oz "${RUNNER_TEMP}"/pong-size/pong-oz-noinline "${RUNNER_TEMP}"/pong-size/pong-oz-noswitch "${RUNNER_TEMP}"/pong-size/pong-oz-combined
           readelf -h "${RUNNER_TEMP}/pong-size/pong-oz"
           readelf -l "${RUNNER_TEMP}/pong-size/pong-oz"
       - name: Upload binaries
