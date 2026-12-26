@@ -37,6 +37,8 @@ jobs:
           cc $COMMON $LINK programs/calculator/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/calculator-size/calc-c-oz"
           nasm -f elf64 programs/calculator/tiny/linux_x86_64.asm -o "${RUNNER_TEMP}/calculator-size/calc-x64.o"
           ld -s -static --build-id=none -T programs/othello/tiny/elf-x86_64.ld -o "${RUNNER_TEMP}/calculator-size/calc-x64-asm" "${RUNNER_TEMP}/calculator-size/calc-x64.o"
+          python3 programs/othello/tiny/minimize_elf.py "${RUNNER_TEMP}/calculator-size/calc-c-oz"
+          python3 programs/othello/tiny/minimize_elf.py "${RUNNER_TEMP}/calculator-size/calc-x64-asm"
       - name: Run original protocol tests
         run: |
           for candidate in "${RUNNER_TEMP}"/calculator-size/calc-c-oz "${RUNNER_TEMP}"/calculator-size/calc-x64-asm; do
