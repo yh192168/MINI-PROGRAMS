@@ -40,11 +40,12 @@ static int pchar(char c){
     }
 }
 void chess_start(ChessPosition*p){
+    if(!p)return;
     static const int back[8]={4,2,3,5,6,3,2,4};
     zero_bytes(p,sizeof(*p));p->side=1;p->castle=15;p->ep=-1;p->fullmove=1;
     for(int f=0;f<8;f++){p->board[f]=back[f];p->board[16+f]=1;p->board[96+f]=-1;p->board[112+f]=-back[f];}
 }
-int chess_parse_fen(ChessPosition*p,const char*fen){
+static int parse_fen_into(ChessPosition*p,const char*fen){
     char buf[256],*cursor,*tok;
     int rank=7,file=0,wk=0,bk=0,ok;
     if(!fen||text_length(fen)>=sizeof(buf))return 0;
@@ -74,6 +75,12 @@ int chess_parse_fen(ChessPosition*p,const char*fen){
     for(int s=0;s<128;s++)if(ON(s)){wk+=p->board[s]==6;bk+=p->board[s]==-6;}
     return wk==1&&bk==1;
 }
+int chess_parse_fen(ChessPosition*p,const char*fen){
+    ChessPosition parsed;
+    if(!p||!parse_fen_into(&parsed,fen))return 0;
+    *p=parsed;
+    return 1;
+}
 static int attacked(const ChessPosition*p,int sq,int by){
     for(int f=0;f<128;f++)if(ON(f)&&p->board[f]*by>0){
         int k=absp(p->board[f]);
@@ -87,6 +94,7 @@ static int attacked(const ChessPosition*p,int sq,int by){
     return 0;
 }
 int chess_in_check(const ChessPosition*p,int side){
+    if(!p||(side!=1&&side!=-1))return 1;
     int k=-1;for(int s=0;s<128;s++)if(ON(s)&&p->board[s]==side*6){k=s;break;}
     return k<0||attacked(p,k,-side);
 }
@@ -136,11 +144,25 @@ static size_t pseudo(const ChessPosition*p,ChessMove*a,size_t cap){
     return n;
 }
 int chess_make(ChessPosition*p,ChessMove m){
-    if(!ON(m.from)||!ON(m.to))return 0;
+    if(!p||!ON(m.from)||!ON(m.to)||(p->side!=1&&p->side!=-1))return 0;
     int side=p->side,from=m.from,to=m.to,pc=p->board[from],cap=p->board[to];
-    if(!pc)return 0;
-    if(!(m.flags&CHESS_EP)&&absp(cap)==6)return 0;
-    if(m.flags&CHESS_EP){cap=p->board[to-16*side];if(cap!=-side)return 0;p->board[to-16*side]=0;}
+    int resets=0;
+    if(!pc||pc*side<=0||cap*side>0||absp(cap)==6)return 0;
+    if(m.flags&~(CHESS_EP|CHESS_CASTLE))return 0;
+    if(m.flags&CHESS_EP){
+        if(absp(pc)!=1||to!=p->ep||cap)return 0;
+        cap=p->board[to-16*side];if(cap!=-side)return 0;
+    }
+    if(m.promotion&&(absp(pc)!=1||(m.promotion!=2&&m.promotion!=3&&m.promotion!=4&&m.promotion!=5)||(rankof(to)!=(side>0?7:0))))return 0;
+    if(absp(pc)==1&&rankof(to)==(side>0?7:0)&&!m.promotion)return 0;
+    resets=(absp(pc)==1||cap||(m.flags&CHESS_EP));
+    if(!resets&&p->halfmove==~0u)return 0;
+    if(side<0&&p->fullmove==~0u)return 0;
+    if(m.flags&CHESS_CASTLE){
+        int home=side>0?4:116;
+        if(pc!=side*6||from!=home||(to!=home+2&&to!=home-2))return 0;
+    }
+    if(m.flags&CHESS_EP)p->board[to-16*side]=0;
     p->board[to]=m.promotion?(int8_t)(side*m.promotion):(int8_t)pc;p->board[from]=0;
     if(m.flags&CHESS_CASTLE){int rf=to>from?from+3:from-4,rt=to>from?from+1:from-1;p->board[rt]=p->board[rf];p->board[rf]=0;}
     if(pc==6)p->castle&=(uint8_t)~3;
@@ -154,23 +176,29 @@ int chess_make(ChessPosition*p,ChessMove m){
     return 1;
 }
 size_t chess_legal_moves(const ChessPosition*p,ChessMove*out,size_t cap){
+    if(!p||(!out&&cap)||(p->side!=1&&p->side!=-1))return 0;
     ChessMove tmp[256];size_t n=pseudo(p,tmp,256),z=0;
     for(size_t i=0;i<n;i++){ChessPosition q=*p;int mover=p->side;if(chess_make(&q,tmp[i])&&!chess_in_check(&q,mover)&&z<cap)out[z++]=tmp[i];}
     return z;
 }
 int chess_status(const ChessPosition*p){
+    if(!p)return CHESS_STALEMATE;
     ChessMove m[256];if(chess_legal_moves(p,m,256))return p->halfmove>=100?CHESS_FIFTY_MOVE:CHESS_ONGOING;
     return chess_in_check(p,p->side)?CHESS_CHECKMATE:CHESS_STALEMATE;
 }
 int chess_bestmove(const ChessPosition*p,ChessMove*out){
+    if(!p||!out)return 0;
     ChessMove m[256];size_t n=chess_legal_moves(p,m,256);if(!n)return 0;*out=m[0];return 1;
 }
 void chess_format_uci(ChessMove m,char out[6]){
+    if(!out)return;
+    if(!ON(m.from)||!ON(m.to)){out[0]=0;return;}
     out[0]=(char)('a'+fileof(m.from));out[1]=(char)('1'+rankof(m.from));
     out[2]=(char)('a'+fileof(m.to));out[3]=(char)('1'+rankof(m.to));
     if(m.promotion){out[4]=(char)(m.promotion==5?'q':m.promotion==4?'r':m.promotion==3?'b':'n');out[5]=0;}else out[4]=0;
 }
 int chess_find_uci(const ChessPosition*p,const char*uci,ChessMove*out){
+    if(!p||!uci)return 0;
     ChessMove m[256];char s[6];size_t n=chess_legal_moves(p,m,256);
     for(size_t i=0;i<n;i++){chess_format_uci(m[i],s);if(text_equal(s,uci)){if(out)*out=m[i];return 1;}}
     return 0;
