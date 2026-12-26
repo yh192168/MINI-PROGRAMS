@@ -20,6 +20,22 @@ on:
       - "programs/web-server/**"
       - "programs/music-player/**"
       - "programs/operating-system/**"
+      - "programs/gomoku/**"
+      - "programs/checkers/**"
+      - "programs/snake/**"
+      - "programs/breakout/**"
+      - "programs/2048/**"
+      - "programs/minesweeper/**"
+      - "programs/brainfuck/**"
+      - "programs/forth/**"
+      - "programs/csv/**"
+      - "programs/json/**"
+      - "programs/base64/**"
+      - "programs/crc32/**"
+      - "programs/sha256/**"
+      - "programs/chip8/**"
+      - "programs/regex/**"
+      - "programs/tiny-codecs/**"
       - ".github/workflows/new-projects.yml"
   pull_request:
     paths:
@@ -67,6 +83,22 @@ jobs:
           make -C programs/chat-ai test
           make -C programs/image-viewer test all
           make -C programs/web-server test
+          make -C programs/gomoku test
+          make -C programs/checkers test
+          make -C programs/snake test
+          make -C programs/breakout test
+          make -C programs/2048 test
+          make -C programs/minesweeper test
+          make -C programs/brainfuck test
+          make -C programs/forth test
+          make -C programs/csv test
+          make -C programs/json test
+          make -C programs/base64 test
+          make -C programs/crc32 test
+          make -C programs/sha256 test
+          make -C programs/chip8 test
+          make -C programs/regex test
+          make -C programs/tiny-codecs test
   real-mode-projects:
     runs-on: ubuntu-latest
     steps:
