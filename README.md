@@ -20,6 +20,9 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,632 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
 | Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | **2,576 B** complete freestanding Linux x86-64 terminal game; PTY-tested; fixed deterministic piece cycle |
 | Calculator | [programs/calculator](programs/calculator/README.md) | 848 B freestanding Linux x86-64 four-operation candidate |
+| Tic-Tac-Toe | [programs/tic-tac-toe](programs/tic-tac-toe/README.md) | Reference rules + tiny bitboard move selector; size measurement pending |
+| Nim | [programs/nim](programs/nim/README.md) | Reference XOR solver + tiny binary-protocol solver; size measurement pending |
+| Connect Four | [programs/connect-four](programs/connect-four/README.md) | Reference rules + tiny gravity-aware column selector; size measurement pending |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
 These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 54-byte candidate selects a move from caller-supplied RAM; it does not apply flips or render a full game. Tetris has a 2,576-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.
@@ -54,6 +57,6 @@ make standalone-size
 make packages
 ```
 
-The full program build includes Shogi, Othello, Chess, Pong, Tetris, and the freestanding Calculator. The test target also runs the reference, compact-protocol, and integration checks. Size comparisons remain profile-specific.
+The full program build includes Shogi, Othello, Chess, Pong, Tetris, Calculator, Tic-Tac-Toe, Nim, and Connect Four. The test target also runs the reference, compact-protocol, and integration checks. Size comparisons remain profile-specific.
 
 See [the record strategy](docs/record-strategy.md), [measurement policy](docs/measurement-policy.md), and [project registry](programs/registry.json).

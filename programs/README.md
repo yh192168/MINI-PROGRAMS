@@ -10,6 +10,9 @@ Each entry is an independent, Guinness-oriented engineering project. The final o
 | pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | 1,632 B complete freestanding Linux terminal candidate; PTY-tested |
 | tetris | Tetris | Computer game | [computer-game/tetris](computer-game/tetris/README.md) | 2,576 B freestanding Linux x86-64 terminal candidate; PTY-tested |
 | calculator | Calculator | Utility | [calculator](calculator/README.md) | 848 B freestanding Linux x86-64 candidate; 13 protocol tests |
+| tic-tac-toe | Tic-Tac-Toe | Board game | [tic-tac-toe](tic-tac-toe/README.md) | Reference rules + tiny bitboard move selector; CI measurement pending |
+| nim | Nim | Combinatorial game | [nim](nim/README.md) | Reference XOR solver + tiny binary selector; CI measurement pending |
+| connect-four | Connect Four | Board game | [connect-four](connect-four/README.md) | Reference rules + tiny gravity-aware column selector; CI measurement pending |
 
 The archived v1.0.0 package release predates the Tetris addition and later Chess/Calculator size reductions. Its contents remain documented as a historical package set; newer candidates must be rebuilt and published as a new version rather than silently changing the old release.
 
@@ -20,4 +23,4 @@ The archived v1.0.0 package release predates the Tetris addition and later Chess
 - Preserve independent tests and differential oracles; an optimization is accepted only when correctness and the complete output size are measured.
 - Record every candidate's toolchain, flags, byte count, SHA-256, input/output contract, preconditions, and excluded behavior.
 
-From the repository root, `make programs-build` builds all active game and calculator targets, `make programs-test` runs the integrated test suite, and `make programs-size` records shared size baselines; `make -C programs tetris-size` compares the Tetris `-Os` and `-Oz` profiles. Individual game tests and size experiments remain available in their own project folders.
+From the repository root, `make programs-build` builds all active game and calculator targets, including the initial Tic-Tac-Toe, Nim, and Connect Four prototypes, `make programs-test` runs the integrated test suite, and `make programs-size` records shared size baselines; `make -C programs tetris-size` compares the Tetris `-Os` and `-Oz` profiles. Individual game tests and size experiments remain available in their own project folders.
