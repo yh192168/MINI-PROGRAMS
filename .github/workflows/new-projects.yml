@@ -1,0 +1,85 @@
+name: Start all new miniature program projects
+
+on:
+  push:
+    paths:
+      - "programs/tetris/**"
+      - "programs/tic-tac-toe/**"
+      - "programs/connect-four/**"
+      - "programs/nim/**"
+      - "programs/life/**"
+      - "programs/maze-generator/**"
+      - "programs/sudoku/**"
+      - "programs/typing-game/**"
+      - "programs/shooter/**"
+      - "programs/file-compressor/**"
+      - "programs/ocr/**"
+      - "programs/password-generator/**"
+      - "programs/chat-ai/**"
+      - "programs/image-viewer/**"
+      - "programs/web-server/**"
+      - "programs/music-player/**"
+      - "programs/operating-system/**"
+      - ".github/workflows/new-projects.yml"
+  pull_request:
+    paths:
+      - "programs/tetris/**"
+      - "programs/tic-tac-toe/**"
+      - "programs/connect-four/**"
+      - "programs/nim/**"
+      - "programs/life/**"
+      - "programs/maze-generator/**"
+      - "programs/sudoku/**"
+      - "programs/typing-game/**"
+      - "programs/shooter/**"
+      - "programs/file-compressor/**"
+      - "programs/ocr/**"
+      - "programs/password-generator/**"
+      - "programs/chat-ai/**"
+      - "programs/image-viewer/**"
+      - "programs/web-server/**"
+      - "programs/music-player/**"
+      - "programs/operating-system/**"
+      - ".github/workflows/new-projects.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reference-projects:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run portable reference tests
+        run: |
+          make -C programs/tetris test all
+          make -C programs/tic-tac-toe test
+          make -C programs/connect-four test
+          make -C programs/nim test
+          make -C programs/life test
+          make -C programs/maze-generator test
+          make -C programs/sudoku test
+          make -C programs/typing-game test
+          make -C programs/shooter test
+          make -C programs/file-compressor test
+          make -C programs/ocr test
+          make -C programs/password-generator test
+          make -C programs/chat-ai test
+          make -C programs/image-viewer test all
+          make -C programs/web-server test
+  real-mode-projects:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM and Unicorn
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+          python3 -m venv "${RUNNER_TEMP}/mini-venv"
+          "${RUNNER_TEMP}/mini-venv/bin/python" -m pip install unicorn
+      - name: Verify BIOS monitor and speaker player
+        run: |
+          make -C programs/operating-system all
+          "${RUNNER_TEMP}/mini-venv/bin/python" programs/operating-system/tests/boot_test.py programs/operating-system/monitor.img
+          make -C programs/music-player all
+          "${RUNNER_TEMP}/mini-venv/bin/python" programs/music-player/tests/dos_test.py programs/music-player/pc-speaker.com
