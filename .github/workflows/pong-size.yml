@@ -1,0 +1,29 @@
+name: Pong freestanding ELF size probes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programs/computer-game/pong/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - "programs/Makefile"
+      - ".github/workflows/pong-size.yml"
+  pull_request:
+    paths:
+      - "programs/computer-game/pong/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - "programs/Makefile"
+      - ".github/workflows/pong-size.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64-pong:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test reference rules and terminal candidate profiles
+        run: make -C programs pong-size
+      - name: Build normal terminal frontend
+        run: make -C programs pong-build

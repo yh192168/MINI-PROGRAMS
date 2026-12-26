@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -19,6 +19,37 @@ chess-build:
 
 pong-build:
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o computer-game/pong/reference/pong
+
+PONG_TINY_COMMON = -std=c11 -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections
+PONG_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s
+
+pong-tiny-build:
+	mkdir -p build
+	$(CC) $(PONG_TINY_COMMON) -Os -flto -fno-jump-tables $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-linux-x86_64
+
+pong-tiny-test: pong-tiny-build
+	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
+	/tmp/pong-test
+	python3 computer-game/pong/tests/tiny_terminal_test.py build/pong-linux-x86_64
+	nm -u build/pong-linux-x86_64 > /tmp/pong-tiny.undefined
+	test ! -s /tmp/pong-tiny.undefined
+
+pong-size:
+	mkdir -p build/pong-size
+	$(CC) $(PONG_TINY_COMMON) -Os -flto -fno-jump-tables $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-os
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-oz
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-size/pong-oz-noinline
+	python3 computer-game/pong/tests/tiny_terminal_test.py build/pong-size/pong-os
+	nm -u build/pong-size/pong-os > /tmp/pong-os.undefined
+	test ! -s /tmp/pong-os.undefined
+	python3 computer-game/pong/tests/tiny_terminal_test.py build/pong-size/pong-oz
+	nm -u build/pong-size/pong-oz > /tmp/pong-oz.undefined
+	test ! -s /tmp/pong-oz.undefined
+	python3 computer-game/pong/tests/tiny_terminal_test.py build/pong-size/pong-oz-noinline
+	nm -u build/pong-size/pong-oz-noinline > /tmp/pong-oz-noinline.undefined
+	test ! -s /tmp/pong-oz-noinline.undefined
+	wc -c build/pong-size/*
+	sha256sum build/pong-size/*
 
 tetris-build:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/reference/main.c -o computer-game/tetris/reference/tetris
@@ -56,7 +87,7 @@ calculator-build:
 	mkdir -p build
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o build/calculator-linux-x86_64
 
-build: shogi-build othello-build chess-build pong-build tetris-build tetris-tiny-build calculator-build
+build: shogi-build othello-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build
 
 tetris-test:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-test
@@ -105,8 +136,8 @@ size: shogi-size
 clean:
 	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
-	rm -f build/calculator-linux-x86_64 build/tetris-linux-x86_64
-	rm -rf build/tetris-size
+	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64
+	rm -rf build/pong-size build/tetris-size
 	$(MAKE) -C standalone-executable clean
 	rm -rf build/size
 
