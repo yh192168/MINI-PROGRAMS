@@ -7,7 +7,11 @@ static long sc(long n,long a,long b,long c){
     return r;
 }
 __attribute__((noreturn,used)) void _start(void){
+#ifdef OTHELLO_NONVOLATILE_INPUT
+    OthelloBits in[2];
+#else
     volatile OthelloBits in[2];
+#endif
     OthelloBits own,other,m;
     unsigned char v;
     if(sc(0,0,(long)in,16)!=16){
