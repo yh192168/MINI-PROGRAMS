@@ -3,15 +3,19 @@
 #include <stdio.h>
 int main(void){
     Tetris g,gravity,top;
+#ifndef TETRIS_TINY_PROFILE
     assert(!tetris_at(0,0,0));
     assert(!tetris_fits(0,0,0,0,0));
     tetris_init(0);
+#endif
     tetris_init(&g);
     assert(g.level==1&&!g.over&&g.x==3&&g.y==-1);
     assert(tetris_fits(&g,g.piece,g.rotation,g.x,g.y));
     assert(tetris_at(&g,3,0));
     assert(!tetris_at(&g,-1,0)&&!tetris_at(&g,0,TH));
+#ifndef TETRIS_TINY_PROFILE
     assert(!tetris_fits(&g,7,0,0,0)&&!tetris_fits(&g,0,4,0,0));
+#endif
     g.x=0;assert(!tetris_move(&g,-1));
     g.x=3;assert(tetris_move(&g,-1)&&g.x==2);
     assert(tetris_at(&g,2,0));

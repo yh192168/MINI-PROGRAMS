@@ -2,9 +2,16 @@
 #define MINI_TETRIS_H
 #define TW 10
 #define TH 20
+#ifdef TETRIS_TINY_STATE
+typedef signed char TetrisField;
+#else
+typedef int TetrisField;
+#endif
 typedef struct {
     unsigned char board[TH][TW];
-    int piece, rotation, x, y, score, lines, level, over;
+    TetrisField piece, rotation, x, y;
+    int score, lines, level;
+    TetrisField over;
 } Tetris;
 void tetris_init(Tetris *g);
 int tetris_at(const Tetris *g,int x,int y);
