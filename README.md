@@ -2,7 +2,7 @@
 
 MINI-PROGRAMS is a collection of small, independently verifiable software projects. **The final objective is to submit each project separately to Guinness World Records and seek official recognition for each one.**
 
-The series now has 23 separately scoped projects across board games, arcade games, utilities, algorithms, media, networking, OCR, compression, and bare-metal software. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
+The series now has 39 separately scoped projects across board games, arcade games, utilities, algorithms, media, networking, OCR, compression, and bare-metal software. Each project has its own proposed record scope, executable-size measurement, platform constraints, prior-art research, independent tests, and evidence plan. A single overall byte count is not enough: different games and execution contracts are treated as separate record attempts.
 
 ## Project website
 
@@ -37,6 +37,22 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Tiny Chatbot | [programs/chat-ai](programs/chat-ai/README.md) | Deterministic keyword chatbot; not an LLM |
 | File Compressor | [programs/file-compressor](programs/file-compressor/README.md) | Lossless run-length encoding |
 | Minimal BIOS Monitor | [programs/operating-system](programs/operating-system/README.md) | Bootable 512 B BIOS command-monitor prototype |
+| Gomoku | [programs/gomoku](programs/gomoku/README.md) | 15×15 five-in-a-row reference engine |
+| Checkers | [programs/checkers](programs/checkers/README.md) | Men/kings movement and single-capture core |
+| Snake | [programs/snake](programs/snake/README.md) | Grid movement, food, growth and collisions |
+| Breakout | [programs/breakout](programs/breakout/README.md) | Paddle/ball/brick physics core |
+| 2048 | [programs/2048](programs/2048/README.md) | 4×4 merge-once board engine |
+| Minesweeper | [programs/minesweeper](programs/minesweeper/README.md) | 9×9 seeded minefield and adjacency counts |
+| Brainfuck Interpreter | [programs/brainfuck](programs/brainfuck/README.md) | Eight-command bounded bytecode interpreter |
+| Tiny Forth VM | [programs/forth](programs/forth/README.md) | Integer stack interpreter |
+| CSV Parser | [programs/csv](programs/csv/README.md) | Quoted single-record parser |
+| JSON Validator | [programs/json](programs/json/README.md) | Recursive-descent JSON syntax checker |
+| Base64 Codec | [programs/base64](programs/base64/README.md) | RFC 4648 encoding/decoding |
+| CRC-32 | [programs/crc32](programs/crc32/README.md) | Tableless CRC-32/ISO-HDLC |
+| SHA-256 | [programs/sha256](programs/sha256/README.md) | FIPS 180-4 reference implementation |
+| CHIP-8 VM | [programs/chip8](programs/chip8/README.md) | Opcode subset and 64×32 display |
+| Tiny Regex Engine | [programs/regex](programs/regex/README.md) | Literal/dot/star/anchor DP matcher |
+| Tiny Integer Codecs | [programs/tiny-codecs](programs/tiny-codecs/README.md) | ULEB128 and ZigZag |
 
 ## Verified binary packages
 
@@ -71,7 +87,7 @@ make standalone-build # Build BIOS boot-sector profiles
 make standalone-test  # Test both standalone profiles
 make standalone-size  # Report full image and code sizes
 make -C programs all-new-projects-build  # Build newly started runtime projects
-make -C programs all-new-projects-test   # Run tests for all 17 new projects
+make -C programs all-new-projects-test   # Run tests across all active reference projects
 ```
 
 See [the record strategy](docs/record-strategy.md), [measurement policy](docs/measurement-policy.md), and [project registry](programs/registry.json).
