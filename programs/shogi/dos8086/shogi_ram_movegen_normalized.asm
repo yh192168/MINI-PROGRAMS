@@ -42,6 +42,7 @@ start:
     sar al, 1
     cbw
     xchg ax, dx
+    mov bx, bp
     add bx, dx
 
 .ray:
