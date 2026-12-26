@@ -45,7 +45,10 @@ static int pchar(char c){
 void chess_start(ChessPosition*p){
     if(!p)return;
     static const int back[8]={4,2,3,5,6,3,2,4};
-    zero_bytes(p,sizeof(*p));p->side=1;p->castle=15;p->ep=-1;p->fullmove=1;
+    zero_bytes(p,sizeof(*p));p->side=1;p->castle=15;p->ep=-1;
+#ifndef CHESS_TINY_PROFILE
+    p->fullmove=1;
+#endif
     for(int f=0;f<8;f++){p->board[f]=back[f];p->board[16+f]=1;p->board[96+f]=-1;p->board[112+f]=-back[f];}
 }
 static int parse_fen_buffer(ChessPosition*p,char*buf){
@@ -72,8 +75,16 @@ static int parse_fen_buffer(ChessPosition*p,char*buf){
         if(tok[0]<'a'||tok[0]>'h'||(tok[1]!='3'&&tok[1]!='6')||tok[2])return 0;
         p->ep=(int8_t)((tok[1]-'1')*16+tok[0]-'a');
     }
-    tok=next_field(&cursor);if(tok){p->halfmove=parse_decimal(tok,&ok);if(!ok)return 0;}
-    tok=next_field(&cursor);if(tok){p->fullmove=parse_decimal(tok,&ok);if(!ok||!p->fullmove)return 0;}
+    tok=next_field(&cursor);if(tok){unsigned value=parse_decimal(tok,&ok);if(!ok)return 0;
+#ifndef CHESS_TINY_PROFILE
+        p->halfmove=value;
+#endif
+    }
+    tok=next_field(&cursor);if(tok){unsigned value=parse_decimal(tok,&ok);if(!ok||!value)return 0;
+#ifndef CHESS_TINY_PROFILE
+        p->fullmove=value;
+#endif
+    }
     for(int s=0;s<128;s++)if(ON(s)){wk+=p->board[s]==6;bk+=p->board[s]==-6;}
     return wk==1&&bk==1;
 }
@@ -159,7 +170,9 @@ static size_t pseudo(const ChessPosition*p,ChessMove*a,size_t cap){
     return n;
 }
 int chess_make(ChessPosition*p,ChessMove m){
+#ifndef CHESS_TINY_PROFILE
     int resets;
+#endif
 #ifdef CHESS_TINY_PROFILE
     if(!ON(m.from)||!ON(m.to))return 0;
     int side=p->side,from=m.from,to=m.to,pc=p->board[from],cap=p->board[to];
@@ -194,8 +207,10 @@ int chess_make(ChessPosition*p,ChessMove m){
     if(absp(pc)==4){if(from==0)p->castle&=(uint8_t)~2;if(from==7)p->castle&=(uint8_t)~1;if(from==112)p->castle&=(uint8_t)~8;if(from==119)p->castle&=(uint8_t)~4;}
     if(absp(cap)==4){if(to==0)p->castle&=(uint8_t)~2;if(to==7)p->castle&=(uint8_t)~1;if(to==112)p->castle&=(uint8_t)~8;if(to==119)p->castle&=(uint8_t)~4;}
     p->ep=(absp(pc)==1&&absp(to-from)==32)?(int8_t)((to+from)/2):-1;
+#ifndef CHESS_TINY_PROFILE
     p->halfmove=resets?0:p->halfmove+1;
     if(side<0)p->fullmove++;
+#endif
     p->side=(int8_t)-side;
     return 1;
 }
@@ -209,7 +224,13 @@ size_t chess_legal_moves(const ChessPosition*p,ChessMove*out,size_t cap){
 }
 int chess_status(const ChessPosition*p){
     if(!p)return CHESS_STALEMATE;
-    ChessMove m[256];if(chess_legal_moves(p,m,256))return p->halfmove>=100?CHESS_FIFTY_MOVE:CHESS_ONGOING;
+    ChessMove m[256];if(chess_legal_moves(p,m,256)){
+#ifndef CHESS_TINY_PROFILE
+        return p->halfmove>=100?CHESS_FIFTY_MOVE:CHESS_ONGOING;
+#else
+        return CHESS_ONGOING;
+#endif
+    }
     return chess_in_check(p,p->side)?CHESS_CHECKMATE:CHESS_STALEMATE;
 }
 int chess_bestmove(const ChessPosition*p,ChessMove*out){
