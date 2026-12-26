@@ -116,3 +116,13 @@ These candidates use an output contract that trades result information for fewer
 
 - v20's corrected per-square counter initialization is running through CI; the first broken version (which assumed DH stayed at 8 across candidate cells) is retained in commit history.
 - All prior candidate sources are retained so successful and unsuccessful optimization paths remain reproducible.
+
+
+## DOS COM v24 sentinel-terminated direction table — CI pending
+
+- Source: `dos8086/othello_movegen_v24.asm`.
+- Intended contract: same 10×10 signed mailbox, ES=DS and DF=0 preconditions, and DI result as v23.
+- Optimization: use the non-direction value `1` as a terminator appended to the direction table. The loaded sentinel is already the value required by `SCASB`, so the scan can restart without reloading AL. The direction counter and counter-controlled exit are removed.
+- Expected size from the 8086 instruction encodings: 54 bytes. This is not a measured result until NASM confirms it.
+- CI is configured to assemble both default and `-Ox` images and run the existing independent Unicorn differential suite over both.
+- v23 remains the recorded verified minimum until the v24 CI checks pass and the byte count and SHA-256 are captured.
