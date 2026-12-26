@@ -912,6 +912,16 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-No
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoIPACPNoInlineFunctions -Oz -flto -fno-ipa-cp -fno-inline-functions -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -Wl,-N
 
+# Source-level move-legality/attack variants for the standard-start executable.
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-DirectAttack -Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_DIRECT_ATTACK -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-Inplace -Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_INPLACE_LEGAL_MOVE -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-DirectAttack-Inplace -Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE -Wl,-N
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoDominator-DirectAttack -Oz -flto -fno-tree-dominator-opts -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_DIRECT_ATTACK -Wl,-N
+
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
 if [ "$FREESTANDING_SMALLEST" -gt 0 ]; then
