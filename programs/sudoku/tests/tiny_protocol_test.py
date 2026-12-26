@@ -14,6 +14,17 @@ PUZZLE = bytes([
     0,0,0,4,1,9,0,0,5,
     0,0,0,0,8,0,0,7,9
 ])
+HARD = bytes([
+    1,0,0,0,0,7,0,9,0,
+    0,3,0,0,2,0,0,0,8,
+    0,0,9,6,0,0,5,0,0,
+    0,0,5,3,0,0,9,0,0,
+    0,1,0,0,8,0,0,0,2,
+    6,0,0,0,0,4,0,0,0,
+    3,0,0,0,0,0,0,1,0,
+    0,4,0,0,0,0,0,0,7,
+    0,0,7,0,0,0,3,0,0
+])
 UNIQUE = bytes([
     5,3,4,6,7,8,9,1,2,
     6,7,2,1,9,5,3,4,8,
@@ -45,7 +56,7 @@ def valid_solution(puzzle, result):
 
 def run(exe, packet):
     return subprocess.run([exe], input=packet, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, check=False)
+                          stderr=subprocess.PIPE, check=False, timeout=15)
 
 def check(exe, puzzle, expected_status):
     result = run(exe, puzzle)
@@ -64,6 +75,7 @@ def check(exe, puzzle, expected_status):
 
 def main(exe):
     check(exe, PUZZLE, 1)
+    check(exe, HARD, 1)
     check(exe, bytes(81), 2)
     duplicate = bytearray(81)
     duplicate[0] = duplicate[1] = 1
@@ -89,7 +101,7 @@ def main(exe):
         raise AssertionError("trailing-input contract failed")
     if trailing.stdout[0] != 1 or trailing.stdout[1:] != UNIQUE:
         raise AssertionError("trailing-input output mismatch")
-    print("Sudoku tiny protocol: PASS (5 puzzle classes, 2 short inputs)")
+    print("Sudoku tiny protocol: PASS (6 puzzle classes incl. sparse hard puzzle, 2 short inputs)")
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit("usage: tiny_protocol_test.py EXECUTABLE")

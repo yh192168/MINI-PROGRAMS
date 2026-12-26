@@ -13,6 +13,17 @@ static const uint8_t puzzle[81] = {
     0,0,0,4,1,9,0,0,5,
     0,0,0,0,8,0,0,7,9
 };
+static const uint8_t hard_puzzle[81] = {
+    1,0,0,0,0,7,0,9,0,
+    0,3,0,0,2,0,0,0,8,
+    0,0,9,6,0,0,5,0,0,
+    0,0,5,3,0,0,9,0,0,
+    0,1,0,0,8,0,0,0,2,
+    6,0,0,0,0,4,0,0,0,
+    3,0,0,0,0,0,0,1,0,
+    0,4,0,0,0,0,0,0,7,
+    0,0,7,0,0,0,3,0,0
+};
 static const uint8_t solved[81] = {
     5,3,4,6,7,8,9,1,2,
     6,7,2,1,9,5,3,4,8,
@@ -62,6 +73,13 @@ int main(void) {
         assert(out.cells[i] == solved[i]);
         if (in.cells[i]) assert(in.cells[i] == out.cells[i]);
     }
+
+    /* Sparse hard puzzle exercises backtracking beyond the easy fixture. */
+    for (unsigned i = 0; i < 81; ++i) in.cells[i] = hard_puzzle[i];
+    assert(sudoku_solve(&in, &out) == SUDOKU_UNIQUE);
+    verify(&out);
+    for (unsigned i = 0; i < 81; ++i)
+        if (in.cells[i]) assert(in.cells[i] == out.cells[i]);
 
     /* An empty grid has multiple solutions; only the first is retained. */
     for (unsigned i = 0; i < 81; ++i) in.cells[i] = 0;
