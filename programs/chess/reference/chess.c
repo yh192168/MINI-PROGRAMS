@@ -152,6 +152,7 @@ static size_t pseudo(const ChessPosition*p,ChessMove*a,size_t cap){
     return n;
 }
 int chess_make(ChessPosition*p,ChessMove m){
+    int resets;
 #ifdef CHESS_TINY_PROFILE
     if(!ON(m.from)||!ON(m.to))return 0;
     int side=p->side,from=m.from,to=m.to,pc=p->board[from],cap=p->board[to];
@@ -186,11 +187,7 @@ int chess_make(ChessPosition*p,ChessMove m){
     if(absp(pc)==4){if(from==0)p->castle&=(uint8_t)~2;if(from==7)p->castle&=(uint8_t)~1;if(from==112)p->castle&=(uint8_t)~8;if(from==119)p->castle&=(uint8_t)~4;}
     if(absp(cap)==4){if(to==0)p->castle&=(uint8_t)~2;if(to==7)p->castle&=(uint8_t)~1;if(to==112)p->castle&=(uint8_t)~8;if(to==119)p->castle&=(uint8_t)~4;}
     p->ep=(absp(pc)==1&&absp(to-from)==32)?(int8_t)((to+from)/2):-1;
-#ifdef CHESS_TINY_PROFILE
-    p->halfmove=(absp(pc)==1||cap||(m.flags&CHESS_EP))?0:p->halfmove+1;
-#else
     p->halfmove=resets?0:p->halfmove+1;
-#endif
     if(side<0)p->fullmove++;
     p->side=(int8_t)-side;
     return 1;
