@@ -921,6 +921,9 @@ build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-Di
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE -Wl,-N
 build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-NoDominator-DirectAttack -Oz -flto -fno-tree-dominator-opts -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
     -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_DIRECT_ATTACK -Wl,-N
+# Trust internally generated candidates; validate external USI moves at the parser boundary.
+build_freestanding_linux_profile Freestanding-Linux-Oz-Min-Mailbox-SharedDirs-TrustedGeneratedMoves -Oz -flto -fno-tree-dominator-opts -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden \
+    -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_TRUST_GENERATED_MOVES -Wl,-N
 
 say "SMALLEST_TESTED_PROFILE: $SMALLEST_PROFILE"
 say "SMALLEST_STRIPPED_BYTES: $SMALLEST"
