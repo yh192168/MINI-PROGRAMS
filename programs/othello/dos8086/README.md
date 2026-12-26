@@ -64,7 +64,6 @@ v17's signed mailbox tags are empty=1, own=0, opponent=0x80, border=2. The calle
 
 | Source | Bytes | Caller preconditions | Result |
 |---|---:|---|---|
-| `othello_movegen_v24.asm` | **54** | Standalone COM; ES=DS; DF=0; 10×10 signed mailbox | DI points one byte past the first legal move; 1064h = NO_MOVE |
 | `othello_movegen_v18.asm` | 52 | BX=1000h, CX=100, DF=0, DS=SS | Writes BL to DS:1200h |
 | `othello_movegen_v19.asm` | **48** | BX=1000h, CX=100, DF=0, DS=SS | Returns BL |
 
