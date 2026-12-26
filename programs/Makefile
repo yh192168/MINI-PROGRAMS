@@ -25,7 +25,7 @@ PONG_TINY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,-
 
 pong-tiny-build:
 	mkdir -p build
-	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-linux-x86_64
+	$(CC) $(PONG_TINY_COMMON) -Oz -flto -fno-jump-tables -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DPONG_SINGLE_WRITE -DPONG_COMPACT_SCORE -DPONG_TINY_STATE $(PONG_TINY_LINK) computer-game/pong/reference/pong.c computer-game/pong/tiny/linux_x86_64.c -o build/pong-linux-x86_64
 
 pong-tiny-test: pong-tiny-build
 	$(CC) $(CFLAGS) -DPONG_TINY_STATE computer-game/pong/reference/pong.c computer-game/pong/tests/test.c -o /tmp/pong-test
@@ -73,15 +73,15 @@ tetris-size:
 	$(CC) $(TETRIS_TINY_COMMON) -Os -flto $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-os
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-oz
 	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-inline-small-functions $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-oz-noinline
-	python3 computer-game/tetris/tests/tiny_terminal_test.py build/tetris-size/tetris-os
-	nm -u build/tetris-size/tetris-os > /tmp/tetris-os.undefined
-	test ! -s /tmp/tetris-os.undefined
-	python3 computer-game/tetris/tests/tiny_terminal_test.py build/tetris-size/tetris-oz
-	nm -u build/tetris-size/tetris-oz > /tmp/tetris-oz.undefined
-	test ! -s /tmp/tetris-oz.undefined
-	python3 computer-game/tetris/tests/tiny_terminal_test.py build/tetris-size/tetris-oz-noinline
-	nm -u build/tetris-size/tetris-oz-noinline > /tmp/tetris-oz-noinline.undefined
-	test ! -s /tmp/tetris-oz-noinline.undefined
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -mno-sse -mno-sse2 -mno-mmx $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-no-sse
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-tree-loop-vectorize -fno-tree-slp-vectorize $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-no-vectorize
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-unroll-loops $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-no-unroll
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-ipa-cp-clone -fno-partial-inlining $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-no-ipa-clone
+	$(CC) $(TETRIS_TINY_COMMON) -Oz -flto -fno-ipa-sra $(TETRIS_TINY_LINK) computer-game/tetris/reference/tetris.c computer-game/tetris/tiny/linux_x86_64.c -o build/tetris-size/tetris-no-ipa-sra
+	@for candidate in build/tetris-size/*; do \
+		python3 computer-game/tetris/tests/tiny_terminal_test.py "$candidate" || exit 1; \
+		nm -u "$candidate" > /tmp/tetris-size.undefined; test ! -s /tmp/tetris-size.undefined || exit 1; \
+	done
 	wc -c build/tetris-size/*
 	sha256sum build/tetris-size/*
 
