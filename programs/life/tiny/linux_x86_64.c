@@ -1,5 +1,4 @@
 #include "../reference/life.h"
-static unsigned char input[9];
 static inline __attribute__((always_inline)) long syscall3(
     long number, long first, long second, long third) {
     long result;
@@ -14,6 +13,7 @@ static __attribute__((noreturn)) void exit_now(unsigned status) {
 }
 __attribute__((noreturn)) void _start(void) {
     LifeGrid current, next;
+    unsigned char input[9];
     unsigned received = 0;
     while (received < sizeof input) {
         long count = syscall3(0, 0, (long)(input + received),
