@@ -56,7 +56,7 @@ jobs:
           wc -c "${RUNNER_TEMP}/calculator-size/calc-dos386.com"
       - name: Verify freestanding ELF properties
         run: |
-          for candidate in "${RUNNER_TEMP}"/calculator-size/calc-*; do
+          for candidate in "${RUNNER_TEMP}"/calculator-size/calc-c-oz "${RUNNER_TEMP}"/calculator-size/calc-x64-asm; do
             test -z "$(nm -u "$candidate")"
             readelf -h "$candidate"
             readelf -l "$candidate"
