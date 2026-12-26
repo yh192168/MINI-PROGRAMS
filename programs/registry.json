@@ -111,6 +111,14 @@
         "sha256": "b0296e2c41ba3553f4bca73a15a011f931cec7b6766b0af28cebfcc2a50e3f69",
         "verification": "7-position differential test; Chess perft/special-rule tests; no undefined symbols",
         "workflow_run": 51775454261
+      },
+      "development_candidate": {
+        "bytes": 4184,
+        "platform": "Linux x86-64 static ELF",
+        "profile": "freestanding C -Oz -flto FEN-to-UCI",
+        "sha256": "6c7bbd9990a843e02e47fee6f7eaf36087c080a79a3699a3cbf658c9fc96946b",
+        "workflow_run": 51877467422,
+        "scope": "candidate on development branch; 7 FEN protocol comparisons and engine special-rule tests passed"
       }
     },
     {
@@ -130,35 +138,51 @@
         "sha256": "6f684797446ebbc05153245a49765897b84bad04ce5f28cbb5130211113d0d3a",
         "verification": "kernel tests; PTY test confirms score, q-exit and terminal cursor restoration; no undefined symbols",
         "workflow_run": 51775454261
+      },
+      "development_candidate": {
+        "bytes": 1608,
+        "platform": "Linux x86-64 static ELF",
+        "profile": "interactive TTY Pong -Oz with no-inline-small-functions and no-tree-switch-conversion",
+        "sha256": "625250842918532bb50f9f295073dcf78527d1c18f672ad97d77734ee15aedde",
+        "workflow_run": 51879733971,
+        "scope": "candidate on development branch; kernel and PTY integration tests passed"
       }
     },
     {
       "id": "tic-tac-toe",
       "name": "Tic-Tac-Toe",
       "category": "board-game",
-      "status": "planned",
-      "path": "programs/tic-tac-toe"
+      "status": "reference-prototype-and-tests",
+      "path": "programs/tic-tac-toe",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "record_goal": "separate Guinness title proposal and recognition"
     },
     {
       "id": "connect-four",
       "name": "Connect Four",
       "category": "board-game",
-      "status": "planned",
-      "path": "programs/connect-four"
+      "status": "reference-prototype-and-tests",
+      "path": "programs/connect-four",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "record_goal": "separate Guinness title proposal and recognition"
     },
     {
       "id": "nim",
       "name": "Nim",
       "category": "board-game",
-      "status": "planned",
-      "path": "programs/nim"
+      "status": "reference-prototype-and-tests",
+      "path": "programs/nim",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "record_goal": "separate Guinness title proposal and recognition"
     },
     {
       "id": "life",
       "name": "Conway's Game of Life",
       "category": "cellular-automaton",
-      "status": "planned",
-      "path": "programs/life"
+      "status": "reference-prototype-and-tests",
+      "path": "programs/life",
+      "development_stage": "initial-contract-reference-implementation-independent-tests",
+      "record_goal": "separate Guinness title proposal and recognition"
     },
     {
       "id": "calculator",
@@ -177,137 +201,158 @@
         "sha256": "e14942f01a5eab236484fedeb0b08266ea633e0f06fa83676a0f3f434f026400",
         "verification": "13 protocol cases passed; no undefined symbols; GitHub Actions run 51848767969",
         "runtime": "Linux x86-64 kernel read/write/exit syscalls; no libc or dynamic loader"
+      },
+      "development_candidate": {
+        "bytes": 540,
+        "platform": "Linux x86-64 static ELF",
+        "profile": "hand-written NASM; four arithmetic operations; C -Oz baseline comparison; all 13 protocol + 582 property cases passed",
+        "sha256": "78261a4738250b33ac75bad4cdf9e450df0930c86c541eaceed3867cf9fe76ce",
+        "workflow_run": 51881310499,
+        "scope": "candidate after stripping non-loadable section metadata; Linux x86-64 syscalls"
       }
     },
     {
       "id": "tetris",
       "name": "Smallest Tetris",
       "category": "computer-game",
-      "status": "planned",
+      "status": "reference-prototype-playable-terminal",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/tetris",
       "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
-      "difficulty": "★★★★☆"
+      "difficulty": "★★★★☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "maze-generator",
       "name": "Smallest random maze generator",
       "category": "algorithm",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/maze-generator",
       "minimal_contract": "Generate a seeded connected maze with start, exit, and a valid route",
-      "difficulty": "★★★☆☆"
+      "difficulty": "★★★☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "music-player",
       "name": "Smallest music player",
       "category": "media",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/music-player",
       "minimal_contract": "Play a defined sequence of pitches and durations through a documented audio or tone interface",
-      "difficulty": "★★★☆☆"
+      "difficulty": "★★★☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "image-viewer",
       "name": "Smallest image viewer",
       "category": "media",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/image-viewer",
       "minimal_contract": "Read a defined image format and display pixels on a documented output target",
-      "difficulty": "★★★☆☆"
+      "difficulty": "★★★☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "web-server",
       "name": "Smallest HTTP server",
       "category": "network",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/web-server",
       "minimal_contract": "Accept an HTTP request and return a valid documented response",
-      "difficulty": "★★★★☆"
+      "difficulty": "★★★★☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "typing-game",
       "name": "Smallest typing game",
       "category": "computer-game",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/typing-game",
       "minimal_contract": "Measure elapsed time, typing speed, and accuracy for a target phrase",
-      "difficulty": "★★☆☆☆"
+      "difficulty": "★★☆☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "sudoku",
       "name": "Smallest Sudoku program",
       "category": "puzzle",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/sudoku",
       "minimal_contract": "Generate a valid puzzle with a unique solution and allow input/completion checking",
-      "difficulty": "★★★★☆"
+      "difficulty": "★★★★☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "shooter",
       "name": "Smallest shooting game",
       "category": "computer-game",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/shooter",
       "minimal_contract": "Player movement and firing, enemy hits, scoring, and game end",
-      "difficulty": "★★★☆☆"
+      "difficulty": "★★★☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "password-generator",
       "name": "Smallest password generator",
       "category": "utility",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/password-generator",
       "minimal_contract": "Generate requested-length passwords from a defined alphabet using a documented random source",
-      "difficulty": "★☆☆☆☆"
+      "difficulty": "★☆☆☆☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "ocr",
       "name": "Smallest OCR program",
       "category": "computer-vision",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/ocr",
       "minimal_contract": "Recognize a documented character set from specified image/font conditions",
-      "difficulty": "★★★★★"
+      "difficulty": "★★★★★",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "chat-ai",
       "name": "Smallest chat AI",
       "category": "artificial-intelligence",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/chat-ai",
       "minimal_contract": "Generate context-dependent natural-language replies using an actual bundled language model",
-      "difficulty": "★★★★★"
+      "difficulty": "★★★★★",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "file-compressor",
       "name": "Smallest lossless file compressor",
       "category": "data-compression",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/file-compressor",
       "minimal_contract": "Compress and restore files losslessly with a specified format and round-trip tests",
-      "difficulty": "★★★★☆"
+      "difficulty": "★★★★☆",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "operating-system",
       "name": "Smallest operating system",
       "category": "operating-system",
-      "status": "planned",
+      "status": "reference-prototype-and-tests",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/operating-system",
       "minimal_contract": "Boot, initialize basic I/O, accept keyboard input, and process commands",
-      "difficulty": "★★★★★"
+      "difficulty": "★★★★★",
+      "development_stage": "initial-contract-reference-implementation-independent-tests"
     },
     {
       "id": "standalone-executable",
