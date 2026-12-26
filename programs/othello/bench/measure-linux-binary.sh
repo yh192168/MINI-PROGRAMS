@@ -46,6 +46,12 @@ build_one binary-oz-nojt-omagic "-Oz -flto -fno-jump-tables -Wl,-N"
 # Alternative source-level encodings of the eight directional shifts.
 build_one binary-oz-nojt-branch "-Oz -flto -fno-jump-tables -DOTHELLO_BRANCH_SHIFT"
 build_one binary-oz-nojt-table "-Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT"
+build_one binary-oz-nojt-compact-mask "-Oz -flto -fno-jump-tables -DOTHELLO_COMPACT_MASK_SHIFT"
+build_one binary-oz-nojt-table-inline "-Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT -DOTHELLO_FORCE_INLINE_SHIFT"
+build_one binary-oz-nojt-table-nonvolatile "-Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT -DOTHELLO_NONVOLATILE_INPUT"
+build_one binary-oz-nojt-table-no-bmi "-Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT -mno-bmi -mno-bmi2"
+build_one binary-oz-nojt-table-baseline-x64 "-Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT -march=x86-64 -mtune=generic -mno-bmi -mno-bmi2"
+build_one binary-oz-nojt-table-no-cet "-Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT -fcf-protection=none"
 build_one binary-oz-branch "-Oz -flto -DOTHELLO_BRANCH_SHIFT"
 build_one binary-oz-table "-Oz -flto -DOTHELLO_TABLE_SHIFT"
 
