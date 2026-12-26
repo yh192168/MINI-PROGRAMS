@@ -27,7 +27,7 @@ jobs:
       - name: Build size candidates
         run: |
           mkdir -p "${RUNNER_TEMP}/pong-size"
-          COMMON="-std=c11 -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer"
+          COMMON="-std=c11 -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections"
           LINK="-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,programs/othello/tiny/elf-x86_64.ld -s"
           cc $COMMON -Os -flto -fno-jump-tables $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-os"
           cc $COMMON -Oz -flto -fno-jump-tables $LINK programs/computer-game/pong/reference/pong.c programs/computer-game/pong/tiny/linux_x86_64.c -o "${RUNNER_TEMP}/pong-size/pong-oz"
