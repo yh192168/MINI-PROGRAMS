@@ -7,7 +7,9 @@ typedef struct {
     int8_t side;
     uint8_t castle;
     int8_t ep;
+#ifndef CHESS_TINY_PROFILE
     unsigned halfmove,fullmove;
+#endif
 } ChessPosition;
 typedef struct { uint8_t from,to,promotion,flags; } ChessMove;
 enum { CHESS_EP=1,CHESS_CASTLE=2 };
