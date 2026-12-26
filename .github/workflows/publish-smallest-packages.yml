@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: publish-smallest-packages-${{ github.ref }}
@@ -111,22 +111,5 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Publish permanent GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DIST: ${{ runner.temp }}/mini-programs-packages
-        run: |
-          set -eu
-          TAG="smallest-candidates-v1.0.0"
-          TITLE="MINI-PROGRAMS — Verified Smallest Candidates v1.0.0"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$DIST"/*.zip "$DIST/SHA256SUMS.txt" --clobber --repo "$GITHUB_REPOSITORY"
-            gh release edit "$TAG" --title "$TITLE" --notes-file packages/RELEASE_NOTES.md --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$TAG" "$DIST"/*.zip "$DIST/SHA256SUMS.txt" \
-              --target "$GITHUB_SHA" \
-              --title "$TITLE" \
-              --notes-file packages/RELEASE_NOTES.md \
-              --repo "$GITHUB_REPOSITORY"
-          fi
+      # The v1.0.0 release is a historical six-package snapshot and must not be overwritten.
+      # A future versioned release requires its own updated manifest, scripts, candidates and test set.

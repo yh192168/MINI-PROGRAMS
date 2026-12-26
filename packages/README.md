@@ -1,6 +1,6 @@
 # MINI-PROGRAMS — verified smallest-candidate packages
 
-This directory defines the reproducible package set for the currently implemented projects. It contains six independent project packages, plus one combined bundle.
+This directory records the historical v1.0.0 package set: six independently rebuildable project packages and one combined bundle. It predates Tetris and later size reductions.
 
 ## Current package index
 
@@ -19,11 +19,11 @@ These sizes are not a ranking of equivalent functions. Some candidates are narro
 
 ## Downloads
 
-The build workflow publishes a separate ZIP for every project and a combined ZIP containing all six packages. On a successful main-branch publication, the permanent GitHub Release is:
+The v1.0.0 GitHub Release is the historical package snapshot:
 
 [MINI-PROGRAMS — verified smallest candidates](https://github.com/yh192168/MINI-PROGRAMS/releases/tag/smallest-candidates-v1.0.0)
 
-The same workflow also uploads individual GitHub Actions artifacts for convenient CI retrieval.
+Current package CI uploads build outputs as workflow artifacts. It no longer overwrites the v1.0.0 release. A new version will be published only after its package manifests, build scripts, tests, and project set are updated together.
 
 ## Rebuild and test
 

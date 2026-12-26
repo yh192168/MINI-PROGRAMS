@@ -18,11 +18,11 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Othello | [programs/othello](programs/othello/README.md) | 54 B DOS COM v24 first-legal-move selector; 115 B profile preserves PASS/END |
 | Chess | [programs/chess](programs/chess/README.md) | 4,184 B freestanding Linux x86-64 FEN-to-legal-UCI candidate |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | 1,728 B complete freestanding Linux x86-64 terminal game |
-| Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | Complete POSIX terminal game and tested rule kernel; tiny candidate not measured yet |
+| Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | **2,576 B** complete freestanding Linux x86-64 terminal game; PTY-tested; fixed deterministic piece cycle |
 | Calculator | [programs/calculator](programs/calculator/README.md) | 848 B freestanding Linux x86-64 four-operation candidate |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
-These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 54-byte candidate selects a move from caller-supplied RAM; it does not apply flips or render a full game. Tetris currently has a complete reference implementation but no verified tiny executable.
+These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 54-byte candidate selects a move from caller-supplied RAM; it does not apply flips or render a full game. Tetris has a 2,576-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.
 
 ## Archived binary packages
 
@@ -47,6 +47,7 @@ From the repository root:
 make programs-build
 make programs-test
 make programs-size
+make -C programs tetris-size
 make standalone-build
 make standalone-test
 make standalone-size

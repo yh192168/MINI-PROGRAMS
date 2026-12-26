@@ -19,8 +19,11 @@ static void draw(const Tetris*g){
 int main(void){
     Tetris g;struct termios raw;struct timespec delay={0,35000000L};int frame=0;
     if(!isatty(STDIN_FILENO)){fputs("Run in a terminal.\n",stderr);return 1;}
-    tcgetattr(STDIN_FILENO,&saved);raw=saved;raw.c_lflag&=(tcflag_t)~(ICANON|ECHO);raw.c_cc[VMIN]=0;raw.c_cc[VTIME]=0;
-    if(tcsetattr(STDIN_FILENO,TCSAFLUSH,&raw))return 1;active=1;atexit(restore);
+    if(tcgetattr(STDIN_FILENO,&saved))return 1;
+    raw=saved;raw.c_lflag&=(tcflag_t)~(ICANON|ECHO);raw.c_cc[VMIN]=0;raw.c_cc[VTIME]=0;
+    if(tcsetattr(STDIN_FILENO,TCSAFLUSH,&raw))return 1;
+    active=1;
+    if(atexit(restore)){active=0;tcsetattr(STDIN_FILENO,TCSAFLUSH,&saved);return 1;}
     fputs("\033[2J\033[H\033[?25l",stdout);tetris_init(&g);
     while(!g.over){
         fd_set set;struct timeval tv={0,0};char c;
