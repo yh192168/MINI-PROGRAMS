@@ -10,7 +10,7 @@ Every project has its own proposed record scope, source, tests, and measurement 
 | pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | Playable terminal game; 1,608 B optimization candidate |
 | calculator | Integer calculator | Utility | [calculator](calculator/README.md) | 540 B NASM ELF candidate; DOS COM comparison started |
 | standalone-executable | BIOS bootable program | Bare metal | [standalone-executable](standalone-executable/README.md) | 512 B boot-sector baseline |
-| tetris | Tetris | Computer game | [tetris](tetris/README.md) | Playable terminal reference + rule tests |
+| tetris | Tetris | Computer game | [tetris](computer-game/tetris/README.md) | Playable terminal game; wall kicks and level progression |
 | tic-tac-toe | Tic-Tac-Toe | Board game | [tic-tac-toe](tic-tac-toe/README.md) | Reference rules + tests |
 | connect-four | Connect Four | Board game | [connect-four](connect-four/README.md) | Reference rules + tests |
 | nim | Nim | Board game | [nim](nim/README.md) | Optimal single-pile strategy + tests |
