@@ -1,0 +1,31 @@
+name: Tetris freestanding ELF size probes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programs/computer-game/tetris/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - "programs/Makefile"
+      - ".github/workflows/tetris-size.yml"
+  pull_request:
+    paths:
+      - "programs/computer-game/tetris/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - "programs/Makefile"
+      - ".github/workflows/tetris-size.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64-tetris:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run reference tests
+        run: make -C programs tetris-test
+      - name: Build, PTY-test, and measure freestanding candidates
+        run: make -C programs tetris-size
+      - name: Build normal terminal frontend
+        run: make -C programs tetris-build
