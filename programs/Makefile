@@ -14,7 +14,7 @@ shogi-size:
 othello-build:
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o othello/reference/othello
 
-OTHELLO_BINARY_COMMON = -std=c11 -Oz -flto -fno-jump-tables -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections
+OTHELLO_BINARY_COMMON = -std=c11 -Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections
 OTHELLO_BINARY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s
 
 othello-binary-build:
