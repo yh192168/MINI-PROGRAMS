@@ -9,25 +9,29 @@ Every program is a separate potential submission. Candidate titles below are wor
 
 | Project | Candidate title direction | Present position |
 |---|---|---|
-| Shogi | Smallest executable program that can play a defined standard-Shogi game contract | 145 B pseudo-legal generator; 100 B size goal; not a playable record candidate yet |
-| Othello | Smallest executable program that plays Othello under a defined legal-play contract | 1,000 B legal-move selector; complete game still to be built |
-| Chess | Smallest executable program that plays Chess under a defined legal-play contract | 4,248 B freestanding legal-move candidate; draw-history scope incomplete |
-| Pong | Smallest complete single-player computer game / Pong implementation | 1,728 B freestanding Linux TTY game |
-| Calculator | Smallest four-operation calculator | Planned; integer/overflow/division behavior to be fixed |
-| Tetris | Smallest playable Tetris implementation | Planned; timing, rotations, line clear, and input contract to be fixed |
-| Maze generator | Smallest random maze generator | Planned; connectedness and route validity to be verified |
-| Music player | Smallest melody player | Planned; tone source, pitch, and timing contract to be fixed |
-| Image viewer | Smallest image display program | Planned; input format and output framebuffer to be fixed |
-| Web server | Smallest HTTP server | Planned; method, response, and connection scope to be fixed |
-| Typing game | Smallest typing speed/accuracy game | Planned; timing and scoring to be fixed |
-| Sudoku | Smallest generator and playable Sudoku program | Planned; uniqueness and completion validation to be proven |
-| Shooter | Smallest playable shooting game | Planned; controls, collisions, scoring, and end condition to be fixed |
-| Password generator | Smallest password generator | Planned; random source and alphabet requirements to be fixed |
-| OCR | Smallest OCR program under a defined image/font corpus | Planned; character set and supported image conditions to be fixed |
-| Chat AI | Smallest genuinely generative offline chat AI | Planned; model, tokenizer, weights, and prompt/response contract must be counted |
-| File compressor | Smallest lossless file compressor/decompressor | Planned; round-trip and corruption behavior to be fixed |
-| Operating system | Smallest bootable OS that accepts keyboard input and runs a minimal command loop | Planned; boot stages, kernel, and device behavior included |
-| Standalone executable | Smallest self-contained bootable program that runs without a host OS or external runtime | Planned; complete boot image and firmware assumptions included |
+| Shogi | Smallest executable program that can play a defined standard-Shogi game contract | 145 B general RAM-input generator baseline; 134 B narrow caller-preprocessed candidate in development; 100 B goal |
+| Othello | Smallest executable program that plays Othello under a defined legal-play contract | 54 B DOS COM selector; complete interactive game remains separate |
+| Chess | Smallest executable program that plays Chess under a defined legal-play contract | 4,184 B freestanding Linux candidate; repetition/draw-history scope still incomplete |
+| Pong | Smallest complete single-player computer game / Pong implementation | 1,608 B Linux TTY candidate; PTY-tested |
+| Calculator | Smallest four-operation integer calculator | 540 B stripped NASM Linux ELF candidate; DOS COM profile under test |
+| Tetris | Smallest playable Tetris implementation | Playable terminal reference started; tetromino movement, rotation, line clear, score and game-over tests |
+| Tic-Tac-Toe | Smallest complete Tic-Tac-Toe program | 3×3 rules and win/draw tests started |
+| Connect Four | Smallest complete Connect Four program | 7×6 gravity board and four-in-a-row tests started |
+| Nim | Smallest optimal-play Nim program | Single-pile optimal strategy and tests started |
+| Game of Life | Smallest Conway cellular automaton | 16×16 finite-board transition core and tests started |
+| Maze generator | Smallest random maze generator | Seeded DFS perfect-maze generator and connectivity test started |
+| Music player | Smallest melody player | DOS PC-speaker PIT score prototype; emulator port/timing tests started |
+| Image viewer | Smallest image display program | PPM P6 parser and ANSI true-colour terminal renderer started |
+| Web server | Smallest HTTP server | One-request loopback-only HTTP responder and local integration test started |
+| Typing game | Smallest typing speed/accuracy game | Accuracy and net-WPM scoring core started |
+| Sudoku | Smallest Sudoku solver / playable program | 9×9 validator and backtracking solver started |
+| Shooter | Smallest playable arcade shooter | Abstract non-graphic 10×10 state machine started |
+| Password generator | Smallest password generator | Rejection-sampled 62-character selection core started; OS entropy integration required |
+| OCR | Smallest OCR program under a defined image/font corpus | Constrained 3×5 monochrome digit recognizer started; not general photo OCR |
+| Chatbot | Smallest deterministic chatbot | Keyword-response prototype started; not an LLM |
+| File compressor | Smallest lossless file compressor/decompressor | Byte-run RLE codec and round-trip tests started |
+| Operating system | Smallest bootable OS that accepts keyboard input and runs a minimal command loop | 512 B BIOS command-monitor prototype started; not a general-purpose OS |
+| Standalone executable | Smallest self-contained bootable program that runs without a host OS or external runtime | 512 B verified BIOS boot sector; 14 B direct-VGA and 9 B BIOS-teletype code variants |
 
 ## Standalone executable versus OS
 
