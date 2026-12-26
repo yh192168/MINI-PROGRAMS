@@ -452,7 +452,7 @@
       "id": "tetris",
       "name": "Smallest Tetris",
       "category": "computer-game",
-      "status": "freestanding-terminal-candidate-2168B",
+      "status": "freestanding-terminal-candidate-2104B",
       "record_goal": "separate Guinness title proposal and recognition",
       "path": "programs/computer-game/tetris",
       "minimal_contract": "Move and rotate falling blocks, clear completed lines, score, and end the game",
@@ -462,14 +462,14 @@
       "source": "programs/computer-game/tetris/reference and tiny",
       "tests": "programs/computer-game/tetris/tests",
       "verified_candidate": {
-        "bytes": 2168,
+        "bytes": 2104,
         "platform": "Linux x86-64",
         "format": "stripped static freestanding ELF",
         "profile": "Complete keyboard-playable terminal Tetris: seven tetrominoes, movement, rotation, soft/hard drop, gravity, line clearing, score, levels and game over",
-        "sha256": "87ca74469b08291d5686733dbefe9412b882edb57278a284e730ad59ae9f0779",
-        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -ffreestanding -fno-builtin -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD; custom single-PT_LOAD linker script; ELF section-header table removed; no libc or dynamic loader",
+        "sha256": "673eeaf7c0d5e1580417e703a8637d535773a7d6781f9f9eacf399920eb534e8",
+        "toolchain": "Ubuntu 26.04 runner GCC; -std=c11 -ffreestanding -fno-builtin -Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-tree-dominator-opts -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD; custom single-PT_LOAD linker script; ELF section-header table removed; no libc or dynamic loader",
         "runtime": "Linux x86-64 read/write/ioctl/nanosleep/exit syscalls; Linux TTY required",
-        "verification": "Reference Tetris kernel tests including separate packed-board tests; all compiler candidates including 2168-byte packed-board no-SSE tiny profile passed PTY input/control/render/exit/cursor-restoration tests and no-undefined-symbol check; GitHub Actions run 51912197638",
+        "verification": "Tetris reference kernel tests and packed-board tests; full candidate matrix PTY keyboard/control/render/exit/cursor-restoration tests; no undefined symbols; selected default tiny build, packed-board kernel tests and PTY all passed; GitHub Actions run 51913014321",
         "limitations": "Fixed deterministic seven-piece cycle, not randomized bag; Linux x86-64 terminal only; not Guinness-certified"
       },
       "size_trials": [
@@ -500,6 +500,12 @@
           "flags": "-Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD",
           "sha256": "87ca74469b08291d5686733dbefe9412b882edb57278a284e730ad59ae9f0779",
           "verification": "Selected smallest candidate; packed-board kernel tests and PTY pass; no undefined symbols; GitHub Actions run 51912197638"
+        },
+        {
+          "bytes": 2104,
+          "flags": "-Oz -flto -fno-inline-small-functions -mno-sse -mno-sse2 -mno-mmx -fno-tree-dominator-opts -DTETRIS_TINY_PROFILE -DTETRIS_PACKED_BOARD",
+          "sha256": "673eeaf7c0d5e1580417e703a8637d535773a7d6781f9f9eacf399920eb534e8",
+          "verification": "Selected minimum of 25 variants; PTY and kernel tests pass; no undefined symbols; GitHub Actions run 51913014321"
         }
       ]
     },
