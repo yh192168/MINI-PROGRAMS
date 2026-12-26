@@ -12,7 +12,7 @@ Maintained by **YH192-Studio**. This register distinguishes reference prototypes
 | Pong | Complete playable terminal Pong against a CPU | 1,608 B freestanding ELF candidate with kernel/PTY tests |
 | Calculator | Signed integer +, -, *, /; 64-bit results and defined errors | 540 B NASM Linux x86-64 candidate; DOS 386 COM profile being validated |
 | Standalone executable | One observable task without a host OS or runtime | 512 B verified BIOS boot sector; 14 B direct VGA / 9 B BIOS-teletype code |
-| Tetris | Seven pieces, move/rotate/drop, collisions, line clears, scoring, game over | Playable POSIX terminal reference and rule tests |
+| Tetris | Seven pieces, wall kicks, gravity, locking, line clears, score, level progression, and game over | Existing playable POSIX terminal engine and rule tests |
 | Tic-Tac-Toe | 3×3 legal moves, win and draw detection | Reference rules and tests |
 | Connect Four | 7×6 gravity board, four-in-a-row, draw | Reference rules and tests |
 | Nim | Single-pile 1–3 take-away optimal strategy | Reference strategy and tests |
