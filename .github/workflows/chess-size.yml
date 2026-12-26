@@ -46,6 +46,10 @@ jobs:
           cc $COMMON -Oz -flto -fno-early-inlining programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-early-inline"
           cc $COMMON -Oz -flto -fno-inline-functions programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-inline-functions"
           cc $COMMON -Oz -flto -fno-ipa-cp programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-ipa-cp"
+          cc $COMMON -Oz -flto -fno-ipa-cp -fno-tree-dominator-opts programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-ipa-cp-no-dominator"
+          cc $COMMON -Oz -flto -fno-ipa-cp -fno-ipa-sra programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-ipa-cp-no-ipa-sra"
+          cc $COMMON -Oz -flto -fno-ipa-cp -fno-early-inlining programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-ipa-cp-no-early-inline"
+          cc $COMMON -Oz -flto -fno-ipa-cp -fno-ipa-cp-clone -fno-partial-inlining programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-no-ipa-cp-no-ipa-clone"
           cc $COMMON -Oz -flto -flto-partition=one programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-lto-one"
           cc $COMMON -fjump-tables -Oz -flto programs/chess/reference/chess.c programs/chess/tiny/linux_x86_64.c $LINK -o "${RUNNER_TEMP}/chess-size/chess-jump-tables"
           for candidate in "${RUNNER_TEMP}"/chess-size/chess-*; do
