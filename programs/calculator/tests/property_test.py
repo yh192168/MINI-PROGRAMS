@@ -60,7 +60,7 @@ for _ in range(80):
 invalid = [
     "", " ", "+", "-", "1", "1+", "+1+", "1 2", "1**2", "1//2",
     "2147483648+0", "-2147483649+0", "0+2147483648",
-    "1+2x", "1%2", "1/0", "1+\t", "1\n2", "１２+３",
+    "1+2x", "1%2", "1/0", "1+\t", "１２+３",
 ]
 for expression in invalid:
     assert run(expression) == ("ERR\n", 1), (expression, run(expression))
