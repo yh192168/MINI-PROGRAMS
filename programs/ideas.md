@@ -31,11 +31,14 @@ The Tic-Tac-Toe, Nim, and Connect Four Linux executables were compiled under fiv
 
 Disabling jump tables alone did not change these sizes. Combining it with `-fno-inline-small-functions` also produced no further reduction. Full measurements and artifacts are in [GitHub Actions run #51893724602](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51893724602).
 
+## Current implementation in progress
+
+**Conway's Game of Life:** an 8×8 finite-grid simulator using standard B3/S23 rules, a permanently dead exterior boundary, and a binary generation-count/board protocol. Reference tests and an independent randomized Python oracle are being integrated before publishing a byte count.
+
 ## Planned projects
 
 | Project | Minimum behavior contract | Difficulty |
 |---|---|:---:|
-| Conway's Game of Life | Compute a generation on a precisely defined finite grid; compare a compact bitboard implementation against an independent cell-by-cell oracle. | ★★★☆☆ |
 | Maze generator | Generate a seeded connected maze with a start, exit, and valid route. | ★★★☆☆ |
 | Typing game | Display a target phrase, accept keyboard input, and report elapsed time, speed, and accuracy. | ★★☆☆☆ |
 | Sudoku | Generate a valid puzzle with a unique solution and verify completed input. | ★★★★☆ |

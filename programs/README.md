@@ -13,6 +13,7 @@ Each entry is an independent, Guinness-oriented engineering project. The final o
 | tic-tac-toe | Tic-Tac-Toe | Board game | [tic-tac-toe](tic-tac-toe/README.md) | 480 B stripped Linux x86-64 selector; 1,008-position protocol test |
 | nim | Nim | Combinatorial game | [nim](nim/README.md) | 418 B stripped Linux x86-64 XOR solver; 506 valid protocol positions |
 | connect-four | Connect Four | Board game | [connect-four](connect-four/README.md) | 592 B stripped Linux x86-64 column selector; 5,635 reachable protocol positions |
+| life | Conway's Game of Life | Cellular automaton | [life](life/README.md) | Initial 8×8 finite-grid simulator; size verification in progress |
 
 The archived v1.0.0 package release predates the Tetris addition and later Chess/Calculator size reductions. Its contents remain documented as a historical package set; newer candidates must be rebuilt and published as a new version rather than silently changing the old release.
 
@@ -23,4 +24,4 @@ The archived v1.0.0 package release predates the Tetris addition and later Chess
 - Preserve independent tests and differential oracles; an optimization is accepted only when correctness and the complete output size are measured.
 - Record every candidate's toolchain, flags, byte count, SHA-256, input/output contract, preconditions, and excluded behavior.
 
-From the repository root, `make programs-build` builds all active game and calculator targets, including the initial Tic-Tac-Toe, Nim, and Connect Four prototypes, `make programs-test` runs the integrated test suite, and `make programs-size` records shared size baselines; `make -C programs tetris-size` compares the Tetris `-Os` and `-Oz` profiles; `.github/workflows/mini-game-size-matrix.yml` compares five compiler profiles for Tic-Tac-Toe, Nim, and Connect Four. Individual game tests and size experiments remain available in their own project folders.
+From the repository root, `make programs-build` builds all active game and calculator targets, including the initial Tic-Tac-Toe, Nim, Connect Four, and Conway's Life implementations, `make programs-test` runs the integrated test suite, and `make programs-size` records shared size baselines; `make -C programs tetris-size` compares the Tetris `-Os` and `-Oz` profiles; `.github/workflows/mini-game-size-matrix.yml` compares five compiler profiles for Tic-Tac-Toe, Nim, and Connect Four. Individual game tests and size experiments remain available in their own project folders.

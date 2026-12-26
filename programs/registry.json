@@ -276,8 +276,15 @@
       "id": "life",
       "name": "Conway's Game of Life",
       "category": "cellular-automaton",
-      "status": "planned",
-      "path": "programs/life"
+      "status": "implemented-awaiting-size-verification",
+      "path": "programs/life",
+      "record_goal": "separate Guinness title proposal and recognition",
+      "readme": "programs/life/README.md",
+      "spec": "programs/life/SPEC.md",
+      "source": "programs/life/reference and programs/life/tiny",
+      "tests": "programs/life/tests",
+      "minimal_contract": "8x8 finite-grid Conway B3/S23 simulator; input is a generation-count byte plus eight row bytes; output is the resulting eight-row board",
+      "limitations": "Finite 8x8 board with dead exterior boundary; binary simulator, not a graphical interactive game"
     },
     {
       "id": "calculator",

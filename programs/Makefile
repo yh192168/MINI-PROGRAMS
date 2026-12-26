@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-test standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -122,11 +122,23 @@ connect-four-test: connect-four-tiny-build
 	nm -u build/connect-four-linux-x86_64 > /tmp/connect-four-tiny.undefined
 	test ! -s /tmp/connect-four-tiny.undefined
 
+life-build: life-tiny-build
+life-tiny-build:
+	mkdir -p build
+	$(CC) $(MINI_TINY_COMMON) $(MINI_TINY_LINK) life/reference/life.c life/tiny/linux_x86_64.c -o build/life-linux-x86_64
+	python3 othello/tiny/minimize_elf.py build/life-linux-x86_64
+life-test: life-tiny-build
+	$(CC) $(CFLAGS) life/reference/life.c life/tests/test.c -o /tmp/life-test
+	/tmp/life-test
+	python3 life/tests/tiny_protocol_test.py build/life-linux-x86_64
+	nm -u build/life-linux-x86_64 > /tmp/life-tiny.undefined
+	test ! -s /tmp/life-tiny.undefined
+
 calculator-build:
 	mkdir -p build
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o build/calculator-linux-x86_64
 
-build: shogi-build othello-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build
+build: shogi-build othello-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build
 
 tetris-test:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-test
@@ -147,6 +159,7 @@ test: shogi-test
 	$(MAKE) ttt-test
 	$(MAKE) nim-test
 	$(MAKE) connect-four-test
+	$(MAKE) life-test
 	$(CC) $(CFLAGS) computer-game/pong/reference/pong.c computer-game/pong/reference/main.c -o /tmp/pong-reference-test
 	python3 computer-game/pong/tests/reference_terminal_test.py pong /tmp/pong-reference-test
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/reference/main.c -o /tmp/tetris-reference-test
@@ -183,7 +196,7 @@ size: shogi-size
 clean:
 	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
-	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64
+	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64
 	rm -rf build/pong-size build/tetris-size
 	$(MAKE) -C standalone-executable clean
 	rm -rf build/size
