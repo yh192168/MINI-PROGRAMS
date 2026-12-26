@@ -2,9 +2,14 @@
 #define OTHELLO_TINY_CORE_H
 #include <stdint.h>
 typedef uint64_t OthelloBits;
+#ifdef OTHELLO_FORCE_INLINE_SHIFT
+#define OTHELLO_SHIFT_LINKAGE static inline __attribute__((always_inline))
+#else
+#define OTHELLO_SHIFT_LINKAGE static
+#endif
 #define OTHELLO_A UINT64_C(0x0101010101010101)
 #define OTHELLO_H UINT64_C(0x8080808080808080)
-static OthelloBits othello_shift(OthelloBits x, unsigned d) {
+OTHELLO_SHIFT_LINKAGE OthelloBits othello_shift(OthelloBits x, unsigned d) {
 #ifdef OTHELLO_BRANCH_SHIFT
     return d==0 ? x>>8 :
            d==1 ? (x&~OTHELLO_H)>>7 :
@@ -18,6 +23,13 @@ static OthelloBits othello_shift(OthelloBits x, unsigned d) {
     uint8_t v=dirs[d];
     if(v&32) x&=~OTHELLO_H;
     else if(v&64) x&=~OTHELLO_A;
+    return v&16 ? x<<(v&15) : x>>(v&15);
+#elif defined(OTHELLO_COMPACT_MASK_SHIFT)
+    static const uint8_t dirs[8]={8,39,73,49,65,57,24,87};
+    uint8_t v=dirs[d];
+    OthelloBits mask=~OTHELLO_H;
+    if(v&64) mask<<=1;
+    if(v&96) x&=mask;
     return v&16 ? x<<(v&15) : x>>(v&15);
 #else
     switch (d) {
