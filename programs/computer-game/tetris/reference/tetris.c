@@ -1,0 +1,27 @@
+#include "tetris.h"
+#include <string.h>
+static const unsigned short shape[7][4]={
+ {0x0f00,0x2222,0x00f0,0x4444},{0x6600,0x6600,0x6600,0x6600},
+ {0x0e40,0x4c40,0x4e00,0x4640},{0x06c0,0x8c40,0x6c00,0x4620},
+ {0x0c60,0x4c80,0x0c60,0x4c80},{0x0e80,0x6440,0x2e00,0x4460},
+ {0x02e0,0x44c0,0x0e00,0xc440}
+};
+static int cell(int p,int r,int x,int y){return !!(shape[p][r&3]&(0x8000u>>(y*4+x)));}
+int tetris_at(const Tetris*g,int x,int y){int a=x-g->x,b=y-g->y;return a>=0&&a<4&&b>=0&&b<4&&cell(g->piece,g->rotation,a,b);}
+int tetris_fits(const Tetris*g,int p,int r,int x,int y){
+ int a,b;for(b=0;b<4;b++)for(a=0;a<4;a++)if(cell(p,r,a,b)){
+ int xx=x+a,yy=y+b;if(xx<0||xx>=TW||yy>=TH)return 0;
+ if(yy>=0&&g->board[yy][xx])return 0;}return 1;
+}
+static void spawn(Tetris*g){g->piece=(g->piece+1)%7;g->rotation=0;g->x=3;g->y=-1;if(!tetris_fits(g,g->piece,0,g->x,g->y))g->over=1;}
+void tetris_init(Tetris*g){memset(g,0,sizeof *g);g->piece=6;g->level=1;spawn(g);}
+static void lock_piece(Tetris*g){
+ int a,b,cleared=0;for(b=0;b<4;b++)for(a=0;a<4;a++)if(cell(g->piece,g->rotation,a,b)){
+ int x=g->x+a,y=g->y+b;if(y<0){g->over=1;return;}g->board[y][x]=(unsigned char)(g->piece+1);}
+ for(b=TH-1;b>=0;b--){for(a=0;a<TW&&g->board[b][a];a++);if(a==TW){int y;cleared++;for(y=b;y>0;y--)memcpy(g->board[y],g->board[y-1],TW);memset(g->board[0],0,TW);b++;}}
+ if(cleared){static const int points[]={0,100,300,500,800};g->lines+=cleared;g->score+=points[cleared>4?4:cleared]*g->level;g->level=1+g->lines/10;}spawn(g);
+}
+int tetris_move(Tetris*g,int dx){if(!g||g->over||!tetris_fits(g,g->piece,g->rotation,g->x+dx,g->y))return 0;g->x+=dx;return 1;}
+int tetris_rotate(Tetris*g){int r=(g->rotation+1)&3,k;static const int kick[]={0,-1,1,-2,2};if(!g||g->over)return 0;for(k=0;k<5;k++)if(tetris_fits(g,g->piece,r,g->x+kick[k],g->y)){g->rotation=r;g->x+=kick[k];return 1;}return 0;}
+int tetris_drop(Tetris*g){int n=0;if(!g||g->over)return 0;while(tetris_fits(g,g->piece,g->rotation,g->x,g->y+1)){g->y++;n++;}lock_piece(g);return n;}
+int tetris_tick(Tetris*g){if(!g||g->over)return 0;if(tetris_fits(g,g->piece,g->rotation,g->x,g->y+1)){g->y++;return 1;}lock_piece(g);return 0;}
