@@ -64,5 +64,6 @@ for binary in "$OUT_DIR"/*; do
 done | sort -n
 
 printf '\nSelected 424-byte image disassembly and ELF headers:\n'
-objdump -D "$OUT_DIR/binary-oz-table"
+dd if="$OUT_DIR/binary-oz-table" of="$OUT_DIR/selected-code.bin" bs=1 skip=120 status=none
+objdump -D -b binary -m i386:x86-64 --adjust-vma=0x400078 "$OUT_DIR/selected-code.bin"
 readelf -h -lW "$OUT_DIR/binary-oz-table"
