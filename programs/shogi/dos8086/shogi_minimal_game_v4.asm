@@ -179,8 +179,7 @@ generate:
     cmp byte [src],0xff
     je .found
     cmp ax,[src]
-    jne .continue
-    jmp short .found
+    je .found
 .continue:
     test di,di
     jnz .next_direction
