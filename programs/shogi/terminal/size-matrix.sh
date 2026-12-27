@@ -37,11 +37,6 @@ build()
     fi
     cp "$raw" "$bin"
     strip --strip-all "$bin" || return
-    if ! true; then
-        printf 'ELF_TRIM_FAILED %-24s\n' "$name"
-        cat "$log"
-        return
-    fi
     if ! python3 terminal/test.py "$bin" >>"$log" 2>&1; then
         printf 'TEST_FAILED %-28s\n' "$name"
         cat "$log"
