@@ -84,7 +84,7 @@ start:
     js .result
     mov al,'='
     jz .result
-    inc al
+    inc ax
 .result:
 %ifndef TEST_FILE_INPUT
     int 29h
