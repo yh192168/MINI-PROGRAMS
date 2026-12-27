@@ -18,7 +18,7 @@ scan_square:
         or a
         jr z,next_square
         and 2
-        cp ixh
+        db $dd,$bc
         jr nz,next_square
         ld a,b
         ld (de),a
@@ -39,7 +39,7 @@ king_piece:
         call $7800
         jr emit_separator
 pawn_piece:
-        ld a,ixh
+        db $dd,$7c
         or a
         jr z,white_pawn
         call $7605
