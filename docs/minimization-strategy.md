@@ -14,10 +14,10 @@ For every size result, preserve the exact bytes, SHA-256, source commit, CPU/OS/
 
 | Game | Verified runnable binary | Contract and known exclusions |
 |---|---:|---|
-| Othello / Reversi | **231 B** — DOS COM, 8086, v28 | Human vs deterministic first-legal-move CPU; ASCII board, coordinate input, flips, forced passes, end detection and outcome. Verified by DOSBox against an independent rules oracle. |
+| Othello / Reversi | **229 B** — DOS COM, 8086, v29 | Human vs deterministic first-legal-move CPU; ASCII board, coordinate input, flips, forced passes, end detection and outcome. Verified by DOSBox against an independent rules oracle. |
 | Japanese Shogi | **4,656 B** — Linux x86-64 freestanding one-load ELF | Human vs deterministic first-legal-action CPU; ASCII board/hands, USI move and drop input, promotion, standard piece movement and king-safe legal actions. This compact profile does not track repetition or adjudicate every tournament ending. |
 
-The 231-byte and 4,656-byte binaries are different games, instruction sets and executable formats. They are not ranked against one another. Each game has its own proposed record definition and must be compared only with candidates implementing the same approved rules and interface.
+The 229-byte and 4,656-byte binaries are different games, instruction sets and executable formats. They are not ranked against one another. Each game has its own proposed record definition and must be compared only with candidates implementing the same approved rules and interface.
 
 Separate component experiments remain useful but are not playable-game records: Othello's 30-byte inline fragment / 47-byte DOS COM move selector and Shogi's 145-byte pseudo-legal board move generator are not complete games.
 
@@ -35,7 +35,7 @@ Separate component experiments remain useful but are not playable-game records: 
 
 ### Othello
 
-- Preserve the 231-byte v28 full-game candidate as the verified baseline.
+- Preserve v28 (231 B) and v29 (229 B) as immutable complete-game releases; v29 removes a redundant 2-byte jump to the next instruction.
 - First inspect the assembled disassembly and optimize loops whose cost is measurable: board initialization/rendering, two-character coordinate parsing, mailbox scan, shared eight-direction ray traversal, flips and final score.
 - Compare alternative mailbox cell encodings and sentinel layouts; keep the eight directional ray cases and edge cases in the independent oracle.
 - Benchmark a two-bitboard implementation only if its input/output and complete game behavior are identical; lower memory use does not automatically mean a smaller executable.
