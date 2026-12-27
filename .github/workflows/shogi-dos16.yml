@@ -90,12 +90,18 @@ jobs:
           name: mini-shogi-dos-com-diagnostics
           path: |
             ${{ runner.temp }}/SHOGI.COM
+            ${{ runner.temp }}/dos16-matrix/
             ${{ runner.temp }}/SHOGI-TEST.COM
             ${{ runner.temp }}/SHOGI-HOST
           if-no-files-found: error
           retention-days: 30
       - name: Test DOS COM output against native oracle
         run: python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST.COM" "${RUNNER_TEMP}/SHOGI-HOST"
+      - name: Compare IA-16 calling conventions and code-generation profiles
+        env:
+          OUT_DIR: \${{ runner.temp }}/dos16-matrix
+        run: |
+          bash programs/shogi/terminal/size-matrix-dos16.sh "\${RUNNER_TEMP}/SHOGI-HOST"
       - name: Upload DOS COM executable
         uses: actions/upload-artifact@v4
         with:
