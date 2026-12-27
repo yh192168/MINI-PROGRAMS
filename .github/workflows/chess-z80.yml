@@ -44,6 +44,7 @@ jobs:
               "uci-input.bin": "21 08 5c cd 54 75 d6 61 57 cd 54 75 d6 31 07 07 07 82 57 cd 54 75 d6 61 5f cd 54 75 d6 31 07 07 07 83 5f c9 36 00 7e b7 28 fc c9",
               "apply-move.bin": "21 00 90 6a 7e 36 00 6b 77 c9",
               "move-loop.bin": "21 08 5c cd 56 75 d6 61 57 cd 56 75 d6 31 07 07 07 82 57 cd 56 75 d6 61 5f cd 56 75 d6 31 07 07 07 83 5f c3 5d 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75",
+              "text-loop.bin": "cd 6c 75 21 08 5c cd 59 75 d6 61 57 cd 59 75 d6 31 07 07 07 82 57 cd 59 75 d6 61 5f cd 59 75 d6 31 07 07 07 83 5f c3 60 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75 21 00 90 06 40 7e b7 20 02 3e 2e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9",
           }
           for name, hex_bytes in expected.items():
               p = Path("build/chess-z80") / name
