@@ -1,6 +1,6 @@
 # Guinness World Records proposal research
 
-Status: **proposal research only**. No title has been approved, and no record is claimed. The current reproducible candidate is the 228-byte v30 complete-game DOS COM; all GWR wording and measurement assumptions below remain provisional.
+Status: **proposal research only**. No title has been approved, and no record is claimed. The current reproducible candidate is the 224-byte v32 complete-game DOS COM; all GWR wording and measurement assumptions below remain provisional.
 
 Research date: 2026-12-27.
 
@@ -198,3 +198,12 @@ The smallest currently tested complete-game image is 228 bytes, flat DOS COM for
 The one-byte saving over v29 is the exit sequence: v29 used two-byte INT 20h; v30 uses one-byte RET to return to offset 0000h in the DOS COM PSP, where the terminate stub resides. This depends on the DOS COM startup stack/PSP convention. It is explicitly part of the runtime contract and is not a generic executable exit method.
 
 The 463-byte instrumented test image is not the candidate. Exact test outcomes remain: CPU win, human win, human win with forced pass, draw; final boards/pass counts match the independent oracle and invalid opening moves are rejected. The v29 (229 B) and v28 (231 B) release images are retained as history. The Guinness title remains unapproved, and no application has been submitted.
+
+
+## Current verified candidate — 224 bytes (v32, 2026-12-27)
+
+The smallest currently tested complete-game image is **224 bytes**, flat DOS COM for Intel 8086. SHA-256: `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`. Source: `programs/othello/dos8086/othello_game_v32.asm`; builder: `programs/othello/dos8086/build-game-v32.sh`; NASM 3.01. GitHub Actions [run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163896) passed the dedicated full-game build and DOSBox verification.
+
+The v31 saving moved the candidate-scan pointer increment into the shared invalid-move path (226 bytes). The v32 saving then shares the two-byte carry-return sequence between invalid-candidate and end-of-scan paths (224 bytes). The invalid-candidate path advances DI before falling through; the exhausted scan jumps directly to the same carry-return label without advancing it.
+
+Four full-game fixtures matched the independent oracle exactly: CPU win, two human wins (one forced pass), and a draw. Both final-board state and pass counts were checked. The 459-byte test-only image is instrumented and is not the candidate. v30 228B, v29 229B and v28 231B remain historical releases. Guinness has not approved the title or measurement protocol.
