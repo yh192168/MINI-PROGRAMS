@@ -64,6 +64,7 @@ jobs:
           z80asm -o build/chess-z80/human-turn-0x88.bin programs/chess/experiments/z80/engine-prototypes/human-turn-0x88.asm
           z80asm -o build/chess-z80/init-position-0x88.bin programs/chess/experiments/z80/engine-prototypes/init-position-0x88.asm
           z80asm -o build/chess-z80/display-board-0x88.bin programs/chess/experiments/z80/engine-prototypes/display-board-0x88.asm
+          z80asm -o build/chess-z80/game-loop-0x88.bin programs/chess/experiments/z80/engine-prototypes/game-loop-0x88.asm
       - name: Verify exact payloads
         run: |
           python3 - <<'PY'
@@ -78,6 +79,7 @@ jobs:
               "human-turn-0x88.bin": "dd 26 00 cd 00 7b fd 7e 00 fe ff c8 cd 40 7c 42 4b 21 00 b0 cd 80 7c d0 cd 00 7a fe ff c9",
               "init-position-0x88.bin": "21 00 7f 36 00 11 01 7f 01 ff 00 ed b0 21 2b 7d 11 00 7f 01 08 00 ed b0 1e 10 06 08 ed b0 1e 60 06 08 ed b0 1e 70 06 08 ed b0 c9 29 11 19 39 41 19 11 29 05 05 05 05 05 05 05 05 07 07 07 07 07 07 07 07 2b 13 1b 3b 43 1b 13 2b",
               "display-board-0x88.bin": "11 70 7f 06 08 0e 08 1a b7 28 29 c5 d5 6f e6 70 07 07 07 07 4f 7d cb 5f 28 01 0c cb 77 28 01 0c 7d e6 02 28 04 79 c6 06 4f 21 c5 7d 79 85 6f 7e d1 c1 18 02 3e 2e d7 1c 0d 20 cc 3e 0d d7 7b d6 08 5f 10 c1 c9 50 4e 42 52 51 4b 70 6e 62 72 71 6b",
+              "game-loop-0x88.bin": "cd 00 7d cd 80 7d cd c0 7c 20 04 3e 23 d7 c9 30 f5 cd 80 7d cd 20 7c 20 04 3e 23 d7 c9 cd 80 7d 18 e4",
               "apply-move.bin": "21 00 90 6a 7e 36 00 6b 77 c9",
               "move-loop.bin": "21 08 5c cd 56 75 d6 61 57 cd 56 75 d6 31 07 07 07 82 57 cd 56 75 d6 61 5f cd 56 75 d6 31 07 07 07 83 5f c3 5d 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75",
               "text-loop.bin": "cd 6c 75 21 08 5c cd 59 75 d6 61 57 cd 59 75 d6 31 07 07 07 82 57 cd 59 75 d6 61 5f cd 59 75 d6 31 07 07 07 83 5f c3 60 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75 21 00 90 06 40 7e b7 20 02 3e 2e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9",
@@ -118,6 +120,7 @@ jobs:
           assert (Path("build/chess-z80/human-turn-0x88.bin").stat().st_size) == 30
           assert (Path("build/chess-z80/init-position-0x88.bin").stat().st_size) == 75
           assert (Path("build/chess-z80/display-board-0x88.bin").stat().st_size) == 81
+          assert (Path("build/chess-z80/game-loop-0x88.bin").stat().st_size) == 34
           assert (Path("build/chess-z80/apply-move.bin").stat().st_size) == 10
           assert (Path("build/chess-z80/move-loop.bin").stat().st_size) == 57
           assert (Path("build/chess-z80/text-loop.bin").stat().st_size) == 84
@@ -161,6 +164,8 @@ jobs:
           build/chess-z80/test-init-position-0x88 build/chess-z80/init-position-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_display_board_0x88.c -lz80ex -o build/chess-z80/test-display-board-0x88
           build/chess-z80/test-display-board-0x88 build/chess-z80/display-board-0x88.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_game_loop_0x88.c -lz80ex -o build/chess-z80/test-game-loop-0x88
+          build/chess-z80/test-game-loop-0x88 build/chess-z80/game-loop-0x88.bin build/chess-z80/human-turn-0x88.bin build/chess-z80/display-board-0x88.bin build/chess-z80/legal-filter-0x88.bin build/chess-z80/scan-dispatch-0x88.bin build/chess-z80/pawn-moves-0x88.bin build/chess-z80/slider-rays-0x88.bin build/chess-z80/leaper-0x88.bin build/chess-z80/king-attacked-0x88.bin build/chess-z80/make-unmake-0x88.bin build/chess-z80/find-king-0x88.bin build/chess-z80/black-first-legal-reply-0x88.bin build/chess-z80/uci-input-0x88.bin build/chess-z80/match-legal-pair-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_apply_move.c -lz80ex -o build/chess-z80/test-apply-move
           build/chess-z80/test-apply-move build/chess-z80/apply-move.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_move_loop.c -lz80ex -o build/chess-z80/test-move-loop
