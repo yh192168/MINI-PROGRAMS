@@ -326,3 +326,13 @@ board-move and drop sets. The CI test covers every piece kind on every square
 for both sides, the maximal 523-drop case, and 20,000 deterministic random
 boards. It does not depend on the terminal executable or on the trusted-move
 compile profile.
+
+
+The differential harness now also compiles the reference `position.c` against
+the coordinate/rank generator and plays 16 deterministic legal games for up
+to 180 plies each. At every reached position it compares the complete board
+move and drop sets from the reference and ten-column generators, then selects
+a random legal move or drop using the reference rules implementation. This
+covers real captures, promotion availability, check evasion, hand changes
+and drop legality in reachable game states, in addition to arbitrary
+deterministic boards and all piece/source-square combinations.

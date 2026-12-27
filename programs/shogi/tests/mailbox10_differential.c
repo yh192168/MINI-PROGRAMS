@@ -74,6 +74,47 @@ static void compare_position(const Position *p, unsigned id)
     }
 }
 
+static int random_legal_action(Position *p)
+{
+    Move pseudo[SHOGI_MAX_MOVES];
+    Move legal[2 * SHOGI_MAX_MOVES];
+    Drop pseudo_drops[SHOGI_MAX_MOVES];
+    Drop legal_drops[SHOGI_MAX_MOVES];
+    int count, nm = 0, nd = 0;
+
+    count = generate_pseudo_legal_ref(p, pseudo, SHOGI_MAX_MOVES);
+    assert(count >= 0 && count <= SHOGI_MAX_MOVES);
+    for (int i = 0; i < count; ++i) {
+        Move m = pseudo[i];
+        Position trial;
+        m.promote = 0;
+        trial = *p;
+        if (position_apply_legal_move(&trial, m))
+            legal[nm++] = m;
+        m.promote = 1;
+        trial = *p;
+        if (position_apply_legal_move(&trial, m))
+            legal[nm++] = m;
+    }
+
+    count = generate_pseudo_legal_drops_ref(p, pseudo_drops, SHOGI_MAX_MOVES);
+    assert(count >= 0 && count <= SHOGI_MAX_MOVES);
+    for (int i = 0; i < count; ++i) {
+        Position trial = *p;
+        if (position_apply_drop_if_king_safe(&trial, pseudo_drops[i]))
+            legal_drops[nd++] = pseudo_drops[i];
+    }
+
+    if (nm + nd == 0)
+        return 0;
+    {
+        unsigned pick = rnd() % (unsigned)(nm + nd);
+        if (pick < (unsigned)nm)
+            return position_apply_legal_move(p, legal[pick]);
+        return position_apply_drop_if_king_safe(p, legal_drops[pick - (unsigned)nm]);
+    }
+}
+
 int main(void)
 {
     Position p;
@@ -114,6 +155,17 @@ int main(void)
             for (int kind = 0; kind < SHOGI_HAND_TYPES; ++kind)
                 p.hand[side][kind] = (uint8_t)(rnd() % 4u);
         compare_position(&p, id++);
+    }
+
+    /* Play deterministic random legal games and compare every reached
+       position, including real captures, promotions, checks and drops. */
+    for (unsigned game = 0; game < 16; ++game) {
+        position_start(&p);
+        for (unsigned ply = 0; ply < 180; ++ply) {
+            compare_position(&p, id++);
+            if (!random_legal_action(&p))
+                break;
+        }
     }
 
     puts("Mailbox10 differential tests passed.");

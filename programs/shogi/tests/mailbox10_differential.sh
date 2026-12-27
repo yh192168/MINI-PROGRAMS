@@ -14,6 +14,11 @@ $CC $common \
   -Dgenerate_pseudo_legal_drops=generate_pseudo_legal_drops_ref \
   -c src/movegen.c -o "$tmp/ref.o"
 
+$CC $common \
+  -Dgenerate_pseudo_legal=generate_pseudo_legal_ref \
+  -Dgenerate_pseudo_legal_drops=generate_pseudo_legal_drops_ref \
+  -c src/position.c -o "$tmp/position.o"
+
 # Ten-column, one-sentinel mailbox generator.
 $CC $common -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 \
   -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
@@ -22,5 +27,5 @@ $CC $common -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 \
   -c src/movegen.c -o "$tmp/mailbox10.o"
 
 $CC $common tests/mailbox10_differential.c \
-  "$tmp/ref.o" "$tmp/mailbox10.o" -o "$tmp/test"
+  "$tmp/ref.o" "$tmp/mailbox10.o" "$tmp/position.o" -o "$tmp/test"
 "$tmp/test"
