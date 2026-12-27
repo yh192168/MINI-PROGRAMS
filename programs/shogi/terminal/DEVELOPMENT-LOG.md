@@ -334,3 +334,16 @@ This work is limited to the complete standard-start terminal Shogi game. The exe
 The newest source includes the duplicate-reply-copy, shared-candidate-buffer, dry-run mate check, REP string routine and BSS-zero experiments as opt-in matrix candidates. These have not yet been accepted as smaller. The latest push's GitHub Actions jobs are still queued; therefore no new size is claimed from these pending changes. The known 3,692-byte i386 result remains the last completed architecture-specific measurement, not a claim about the newest source snapshot.
 
 Acceptance remains strict: build the complete game; strip and remove only non-loadable metadata; record architecture, compiler, executable format, exact bytes and SHA-256; run the expanded interaction tests (invalid move, unavailable promotion, invalid/out-of-range drop, overlong token, legal move and CPU reply); and only then update the selected release size.
+
+
+### Follow-on experiments after the above entry
+
+- Removed the terminal's extra scan of the input string: `line()` returns the count already, and `apply_human()` now receives it directly.
+- The terminal test stream now includes out-of-range files/ranks, invalid drop coordinates, and overlong commands. It still requires a legal move and a CPU reply after the rejected inputs.
+- The tiny terminal banner was removed and two input arrays reduced to six bytes; this accommodates the longest valid promoted move (five visible characters plus NUL).
+- The first-move glyph lookup has an opt-in unchecked table-access variant. It relies on the piece-code invariant (EMPTY=0 and all valid codes 0..14); it remains a matrix candidate until the full test passes.
+- Initial setup no longer writes empty squares repeatedly. Normal builds clear the position first; ELF terminal builds may rely on the BSS zero fill. The standard back-rank array is symmetric, so the top and bottom rows now share the same lookup order. The two rook/bishop pairs are placed explicitly rather than reading two mostly-zero hand-rank tables. Reference rule tests must confirm the exact initial position.
+- In `position_apply_drop_if_king_safe()`, the trusted-terminal profile can omit a second drop coordinate/kind range test after the terminal parser or generator has already validated the drop. The normal public/reference path retains the full check.
+- Startup exit paths use push/pop immediates for Linux exit syscall numbers and omit unreachable `hlt` instructions. Exact ELF execution tests are still required.
+- Added workflow-level concurrency cancellation so new commits supersede stale queued Shogi experiments instead of building every intermediate snapshot.
+- Further candidates are now in the x86-64, GCC i386, and Clang i386 matrices: union board/drop buffers, direct transactional move application, non-committing mate checks, REP MOVSB/STOSB memory helpers, and unchecked glyph lookup. Their sizes and pass/fail status remain pending.
