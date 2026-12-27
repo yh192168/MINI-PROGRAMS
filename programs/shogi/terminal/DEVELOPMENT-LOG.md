@@ -370,3 +370,13 @@ as a separate size-matrix candidate. It is only an optional size experiment;
 the robust implementation remains the default unless the record contract
 explicitly prioritizes the smaller output path and the partial-write behavior
 is accepted.
+
+
+A second direction-mirroring strategy is now measurable. For each shared
+direction table, all horizontal components occur in symmetric pairs, so
+negating every signed mailbox delta for White produces the same move set as
+the prior per-direction add/subtract of two mailbox widths. The optional
+`MINI_SHOGI_MAILBOX_NEGATE_DIRS` path is tested against the independent move
+oracle and measured separately for 11-column and 10-column mailboxes. It may
+change candidate enumeration order, so it remains an optional engine profile
+until the exact output behavior and size are checked.

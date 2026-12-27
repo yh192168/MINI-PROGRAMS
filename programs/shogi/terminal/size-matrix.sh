@@ -128,7 +128,9 @@ build_elf_min gcc-one-load "${COMMON[@]}" -fno-tree-dominator-opts
 build_elf_min gcc-one-load-trusted "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES
 build_elf_min gcc-one-load-trusted-single-write "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SINGLE_WRITE
 build_elf_min gcc-one-load-bulk-init "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_BULK_INIT
+build_elf_min gcc-one-load-mailbox-negate "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_NEGATE_DIRS
 build_elf_min gcc-one-load-mailbox10 "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10
+build_elf_min gcc-one-load-mailbox10-negate "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_NEGATE_DIRS
 build_elf_min gcc-one-load-mailbox10-bulk-init "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_BULK_INIT
 build_elf_min gcc-one-load-mailbox10-inplace "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_MAILBOX10
 build_elf_min gcc-one-load-mailbox10-noalign "${COMMON[@]}" -fno-tree-dominator-opts -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10
