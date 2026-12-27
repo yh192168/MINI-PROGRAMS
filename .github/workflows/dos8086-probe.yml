@@ -6,6 +6,8 @@ on:
     paths:
       - "programs/shogi/dos8086/**"
       - "programs/shogi/tests/dos8086_movegen_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_test.py"
+      - "programs/shogi/tests/shogi_tiny_game_test.py"
       - ".github/workflows/dos8086-probe.yml"
   pull_request:
     branches: [main]
@@ -41,10 +43,11 @@ jobs:
           nasm -Ox -f bin programs/shogi/dos8086/shogi_movegen.asm -o build/shogi-movegen-opt.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_ram_movegen.asm -o build/shogi-ram-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game.asm -o build/shogi-minimal-game.com
+          nasm -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o build/shogi-tiny-game.com
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
-          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com build/shogi-minimal-game.com
+          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com build/shogi-minimal-game.com build/shogi-tiny-game.com
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
@@ -54,7 +57,8 @@ jobs:
           build/venv/bin/python programs/shogi/tests/dos8086_movegen_test.py build/shogi-movegen.com build/shogi-ram.com
           build/venv/bin/python programs/shogi/tests/dos8086_movegen_test.py build/shogi-movegen-opt.com build/shogi-ram-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game.com
-          sha256sum build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_tiny_game_test.py build/shogi-tiny-game.com
+          sha256sum build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com build/shogi-minimal-game.com build/shogi-tiny-game.com
       - name: Upload measured binaries
         uses: actions/upload-artifact@v4
         with:
@@ -65,4 +69,5 @@ jobs:
             build/shogi-movegen-opt.com
             build/shogi-ram-opt.com
             build/shogi-minimal-game.com
+            build/shogi-tiny-game.com
           if-no-files-found: error
