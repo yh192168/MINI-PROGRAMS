@@ -9,8 +9,8 @@ Every program is a separate potential submission. Candidate titles below are wor
 
 | Project | Candidate title direction | Present position |
 |---|---|---|
-| Shogi | Smallest executable program that can play a defined standard-Shogi game contract | 145 B pseudo-legal generator; 100 B size goal; not a playable record candidate yet |
-| Othello | Smallest executable program that plays Othello under a defined legal-play contract | 1,000 B legal-move selector; complete game still to be built |
+| Shogi | Smallest executable computer program that plays standard Japanese Shogi | 4,656 B text-only human-vs-CPU executable; repetition and full tournament adjudication excluded |
+| Othello | Smallest executable computer program that plays standard Othello/Reversi | 231 B text-only human-vs-CPU DOS COM; flips, passes and end result; 8086 |
 | Chess | Smallest executable program that plays Chess under a defined legal-play contract | 4,248 B freestanding legal-move candidate; draw-history scope incomplete |
 | Pong | Smallest complete single-player computer game / Pong implementation | 1,728 B freestanding Linux TTY game |
 | Calculator | Smallest four-operation calculator | Planned; integer/overflow/division behavior to be fixed |
@@ -47,6 +47,10 @@ A bootable-image submission must state whether its measured file includes the bo
 8. Submit evidence through the approved process and describe a record as official only after Guinness confirms certification.
 
 ## Development-environment minimization
+
+The current cross-project method and staged optimization plan are documented in [Executable minimization strategy — Othello and Shogi](minimization-strategy.md). The 30/47-byte Othello fragments and 145-byte Shogi generator are component-only results, not playable-game candidates.
+
+
 
 The toolchain is part of the engineering problem. Prefer static HTML, plain C, NASM or similarly small assemblers, system calls, flat binaries, and short reproducible scripts. Avoid frameworks, runtime package managers, code generators, and build daemons unless measurements show they are necessary.
 
