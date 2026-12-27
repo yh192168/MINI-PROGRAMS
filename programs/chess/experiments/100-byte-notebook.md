@@ -387,27 +387,67 @@ The complete current module group for black's first legal reply is **556 bytes**
 
 GitHub Actions assembles and compares the exact 17-byte wrapper image, then runs the stand-alone selector and integrated legal-filter/black-reply tests. The latest hosted run is queued; no Z80Ex pass is claimed yet.
 
+### 44-byte ZX Spectrum coordinate input parser
+
+`engine-prototypes/uci-input-0x88.asm` is **44 bytes**. It calls Spectrum ROM `KEY_INPUT` at `$10A8` four times for lowercase `a1h8`-style coordinate input, echoes each character through `RST 16`, preserves the returned key and flags around the echo call, and converts each coordinate to a 0x88 square byte. It returns `D=source`, `E=destination`. It does not itself reject malformed file/rank characters; the legal-pair matcher rejects coordinates which do not match a generated move.
+
+`test_uci_input_0x88.c` exercises all **4,096** valid source/target coordinate combinations against ROM stubs, checking the two returned square bytes, four echoed characters, keyboard-buffer pointer and stack balance. GitHub Z80Ex CI is configured; the latest run is queued, so no hosted pass is claimed.
+
+### 22-byte legal-pair matcher and 30-byte human turn
+
+`match-legal-pair-0x88.asm` is **22 bytes**. It compares `D/E` against the flat `[source,target,...,$FF]` legal-pair list, returns `C=1,Z=0` on a match, and `C=0,Z=0` when absent (including an empty list). The distinct no-move status is supplied by `human-turn-0x88.asm`, which checks the legal list terminator before reading input.
+
+`human-turn-0x88.asm` is **30 bytes**. It asks the legal filter for white moves, returns `Z=1,C=0` if no legal move exists, reads and echoes four coordinate characters, returns `Z=0,C=0` for an invalid move, and applies a valid move with the 20-byte make routine (`Z=0,C=1`, captured byte in `A`). This makes invalid input retryable without confusing it with checkmate/stalemate termination.
+
+`test_match_legal_pair_0x88.c` checks all 4,096 coordinate pairs against a one-pair list, all 4,095 non-matching pairs, and the empty-list case. `test_human_turn_0x88.c` checks valid pawn/knight moves, a legal rook capture, an unsupported two-square pawn push, a blocked move, an empty pawn diagonal, and the no-legal-white-moves early exit. GitHub Z80Ex CI is configured; latest run is queued.
+
+### 75-byte standard-position initializer
+
+`init-position-0x88.asm` is **75 bytes**. It clears all 256 bytes of the 0x88 page at `$7F00`, then writes the four starting ranks using a single 32-byte piece table and `LDIR`. White is placed at ranks 1/2 (`$00/$10`) and black at ranks 7/8 (`$60/$70`). A harness review caught that `LDIR` clears `BC` after each copy; the following 8-byte copies now set `C=8` (not `B=8`) so each copy is exactly eight bytes.
+
+`test_init_position_0x88.c` starts with 16 different poisoned 256-byte RAM patterns and verifies byte-for-byte that every run produces the exact standard starting board with all offboard 0x88 cells zeroed. Z80Ex CI is configured; latest hosted run is queued.
+
+### 81-byte top-down ASCII board renderer
+
+`display-board-0x88.asm` is **81 bytes**. It scans from `$7F70` (rank 8) down to `$7F00` (rank 1), prints `rnbqkbnr` at the top and `RNBQKBNR` at the bottom, uses `.` for empty squares, and emits CR after each rank through `RST 16`. The reverse 0x88 row stride is `SUB $18`, because adjacent rank bases differ by 16 and eight files are printed. An exact-byte test initially expected `RLCA` opcodes; the source uses `RRCA` to extract the high nibble, and the CI byte assertion has been corrected to match the actual `0F` opcodes.
+
+`test_display_board_0x88.c` checks **17 boards** (the standard position plus 16 patterned positions), all 72 printed characters, piece case, dots, row breaks, unchanged RAM and stack balance. Z80Ex CI is configured; latest hosted run is queued.
+
+### 34-byte terminal game loop (reduced rules)
+
+`game-loop-0x88.asm` is **34 bytes**. Its `game_start` entry calls the standard-position initializer and board renderer. It then loops through: white human turn; retry on invalid input; render the updated board; black first-legal reply; render again; repeat. If either side has no legal move, it prints `#` and returns. This is a terminal-only interface using Spectrum ROM keyboard and character output.
+
+`test_game_loop_0x88.c` now verifies both startup and a deterministic end-to-end mate sequence. Startup begins from poisoned RAM and must create/render the standard board before reaching the turn loop. The mate sequence starts from a curated position, enters an invalid `a1a1` move first (requiring a retry), then plays `b6b7` (`Qb7#`), verifies the updated board display, detects no black legal moves, prints `#`, and returns with balanced stack and the keyboard pointer advanced by eight characters. This is an integration test design; the current GitHub-hosted Z80Ex run remains pending.
+
+### Current integrated module size and rule boundary
+
+The current terminal-game module set is **842 occupied bytes** by summing the independently assembled code images: game loop 34 + initializer 75 + renderer 81 + human turn 30 + coordinate parser 44 + pair matcher 22 + legal filter 122 + scanner 119 + pawn 77 + slider 59 + shared leaper 48 + attack query 45 + make/undo 20 + king locator 41 + selector 8 + black reply wrapper 17. The modules are located at fixed addresses in a ZX Spectrum-style environment, so this sum is not yet a single contiguous load image or a byte-count result under Guinness rules.
+
+The playable test profile is intentionally reduced: pawns move one square forward or capture diagonally; pawn double pushes, promotion, en passant, castling, repetition, draw counters, and complete FIDE adjudication are not implemented. Black's opponent chooses the first legal move in scan/vector order (no search or evaluation). The no-legal-move marker `#` does not distinguish checkmate from stalemate. Spectrum ROM keyboard/output routines are external runtime services and must be disclosed separately.
+
 ## Current status
-- [x] 100-byte playable-game target and evidence/measurement assumptions documented.
+- [x] 100-byte playable-game target and measurement/evidence assumptions documented.
 - [x] ChesSkelet Tiny 233-byte occupied-size report and 256/257-byte two-ply source reports documented with evidence limits; no unlicensed source copied.
 - [x] External MIT-licensed AttoChess 272-byte reduced-rules DOS COM source preserved; exact assembly and binary fingerprints passed in Actions run [#52048266143](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048266143).
 - [ ] AttoChess Unicorn differential runtime regression (hosted queue pending).
 - [x] 57-byte preinitialized-board editor and 133-byte self-initializing-board editor added; local instruction-level tests passed 4,096/4,096 pairs for each.
 - [ ] Z80Ex CI verification of board-editor images (hosted queue pending).
-- [x] Independent knight, slider-ray, pawn, and shared knight/king leaper generators added; local exhaustive instruction-level suites passed.
-- [x] 119-byte 0x88 board scanner/dispatcher integrates the generators; local emulator passed 258/258 board/side scans.
-- [x] 45-byte king-square pseudo-attack detector; local emulator passed 4,224/4,224 board/square/attacker-side queries.
-- [x] 20-byte make/unmake primitives; local emulator passed 4,096/4,096 source/target pairs with exact board restoration.
-- [x] 41-byte king locator; local emulator passed 260/260 location cases.
-- [x] 122-byte legal-move filter added with a 144-case reference-comparison harness; hosted Z80Ex integration run pending.
-- [x] 8-byte first-legal-move selector added with 4,097 selector-list cases.
-- [x] 17-byte black reply wrapper now composes legal filter, selector and move application; the integrated harness compares the applied move and board state.
-- [x] Curated black checkmate case verifies that no-move returns Z=1 without changing the board.
-- [ ] Confirm the integrated legal filter and black reply under Z80Ex and real Spectrum/ROM execution.
-- [ ] Add pawn double-push, promotion, en passant and castling handling.
-- [ ] Add human input, turn loop and a response loop for both colours.
-- [ ] Produce a repeatable interactive game transcript and remeasure the complete runnable image.
-- [ ] 100-byte playable chess program.
-- [ ] Guinness title-specific byte-counting guidelines received.
+- [x] Independent knight, slider-ray, pawn and shared knight/king leaper generators added with exhaustive local instruction-level test results.
+- [x] 119-byte 0x88 board scanner/dispatcher; local emulator passed 258/258 board/side scans.
+- [x] 45-byte pseudo-attack detector; local emulator passed 4,224/4,224 board/square/attacker-side queries.
+- [x] 20-byte make/unmake pair; local emulator passed 4,096/4,096 source/target cases.
+- [x] 41-byte king locator; local emulator passed 260/260 cases.
+- [x] 122-byte king-safety legal filter with curated/random reference suite; hosted Z80Ex verification pending.
+- [x] 8-byte first-move selector and 17-byte black first-legal-reply wrapper.
+- [x] 44-byte Spectrum coordinate parser, 22-byte pair matcher and 30-byte white human-turn wrapper.
+- [x] 75-byte standard-position initializer, 81-byte top-down terminal renderer and 34-byte game loop added.
+- [x] Game-loop harness now covers poisoned-RAM startup, invalid-input retry, a legal Qb7# mate sequence, board display and terminal `#`.
+- [ ] Full Z80Ex workflow pass for all modules and end-to-end tests; the latest run at [#52059801835](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52059801835) is queued after correcting assembler compatibility and the renderer's exact-byte assertion.
+- [ ] Execute the assembled program on an actual ZX Spectrum-compatible emulator or hardware.
+- [ ] Add pawn double push, promotion, en passant, castling and distinct checkmate/stalemate reporting.
+- [ ] Improve black move choice beyond the first legal candidate.
+- [ ] Produce a repeatable multi-ply transcript and package a single runnable image with documented ROM services.
+- [ ] Reduce the complete runnable image toward 100 bytes.
+- [ ] Obtain Guinness title-specific byte-counting guidelines.
 ## Engineering note
 The 100-byte target is far below the 268/269-byte ChesSkelet public claim and the 288-byte LeanChess COM. The first realistic milestone is to reproduce one published baseline under a pinned toolchain. Any claim of progress below it must then be measured against identical input/output and rule requirements.
