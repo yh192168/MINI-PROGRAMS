@@ -131,13 +131,19 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     if (capacity < 0 || out == NULL)
         capacity = 0;
 
+#ifdef MINI_SHOGI_MAILBOX_BULK_INIT
+    __builtin_memset(board, MAILBOX_OFFBOARD, sizeof(board));
+    for (int row = 0; row < 9; ++row)
+        __builtin_memcpy(board + (row + 2) * MAILBOX_WIDTH + MAILBOX_BIAS,
+                         p->board + row * 9, 9);
+#else
     for (int i = 0; i < MAILBOX_SIZE; ++i)
         board[i] = MAILBOX_OFFBOARD;
     for (int row = 0; row < 9; ++row)
-        for (int file = 0; file < 9; ++file) {
+        for (int file = 0; file < 9; ++file)
             board[(row + 2) * MAILBOX_WIDTH + file + MAILBOX_BIAS] =
                 p->board[row * 9 + file];
-        }
+#endif
 
     side = p->side_to_move;
     forward = side ? MAILBOX_WIDTH : -MAILBOX_WIDTH;
