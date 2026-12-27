@@ -24,21 +24,46 @@ def run_host(exe: Path, commands: str) -> bytes:
 def run_dos(com_name: str, folder: Path, commands: str, case: int) -> bytes:
     (folder / "INPUT.TXT").write_bytes(commands.encode("ascii"))
     out = folder / "OUTPUT.TXT"
-    if out.exists():
-        out.unlink()
-    argv = [
-        "xvfb-run", "-a", "dosbox", "-noconsole",
-        "-c", f"mount c {folder}", "-c", "c:",
-        "-c", com_name, "-c", "exit",
-    ]
-    proc = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          timeout=25, check=False)
-    if not out.is_file():
-        raise AssertionError(
-            f"DOSBox case {case}: no output file; "
-            f"stdout={proc.stdout[-300:]!r}, stderr={proc.stderr[-300:]!r}"
+    env = __import__("os").environ.copy()
+    env["SDL_AUDIODRIVER"] = "dummy"
+    last_error = None
+
+    # Parallel GitHub Actions jobs occasionally fail to initialize Xvfb.
+    # Retry only a display-startup failure; game/test failures remain fatal.
+    for attempt in range(3):
+        if out.exists():
+            out.unlink()
+        argv = [
+            "xvfb-run", "-a", "-s", "-screen 0 640x480x16 -nolisten tcp",
+            "dosbox", "-noconsole",
+            "-c", f"mount c {folder}", "-c", "c:",
+            "-c", com_name, "-c", "exit",
+        ]
+        proc = subprocess.run(
+            argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            timeout=25, check=False, env=env
         )
-    return out.read_bytes()
+        if out.is_file():
+            return out.read_bytes()
+
+        stdout = proc.stdout[-500:]
+        stderr = proc.stderr[-500:]
+        last_error = (stdout, stderr)
+        display_error = (
+            b"Couldn't open X11 display" in stdout
+            or b"cannot open display" in stdout.lower()
+            or b"cannot open display" in stderr.lower()
+        )
+        if not display_error or attempt == 2:
+            break
+        __import__("time").sleep(0.25)
+
+    assert last_error is not None
+    stdout, stderr = last_error
+    raise AssertionError(
+        f"DOSBox case {case}: no output file after display retry; "
+        f"stdout={stdout!r}, stderr={stderr!r}"
+    )
 
 def main(com_path: str, host_path: str) -> None:
     com, host = Path(com_path).resolve(), Path(host_path).resolve()
