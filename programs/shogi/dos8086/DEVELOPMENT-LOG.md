@@ -103,3 +103,24 @@ This is a 5-byte reduction over v3 and 12 bytes below the 300-byte threshold.
 The behavior limitations remain unchanged: it is a trusted-input, one-step,
 reduced-rule Shogi-like experiment, not a standard-Shogi game. The standard
 300-byte objective remains unachieved.
+
+
+## 2026-12-27 — 292-byte empty-source rejection variant
+
+Added \`shogi_tiny_game_v5.asm\` on top of v4. The shared move-application
+routine now checks that the source square contains a piece and reports failure
+through carry. The human input loop re-prompts on that failure, so an empty
+source square does not trigger a computer response or alter the position.
+
+GitHub Actions [run 52041374858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041374858)
+passed both NASM regular and \`-Ox\` builds and both emulator tests.
+
+- v5 size: **292 bytes** in both builds.
+- The test first attempts an empty source square, then performs two normal
+  human turns and checks the two expected computer replies and board state.
+- This is only empty-source rejection. It does not validate piece ownership,
+  movement geometry, friendly-occupied destinations, check, promotion, drops,
+  or other standard Shogi rules.
+
+The 288-byte v4 remains the smallest measured prototype. The v5 is a
+slightly larger input-sanity variant; neither is standard Shogi.
