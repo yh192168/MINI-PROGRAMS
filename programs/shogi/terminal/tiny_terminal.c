@@ -2,10 +2,12 @@
 
 static Position game;
 
-static long rd(void *p, unsigned long n)
+static int rd(void *p, unsigned int n)
 {
-    long r;
-#ifdef MINI_SHOGI_I386
+    int r;
+#ifdef MINI_SHOGI_DOS16
+    __asm__ volatile("int $0x21" : "=a"(r) : "0"(0x3f00), "b"(0), "c"(n), "d"(p) : "cc", "memory");
+#elif defined(MINI_SHOGI_I386)
     __asm__ volatile("int $0x80" : "=a"(r) : "0"(3L), "b"(0L), "c"(p), "d"(n) : "memory");
 #else
     __asm__ volatile("syscall" : "=a"(r) : "0"(0L), "D"(0L), "S"(p), "d"(n) : "rcx", "r11", "memory");
@@ -13,10 +15,12 @@ static long rd(void *p, unsigned long n)
     return r;
 }
 
-static long wr(const void *p, unsigned long n)
+static int wr(const void *p, unsigned int n)
 {
-    long r;
-#ifdef MINI_SHOGI_I386
+    int r;
+#ifdef MINI_SHOGI_DOS16
+    __asm__ volatile("int $0x21" : "=a"(r) : "0"(0x4000), "b"(1), "c"(n), "d"(p) : "cc", "memory");
+#elif defined(MINI_SHOGI_I386)
     __asm__ volatile("int $0x80" : "=a"(r) : "0"(4L), "b"(1L), "c"(p), "d"(n) : "memory");
 #else
     __asm__ volatile("syscall" : "=a"(r) : "0"(1L), "D"(1L), "S"(p), "d"(n) : "rcx", "r11", "memory");
@@ -24,19 +28,19 @@ static long wr(const void *p, unsigned long n)
     return r;
 }
 
-static void out(const char *s, unsigned long n)
+static void out(const char *s, unsigned int n)
 {
     while (n) {
-        long k = wr(s, n);
+        int k = wr(s, n);
         if (k <= 0) return;
         s += k;
-        n -= (unsigned long)k;
+        n -= (unsigned int)k;
     }
 }
 
 static void puts1(const char *s)
 {
-    unsigned long n = 0;
+    unsigned int n = 0;
     while (s[n]) ++n;
     out(s, n);
 }
@@ -46,7 +50,7 @@ static int line(char *s, int cap)
     int n = 0, bad = 0;
     for (;;) {
         char c;
-        long r = rd(&c, 1);
+        int r = rd(&c, 1);
         if (r <= 0) return n ? n : 0;
         if (c == '\n') break;
         if (c == '\r') continue;
