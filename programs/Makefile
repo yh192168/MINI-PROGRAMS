@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build othello-binary-build othello-binary-test othello-binary-size othello-dos-game-build othello-dos-game-test chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-stream-build typing-test sudoku-build sudoku-tiny-build sudoku-mrv-build sudoku-test password-build password-tiny-build password-test file-compressor-build file-compressor-tiny-build file-compressor-test web-server-build web-server-tiny-build web-server-test standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build othello-play-build othello-play-test othello-binary-build othello-binary-test othello-binary-size othello-dos-game-build othello-dos-game-test chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-stream-build typing-test sudoku-build sudoku-tiny-build sudoku-mrv-build sudoku-test password-build password-tiny-build password-test file-compressor-build file-compressor-tiny-build file-compressor-test web-server-build web-server-tiny-build web-server-test standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -13,6 +13,12 @@ shogi-size:
 
 othello-build:
 	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/main.c -o othello/reference/othello
+
+othello-play-build:
+	$(CC) $(CFLAGS) othello/reference/othello.c othello/reference/interactive.c -o othello/reference/othello-play
+
+othello-play-test: othello-play-build
+	python3 othello/tests/interactive_test.py ./othello/reference/othello-play
 
 OTHELLO_BINARY_COMMON = -std=c11 -Oz -flto -fno-jump-tables -DOTHELLO_TABLE_SHIFT -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -ffunction-sections -fdata-sections
 OTHELLO_BINARY_LINK = -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s
