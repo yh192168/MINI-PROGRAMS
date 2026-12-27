@@ -194,3 +194,29 @@ These candidates use an output contract that trades result information for fewer
 - Added GitHub Actions workflow `.github/workflows/othello-game-8086.yml` to assemble with NASM, run the DOSBox test, and archive the exact tested COM.
 - The candidate's executable size and runtime correctness remain **unverified until the workflow completes**. No byte count is reported yet. The 30-byte v37 fragment is explicitly excluded from the complete-game record target.
 - Build/runtime toolchain: NASM for assembly; DOSBox and Xvfb only for CI testing. The user's actual game distribution target is the COM file; no external artwork or game-data file is used.
+
+
+## 2026-12-27 — complete-game DOS 8086 minimisation, v1 and v2
+
+### v1 — 383-byte complete game (verified)
+- Release executable: `dos8086/othello_game_v1.asm`.
+- Full standalone DOS COM, Intel 8086 instruction set, text terminal only.
+- Human input uses two direct DOS keyboard characters (file and rank); CPU picks the first legal move.
+- Includes standard initial setup, legal-move validation, all eight-direction flips, forced passes, terminal detection, and winner/draw output.
+- Release size: **383 bytes**; SHA-256: `4da1d21517b8413cebe52f5c042f95f1a06584267a60fda037af07e7a6da74f7`.
+- GitHub Actions run `52037124123` passed. The release COM was executed in DOSBox; a complete game was supplied from an independent Python rules oracle and reached its final result.
+
+### v2 — 378-byte complete game (verified; current minimum)
+- Source: `dos8086/othello_game_v2.asm`; builder: `dos8086/build-game-v2.sh`.
+- Board rows now use an 11-byte mailbox stride: eight playable cells followed by CR, LF, and DOS string terminator. This permits each row to be displayed with one DOS string-output call, removing explicit per-row newline output.
+- The mailbox direction table was adjusted for the 11-byte row stride. The move search scans exactly the 88 playable-plus-row-padding bytes; scoring scans the 110-byte board image.
+- Release size: **378 bytes**, a 5-byte reduction from v1.
+- SHA-256: `b797cf4d5aabd6a001e9a2dd4f18ddeeeeb715ada41f7a4ee0e6356499eb679b`.
+- GitHub Actions run `52037658499` passed: full human-vs-CPU match, 11 forced passes, final score 2–51, and final board compared against the independent Python oracle.
+- Instrumented test image adds file input and final-board export only for CI; those test-only bytes are excluded from the 378-byte release size.
+
+### 100-byte target
+- The development target is **100 bytes for the complete runnable game**, not for a move-generation fragment.
+- Current verified complete-game minimum: **378 bytes**. Remaining reduction to target: 278 bytes.
+- The 30-byte v37 move fragment, 31-byte v36 payload, and standalone move selectors remain ineligible as complete-game sizes.
+- Failed 10/11-stride experiments were not promoted. The v1 383-byte source is retained as a verified fallback.
