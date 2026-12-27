@@ -62,6 +62,8 @@ build gcc-i386-jump -fjump-tables
 build gcc-i386-march386 -march=i386 -fjump-tables
 build gcc-i386-trusted-inputs -march=i386 -fjump-tables -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS
 build gcc-i386-trusted-union -march=i386 -fjump-tables -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build gcc-i386-direct-reply -march=i386 -fjump-tables -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_DIRECT_REPLY_APPLY
+build gcc-i386-direct-reply-union -march=i386 -fjump-tables -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
 build gcc-i386-march486 -march=i486 -fjump-tables
 build gcc-i386-Os -Os
 build gcc-i386-no-lto -fno-lto
