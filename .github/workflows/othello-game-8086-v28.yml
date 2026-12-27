@@ -63,6 +63,10 @@ on:
       - "programs/othello/dos8086/build-game-v43.sh"
       - "programs/othello/dos8086/build-game-v43-test.sh"
       - "programs/othello/tests/othello_game_v43_oracle.py"
+      - "programs/othello/dos8086/othello_game_v44.asm"
+      - "programs/othello/dos8086/build-game-v44.sh"
+      - "programs/othello/dos8086/build-game-v44-test.sh"
+      - "programs/othello/tests/othello_game_v44_oracle.py"
 
       - ".github/workflows/othello-game-8086-v28.yml"
       - ".github/workflows/othello-game-8086-v29.yml"
@@ -128,6 +132,10 @@ on:
       - "programs/othello/dos8086/build-game-v43.sh"
       - "programs/othello/dos8086/build-game-v43-test.sh"
       - "programs/othello/tests/othello_game_v43_oracle.py"
+      - "programs/othello/dos8086/othello_game_v44.asm"
+      - "programs/othello/dos8086/build-game-v44.sh"
+      - "programs/othello/dos8086/build-game-v44-test.sh"
+      - "programs/othello/tests/othello_game_v44_oracle.py"
 
       - ".github/workflows/othello-game-8086-v28.yml"
       - ".github/workflows/othello-game-8086-v29.yml"
@@ -278,6 +286,15 @@ jobs:
       - name: Verify v43 complete game against the independent oracle
         run: |
           python3 programs/othello/tests/othello_game_v43_oracle.py "${RUNNER_TEMP}/OTHELLO-v43.COM" "${RUNNER_TEMP}/OTHELLO-v43-TEST.COM"
+      - name: Assemble v44 candidate
+        run: |
+          sh programs/othello/dos8086/build-game-v44.sh "${RUNNER_TEMP}/OTHELLO-v44.COM"
+          sh programs/othello/dos8086/build-game-v44-test.sh "${RUNNER_TEMP}/OTHELLO-v44-TEST.COM"
+          wc -c "${RUNNER_TEMP}/OTHELLO-v44.COM" "${RUNNER_TEMP}/OTHELLO-v44-TEST.COM"
+          sha256sum "${RUNNER_TEMP}/OTHELLO-v44.COM" "${RUNNER_TEMP}/OTHELLO-v44-TEST.COM"
+      - name: Verify v44 complete game against the independent oracle
+        run: |
+          python3 programs/othello/tests/othello_game_v44_oracle.py "${RUNNER_TEMP}/OTHELLO-v44.COM" "${RUNNER_TEMP}/OTHELLO-v44-TEST.COM"
       - name: Upload the tested v28 release COM
         uses: actions/upload-artifact@v4
         with:
@@ -381,6 +398,13 @@ jobs:
         with:
           name: othello-complete-game-8086-v43
           path: ${{ runner.temp }}/OTHELLO-v43.COM
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload the tested v44 release COM
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-complete-game-8086-v44
+          path: ${{ runner.temp }}/OTHELLO-v44.COM
           if-no-files-found: error
           retention-days: 90
 
