@@ -33,6 +33,10 @@ on:
       - "programs/shogi/tests/shogi_tiny_game_v6_test.py"
       - ".github/workflows/dos8086-probe.yml"
 
+concurrency:
+  group: shogi-dos-{{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
