@@ -13,7 +13,7 @@ entry:
         ld c,e
         ld hl,$9a00
         ld a,($bfff)
-        ld ixl,a
+        db $dd,$6f
 group:
         ld a,h
         cp b
@@ -26,7 +26,7 @@ group_data:
 next_target:
         ld a,(hl)
         inc hl
-        cp ixl
+        db $dd,$bd
         jr z,attacked
         cp $88
         jr nz,next_target
