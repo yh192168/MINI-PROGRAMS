@@ -264,3 +264,17 @@ The current main-branch minimum is **257 bytes**, with the v15 source.
 - Result: full match, final score 2–51, 11 forced passes, final board matched to the independent oracle.
 
 A previous v14a build also measured 257 bytes and passed independently; a later v14 rebuild measured 259 bytes. v15 is the current reproducible source. The 100-byte complete-game target remains **157 bytes away**.
+
+
+### Current complete-game minimum — 254 bytes (DOS 8086 COM v17)
+
+The current verified minimum is **254 bytes** for the complete runnable human-vs-CPU game.
+
+- Source: [`dos8086/othello_game_v17.asm`](dos8086/othello_game_v17.asm)
+- Builder: `sh programs/othello/dos8086/build-game-v17.sh`
+- Release size: **254 bytes**
+- SHA-256: `7ef5c893095d43cb1d30ce96d380f118d6d55c78108a6a61ddf0295049b653bc`
+- CI: [complete-game test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041016267)
+- Verification: complete DOSBox match, 11 forced passes, 2–51 final score, independent final-board comparison.
+
+v17 reuses the zeroed CX register for the eight-row initialization loop. The 100-byte target remains active; 154 bytes remain to be removed.
