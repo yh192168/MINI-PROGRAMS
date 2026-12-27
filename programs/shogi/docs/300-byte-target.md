@@ -1,0 +1,64 @@
+# 300-byte target: human-playable Shogi executable
+
+## Current objective
+
+**Target: 300 bytes for one runnable executable that lets a human play Shogi against the computer.**
+
+This is a target, not an achieved result and not a Guinness-approved record. The smallest verified human-playable candidate currently measured in this repository is the freestanding Linux x86-64 terminal executable at 5,232 bytes after \`strip --strip-all\`. The earlier 5,264-byte candidate is a USI engine, not the text game.
+
+The DOS COM files measuring 209 bytes and 145 bytes are move-generator experiments only. They do not accept a human move, maintain an entire game, choose a computer reply, or implement all Shogi legality rules. They are not evidence that a 300-byte playable game has been reached.
+
+## What the 300 bytes must contain
+
+The measured file must itself contain the executable logic and data required for the declared game. No separate move engine, board-state helper, external data file, remote service, or companion executable may perform game logic on its behalf.
+
+The target interaction is plain text. A graphical interface, mouse support, terminal UI library, and visual decoration are unnecessary. The user should be able to enter a move and receive the computer's reply. A physical Shogi board may be used by the human for reference, but the executable must maintain the game position internally.
+
+The long-term record candidate must support standard Shogi, including:
+- the standard 9×9 initial position and all standard pieces;
+- ordinary movement and captures;
+- promotion and mandatory promotion;
+- captured-piece demotion and drops;
+- nifu and dead-rank drop restrictions;
+- king safety, check evasion, and checkmate;
+- uchifuzume.
+
+Repetition and tournament adjudication must be separately specified and tested. The first legal move is an acceptable computer policy; strategic strength is not required.
+
+A reduced-rule experiment may be useful for engineering, but it must be labelled by its actual rule set. It cannot replace the standard-Shogi candidate or be reported as a complete standard-Shogi executable.
+
+## Primary binary-format track
+
+The first target is a flat DOS COM image assembled from x86 code. The current repository already has independently emulated 8086 move-generator candidates, so this gives us a concrete base and a test harness. 80186-compatible encodings may be compared with strict 8086 output, provided the CPU requirement is declared.
+
+Alternative flat-binary environments, including Z80/CP-M-style programs and bare-metal targets, may be compared only when the complete interaction contract is implemented. A smaller CPU or binary format is not automatically smaller after input, output, initialization, and game-state code are included.
+
+Linux ELF remains the verified playable baseline, not the primary 300-byte track. Its headers and system interface create a fixed cost that is disproportionate to this target.
+
+## Measurement rules
+
+For every candidate, record:
+- exact byte length of the runnable file;
+- executable format, target CPU, OS/loader, and runtime services;
+- assembler/compiler and exact version;
+- complete build command;
+- SHA-256;
+- independent tests run against the exact measured binary;
+- required RAM and any state passed in by the caller.
+
+A flat binary that assumes a preloaded board, hidden helper code, or a caller-managed move list must be identified as a component, not a standalone game. Runtime dependencies and supplied data must be documented. Source length and compressed archive length are secondary metrics only.
+
+## Development tracks
+
+1. **Playable baseline:** preserve the tested 5,232-byte terminal game and its rule implementation.
+2. **300-byte investigation:** explore a flat executable with direct text input/output, compact board representation, shared movement logic, and a deterministic first-legal-action policy.
+3. **Component experiments:** retain the 145-byte and 209-byte move generators as separately measured components; do not compare them as complete games.
+4. **Rule verification:** compare every optimized candidate against the C reference and independent test positions. Reject any smaller build that silently accepts illegal moves or loses required Shogi behavior.
+
+## Feasibility and Guinness status
+
+A 300-byte standard-Shogi game is an extremely aggressive target. The current 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; it is already more than half the target while omitting the user interface, initial state, game loop, drops, promotion choice, and king-safety filtering. The 209-byte standard-start generator initializes the board but still does not play a game.
+
+Therefore, 300 bytes is an optimization challenge, not a size estimate or a promise that full standard Shogi will fit. Any reduction of supported rules must be stated, and no reduced-rule result may be presented as a record for standard Shogi.
+
+Guinness World Records must accept the proposed record title and issue its measurement/evidence guidelines before any result is described as an official attempt. The public chess-program byte count is not a directly comparable benchmark unless Guinness confirms the same measurement contract.
