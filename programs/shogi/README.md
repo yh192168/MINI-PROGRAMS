@@ -25,6 +25,10 @@ An earlier build of the unchanged RAM-input source measured 152 B with a differe
 
 **The active size objective is 100 bytes; the current smallest verified candidate is 145 bytes.** The 100-byte target has not yet been reached and is not a verified or Guinness-approved record. See `docs/100-byte-target.md` and `docs/size-measurement.md` for the precise contracts, platforms, build flags, hashes, and tests.
 
+### Text-only human game
+
+A separate freestanding Linux x86-64 executable is being developed for direct human play. It uses only an ASCII board, ASCII hand display, and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-move policy. The exact stripped executable size is pending a successful CI measurement. See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
+
 ## Build and verify
 
 From the repository root:
@@ -33,6 +37,9 @@ From the repository root:
 make shogi
 make shogi-test
 make shogi-size
+make shogi-terminal
+make shogi-terminal-test
+make shogi-terminal-size
 ```
 
 Or enter this directory:
@@ -41,6 +48,9 @@ Or enter this directory:
 make
 make test
 make size
+make terminal-build
+make terminal-test
+make terminal-size
 ```
 
 The normal C build needs a C11 compiler. The DOS COM experiment additionally uses NASM. Independent DOS execution tests use Python and Unicorn; those are verification dependencies, not runtime dependencies of the COM binary.
