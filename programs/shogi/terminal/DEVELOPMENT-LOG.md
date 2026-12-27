@@ -143,4 +143,27 @@ only on a separate experiment script.
 - Removed inter-square spaces while retaining distinct one-character glyphs for promoted/unpromoted piece kinds and side case.
 - Shortened fixed prompts and status strings. USI move input, hand display, standard-start setup, move legality, promotion, drops, king-safety checks, and the deterministic first-legal-reply policy are unchanged.
 - Updated the interaction test to check the compact board shape, a computer reply, hand display, illegal-move rejection, and the quit path.
-- The exact stripped executable size and SHA-256 are intentionally pending the GitHub Actions build and test. No size reduction is claimed until CI verifies the measured artifact.
+- GitHub Actions [run 52062239445](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445) passed both the terminal job and the compiler/rule-path matrix.
+- Normal release build: unstripped **6,512 B**; after strip and ELF section-metadata removal **4,656 B**.
+- SHA-256: `4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf`.
+- The exact trimmed release passed the interaction test after stripping; no undefined external symbols were found.
+- The matrix's baseline-flag `gcc-one-load` variant measured **4,672 B**. The selected `gcc-one-load-no-tail` variant added `-fno-tree-tail-merge` and measured **4,656 B**. This separates the source/display saving from the compiler-pass saving: 144 B from the compact UI under the prior flag profile, then another 16 B from the selected GCC option.
+- Relative to the previous verified 4,816-byte release, the new current build is **160 B (3.32%) smaller**.
+- The compact UI does not change move parsing, piece rules, legal-move validation, hand handling, promotion/drop rules, or CPU move selection.
+
+
+## 2026-12-27 — Compact Shogi release verified at 4,656 bytes
+
+GitHub Actions [run 52062239445](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445) passed the terminal build/test job and the full size matrix.
+
+- Platform: Linux x86-64, Ubuntu 26.04.
+- Compiler: GCC 15.2.0.
+- Release profile: freestanding one-load ELF, `-Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fno-tree-tail-merge -fomit-frame-pointer`, direct Linux syscalls.
+- Unstripped executable: **6,512 bytes**.
+- Stripped and section-metadata-trimmed executable: **4,656 bytes**.
+- SHA-256: `4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf`.
+- Verification: exact stripped executable accepted legal move `7g7f`, produced a legal computer response, rejected illegal move `7g7e`, displayed the board and both hands, and exited cleanly. The same checks passed after stripping. CI found no undefined external symbols.
+- Matrix result: the same source using the previous `gcc-one-load` flag profile measured 4,672 bytes; the selected `gcc-one-load-no-tail` profile measured 4,656 bytes. This makes the 144-byte interface reduction and 16-byte GCC-option improvement separately visible.
+- Overall this is 160 bytes (3.32%) below the previous verified 4,816-byte release. The earlier 4,816-byte artifact and hash remain historical baselines.
+
+The change shortens the board output to one rank label plus nine piece glyphs, removes inter-square padding and the column-heading row, and shortens prompts/status labels. Game rules and move processing were not intentionally reduced. Repetition and tournament draw adjudication remain outside this compact profile.
