@@ -171,10 +171,10 @@ def generated_moves(board: bytes, black: bool):
 
 
 def main():
-    original = (HERE / 'legacy/ATTOCHES-272-zero-floor.COM').read_bytes()
+    original = (HERE / 'build/attochess/ATTOCHES-272-zero-floor.COM').read_bytes()
     assert hashlib.sha256(original).hexdigest() == \
         '02b80d2b11ba3c6bea02b112e7009c318aac35b3e869f8bb823dc2aa6cdd6f8e'
-    candidate = (HERE / 'ATTOCHES.COM').read_bytes()
+    candidate = (HERE / 'build/attochess/ATTOCHES.COM').read_bytes()
     source = (HERE / 'AttoChess.asm').read_text()
     with tempfile.TemporaryDirectory() as temp:
         temp = Path(temp)
