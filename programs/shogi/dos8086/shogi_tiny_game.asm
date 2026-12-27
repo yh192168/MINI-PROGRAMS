@@ -210,12 +210,7 @@ directions:
     db 0xf6,0xff,0x81,0x8a,0
 
 prompt:
-    db '>
-input_buf:
-    db 5,0,0,0,0,0,0
-output_buf:
-    times 7 db 0
-
+    db 62,36
 input_buf:
     db 5,0,0,0,0,0,0
 output_buf:
