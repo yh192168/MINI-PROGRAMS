@@ -15,7 +15,7 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The board and hands are plain ASCII.
 
-The executable is freestanding and uses Linux x86-64 read/write/exit syscalls. The current CI-measured stripped ELF is 5,216 bytes (GCC 15.2.0, Ubuntu 26.04, x86-64) using `-fno-tree-dominator-opts`; SHA-256: `dda2986da213e57d52249538d5d69fc4da975b319db9e89197a9c32369efebf6`.
+The executable is freestanding and uses Linux x86-64 read/write/exit syscalls. The verified one-load ELF candidate is 4,816 bytes after stripping and removing non-loadable section metadata (GCC 15.2.0, Ubuntu 26.04, x86-64; `-fno-tree-dominator-opts`; `terminal/elf-x86_64.ld`). SHA-256: `50ed9081649462f86b6a535d92e53fb320ef52c70d1f8c5f4110c50fa5bfed4f`. It passed the human-interaction test in [size-matrix CI run 52040374277](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040374277).
 The rules implementation is shared with the C reference engine. This compact
 profile starts only from the standard position and does not track repetition
 or tournament draw adjudication. It is a playable minimal opponent, not a
