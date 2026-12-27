@@ -305,6 +305,14 @@ A separate local instruction-level emulator passed all **43,008/43,008** cases (
 
 **Scope:** these are pseudo-legal destination generators only. They do not handle pins, checks, king safety, pawn rules, turns, input, move choice, or a complete game. The slider routine shares a general ray loop across piece classes but is not yet integrated with the knight routine.
 
+### Independent 0x88 pawn generator prototype (77 bytes; CI pending)
+
+The `engine-prototypes/pawn-moves-0x88.asm` candidate is an expected **77-byte** Z80 subroutine. SHA-256: `d3bf344d4bd64d897b25cd7b398121b96c3d50e3aa58892bb85f1d273e409c1c`. It has separate white and black entry points that set `IXL` to `+16` or `-16`, while `IXH` carries the side bit used for occupancy checks. It emits a one-square forward move only when the target is empty, and emits each diagonal only when occupied by an enemy piece. The board is 0x88 page `$7F00`; the output is an ordered list of square indices in `DE`.
+
+The routine deliberately omits double pawn pushes, promotion, en passant, check/king-safety, turn management and game search. It is a pseudo-legal pawn destination generator only.
+
+`test_pawn_moves_0x88.c` runs **1,152 Z80Ex cases**: all 64 source squares, both colours, three destination classes (forward/left diagonal/right diagonal), and three target occupancies (empty/friendly/enemy). It checks destination order and the returned output-pointer length. A separate local instruction-level emulator passed all **1,152/1,152** cases (about 0.04 seconds). The CI workflow assembles the exact 77-byte image, asserts every byte and total length, and runs the Z80Ex test; hosted CI is still pending.
+
 ## Current status
 - [x] 100-byte playable-game target and measurement assumptions documented.
 - [x] Existing 3,536-byte orthodox-rule reference engine preserved.
