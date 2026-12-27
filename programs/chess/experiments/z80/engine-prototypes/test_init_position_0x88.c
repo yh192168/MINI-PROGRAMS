@@ -31,10 +31,10 @@ static void expected_board(uint8_t board[BOARD_BYTES]) {
     unsigned file;
     memset(board,0,BOARD_BYTES);
     for(file=0;file<8;++file) {
-        board[file]=black_back[file];
-        board[0x10u+file]=0x07;
-        board[0x60u+file]=0x05;
-        board[0x70u+file]=white_back[file];
+        board[file]=white_back[file];
+        board[0x10u+file]=0x05;
+        board[0x60u+file]=0x07;
+        board[0x70u+file]=black_back[file];
     }
 }
 
