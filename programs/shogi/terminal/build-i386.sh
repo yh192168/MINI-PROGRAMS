@@ -6,7 +6,7 @@ OUT=${1:-"$ROOT/mini-shogi-terminal-i386"}
 CC=${CC:-cc}
 mkdir -p "$(dirname -- "$OUT")"
 cd "$ROOT"
-"$CC" -m32 -Isrc -std=c11 -Oz -flto -fno-jump-tables \
+"$CC" -m32 -Isrc -std=c11 -Oz -flto -fjump-tables \
   -fno-tree-dominator-opts -fno-tree-tail-merge -fomit-frame-pointer \
   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic \
   -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
