@@ -19,7 +19,7 @@ start:
     stosw
     add di,8
     loop .init
-    mov dx,0x803E
+    mov dx,0x823C
     mov [di-55],dx
     xchg dh,dl
     mov [di-45],dx
