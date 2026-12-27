@@ -269,6 +269,18 @@ static int reply(Position *p, char *text)
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
+#ifdef MINI_SHOGI_DIRECT_REPLY_APPLY
+        MOVE_CANDIDATES[i].promote = 0;
+        if (position_apply_legal_move(p, MOVE_CANDIDATES[i])) {
+            format_move(MOVE_CANDIDATES[i], text);
+            return 1;
+        }
+        MOVE_CANDIDATES[i].promote = 1;
+        if (position_apply_legal_move(p, MOVE_CANDIDATES[i])) {
+            format_move(MOVE_CANDIDATES[i], text);
+            return 1;
+        }
+#else
         Position next = *p;
         MOVE_CANDIDATES[i].promote = 0;
         if (position_apply_legal_move(&next, MOVE_CANDIDATES[i])) {
@@ -283,18 +295,26 @@ static int reply(Position *p, char *text)
             format_move(MOVE_CANDIDATES[i], text);
             return 1;
         }
+#endif
     }
     n = generate_pseudo_legal_drops(p, DROP_CANDIDATES, SHOGI_MAX_MOVES);
 #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
+#ifdef MINI_SHOGI_DIRECT_REPLY_APPLY
+        if (position_apply_drop_if_king_safe(p, DROP_CANDIDATES[i])) {
+            format_drop(DROP_CANDIDATES[i], text);
+            return 1;
+        }
+#else
         Position next = *p;
         if (position_apply_drop_if_king_safe(&next, DROP_CANDIDATES[i])) {
             *p = next;
             format_drop(DROP_CANDIDATES[i], text);
             return 1;
         }
+#endif
     }
 #undef MOVE_CANDIDATES
 #undef DROP_CANDIDATES
