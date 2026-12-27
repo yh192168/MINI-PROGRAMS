@@ -255,3 +255,24 @@ The 523-element capacity also exceeds a conservative physical-piece upper bound 
 The experiment adds `MINI_SHOGI_ASSUME_MOVE_CAPACITY` only to the terminal build candidate and omits the three repeated `count < 0 || count > SHOGI_MAX_MOVES` checks in the human move, board-reply and drop-reply paths. Generic reference functions and the normal public generator API retain their defensive behavior.
 
 This remains pending until the exact stripped executable and reference rule tests pass. The candidate is selected only if it is smaller than 4,176 bytes. The capacity argument and terminal state preconditions must remain documented if adopted.
+
+
+## 2026-12-27 — Proven 523-slot generator capacity: 4,144 bytes (verified)
+
+The terminal always calls the pseudo-legal board/drop generators with a valid game Position, side_to_move 0 or 1, a non-null stack array, and capacity `SHOGI_MAX_MOVES=523`. The position is initialized by `position_start()` and changes only after validated moves. Therefore the generator's negative return (reserved for invalid position/side or invalid output arguments) is unreachable in this terminal path.
+
+The 523 capacity is also a provable upper bound:
+- Board pseudo-legal moves: count every physical piece in a Shogi set, even though only the moving side's pieces are generated. A conservative max is 18 pawns×6 + 4 lances×8 + 4 knights×6 + 4 silvers×6 + 4 golds×6 + 2 bishops×20 + 2 rooks×20 + 2 kings×8 = **308** destinations. A promoted pawn/lance/knight/silver moves as a gold (six); an unpromoted lance has at most eight forward squares; a horse or dragon has at most 16 sliding destinations plus four one-step destinations.
+- Drop candidates: at most 72 pawn squares + 72 lance squares + 63 knight squares + 79 each for silver, gold, bishop and rook = **523**. The 79-square allowance assumes at least the kings occupy two squares; this deliberately uses a loose, safe bound for the four unrestricted kinds. Each kind is enumerated at most once regardless of how many pieces of that kind are in hand.
+- Existing rule test `tests/rules_test.c` constructs the maximum drop scenario and asserts `count == 523` and `count <= SHOGI_MAX_MOVES`.
+
+The terminal-only macro `MINI_SHOGI_ASSUME_MOVE_CAPACITY` removes the three duplicate negative/overflow result checks from human board input, CPU board replies, and CPU drop replies. The standard/public generator API, generic reference engine and non-terminal builds still retain defensive validation. The macro is applied only to `TERMINAL_FLAGS` in the normal Makefile.
+
+GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778) passed the terminal and matrix jobs; [reference-and-size run 52066917782](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917782) also passed.
+- Unstripped terminal executable: **5,816 bytes**.
+- Final stripped one-load ELF after section-metadata removal: **4,144 bytes**.
+- SHA-256: `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
+- Matrix minimum: `gcc-shared-search-proven-capacity`, **4,144 bytes**, identical SHA-256. The exact stripped artifact passed the expanded interaction test.
+- Reduction from the 4,176-byte release: **32 bytes (0.77%)**. Reduction from the original 4,816-byte release: **672 bytes (13.95%)**.
+
+This change relies on the declared standard-start-only terminal state and fixed capacity. It does not add SFEN support, repetition/perpetual-check history or complete tournament-ending adjudication.
