@@ -212,9 +212,11 @@ static int piece_attacks_square(const Position *p, int from, int target,
 
 int position_is_square_attacked(const Position *p, int square, int by_side)
 {
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || square < 0 || square >= SHOGI_SQUARES ||
         (by_side != 0 && by_side != 1))
         return -1;
+#endif
 
     for (int from = 0; from < SHOGI_SQUARES; ++from) {
         uint8_t piece = p->board[from];
@@ -232,9 +234,11 @@ int position_is_square_attacked(const Position *p, int square, int by_side)
     Move moves[SHOGI_MAX_MOVES];
     int count;
 
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || square < 0 || square >= SHOGI_SQUARES ||
         (by_side != 0 && by_side != 1))
         return -1;
+#endif
 
     /*
      * Clear the target occupant so the attack generator can include the
@@ -246,8 +250,10 @@ int position_is_square_attacked(const Position *p, int square, int by_side)
     probe.side_to_move = (uint8_t)by_side;
 
     count = generate_pseudo_legal(&probe, moves, SHOGI_MAX_MOVES);
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (count < 0 || count > SHOGI_MAX_MOVES)
         return -1;
+#endif
 
     for (int i = 0; i < count; ++i)
         if (moves[i].to == square)
@@ -261,8 +267,10 @@ int position_in_check(const Position *p, int side)
 {
     int king_square = -1;
 
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || (side != 0 && side != 1))
         return -1;
+#endif
 
     for (int square = 0; square < SHOGI_SQUARES; ++square) {
         uint8_t piece = p->board[square];
@@ -323,9 +331,11 @@ int position_apply_legal_move(Position *p, Move move)
     uint8_t moving_piece;
 
 #ifdef MINI_SHOGI_TRUST_GENERATED_MOVES
-    /* Snapshot-only build: all moves originate in generate_pseudo_legal. */
+    /* Terminal input and generated moves are prevalidated at their boundary. */
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (move.promote > 1)
         return 0;
+#endif
     moving_side = p->side_to_move;
     moving_piece = p->board[move.from];
 #else
@@ -434,10 +444,12 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity)
 {
     int count = 0;
 
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || p->side_to_move > 1)
         return -1;
     if (capacity < 0 || out == NULL)
         capacity = 0;
+#endif
 
     for (int kind = PAWN; kind <= ROOK; ++kind) {
         if (p->hand[p->side_to_move][kind - PAWN] == 0)
@@ -489,8 +501,10 @@ static int side_has_legal_board_reply(const Position *p)
 #ifdef MINI_SHOGI_TRUST_GENERATED_DROPS
 int position_is_pseudo_legal_drop(const Position *p, Drop drop)
 {
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || p->side_to_move > 1 || drop.to >= SHOGI_SQUARES)
         return 0;
+#endif
     return drop_is_pseudo_legal(p, p->side_to_move, drop.kind, drop.to);
 }
 #endif
@@ -500,8 +514,10 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
     Position next;
     int side;
 
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || p->side_to_move > 1)
         return 0;
+#endif
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
     if (p->move_number == UINT32_MAX)
         return 0;
