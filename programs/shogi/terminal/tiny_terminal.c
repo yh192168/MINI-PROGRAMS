@@ -26,12 +26,7 @@ static long wr(const void *p, unsigned n)
 
 static void out(const char *s, unsigned n)
 {
-    while (n) {
-        long k = wr(s, n);
-        if (k <= 0) return;
-        s += k;
-        n -= (unsigned)k;
-    }
+    (void)wr(s, n);
 }
 
 static void puts1(const char *s)
