@@ -2,7 +2,7 @@ CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
 CPPFLAGS ?= -Isrc
 
-TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
+TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fomit-frame-pointer \
 	-fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic \
 	-ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
 	-fno-unwind-tables -fno-asynchronous-unwind-tables \
