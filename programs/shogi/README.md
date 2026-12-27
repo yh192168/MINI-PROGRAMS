@@ -25,7 +25,7 @@ The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi 
 
 An earlier build of the unchanged RAM-input source measured 152 B with a different NASM toolchain. The current CI pins NASM 3.01 and reproduces 145 B. The 152-byte result remains in the chronological log as a historical measurement, not the current best. Its SHA-256 is `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`. The standard-start 209 B image hash is `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
 
-**The active target remains 300 bytes for a standard-Shogi executable. It has not been achieved.** The 288-byte DOS COM prototype meets the size threshold only by omitting standard rules; the smallest verified human-playable standard-rule-oriented executable remains the 4,816-byte Linux terminal game. The 100-byte component experiment is historical; its 145-byte result is only a pseudo-legal move generator. See `docs/300-byte-target.md`, `docs/100-byte-target.md`, and `docs/size-measurement.md` for the separate contracts and measurements.
+**The active target remains 300 bytes for a standard-Shogi executable. It has not been achieved.** The 288-byte DOS COM prototype meets the size threshold only by omitting standard rules; a 292-byte v5 variant additionally rejects empty source squares, but still does not validate legal Shogi moves; the smallest verified human-playable standard-rule-oriented executable remains the 4,816-byte Linux terminal game. The 100-byte component experiment is historical; its 145-byte result is only a pseudo-legal move generator. See `docs/300-byte-target.md`, `docs/100-byte-target.md`, and `docs/size-measurement.md` for the separate contracts and measurements.
 
 ### Text-only human game
 
