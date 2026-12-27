@@ -2,7 +2,7 @@ name: Chess Z80 experiments
 
 on:
   push:
-    branches: [chess-100b]
+    branches: [chess-100b, chess-100b-74-experiment]
     paths:
       - "programs/chess/experiments/z80/**"
       - ".github/workflows/chess-z80.yml"
@@ -62,7 +62,7 @@ jobs:
           assert (Path("build/chess-z80/move-loop.bin").stat().st_size) == 57
           assert (Path("build/chess-z80/text-loop.bin").stat().st_size) == 84
           assert (Path("build/chess-z80/text-loop-79.bin").stat().st_size) == 79
-          assert (Path("build/chess-z80/text-loop-76.bin").stat().st_size) == 74
+          assert (Path("build/chess-z80/text-loop-76.bin").stat().st_size) == 76
           PY
       - name: Execute coordinate parser in Z80 emulator
         run: |
