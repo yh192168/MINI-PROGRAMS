@@ -48,7 +48,9 @@ start:
     xor dl,80h
     call find
     jc .gameover
+%ifdef TEST_FILE_INPUT
     inc byte [passcount]
+%endif
     mov dx,passmsg
     mov ah,9
     int 21h
@@ -325,8 +327,8 @@ prompt db 13,10,"X move (a1-h8, q quits): $"
 inputbuf db 3,0,3 dup(0)
 %endif
 inputchar db 0
-passcount db 0
 %ifdef TEST_FILE_INPUT
+passcount db 0
 inputpos dw 0
 inputdata times 128 db 0
 movesname db "MOVES.DAT",0
