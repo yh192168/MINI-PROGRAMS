@@ -52,11 +52,11 @@ The 96-byte candidate contains:
 - a pawn kernel with movement direction supplied in DH;
 - all direction tables.
 
-Entry points are at offsets 0 (leaper), 15 (ray), and 43 (pawn). The board and registers are caller-provided. The initial NASM size probe succeeded, but the original oracle test harness failed due to signed-byte encoding in Python. The harness has been corrected; independent retest is pending.
+Entry points are at offsets 0 (leaper), 15 (ray), and 43 (pawn). The board and registers are caller-provided. The original oracle harness was corrected to encode/decode signed bytes. NASM default and -Ox images are byte-identical and 7,448 independent tests across seven piece profiles passed; SHA-256 3b13dc478424bd819a8ce54210b36d8b7216e07c9a957f6c5fd678aee44b5718.
 
 ### 91-byte shared-bundle profile
 
-The 91-byte candidate uses the same signed-piece board and table layout. The pawn kernel distinguishes the first forward step from later diagonal captures by the CX loop count and uses signed comparison to reject friendly pieces. It is a callable pseudo-legal move-generation bundle, not a full game. GNU as/objcopy measured a 91-byte image; NASM/Unicorn retesting is pending.
+The 91-byte candidate uses the same signed-piece board and table layout. The pawn kernel distinguishes the first forward step from later diagonal captures by the CX loop count and uses signed comparison to reject friendly pieces. It is a callable pseudo-legal move-generation bundle, not a full game. NASM default and -Ox images are byte-identical and 7,448 independent tests across seven piece profiles passed; SHA-256 2565b7cf43df0c9e868d36f932d0c7c45b5958c8cc059539338c73c0556e386a.
 
 ## Size accounting
 
@@ -73,3 +73,6 @@ For each DOS image:
 - compare outputs against a separately implemented oracle.
 
 The standalone game must separately pass multi-turn input, valid/invalid move handling, board updates, computer replies, and quit behavior under its declared reduced-rules contract.
+
+
+GitHub Actions run 52044629954 verified both signed-board bundles, including complete byte-count checks, default/-Ox byte equality, and independent emulator tests.

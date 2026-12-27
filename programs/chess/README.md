@@ -35,9 +35,9 @@ These are component measurements, not complete playable-game sizes.
 
 All verified images include embedded tables, and NASM default and -Ox outputs were compared byte-for-byte. The 22-byte image is a preloaded-register inline fragment with caller continuation. The 83/87-byte images are caller-prepared pseudo-legal move-generation bundles; they omit king-safety and special chess rules. None is a complete playable game.
 
-## Experimental signed-piece bundles
+## Verified signed-piece-board bundles
 
-The 96-byte bundle stores side and piece type in one signed board byte. Its first test harness incorrectly stored negative Python integers in bytearray cells; the harness is corrected and a new CI run is pending. A 91-byte variant optimizes the pawn kernel further and has been measured with GNU as/objcopy; NASM and emulator verification are pending. See the DOS optimization log for exact scope.
+The 96-byte and **91-byte** bundles store side and piece type in one signed board byte. Both pass NASM default/-Ox byte equality and 7,448 independent Unicorn tests across seven caller-selected move classes. The 91-byte image shares the pawn table and shortens capture filtering with signed comparisons. SHA-256 values: 96 B 3b13dc478424bd819a8ce54210b36d8b7216e07c9a957f6c5fd678aee44b5718; 91 B 2565b7cf43df0c9e868d36f932d0c7c45b5958c8cc059539338c73c0556e386a. GitHub Actions run 52044629954 passed. These remain pseudo-legal caller-prepared components, not complete games.
 
 ## Existing Linux reference candidate
 

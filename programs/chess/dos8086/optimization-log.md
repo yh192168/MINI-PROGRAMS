@@ -33,3 +33,12 @@
 - Its first independent CI run assembled a 96 B image but failed in the Python test oracle: negative piece IDs were written directly to bytearray elements. The harness was corrected to encode values as 8-bit bytes and decode them as signed values.
 - The 91 B variant further shrinks the pawn code by distinguishing forward and capture phases from the CX count and using signed comparison to reject friends. GNU as/objcopy probe: 91 bytes. NASM default/-Ox and Unicorn verification are pending.
 - These signed-board variants remain components, not games, until integrated into and tested as part of the standalone DOS COM executable.
+
+
+## 2026-12-27 — Signed-piece-board bundle results
+
+- Corrected the 96-byte bundle test oracle: Python bytearray values are now stored as unsigned 8-bit values and decoded as signed bytes before comparison. The production machine-code logic was not changed by this test-harness fix.
+- The 96-byte signed-piece-board bundle passed NASM default and -Ox byte comparison and 7,448 independent Unicorn cases across knight, king, bishop, rook, queen, white pawn, and black pawn. SHA-256: 3b13dc478424bd819a8ce54210b36d8b7216e07c9a957f6c5fd678aee44b5718.
+- Added a 91-byte optimized signed-board variant. It shares one pawn direction table and uses the loop count to distinguish forward movement from diagonal capture checks; signed CMP/JLE rejects non-opponent occupancy. The 91-byte image passed NASM default and -Ox byte comparison and 7,448 independent Unicorn cases. SHA-256: 2565b7cf43df0c9e868d36f932d0c7c45b5958c8cc059539338c73c0556e386a.
+- GitHub Actions run 52044629954 passed both 96-byte and 91-byte images, including all seven piece profiles and full table bytes.
+- Both are caller-prepared pseudo-legal movegen bundles, not standalone COM games. They still omit check, pins, king safety, castling, pawn double-step, promotion, and en passant.

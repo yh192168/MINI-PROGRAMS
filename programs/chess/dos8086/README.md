@@ -1,6 +1,6 @@
 # Chess — DOS 8086 COM minimization
 
-Status: a standalone reduced-rules human-vs-computer DOS COM game is verified at 1,074 bytes. Separate pseudo-legal move-generation components measure 22 bytes (inline fragment), 31–36 bytes (callable kernels), and 83/87 bytes (combined bundles). Full FIDE-rule chess is not yet implemented in the compact DOS game.
+Status: a standalone reduced-rules human-vs-computer DOS COM game is verified at 1,074 bytes. Separate pseudo-legal move-generation components measure 22 bytes (inline fragment), 31–36 bytes (callable kernels), and 83/87/91/96 bytes (combined bundles). Full FIDE-rule chess is not yet implemented in the compact DOS game.
 
 ## Primary platform
 
@@ -46,6 +46,8 @@ These measurements are not the size of a standalone playable chess game.
 | Bishop/rook/queen ray kernel | 36 B | Shared sliding-move loop | 3,192 cases |
 | Combined seven-profile movegen bundle | **83 B** | Knight, king, bishop, rook, queen, both pawn colors | 7,448 cases |
 | Combined seven-profile movegen bundle | 87 B | Same profiles with separate pawn tables | 7,448 cases |
+| Signed-piece-board combined bundle | **91 B** | All seven pseudo-legal move classes; shared pawn table | 7,448 cases |
+| Signed-piece-board combined bundle | 96 B | Same behavior with slightly larger pawn kernel | 7,448 cases |
 
 The 83-byte and 87-byte bundles include all kernels and tables, but still require caller-provided board memory, registers, and a caller. They do not implement king-safety, check, pins, castling, pawn double-step, promotion, en passant, terminal adjudication, human input, or board rendering. They are not standalone chess games.
 
@@ -53,9 +55,7 @@ The 22-byte fragment also requires preloaded registers and a continuation immedi
 
 ## Signed-piece board experiments
 
-A 96-byte bundle combines piece ownership and piece type in one signed board byte. Its first test run assembled the 96-byte image but failed in the Python oracle because the harness tried to store negative piece values directly in a bytearray. The harness has been corrected to encode and decode signed bytes; a new independent CI run is pending.
-
-A second version reduces the same signed-board bundle to **91 bytes** by sharing the pawn table and using signed comparisons for pawn captures. A GNU assembler/objcopy raw-binary probe measured 91 bytes; NASM and Unicorn verification is pending. These are experimental until their complete CI tests pass.
+A signed-piece board stores piece ownership and type in one byte: negative values are the moving side, positive values are the opponent, zero is empty, and 0x80 is the border sentinel. Both compact images now pass NASM default/-Ox equality and 7,448 independent Unicorn cases across seven move classes. The **96-byte** version uses a longer pawn kernel; the **91-byte** version shares the pawn table and uses signed comparisons to shorten pawn captures. SHA-256 values: 96 B 3b13dc478424bd819a8ce54210b36d8b7216e07c9a957f6c5fd678aee44b5718; 91 B 2565b7cf43df0c9e868d36f932d0c7c45b5958c8cc059539338c73c0556e386a. GitHub Actions run 52044629954 passed both. These are still move-generation bundles, not standalone games.
 
 ## Build and verification
 
