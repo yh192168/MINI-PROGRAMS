@@ -278,3 +278,17 @@ The current verified minimum is **254 bytes** for the complete runnable human-vs
 - Verification: complete DOSBox match, 11 forced passes, 2–51 final score, independent final-board comparison.
 
 v17 reuses the zeroed CX register for the eight-row initialization loop. The 100-byte target remains active; 154 bytes remain to be removed.
+
+
+### v17 complete-game profile — 254 bytes
+
+The current verified complete-game minimum is **254 bytes**, v17.
+
+- Source: [`dos8086/othello_game_v17.asm`](dos8086/othello_game_v17.asm)
+- Build: `sh programs/othello/dos8086/build-game-v17.sh`
+- Size: **254 bytes**
+- SHA-256: `7ef5c893095d43cb1d30ce96d380f118d6d55c78108a6a61ddf0295049b653bc`
+- CI: [complete-game DOSBox test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041016267)
+- Result: full match, 2–51, 11 forced passes, exact final-board oracle match.
+
+The full-game target is 100 bytes; 154 bytes remain to remove.
