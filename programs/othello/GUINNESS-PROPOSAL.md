@@ -12,6 +12,14 @@ Japanese description: 人間とコンピュータが標準ルールで最後ま�
 
 The single measurement would be the complete executable file size in bytes. Interface style, graphics quality, source-code line count, CPU strength, and runtime speed are not record measurements.
 
+## Current verified complete game — 2026-12-27
+
+The current verified complete-game release is DOS 8086 COM v28 at **231 bytes**. SHA-256: `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`. GitHub Actions run [52047045231](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52047045231) passed four full DOSBox games against the independent Python oracle, covering both winners, a draw, forced passes, illegal-move rejection, exact final boards, and pass counts.
+
+This is the smallest complete-game build verified in this project so far. It is **not** a Guinness record claim. The proposed title remains unapproved and the official measurement/evidence rules have not been issued. The internal 100-byte goal remains a development target only.
+
+The v29 coordinate-parser optimization is a separate unverified experiment and must not replace v28 until its complete-game tests pass.
+
 ## Minimum functional scope proposed for a fair comparison
 
 A qualifying executable must be self-contained and start as a game, not merely accept a pre-arranged board and return one move. It must:
