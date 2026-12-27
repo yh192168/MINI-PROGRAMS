@@ -97,12 +97,12 @@ def main(release,test):
     release=Path(release).resolve();test=Path(test).resolve()
     # These fixed seeds exercise CPU wins, human wins, and forced-pass cases.
     outcomes=set()
-    for seed in (0,11,13):
+    for seed in (0,11,13,25):
         _,board,_=game(seed);outcomes.add(marker(board))
         check_one(release,test,seed)
-    if outcomes!={">","<"}:
-        raise AssertionError(f"test seeds did not cover both winners: {outcomes}")
-    print(f"Othello v27 full-game verification: PASS ({release.stat().st_size} bytes; both winners; board and pass-count oracles)")
+    if outcomes!={">","<","="}:
+        raise AssertionError(f"test seeds did not cover wins and draw: {outcomes}")
+    print(f"Othello v27 full-game verification: PASS ({release.stat().st_size} bytes; both winners and draw; board and pass-count oracles)")
 
 if __name__=="__main__":
     if len(sys.argv)!=3:raise SystemExit("usage: v27-oracle RELEASE.COM TEST.COM")
