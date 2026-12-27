@@ -14,7 +14,7 @@ start:
     rep stosb
     mov di,board+19
     mov cl,8
-    xor ax,ax
+    mov ax,0x0A0D
 .init:
     stosw
     add di,8
@@ -75,7 +75,7 @@ start:
 %ifdef TEST_FILE_INPUT
     call saveresult
 %endif
-    mov bl,0xFC
+    mov bl,0x44
     mov si,board
     mov cl,100
 .count:
