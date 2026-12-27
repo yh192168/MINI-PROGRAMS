@@ -51,7 +51,7 @@ The proposed record measures the size, in bytes, of one runnable program that st
 - SHA-256: `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`.
 - Source: `programs/shogi/terminal/tiny_terminal.c` with the shared rules engine.
 - Compiler/build: GCC 15.2.0; freestanding, no C library or dynamic loader; direct Linux x86-64 system calls.
-- Independent interaction and compiler-matrix verification: [GitHub Actions run 52063672076](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
+- Independent interaction and compiler-matrix verification: [GitHub Actions run 52064027628](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
 
 ### Known scope limitations
 
