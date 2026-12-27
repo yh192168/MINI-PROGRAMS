@@ -94,8 +94,8 @@ start:
     jns .result
     mov dl,'<'
 .result:
-    xchg ax,dx
-    int 29h
+    mov ah,2
+    int 21h
 .exit:
     int 20h
 
