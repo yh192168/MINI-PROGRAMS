@@ -16,7 +16,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 |---|---|---|
 | Shogi | [programs/shogi](programs/shogi/README.md) | **4,816 B** freestanding Linux x86-64 human-vs-computer standard-rule-oriented terminal game; DOS COM reduced-rule experiments: **288 B** minimum, **289 B** with empty-source rejection, **299 B** with opponent-side-source rejection, **307 B** with three input checks; **300 B standard-Shogi target not yet reached** |
 | Othello | [programs/othello](programs/othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **47 B** DOS 8086 COM v30 selector (NO_MOVE supported); **45 B** v32 fast path when a legal move is guaranteed; **42 B** v33 when the first empty square is legal; **39 B** v35 SI-preloaded payload and **31 B** v36 register-preloaded payload (not standalone); 115 B explicit PASS/END DOS profile |
-| Chess | [programs/chess](programs/chess/README.md) | **100 B playable-game target**; 3,536 B Linux legal-move reference; experimental 40/48 B Z80 terminal board editors (not games) |
+| Chess | [programs/chess](programs/chess/README.md) | **100 B playable-game target**; 100 B self-initializing Z80 board-editor prototype (not chess); 3,536 B Linux legal-move reference |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,124 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
 | Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | **2,072 B** complete freestanding Linux x86-64 terminal game; PTY-tested; fixed deterministic piece cycle |
 | Calculator | [programs/calculator](programs/calculator/README.md) | **848 B** freestanding Linux x86-64 four-operation candidate |
