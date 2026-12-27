@@ -1,5 +1,9 @@
 name: MINI-PROGRAMS reference and size candidates
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, restructure/mini-program-series]
