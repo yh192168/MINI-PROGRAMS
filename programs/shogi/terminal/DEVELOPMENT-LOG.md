@@ -207,3 +207,27 @@ only in the freestanding compact build. The ordinary reference build retains
 its previous implementation. This is a code-sharing experiment only; no size
 reduction or correctness claim is accepted until terminal interaction tests
 and the reference-rule CI complete for this revision.
+
+
+## 2026-12-27 — Terminal I/O footprint reduction (pending CI)
+
+The ASCII board renderer now emits nine piece glyphs per row instead of a
+glyph plus padding space for every square. Rank labels and the file heading
+remain, so the board is still coordinate-readable. The hand-display scratch
+buffer was reduced from 48 to 32 bytes; seven piece types and their counts fit
+within this bound. The input buffer was reduced from eight bytes to six
+(USI board moves need at most five characters plus NUL), and the output move
+buffer was reduced from eight bytes to six (the longest promotion notation is
+five characters plus NUL).
+
+The human parser now receives the already-known line length from the input
+routine instead of rescanning the NUL-terminated string. This keeps long-line
+rejection in the input routine while removing redundant length work.
+
+A new CI job, `shared-first-legal-action-test`, runs the complete reference
+test suite with `MINI_SHOGI_FIRST_LEGAL_ACTION`, mailbox move generation,
+shared direction tables, packed moves, and the 523-move buffer enabled
+together. It deliberately does not enable the trusted-input macro because the
+reference tests exercise rejection of arbitrary caller-supplied moves. The
+terminal interaction workflow separately tests the trusted-input boundary.
+No new byte count is accepted until CI completes for the latest branch head.
