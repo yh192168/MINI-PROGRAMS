@@ -258,6 +258,18 @@
           "sha256": "d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd",
           "toolchain": "NASM 3.01",
           "scope": "Human coordinate input vs deterministic first-legal-move computer; standard 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only. DOS I/O calls. Exit uses RET to the DOS COM PSP termination stub, relying on the DOS COM startup stack.",
+          "verification": "GitHub Actions run 52064255351; NASM build produced 228-byte release and 463-byte instrumented test image; DOSBox and independent Othello oracle passed four complete games (seed 0 CPU win/11 passes; seed 11 human win; seed 13 human win/1 pass; seed 25 draw), exact board and pass-count checks and illegal opening-move rejection.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v30",
+          "bytes": 228,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd",
+          "toolchain": "NASM 3.01",
+          "scope": "Human coordinate input vs deterministic first-legal-move computer; standard 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only. DOS I/O calls. Exit uses RET to the DOS COM PSP termination stub, relying on the DOS COM startup stack.",
           "verification": "GitHub Actions run 52064255351; NASM build produced 228-byte release, 463-byte instrumented test image; DOSBox and independent Othello oracle passed four complete games (seed 0 CPU win/11 passes; seed 11 human win; seed 13 human win/1 pass; seed 25 draw), exact board and pass-count checks and illegal opening-move rejection.",
           "readme": "programs/othello/README.md",
           "measurement": "programs/othello/DEVELOPMENT-LOG.md"
