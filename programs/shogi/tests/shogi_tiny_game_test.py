@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for the smaller trusted-input DOS Shogi experiment."""
+"""Emulate the reduced-rule DOS COM Shogi game and inspect the final board."""
 from pathlib import Path
-import re
 import sys
 
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
@@ -14,6 +13,7 @@ from unicorn.x86_const import (
 LOAD = 0x100
 MEMORY_SIZE = 0x10000
 BOARD = 0x1000
+BOARD_BYTES = 130
 
 
 def run(path: str, keys: bytes):
@@ -25,6 +25,7 @@ def run(path: str, keys: bytes):
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
     emu.mem_write(LOAD, image)
     emu.mem_write(0, b"\xcd\x20")
+    emu.mem_write(0xFFFE, b"\x00\x00")
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
@@ -36,7 +37,7 @@ def run(path: str, keys: bytes):
 
     def interrupt(machine, number, _data):
         if number == 0x20:
-            exits.append("exit")
+            exits.append("dos-exit")
             machine.emu_stop()
             return
         if number != 0x21:
@@ -56,8 +57,12 @@ def run(path: str, keys: bytes):
             try:
                 line = next(inputs)
             except StopIteration:
-                line = b"q\r"
+                line = b"\x03\r"
             line = line.rstrip(b"\n")
+            if line.startswith(b"\x03"):
+                exits.append("ctrl-c")
+                machine.emu_stop()
+                return
             if not line.endswith(b"\r"):
                 line += b"\r"
             maximum = bytes(machine.mem_read(dx, 1))[0]
@@ -69,25 +74,24 @@ def run(path: str, keys: bytes):
 
     emu.hook_add(UC_HOOK_INTR, interrupt)
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=2_000_000, count=2_000_000)
-    if exits != ["exit"]:
-        raise AssertionError(f"no DOS exit: {exits}")
-    replies = re.findall(rb"[0-8]{4}\r\n", bytes(output))
-    board = bytes(emu.mem_read(BOARD, 130))
-    return bytes(output), replies, board
+    if exits != ["ctrl-c"]:
+        raise AssertionError(f"program did not terminate through Ctrl-C: {exits}")
+    board = bytes(emu.mem_read(BOARD, BOARD_BYTES))
+    return bytes(output), board
 
 
 def main(path: str):
-    output, replies, board = run(path, b"6252\r6757\rq\r")
-    expected = [b"0010\r\n", b"0213\r\n"]
-    if replies != expected:
-        raise AssertionError(f"unexpected computer moves: {replies!r}; output={output!r}")
+    output, board = run(path, b"6252\r6757\r\x03\r")
+    expected = b"0010 0213 "
+    if output != expected:
+        raise AssertionError(f"unexpected computer replies: {output!r}")
     if (board[20] != 0 or board[30] != 0x82 or
         board[22] != 0 or board[33] != 0x84):
         raise AssertionError("computer moves were not applied to the internal board")
     if board[82] != 0 or board[72] != 1 or board[87] != 0 or board[77] != 1:
         raise AssertionError("human moves were not applied to the internal board")
     print(f"Tiny DOS Shogi interaction passed: {Path(path).stat().st_size} bytes")
-    print("Trusted pseudo-legal input only; no promotion, drops, king safety, or hand pieces.")
+    print("Reduced rules: trusted input, no promotion, drops, hands, king safety, or checkmate.")
 
 
 if __name__ == "__main__":
