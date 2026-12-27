@@ -87,3 +87,31 @@ The smallest tested candidate was:
 This is 16 bytes smaller than the 5,232-byte baseline. The same flag was added
 to the normal terminal build. The 5,232-byte measurement remains a historical
 baseline; the current build target is the 5,216-byte profile.
+
+
+## 2026-12-27 — One-load ELF reduction to 4,816 bytes
+
+A custom linker script, \`terminal/elf-x86_64.ld\`, combines the executable
+into a single \`PT_LOAD\` segment. The size matrix builds the candidate,
+strips it, removes non-loadable ELF section metadata, and runs the exact final
+file through \`terminal/test.py\`.
+
+GitHub Actions [run 52040374277](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040374277)
+passed the matrix. Its \`gcc-one-load\` candidate measured:
+
+- Platform: Ubuntu 26.04, Linux x86-64;
+- Compiler: GCC 15.2.0;
+- Optimization: \`-std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fomit-frame-pointer\`;
+- Linking: freestanding static ELF, one load segment via \`terminal/elf-x86_64.ld\`;
+- Final measured artifact: stripped ELF with non-loadable section metadata removed;
+- Size: **4,816 bytes**;
+- SHA-256: \`50ed9081649462f86b6a535d92e53fb320ef52c70d1f8c5f4110c50fa5bfed4f\`.
+
+The final trimmed candidate passed the human move, computer reply, illegal-move,
+board rendering, hand display, and quit interaction tests. It has no undefined
+external symbols. This is 400 bytes smaller than the prior 5,216-byte ELF.
+
+The normal Makefile terminal build has been switched to this linker script and
+the size target repeats the strip/metadata-removal/test sequence. A separate
+normal-target CI run is required to confirm exact reproducibility outside the
+matrix job; the matrix candidate itself is already verified.
