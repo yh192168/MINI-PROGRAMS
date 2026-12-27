@@ -2,6 +2,13 @@
 
 static Position game;
 
+#ifdef MINI_SHOGI_SHARED_CANDIDATE_BUFFER
+static union {
+    Move moves[SHOGI_MAX_BOARD_MOVES];
+    Drop drops[SHOGI_MAX_DROP_MOVES];
+} shared_candidates;
+#endif
+
 #ifdef MINI_SHOGI_TRUST_GENERATED_DROPS
 int position_is_pseudo_legal_drop(const Position *p, Drop drop);
 #endif
@@ -222,20 +229,29 @@ static int apply_human(const char *s, int n)
     }
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
     {
-        Move m, candidates[SHOGI_MAX_BOARD_MOVES];
+#ifdef MINI_SHOGI_SHARED_CANDIDATE_BUFFER
+#define HUMAN_CANDIDATES shared_candidates.moves
+#else
+        Move candidates[SHOGI_MAX_BOARD_MOVES];
+#define HUMAN_CANDIDATES candidates
+#endif
+        Move m;
         uint8_t from, to;
         int count, i;
         if (!square(s[0], s[1], &from) || !square(s[2], s[3], &to)) return 0;
         m.from = from;
         m.to = to;
         m.promote = (uint8_t)(n == 5);
-        count = generate_pseudo_legal(&game, candidates, SHOGI_MAX_BOARD_MOVES);
-        #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
+        count = generate_pseudo_legal(&game, HUMAN_CANDIDATES, SHOGI_MAX_BOARD_MOVES);
+#ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
         if (count < 0 || count > SHOGI_MAX_BOARD_MOVES) return 0;
 #endif
         for (i = 0; i < count; ++i)
-            if (candidates[i].from == from && candidates[i].to == to)
+            if (HUMAN_CANDIDATES[i].from == from && HUMAN_CANDIDATES[i].to == to) {
+#undef HUMAN_CANDIDATES
                 return position_apply_legal_move(&game, m);
+            }
+#undef HUMAN_CANDIDATES
         return 0;
     }
 }
@@ -265,7 +281,10 @@ static int reply(Position *p, char *text
 #endif
 )
 {
-#ifdef MINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+#ifdef MINI_SHOGI_SHARED_CANDIDATE_BUFFER
+#define MOVE_CANDIDATES shared_candidates.moves
+#define DROP_CANDIDATES shared_candidates.drops
+#elif defined(MINI_SHOGI_REUSE_MOVE_DROP_BUFFER)
     union {
         Move moves[SHOGI_MAX_BOARD_MOVES];
         Drop drops[SHOGI_MAX_DROP_MOVES];
