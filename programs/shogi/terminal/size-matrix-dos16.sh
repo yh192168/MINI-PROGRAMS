@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-CC=\${CC:-ia16-elf-gcc}
-OUT_DIR=\${OUT_DIR:-build/dos16-matrix}
-HOST=\${1:-}
+CC=${CC:-ia16-elf-gcc}
+OUT_DIR=${OUT_DIR:-build/dos16-matrix}
+HOST=${1:-}
 mkdir -p "$OUT_DIR"
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
@@ -52,7 +52,7 @@ build_one() {
   local tlog="$OUT_DIR/$name-test.log"
   local bytes hash
 
-  if ! "$CC" "\${COMMON[@]}" "$@" "\${LINK[@]}" "\${SOURCES[@]}" -o "$raw" >"$log" 2>&1; then
+  if ! "$CC" "${COMMON[@]}" "$@" "${LINK[@]}" "${SOURCES[@]}" -o "$raw" >"$log" 2>&1; then
     printf 'BUILD_FAILED %-36s\n' "$name"
     cat "$log"
     return 0
@@ -63,8 +63,8 @@ build_one() {
     return 0
   fi
 
-  if ! "$CC" "\${COMMON[@]}" "$@" -DMINI_SHOGI_DOS_TEST_IO \
-       "\${LINK[@]}" "\${SOURCES[@]}" -o "$test" >"$tlog" 2>&1; then
+  if ! "$CC" "${COMMON[@]}" "$@" -DMINI_SHOGI_DOS_TEST_IO \
+       "${LINK[@]}" "${SOURCES[@]}" -o "$test" >"$tlog" 2>&1; then
     printf 'TEST_IMAGE_BUILD_FAILED %-25s\n' "$name"
     cat "$tlog"
     return 0
