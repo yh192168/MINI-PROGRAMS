@@ -37,7 +37,9 @@ start:
     call find
     jc .over
 %ifdef TEST_FILE_INPUT
+    pushf
     inc byte [passcount]
+    popf
 %endif
 
 .movehuman:
