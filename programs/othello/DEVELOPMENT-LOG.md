@@ -595,3 +595,8 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - This relies on the two successful `find` return paths already leaving different ZF values: a human check-only legal ray exits through `.valid` immediately after `OR CH,DH`, whose result 7Eh has ZF=0; a CPU applied move exits through `.done` after `CMP [DI],DH` matches, leaving ZF=1. The intervening conditional branch and RET do not alter those flags.
 - The oracle explicitly tests this ZF contract and the full DOSBox matches still compare final boards/pass counts and cover human wins, CPU wins, draws and forced passes.
 - Expected saving: 2 bytes; expected release size **194 bytes**, pending NASM measurement and complete-game verification.
+
+
+### v44 test-instrumentation correction
+
+- The test-only forced-pass counter increments flags, which would overwrite the ZF side marker inherited from the second successful `find`. The `TEST_FILE_INPUT` branch now wraps the counter increment with `PUSHF / POPF`; the release build is unchanged. The DOSBox oracle therefore exercises the same find-return side dispatch as the release binary.
