@@ -114,12 +114,17 @@ static int apply_human(const char *s)
     while (s[n]) ++n;
     if (n == 4 && s[1] == '*') {
         static const char pieces[] = "PLNSGBR";
-        Drop d;
-        int k;
+        Drop d, candidates[SHOGI_MAX_MOVES];
+        int k, count, i;
         for (k = 0; k < 7 && s[0] != pieces[k]; ++k) {}
         if (k == 7 || !square(s[2], s[3], &d.to)) return 0;
         d.kind = (uint8_t)(k + PAWN);
-        return position_apply_drop_if_king_safe(&game, d);
+        count = generate_pseudo_legal_drops(&game, candidates, SHOGI_MAX_MOVES);
+        if (count < 0 || count > SHOGI_MAX_MOVES) return 0;
+        for (i = 0; i < count; ++i)
+            if (candidates[i].kind == d.kind && candidates[i].to == d.to)
+                return position_apply_drop_if_king_safe(&game, d);
+        return 0;
     }
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
     {
