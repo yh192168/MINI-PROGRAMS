@@ -71,7 +71,7 @@ No 300-byte human-playable candidate has been built or measured yet. Standard Sh
 
 ## 2026-12-27 — GCC size-matrix reduction to 5,216 bytes
 
-The compiler/rule-path matrix was added to \`terminal/size-matrix.sh\` and run
+The compiler/rule-path matrix was added to `terminal/size-matrix.sh` and run
 in GitHub Actions [run 52040050255](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040050255).
 All candidates were stripped, checked for undefined external symbols, and run
 through the human-interaction test.
@@ -79,10 +79,10 @@ through the human-interaction test.
 The smallest tested candidate was:
 
 - GCC 15.2.0, Ubuntu 26.04, Linux x86-64;
-- \`-std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fomit-frame-pointer\`;
+- `-std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fomit-frame-pointer`;
 - freestanding static ELF using the direct Linux syscall entry;
 - stripped executable: **5,216 bytes**;
-- SHA-256: \`dda2986da213e57d52249538d5d69fc4da975b319db9e89197a9c32369efebf6\`.
+- SHA-256: `dda2986da213e57d52249538d5d69fc4da975b319db9e89197a9c32369efebf6`.
 
 This is 16 bytes smaller than the 5,232-byte baseline. The same flag was added
 to the normal terminal build. The 5,232-byte measurement remains a historical
@@ -91,21 +91,21 @@ baseline; the current build target is the 5,216-byte profile.
 
 ## 2026-12-27 — One-load ELF reduction to 4,816 bytes
 
-A custom linker script, \`terminal/elf-x86_64.ld\`, combines the executable
-into a single \`PT_LOAD\` segment. The size matrix builds the candidate,
+A custom linker script, `terminal/elf-x86_64.ld`, combines the executable
+into a single `PT_LOAD` segment. The size matrix builds the candidate,
 strips it, removes non-loadable ELF section metadata, and runs the exact final
-file through \`terminal/test.py\`.
+file through `terminal/test.py`.
 
 GitHub Actions [run 52040374277](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040374277)
-passed the matrix. Its \`gcc-one-load\` candidate measured:
+passed the matrix. Its `gcc-one-load` candidate measured:
 
 - Platform: Ubuntu 26.04, Linux x86-64;
 - Compiler: GCC 15.2.0;
-- Optimization: \`-std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fomit-frame-pointer\`;
-- Linking: freestanding static ELF, one load segment via \`terminal/elf-x86_64.ld\`;
+- Optimization: `-std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fomit-frame-pointer`;
+- Linking: freestanding static ELF, one load segment via `terminal/elf-x86_64.ld`;
 - Final measured artifact: stripped ELF with non-loadable section metadata removed;
 - Size: **4,816 bytes**;
-- SHA-256: \`50ed9081649462f86b6a535d92e53fb320ef52c70d1f8c5f4110c50fa5bfed4f\`.
+- SHA-256: `50ed9081649462f86b6a535d92e53fb320ef52c70d1f8c5f4110c50fa5bfed4f`.
 
 The final trimmed candidate passed the human move, computer reply, illegal-move,
 board rendering, hand display, and quit interaction tests. It has no undefined
