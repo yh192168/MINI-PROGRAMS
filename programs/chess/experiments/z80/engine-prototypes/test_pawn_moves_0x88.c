@@ -10,7 +10,7 @@
 #define RETURN_ADDRESS 0x6000
 #define BOARD_PAGE 0x7f00
 #define OUTPUT_ADDRESS 0x9400
-#define BINARY_BYTES 0 /* updated from the assembled image size */
+#define BINARY_BYTES 77
 #define CASE_COUNT (64u * 2u * 3u * 3u)
 
 typedef struct {
@@ -134,7 +134,7 @@ int main(int argc, char **argv) {
             return 2;
         }
         if (fseek(f, 0, SEEK_END) != 0 || (length = ftell(f)) < 0 ||
-            fseek(f, 0, SEEK_SET) != 0 || length > 65536 - LOAD_ADDRESS) {
+            fseek(f, 0, SEEK_SET) != 0 || length != BINARY_BYTES) {
             fprintf(stderr, "cannot size input image\n");
             fclose(f);
             return 2;
