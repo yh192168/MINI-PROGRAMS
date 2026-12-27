@@ -159,7 +159,6 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v10_test.py build/shogi-tiny-game-v10-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v11_test.py build/shogi-tiny-game-v11.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v11_test.py build/shogi-tiny-game-v11-opt.com
-          build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v11_test.py build/shogi-tiny-game-v11-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v12_test.py build/shogi-tiny-game-v12.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v12_test.py build/shogi-tiny-game-v12-opt.com
       - name: Upload measured binaries
