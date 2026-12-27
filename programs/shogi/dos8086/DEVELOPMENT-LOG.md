@@ -261,3 +261,39 @@ The request to test a self-extracting executable was evaluated against v6, count
 - Both the exact-payload reconstruction test and the normal game interaction test pass in [CI run 52091598454](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52091598454).
 
 The smallest accepted standalone candidate in this reduced-rule interaction series is therefore v6 at **458 bytes**, not the 484-byte self-extractor. Neither version implements full standard Shogi rules; captured pieces are discarded, with no promotion, hands/drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, or repetition.
+
+
+## 2026-12-27 — DOS COM reduced-rule candidate v13–v22: 406 bytes
+
+All sizes below are complete flat DOS COM images built with NASM 3.01 for 8086. The exact default and `-Ox` outputs are byte-identical for every listed candidate; every candidate passed the DOS Unicorn interaction suite. The final run is [CI 52094921752](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52094921752), job 161082178831.
+
+| Candidate | Bytes | Delta | Main change |
+|---|---:|---:|---|
+| v13 | 439 | — | 8-bit mailbox stepping; explicit mailbox-boundary test |
+| v14 | 436 | −3 | `XCHG AL,[board+BX]` reads and clears the source square together |
+| v15 | 435 | −1 | Stores adjacent input coordinates with `STOSB` |
+| v16 | 429 | −6 | Moves both output characters into the shared coordinate formatter |
+| v17 | 429 | 0 | Uses a byte row counter; the narrower counter load saves the same byte that the byte-sized DEC costs back |
+| v18 | 425 | −4 | Folds the coordinate base offset into the AAD/AAM arithmetic |
+| v19 | 415 | −10 | Replaces the long prompt string and DOS string call with a one-character `>` prompt via `INT 29h` |
+| v20 | 411 | −4 | Sets `BH=10h` once and accesses mailbox cells through `[BX]`, avoiding repeated `board+` displacements |
+| v21 | 411 | 0 | Replaces `LEA SI,[BX+SI]` with `ADD SI,BX`; encoded length is equal, so rejected as a size improvement |
+| v22 | **406** | **−5** | Uses `DI` as the CPU-move mode flag instead of testing the memory sentinel `src=FFh` |
+
+### Why v18 saves four bytes
+
+The mailbox index for a coordinate is `20 + 10*(rank-'a') + ('9'-file)`. By subtracting `'_' = 'a'-2` from the rank character, `AAD` directly creates the final mailbox index and the separate `ADD AL,20` disappears. In the reverse conversion, `AAM` on the full mailbox index yields a rank quotient two too large; adding `'_' ` to that quotient produces the rank character directly, eliminating the prior `SUB AL,20` and replacing the later rank-base addition with one adjusted constant. The 8086 byte-level tests include both edge files and a king move, in addition to the two-move interaction and illegal-move rejection cases.
+
+### Why v20 saves four bytes
+
+The mailbox starts at offset 1000h. Setting `BH=10h` and loading the square offset into `BL` makes `BX` the exact DS offset of a mailbox cell. Therefore `XCHG AL,[BX]` and `MOV [BX],AL` replace the longer `[board+BX]` forms at both source and destination. This is valid for the documented DOS COM memory layout, where DS addresses the COM segment and the mailbox remains at 1000h.
+
+### Why v22 saves five bytes
+
+The move generator does not otherwise use `DI`. It is set to zero before human-move validation and incremented to one before CPU move selection. The candidate test uses `TEST DI,DI / JNZ` instead of comparing the absolute `src` byte with FFh. This removes the stored sentinel write and shortens the candidate check. The human-side exact source/destination comparison remains in place.
+
+v22 SHA-256: `51a05d303106326cd8cbb58db00692d8351ae7973b8f7964a8469567e175e43e`.
+
+### Current measured minimum and scope
+
+The smallest accepted DOS COM interaction candidate in this series is v22 at **406 bytes**. This is 33 bytes below v13 (439 B), 52 bytes below v6 (458 B), and 80 bytes below the earlier 486-byte movement-geometry baseline. It is a reduced-rule Shogi-like game, **not standard Shogi**: captured pieces are discarded instead of entering hands; promotion, drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition are not implemented. The more complete standard-rule-oriented terminal profile remains the separate 4,144-byte Linux x86-64 executable.
