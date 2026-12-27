@@ -48,6 +48,7 @@ static int mailbox_add_for_side(const uint8_t *board, Move *out, int capacity,
     return mailbox_add(board, out, capacity, count, from, target);
 }
 
+#ifndef MINI_SHOGI_MAILBOX_TABLE
 static int mailbox_step(const uint8_t *board, Move *out, int capacity,
                         int count, int from, int source,
                         const int8_t *directions, int direction_count, int side)
@@ -97,6 +98,7 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
     return count;
 }
 
+#endif
 #ifdef MINI_SHOGI_MAILBOX_TABLE
 #ifdef MINI_SHOGI_MAILBOX10
 static const uint8_t mailbox_direction_table[] = {
@@ -127,9 +129,16 @@ static const uint8_t mailbox_piece_offsets[15] = {
 int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 {
 #ifndef MINI_SHOGI_MAILBOX_TABLE
-
-
-
+#ifdef MINI_SHOGI_MAILBOX10
+#ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
+    static const int8_t silver_dirs[5] = {-11, -10, -9, 9, 11};
+    static const int8_t gold_dirs[6] = {-11, -10, -9, -1, 1, 10};
+#else
+    static const int8_t silver_black[5] = {-11, -10, -9, 9, 11};
+    static const int8_t silver_white[5] = {9, 10, 11, -11, -9};
+    static const int8_t gold_black[6] = {-11, -10, -9, -1, 1, 10};
+    static const int8_t gold_white[6] = {9, 10, 11, -1, 1, -10};
+#endif
     static const int8_t king_dirs[8] = {-11, -10, -9, -1, 1, 9, 10, 11};
     static const int8_t bishop_dirs[4] = {-11, -9, 9, 11};
     static const int8_t rook_dirs[4] = {-10, 10, -1, 1};
@@ -147,7 +156,6 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     static const int8_t bishop_dirs[4] = {-12, -10, 10, 12};
     static const int8_t rook_dirs[4] = {-11, 11, -1, 1};
 #endif
-
 #endif
     uint8_t board[MAILBOX_SIZE];
     int count = 0;
