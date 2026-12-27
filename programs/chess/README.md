@@ -21,6 +21,14 @@ All values count the **complete loadable ELF image**, including its ELF header a
 
 The selected 3,536-byte image is 176 bytes (4.66%) smaller than the previous 3,776-byte candidate, and 520 bytes (12.62%) smaller than the earlier 4,120-byte `-Oz` ELF before section-header removal.
 
+## External size comparisons
+
+- **ChesSkelet Tiny: 233 occupied bytes reported upstream** (189 code + 44 initialized data). The source and architecture notes are public, but this repository has not rebuilt a binary from it; upstream describes its repository as a source-recovery snapshot and assigns no new licence. We reference it but do not copy its assembly.
+- **AttoChess: 272-byte DOS COM**. This repository has reproduced the contiguous binary and verified its source/binary fingerprints in GitHub Actions. It is an external reduced-rules baseline, not our current engine.
+- **MINI-PROGRAMS Z80 experiments**: 57-byte preinitialized-board editor and 133-byte self-initializing board editor. Neither is a chess engine: neither generates legal moves nor plays a computer reply.
+
+See [the experiment notebook](experiments/100-byte-notebook.md) for exact evidence levels, source links, hashes, and limitations.
+
 ## Runtime and implementation
 
 The executable uses only Linux x86-64 `read`, `write`, and `exit` syscalls. It is statically linked with no C library, dynamic loader, or undefined external symbols. Its input FEN is read into a bounded 256-byte buffer and parsed in place by the compact CLI profile. The readable reference API keeps the const-input, atomic-parse behavior and its external-argument guards; the tiny profile omits checks that are unreachable through its fixed CLI call path.
