@@ -154,3 +154,10 @@ The internal engineering target remains 100 bytes for the complete playable exec
 The current verified complete-game DOS COM is **243 bytes**, v22. SHA-256: `4c49cd4291569d76f489f3f7c57272132ac3daab3df001da6ab34c5088e66c5c`. GitHub Actions [52042026765](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52042026765) passed a full DOSBox match with 11 forced passes, a 2–51 final score, and independent board verification.
 
 v22 saves one byte by removing entry `CLD`; its contract assumes DOS enters the COM program with DF=0. The internal target remains 100 bytes for the complete playable executable. Guinness has not approved the proposed title and no official record is claimed.
+
+
+## Prototype progress — 242 bytes (2026-12-27)
+
+The current verified complete-game DOS COM is **242 bytes**, v23. SHA-256: `23ab1d0c95b4a4d06afc82602a6e19a294219ead4bca97644d3cc322b8c7ef9d`. GitHub Actions [52042203359](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52042203359) passed a complete DOSBox match with 11 forced passes, a 2–51 final score, and exact independent-board comparison.
+
+v23 uses a relative ray offset and relies on the DOS COM DS=SS segment relationship. The 100-byte internal target remains unachieved. Guinness has not approved the proposed title and no official record is claimed.
