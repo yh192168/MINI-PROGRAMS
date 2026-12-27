@@ -29,7 +29,7 @@
 #define KING_BYTES 41
 #define SELECTOR_BYTES 8
 #define BLACK_REPLY_BYTES 17
-#define CURATED_POSITION_COUNT 6
+#define CURATED_POSITION_COUNT 7
 #define POSITION_COUNT (1u + 64u + CURATED_POSITION_COUNT)
 #define CASE_COUNT (POSITION_COUNT * 2u)
 #define MOVE_LIST_CAPACITY 4096
@@ -145,6 +145,9 @@ static void curated_position(uint8_t board[BOARD_BYTES], unsigned which) {
     case 5: /* Black king in bishop check; only safe destinations survive. */
         board[0x04] = 0x41; board[0x74] = 0x43;
         board[0x41] = 0x19;
+        break;
+    case 6: /* Black checkmate: king a8 boxed by Qb7, protected by Kc6. */
+        board[0x70] = 0x43; board[0x61] = 0x39; board[0x52] = 0x41;
         break;
     default:
         break;
@@ -459,6 +462,6 @@ int main(int argc,char **argv) {
         }
     }
     z80ex_destroy(cpu);
-    printf("PASS: %u legal-filter position/side cases (standard start + 64 seeded positions, both colours); board restored after every candidate\n",tested);
+    printf("PASS: %u legal-filter cases (standard start + 64 seeded + 7 curated, both colours); black first-legal moves applied and no-move checkmate preserved\n",tested);
     return tested==CASE_COUNT?0:1;
 }
