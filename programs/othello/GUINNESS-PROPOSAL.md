@@ -84,3 +84,10 @@ The repository's GitHub Actions results and build artifacts are supplementary re
 The current verified complete-game prototype is a **378-byte Intel 8086 DOS COM**. It passed a full DOSBox match against an independent Python rules oracle, including forced passes and final score verification. Its SHA-256 is `b797cf4d5aabd6a001e9a2dd4f18ddeeeeb715ada41f7a4ee0e6356499eb679b`; the reproducible CI run is [52037658499](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52037658499).
 
 The engineering goal is **100 bytes for the complete game**, not the 30-byte move fragment. The 100-byte goal is not a Guinness requirement and is not achieved. The 378-byte prototype is development evidence only, not an official attempt or record claim.
+
+
+## Prototype progress — 347 bytes (2026-12-27)
+
+The most recent verified complete-game build is v4 at **347 bytes**, SHA-256 `9c8964c25dae4f1b5be4f42f92376132db0dfdf5b1d48aaa30e5180e2733691d`. It completed a DOSBox human-vs-CPU match with 11 forced passes and a 2–51 final score, with the final board compared against an independent rules oracle. CI run: [52038036898](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52038036898).
+
+The current internal target remains 100 bytes for the whole runnable game. No Guinness title has been approved and no official record is claimed.
