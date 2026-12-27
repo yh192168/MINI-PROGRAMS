@@ -69,7 +69,7 @@ jobs:
           sizes = {
               "rom-echo.bin": 12, "move-echo.bin": 16, "uci-input.bin": 43,
               "apply-move.bin": 10, "move-loop.bin": 57, "text-loop.bin": 84,
-              "text-loop-40.bin": 40, "text-loop-48.bin": 48,
+              "text-loop-40.bin": 40, "text-loop-48.bin": 48, "text-loop-100.bin": 100,
           }
           for name, size in sizes.items():
               assert (Path("build/chess-z80") / name).stat().st_size == size
