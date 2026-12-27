@@ -40,6 +40,49 @@ References:
 - [Guinness public listing](https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme)
 - [2015 Code Golf legal-move challenge requirements](https://codegolf.stackexchange.com/questions/45179/smallest-chess-program)
 
+## Updated prior-art scan: 2026-12-27
+
+A more recent and better-documented prior-art candidate was found after the initial notebook was written:
+
+| Program | Bytes | Architecture / format | Documented behavior and limitations | Evidence level |
+|---|---:|---|---|---|
+| **AttoChess** | **272 B** | Intel 80186, DOS COM | Self-initializes and displays the board, accepts coordinate input, makes a four-ply recursive material-search reply. No castling, en passant, promotion, complete check/checkmate adjudication, or complete move validation. | Source, NASM build instructions, executable hash, listing/disassembly, and scoped SMT/Unicorn evidence published in its MIT-licensed repository. |
+| ChessLin | 256 B | x86 DOS COM | Very experimental; half-ply-only AI, no endgame detection, pawns advance one square only, no castling, promotion or en passant; 2600 article says Windows XP SP3 only. | Author-published Phrack #69 assembly listing; no licence statement; no independently rebuilt binary fingerprint located. |
+| ChesSkelet | 268/269 B claimed; 352 B published source version | Z80 | Very small engine; published minimal source profile disables user legal-move comparison and feature-gated pawn double-step, promotion and castling. | Later 268/269 B claim is author-attributed, but this repo has not reproduced its exact binary/source revision. |
+| LeanChess Barebone | 288 B | 8086 DOS COM | Interactive human-vs-computer, weak NegaMax; reduced rules. | Published source and build instructions. |
+| Guinness public entry | 354 B | Public page does not specify a reproducible byte-level package | Officially displayed title and holder; not proof of later unsubmitted hobby projects. | Guinness public listing; page says records may not be updated immediately. |
+
+### AttoChess is the strongest reproducible baseline so far
+
+AttoChess current README records:
+- source hash: `f35cd48d7621ff73ec1013d17e9b216bf5564e47efd43691cc6a35dd1c15e5bc`;
+- binary: 272 bytes;
+- binary SHA-256: `1e395c1e523f900674add7e86639f248c4658678f08c85b0d6bb2652f5657003`;
+- NASM 3.02, Intel 80186;
+- MIT license, while preserving the inherited LeanChess MIT notice.
+
+The source's reported reductions offer specific techniques worth benchmarking, not blindly copying:
+1. stream board output through DOS `INT 29h`, removing a separate output buffer;
+2. fold the ASCII coordinate offsets into one wrapping address calculation;
+3. keep recursive depth live in CX rather than reloading it;
+4. encode pawn direction in the side-to-move colour bit;
+5. overlap tables / initialization bytes where both uses have identical required values;
+6. use the `BX` page invariant and short `LEA` displacement for move-vector lookup.
+
+AttoChess is a much stronger prior-art baseline than our current 57-byte data-mutation loop, but it remains a **reduced-rule** game. Its 272 bytes include its code and tables; DOS and its interrupts are external dependencies. The project itself does not claim FIDE-complete legality or a Guinness-certified record.
+
+ChessLin's 256-byte source listing is numerically smaller, but it is not a fairer or stronger baseline: its documented behavior is narrower and its licence is not stated. Do not copy that source into this repository without permission.
+
+Sources:
+- [AttoChess source, exact 272-byte binary hash, build and limitations (MIT)](https://github.com/Nicholas-afk/AttoChess)
+- [AttoChess 272-byte NASM source](https://github.com/Nicholas-afk/AttoChess/blob/main/AttoChess.asm)
+- [AttoChess proof-scope and artifact fingerprint](https://github.com/Nicholas-afk/AttoChess/blob/main/proof/README.md)
+- [ChessLin Phrack #69 source listing](https://phrack.org/issues/69/linenoise.html)
+- [ChessLin 256-byte scope notes](https://manuals.plus/m/45dfa53e52599a3f9e9b66d526f311278119522a63914b9a1a7f6e385743a0a8.pdf)
+- [Guinness public listing](https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme)
+
+The 100-byte goal is now 172 bytes below AttoChess and 156 bytes below ChessLin. This does not prove impossibility, but it makes clear that the goal needs a materially different architecture, more restrictive rules, or more work delegated to the target environment. Any such delegation must be declared and may be disallowed by Guinness's eventual official measurement rules.
+
 ## What the 100-byte claim must mean
 
 The measured object is the exact runnable image, not source characters, ZIP size, compressed payload, or a fragment that needs the rest of a program.
