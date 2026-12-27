@@ -9,6 +9,7 @@
 #define BOARD_PAGE 0x7f00
 #define BOARD_BYTES 256
 #define IMAGE_BYTES 41
+#define EXPECTED_CASES (64u * 2u + 2u + 2u + 64u * 2u)
 
 typedef struct {
     uint8_t mem[65536];
@@ -195,5 +196,5 @@ int main(int argc, char **argv) {
     z80ex_destroy(cpu);
     printf("PASS: %u king-location cases (all 64 squares, missing kings, opening, seeded boards)\n",
            cases);
-    return 0;
+    return cases == EXPECTED_CASES ? 0 : 1;
 }
