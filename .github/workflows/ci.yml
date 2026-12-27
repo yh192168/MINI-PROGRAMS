@@ -190,7 +190,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Differential-test compact mailbox against reference generator
-        run: sh tests/mailbox10_differential.sh
+        run: make mailbox10-differential-test
 
   binary-protocol-test:
     runs-on: ubuntu-latest

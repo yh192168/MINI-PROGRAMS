@@ -317,3 +317,12 @@ The 10-column mailbox candidate is compiled with the same
 size candidates. The size-matrix compilation helpers carry this feature
 define once, so terminal replies and the game-over availability check use
 the same shared legality path for every candidate.
+
+
+The differential runner is now exposed as `make mailbox10-differential-test`.
+It separately compiles the portable coordinate/rank generator and the
+10-column mailbox generator with renamed public symbols, then compares sorted
+board-move and drop sets. The CI test covers every piece kind on every square
+for both sides, the maximal 523-drop case, and 20,000 deterministic random
+boards. It does not depend on the terminal executable or on the trusted-move
+compile profile.

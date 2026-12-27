@@ -18,7 +18,7 @@ TERMINAL32_FLAGS = $(TERMINAL_FLAGS) -m32 -march=i386
 TERMINAL32_LINK = -m32 -nostdlib -static -no-pie -Wl,-m,elf_i386 -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal32-build terminal32-test terminal32-size
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal32-build terminal32-test terminal32-size mailbox10-differential-test
 
 all: mini-shogi
 
@@ -77,6 +77,9 @@ terminal32-size: terminal32-build
 
 terminal-size-matrix:
 	bash terminal/size-matrix.sh
+
+mailbox10-differential-test:
+	CC="$(CC)" sh tests/mailbox10_differential.sh
 
 size:
 	sh bench/measure-size.sh
