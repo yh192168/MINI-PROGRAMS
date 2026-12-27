@@ -24,3 +24,18 @@ jobs:
         run: make -C programs/shogi terminal-test
       - name: Report executable size and hash
         run: make -C programs/shogi terminal-size
+
+
+  size-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare compiler and legality-path variants
+        run: make -C programs/shogi terminal-size-matrix
+      - name: Upload tested candidate binaries and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-terminal-size-matrix
+          path: programs/shogi/build/terminal-matrix
+          if-no-files-found: error
+          retention-days: 30
