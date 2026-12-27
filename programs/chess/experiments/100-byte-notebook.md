@@ -221,6 +221,16 @@ The dedicated Z80Ex harness checks all **4,096 source/target coordinate pairs in
 
 **Scope remains that of a board editor:** it has no chess legality, side-to-move, initial position, special rules, or computer opponent. It is not a playable chess game or a Guinness candidate.
 
+### 57-byte terminal board editor with source-first pointers (CI pending)
+
+The `text-loop-57.asm` candidate is an expected **57-byte** ZX Spectrum 48K board editor. SHA-256: `4702d70c9c7a0b49830cba0fbf9a5ea922e91b91a55dc9774b214d71520ebf60`. It keeps the 128-byte 16-stride board and calls `PR-STRING` with `BC=128`.
+
+The previous 58-byte version built the destination pointer in `HL` and source in `DE`, then used `EX DE,HL` before reading the source. This version reverses that assignment: it builds the source pointer in `HL` and destination in `DE`, allowing `LD A,(HL)` and source clear to happen before the single register exchange. That removes one byte without changing the 4-key stack input or 16-byte row layout.
+
+The dedicated Z80Ex harness checks all **4,096 source/target coordinate pairs independently**, comparing both full 128-byte display streams and final RAM. The expected binary is 57 bytes, SHA-256 as above; GitHub Actions has been updated to assemble it, compare the entire byte sequence, assert its size, and run the exhaustive test. Results are pending.
+
+**Scope:** still only a board editor. It has no chess move rules, legality checks, turns, initial-position setup, or computer reply.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
