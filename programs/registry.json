@@ -229,7 +229,7 @@
       "id": "chess",
       "name": "Chess",
       "category": "board-game",
-      "status": "freestanding-candidate-3536B",
+      "status": "linux-fen-uci-3536B; dos-components-22B-36B-verified; 87B-movegen-bundle-pending; no-complete-dos-game",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/chess/README.md",
       "spec": "programs/chess/SPEC.md",
@@ -287,6 +287,59 @@
           "bytes": 4120,
           "format": "-Oz static freestanding ELF before section-header removal",
           "sha256": "e4d717392847776def428399fce5aa25e7a0890d1a4b660e402e90809e004888"
+        }
+      ],
+      "verified_component_candidates": [
+        {
+          "name": "DOS 8086 inline fall-through knight pseudo-legal generator",
+          "bytes": 22,
+          "platform": "Intel 8086 real mode",
+          "format": "inline code fragment with embedded eight-byte direction table; not a standalone COM executable",
+          "profile": "Knight pseudo-legal destination bytes from caller-supplied sentinel-padded 0x88 board; caller preloads registers and provides continuation after fragment",
+          "sha256": "c9d26cb4154f469da6381a6d4bb11b683a86b39af35da16f394597dc388c6dfa",
+          "verification": "NASM default and -Ox byte-identical; 1,064 Unicorn test cases; GitHub Actions run 52041306478",
+          "limitations": "No RET, no standalone entry/exit, no source-piece validation, check/pin/king-safety validation, or full chess-game behavior; caller register setup and continuation are outside the byte count"
+        },
+        {
+          "name": "DOS 8086 shared knight/king pseudo-legal kernel",
+          "bytes": 31,
+          "platform": "Intel 8086 real mode",
+          "format": "callable code component with embedded tables; not a complete game",
+          "profile": "One kernel for eight knight offsets or eight king offsets; 256-byte sentinel-padded 0x88 board; one-byte destination output",
+          "sha256": "412f8b5daee0740674427730367fb486ae3d576bddd088c79695280ace335194",
+          "verification": "NASM default and -Ox byte-identical; 2,128 Unicorn cases (1,064 each for knight and king); GitHub Actions run 52042131034",
+          "limitations": "No source-piece validation, king attack filtering, check, pins, or standalone user interface"
+        },
+        {
+          "name": "DOS 8086 shared bishop/rook/queen pseudo-legal ray kernel",
+          "bytes": 36,
+          "platform": "Intel 8086 real mode",
+          "format": "callable code component with embedded eight-byte direction table; not a complete game",
+          "profile": "One ray engine: four diagonal directions for bishop, four orthogonal directions for rook, or all eight for queen; stops at friendly blockers and includes the first enemy capture",
+          "sha256": "b7afa512091f7f301168033d2265540a6d9e2af3712ea4b3a441bc591c60cef1",
+          "verification": "NASM default and -Ox byte-identical; 3,192 Unicorn cases across bishop, rook, and queen; GitHub Actions run 52042131034",
+          "limitations": "No source-piece validation, check, pins, king safety, or standalone user interface"
+        },
+        {
+          "name": "DOS 8086 shared knight/king kernel with explicit 0x88 bounds",
+          "bytes": 35,
+          "platform": "Intel 8086 real mode",
+          "format": "callable code component with two embedded eight-byte tables; not a complete game",
+          "profile": "One 19-byte code kernel with knight and king direction tables",
+          "sha256": "a4d3a1199f9fdb1061070cd3b53d65059fca805901f446357b013cef3d08ee6b",
+          "verification": "NASM default and -Ox byte-identical; 2,128 Unicorn cases; GitHub Actions run 52041838982",
+          "limitations": "King attack filtering and all general chess legality checks are omitted"
+        }
+      ],
+      "experimental_component_candidates": [
+        {
+          "name": "Combined pseudo-legal move-generation bundle",
+          "bytes": 87,
+          "platform": "Intel 8086 real mode",
+          "format": "three callable kernels and all direction/condition tables in one flat binary",
+          "profile": "Seven caller-selected profiles: knight, king, bishop, rook, queen, white pawn, black pawn",
+          "verification": "Pending NASM and Unicorn CI",
+          "limitations": "Not a standalone COM game; pawns support only one-square pushes and diagonal captures; no pawn double-step, promotion, en passant, castling, check, pins, or king-safety filtering"
         }
       ]
     },
