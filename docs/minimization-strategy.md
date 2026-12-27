@@ -15,9 +15,9 @@ For every size result, preserve the exact bytes, SHA-256, source commit, CPU/OS/
 | Game | Verified runnable binary | Contract and known exclusions |
 |---|---:|---|
 | Othello / Reversi | **229 B** — DOS COM, 8086, v29 | Human vs deterministic first-legal-move CPU; ASCII board, coordinate input, flips, forced passes, end detection and outcome. Verified by DOSBox against an independent rules oracle. |
-| Japanese Shogi | **4,656 B** — Linux x86-64 freestanding one-load ELF | Human vs deterministic first-legal-action CPU; ASCII board/hands, USI move and drop input, promotion, standard piece movement and king-safe legal actions. This compact profile does not track repetition or adjudicate every tournament ending. |
+| Japanese Shogi | **4,496 B** — Linux x86-64 freestanding one-load ELF | Human vs deterministic first-legal-action CPU; ASCII board/hands, USI move and drop input, promotion, standard piece movement and king-safe legal actions. This compact profile does not track repetition or adjudicate every tournament ending. |
 
-The 229-byte and 4,656-byte binaries are different games, instruction sets and executable formats. They are not ranked against one another. Each game has its own proposed record definition and must be compared only with candidates implementing the same approved rules and interface.
+The 229-byte and 4,496-byte binaries are different games, instruction sets and executable formats. They are not ranked against one another. Each game has its own proposed record definition and must be compared only with candidates implementing the same approved rules and interface.
 
 Separate component experiments remain useful but are not playable-game records: Othello's 30-byte inline fragment / 47-byte DOS COM move selector and Shogi's 145-byte pseudo-legal board move generator are not complete games.
 
@@ -44,8 +44,8 @@ Separate component experiments remain useful but are not playable-game records: 
 
 ### Shogi
 
-- Preserve the standard-rule-oriented 4,656-byte terminal ELF as the current playable baseline; keep the 145-byte and 209-byte DOS generators and 288-byte reduced-rule game as explicitly separate experiments.
-- The newly tested UI reduction uses 11-byte rows (rank plus nine piece glyphs and newline), removes spaces and column-heading padding, and shortens labels without changing move parsing or the rules path.
+- Use the 4,496-byte trusted-generated-move terminal ELF as the current playable baseline; retain the 4,656-byte compact-UI ELF as the previous verified release. Keep the 145-byte and 209-byte DOS generators and 288-byte reduced-rule game as explicitly separate experiments.
+- The compact UI uses 11-byte rows (rank plus nine piece glyphs and newline). A further 160-byte reduction trusts generator-produced CPU moves and prechecks human board-move coordinates against the pseudo-legal list; drop legality and king-safety checks remain active. The 4,496-byte result is tested after stripping.
 - Next attack code size rather than only output: packed piece/square representation, mailbox stride, promoted/unpromoted encoding, shared step/ray traversal, hand storage, drop candidate generation, king-safety fast path, and USI parser/output. Validate all legal actions after each change.
 - Compare 8086/80186 and Z80 versions under an identical standard-Shogi contract. The 100-byte pseudo-legal component experiment cannot substitute for the complete game.
 - Regression set must cover every piece and orientation, blockers/captures, promotion and mandatory promotion, hand demotion, drops, nifu, dead ranks, uchifuzume, king safety/check evasion/checkmate, and independent full-game transcripts. Repetition and tournament adjudication are reported as explicit scope exclusions until implemented.
