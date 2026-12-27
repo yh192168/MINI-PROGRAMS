@@ -150,10 +150,19 @@ static int run_case(Z80EX_CONTEXT *cpu,Machine *m,
        z80ex_get_reg(cpu,regSP)!=0xfffe ||
        m->mem[KEY_POINTER]!=(uint8_t)((KEY_BUFFER+4)&0xffu) ||
        m->mem[KEY_POINTER+1]!=(uint8_t)((KEY_BUFFER+4)>>8)) {
+        bc=z80ex_get_reg(cpu,regBC);
         fprintf(stderr,
-                "human-turn mismatch: case=%u move=%s carry=%u apply=%d SP=%04x\n",
-                case_id,move,(unsigned)(af&1u),should_apply,
-                z80ex_get_reg(cpu,regSP));
+                "human-turn mismatch: case=%u move=%s AF=%04x BC=%04x DE=%04x HL=%04x IY=%04x SP=%04x src=%02x dst=%02x keyptr=%04x\\n",
+                case_id,move,af,bc,z80ex_get_reg(cpu,regDE),
+                z80ex_get_reg(cpu,regHL),z80ex_get_reg(cpu,regIY),
+                z80ex_get_reg(cpu,regSP),m->mem[BOARD_PAGE+source],
+                m->mem[BOARD_PAGE+target],
+                (unsigned)m->mem[KEY_POINTER]|
+                ((unsigned)m->mem[KEY_POINTER+1]<<8));
+        fprintf(stderr,"legal list:");
+        for(unsigned di=0;di<96 && m->mem[0xb000+di]!=0xff;++di)
+            fprintf(stderr," %02x",m->mem[0xb000+di]);
+        fprintf(stderr,"\\n");
         return 0;
     }
     if(should_apply) {
@@ -208,6 +217,27 @@ static int run_no_white_moves(Z80EX_CONTEXT *cpu,Machine *m,
     return 1;
 }
 
+static void debug_legal_filter(Z80EX_CONTEXT *cpu,Machine *m,
+                               const uint8_t board[256]) {
+    unsigned steps;
+    memcpy(m->mem+BOARD_PAGE,board,256);
+    m->mem[0xfffc]=(uint8_t)(RETURN_ADDRESS&0xffu);
+    m->mem[0xfffd]=(uint8_t)(RETURN_ADDRESS>>8);
+    z80ex_reset(cpu);
+    z80ex_set_reg(cpu,regSP,0xfffc);
+    z80ex_set_reg(cpu,regPC,FILTER_LOAD);
+    z80ex_set_reg(cpu,regIX,0);
+    for(steps=0;steps<10000000u;++steps) {
+        if(z80ex_get_reg(cpu,regPC)==RETURN_ADDRESS) break;
+        z80ex_step(cpu);
+    }
+    fprintf(stderr,"preflight legal-filter: steps=%u IY=%04x list:",
+            steps,z80ex_get_reg(cpu,regIY));
+    for(unsigned i=0;i<96 && m->mem[0xb000+i]!=0xff;++i)
+        fprintf(stderr," %02x",m->mem[0xb000+i]);
+    fprintf(stderr,"\\n");
+}
+
 int main(int argc,char **argv) {
     static Machine machine;
     uint8_t human[HUMAN_BYTES],filter[FILTER_BYTES],scanner[SCAN_BYTES];
@@ -252,8 +282,9 @@ int main(int argc,char **argv) {
                      NULL,NULL,NULL,NULL,NULL,NULL);
     if(!cpu){fprintf(stderr,"Z80Ex initialization failed\n");return 2;}
 
-    /* Standard start: legal one-step pawn move and knight move. */
+    /* Standard start: print legal moves before human-turn execution. */
     start_position(board);
+    debug_legal_filter(cpu,&machine,board);
     if(!run_case(cpu,&machine,board,"e2e3",1,passed++)) goto fail;
     if(!run_case(cpu,&machine,board,"g1f3",1,passed++)) goto fail;
 
