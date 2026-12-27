@@ -60,6 +60,17 @@ static char glyph(unsigned p)
 
 static void board(void)
 {
+#ifdef MINI_SHOGI_BATCH_BOARD_OUTPUT
+    char rows[99];
+    for (int r = 0; r < 9; ++r) {
+        char *row = rows + r * 11;
+        row[0] = (char)('a' + r);
+        for (int f = 0; f < 9; ++f)
+            row[1 + f] = glyph(game.board[r * 9 + 8 - f]);
+        row[10] = '\n';
+    }
+    out(rows, sizeof(rows));
+#else
     char row[11];
     for (int r = 0; r < 9; ++r) {
         row[0] = (char)('a' + r);
@@ -68,6 +79,7 @@ static void board(void)
         row[10] = '\n';
         out(row, sizeof(row));
     }
+#endif
 }
 
 static void hand(int side)
