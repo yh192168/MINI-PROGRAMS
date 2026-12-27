@@ -59,7 +59,7 @@ def run(image: bytes, board: bytearray) -> int:
     emu.mem_write(LOAD, image)
     emu.mem_write(0, b"\xcd\x20")
     emu.mem_write(0xFFFE, b"\x00\x00")
-    emu.mem_write(BOARD_BASE, b'\\x00' + bytes(board))
+    emu.mem_write(BOARD_BASE, b'\x00' + bytes(board))
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
