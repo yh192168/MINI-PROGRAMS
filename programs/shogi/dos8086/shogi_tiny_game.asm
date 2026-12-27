@@ -4,9 +4,6 @@ org 0x100
 
 board equ 0x1000
 state equ board+130
-moves equ 0x1200
-src   equ 0x1300
-dst   equ 0x1301
 
 start:
     cld
@@ -19,18 +16,16 @@ start:
     je .quit
     mov si,input_buf+2
     call parse_square
-    mov [src],al
+    mov dl,al
     add si,2
     call parse_square
-    mov [dst],al
+    mov dh,al
 
     call apply
     call generate
-    mov ax,[moves]
     test ax,ax
     jz .quit
-    mov [src],al
-    mov [dst],ah
+    xchg ax,dx
     call apply
     call print_move
     jmp .loop
@@ -50,20 +45,20 @@ parse_square:
 
 apply:
     xor bh,bh
-    mov bl,[src]
+    mov bl,dl
     mov al,[board+bx]
-    mov bl,[dst]
+    mov bl,dh
     mov [board+bx],al
-    mov bl,[src]
+    mov bl,dl
     mov byte [board+bx],0
     ret
 
 print_move:
     mov di,input_buf+2
-    mov al,[src]
+    mov al,dl
     call format_square
     stosw
-    mov al,[dst]
+    mov al,dh
     call format_square
     stosw
     mov word [di],0x0a0d
@@ -123,7 +118,6 @@ init:
 
 generate:
     mov bp,board
-    mov di,moves
     mov cx,130
 .scan:
     mov si,bp
@@ -151,7 +145,6 @@ generate:
 .emit:
     mov ax,bp
     mov ah,bl
-    stosw
     ret
 .next_direction:
     jmp short .direction
@@ -159,8 +152,7 @@ generate:
 .scan_next:
     inc bp
     loop .scan
-    xchg ax,cx
-    stosw
+    xor ax,ax
     ret
 
 back:
