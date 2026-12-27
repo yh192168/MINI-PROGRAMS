@@ -109,6 +109,10 @@ def main(path: str, sentinel: int = 0x0F):
     if len(replies) != 1:
         raise AssertionError(f"illegal human move was not rejected: {replies!r}; output={out!r}")
 
+    out, replies, _ = run(path, b"q\r")
+    if replies:
+        raise AssertionError(f"single-character quit did not exit immediately: {replies!r}; output={out!r}")
+
     print(f"Reduced-rule DOS Shogi interaction tests passed; COM size={Path(path).stat().st_size} bytes")
     print("Scope limitation: no promotion, drops, hand pieces, king-safety, or checkmate rules.")
 
