@@ -1,0 +1,37 @@
+name: MINI-SHOGI Clang i386 executable size comparison
+on:
+  push:
+    branches: [experiment/othello-v29-shogi-i386]
+    paths:
+      - "programs/shogi/terminal/**"
+      - "programs/shogi/src/**"
+      - ".github/workflows/shogi-clang-i386.yml"
+  pull_request:
+    paths:
+      - "programs/shogi/terminal/**"
+      - "programs/shogi/src/**"
+      - ".github/workflows/shogi-clang-i386.yml"
+permissions:
+  contents: read
+jobs:
+  clang-i386:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang and LLD
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld binutils
+          clang --version
+          ld.lld --version
+      - name: Build and test Clang i386 profiles
+        env:
+          OUT_DIR: ${{ runner.temp }}/shogi-clang-i386
+        run: bash programs/shogi/terminal/size-matrix-clang-i386.sh
+      - name: Upload tested executable candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-clang-i386-size-matrix
+          path: ${{ runner.temp }}/shogi-clang-i386
+          if-no-files-found: error
+          retention-days: 30
