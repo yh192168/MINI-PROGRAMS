@@ -124,3 +124,69 @@ passed both NASM regular and \`-Ox\` builds and both emulator tests.
 
 The 288-byte v4 remains the smallest measured prototype. The v5 is a
 slightly larger input-sanity variant; neither is standard Shogi.
+
+
+## 2026-12-27 — v7 to v13 size and input-check matrix
+
+GitHub Actions [run 52043824001](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52043824001)
+assembled every DOS candidate with NASM 3.01, compared ordinary and \`-Ox\`
+builds, ran the independent move-generator tests, then ran each interaction
+candidate under Unicorn. All assembly, size assertions, interaction tests and
+artifact uploads passed. Every ordinary/\`-Ox\` pair had the same size and
+SHA-256.
+
+### Size measurements
+
+| Source | Size | SHA-256 | Result |
+|---|---:|---|---|
+| \`shogi_tiny_game_v4.asm\` | 288 B | \`5ccba47c3d01b914533ef136409b58f06868fbda7f9183882ac7e586ef24fd73\` | Smallest candidate |
+| \`shogi_tiny_game_v5.asm\` | 292 B | \`7a747add61e84205cf3ae56ebacc957260ee739f2d49e386b351187602955bff\` | Empty-source rejection |
+| \`shogi_tiny_game_v6.asm\` | 292 B | \`3442f4e13998fcbf77bf4e42ea9fa01f42ccc0d0fff69178f75332e783e78a49\` | Register reuse; same size |
+| \`shogi_tiny_game_v7.asm\` | 292 B | \`caa1604ef865b1a9a5e9feff962b43a06f2fd47b3981f8911591ad1c194d7a2c\` | Direct-memory scan; same size |
+| \`shogi_tiny_game_v8.asm\` | **289 B** | \`618dea5239cdc89bbead4641e5838cf6b0e312ba0d00bdd97bde4b82afe94605\` | Compact AAD parser; rejects empty sources |
+| \`shogi_tiny_game_v9.asm\` | 303 B | \`025b2de6a589b8e43256c2d2b30b73e36b224698fd4f7da18b7ac1f678a38515\` | Also rejects friendly-occupied destinations |
+| \`shogi_tiny_game_v10.asm\` | 300 B | \`1a166bbaddafed0b8959ed824cbd8595a6d4d02d81bd425125351de6cbf3acc9\` | Rejects human attempts to move opponent-side pieces |
+| \`shogi_tiny_game_v11.asm\` | **299 B** | \`885e15f1d7fac523325f4731fd1da91a78903257a5eb8fceb3238be0bb53224d\` | Same checks as v10, one byte smaller |
+| \`shogi_tiny_game_v12.asm\` | 314 B | \`e7183820efeb514a6c3b4ce66c4a55472742d15cdda02c0c460618d85bf5bfc8\` | Combines empty-source, side and friendly-destination checks |
+| \`shogi_tiny_game_v13.asm\` | 307 B | \`8d56b571cdc086fbee1039faf25dd413d8044e9e0df4a69b983d3de260d1e28a\` | Same combined checks, AH-based colour/source handling |
+
+### Implementation details
+
+- v7 replaced the source-square \`mov si,bp; lodsb\` sequence with a direct
+  \`mov al,[bp]\`. The test suite passed, but the image remained 292 bytes.
+- v8 changed the coordinate parser to use \`aad\` directly on ASCII digits and
+  adjust the resulting byte with a constant. It saved three bytes versus v7
+  while retaining the empty-source check.
+- v9 checks the destination side before applying a move. A same-side occupied
+  destination is rejected; an empty square or an opposing piece is allowed.
+  The added check costs 14 bytes relative to v8, bringing it to 303 bytes.
+- v10 adds a human-source ownership check while keeping empty-source
+  rejection. Its DI mode distinguishes human and computer calls. Its
+  regression test tries to move an opponent-side piece that the computer's
+  first two replies do not touch, then checks that the piece remains.
+- v11 changes that mode marker to AH and reduces v10 by one byte. It has the
+  same tested behavior and is the smallest verified candidate with both
+  empty-source and human-side ownership rejection.
+- v12 combines v9's friendly-destination rejection with v10's source-side
+  check. It measures 314 bytes.
+- v13 keeps the same three input checks but moves the side marker into AH and
+  reuses AH to retain the source piece while testing the destination. It
+  reduces v12 by seven bytes to 307.
+
+### Test scope and boundary
+
+The v7/v8 tests reject an empty source and check two valid turns. The v9 test
+rejects an empty source and a friendly-occupied destination. The v10/v11 tests
+reject an empty source and a human attempt to move an opponent-side piece.
+The v12/v13 tests exercise all three cases (opponent-side source, friendly
+destination, and empty source) before checking two ordinary human turns, two
+computer replies, and the final internal board.
+
+These checks are **not full legal-move validation**. Human piece movement
+geometry remains trusted; sliding ranges, promotion, drops/hands, nifu,
+dead-rank restrictions, king safety, checkmate, uchifuzume and repetition
+remain absent. The 288-byte minimum is still the smallest measured artifact;
+v8 is the smallest with empty-source rejection; v11 is the smallest with both
+empty-source and opponent-side-source rejection. v13 has the broadest of
+these small input checks but remains 7 bytes over the 300-byte target and is
+not standard Shogi.
