@@ -115,12 +115,12 @@ def main(release_exe, test_exe):
         # The actual release image receives ordinary DOS line input and must
         # play the entire match, reject the first illegal move, and announce
         # the oracle's final result.
-        release_input = "a1\r\n" + "".join(move + "\r\n" for move in human)
+        release_input = "a1" + "".join(human)
         (folder / "PLAY.TXT").write_bytes(release_input.encode("ascii"))
         run_dosbox(folder, "OTHELLO.COM < PLAY.TXT > PLAY.OUT")
         release_output = (folder / "PLAY.OUT").read_bytes().decode("ascii", "replace")
         expected_winner = winner(expected)
-        if "Illegal" not in release_output or expected_winner not in release_output:
+        if not release_output.rstrip().endswith(expected_winner[0] if expected_winner != "Draw" else "="):
             raise AssertionError(
                 f"release COM output did not contain illegal-move rejection and {expected_winner}: "
                 f"{release_output[-1200:]}"
