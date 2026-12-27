@@ -1,0 +1,46 @@
+name: Othello complete DOS 8086 game
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programs/othello/dos8086/othello_game_v1.asm"
+      - "programs/othello/dos8086/build-game.sh"
+      - "programs/othello/tests/dos8086_game_test.py"
+      - ".github/workflows/othello-game-8086.yml"
+  pull_request:
+    paths:
+      - "programs/othello/dos8086/othello_game_v1.asm"
+      - "programs/othello/dos8086/build-game.sh"
+      - "programs/othello/tests/dos8086_game_test.py"
+      - ".github/workflows/othello-game-8086.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dos-8086:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install 8086 assembler and DOS test runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm dosbox xvfb
+          nasm -v
+          dosbox --version
+      - name: Assemble the complete game
+        run: |
+          sh programs/othello/dos8086/build-game.sh "${RUNNER_TEMP}/OTHELLO.COM"
+          wc -c "${RUNNER_TEMP}/OTHELLO.COM"
+          sha256sum "${RUNNER_TEMP}/OTHELLO.COM"
+      - name: Play full matches in DOSBox and compare with independent rules oracle
+        run: |
+          python3 programs/othello/tests/dos8086_game_test.py "${RUNNER_TEMP}/OTHELLO.COM"
+      - name: Upload the exact tested COM executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-complete-game-8086
+          path: ${{ runner.temp }}/OTHELLO.COM
+          if-no-files-found: error
+          retention-days: 90
