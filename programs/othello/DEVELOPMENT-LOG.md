@@ -660,3 +660,12 @@ GitHub Actions run [52056993467](https://github.com/yh192168/MINI-PROGRAMS/actio
 v46 removes the explicit score bias by using the terminal direction-walk invariant BX=000Bh. The independent oracle exports that terminal value and confirms it for each tested outcome. v47 tested a different pointer/direction-table representation; its corrected zero-sentinel check requires `TEST BP,BP`, and its image is 191 bytes, so it was removed as a larger alternative. v48 was also removed because `DEC CH` and `MOV CH,DL` are both two-byte 8086 instructions and offered no size improvement.
 
 No Guinness record is claimed. Guinness has not approved the proposed title or issued record guidelines.
+
+
+## 2026-12-27 — complete DOS game v49 (verification pending)
+
+- Parent: fully verified v46, 190 bytes.
+- Internal tags change to human `3Eh` ('>'), CPU `80h` ('Ç'), and empty `FFh` (CP437 non-breaking space). Both occupied tags are numerically below the empty marker.
+- The shared invalid-move path now preserves carry from the comparisons instead of executing `STC`: `CMP byte [DI],FFh` yields CF=1 for either occupied tag; `CMP DH,[DI]` yields CF=1 when a candidate remains empty after all directions; and the exhausted mailbox scan's final comparison is LF (0Ah) minus FFh, also CF=1. `.none` and `bad_common` therefore share a one-byte `RET` with no explicit `STC`, saving one byte.
+- The score remains unbiased with the inherited BX=000Bh seed: the all-empty board baseline is `83*FFh - 8*(2*FFh-0Dh-0Ah)`; the two starting human/CPU pairs add `2*3Eh + 2*80h - 4*FFh = 80h` modulo 256, resulting in low-byte baseline F5h. Adding seed 0Bh returns zero on a draw.
+- Expected release size: **189 bytes**, pending NASM assembly and complete DOSBox oracle validation. This candidate trades the familiar `~ / ⌂ / Ç` glyph set for `> / NBSP / Ç`; actual font rendering is a DOSBox/VGA assumption, while the oracle checks exact output bytes.
