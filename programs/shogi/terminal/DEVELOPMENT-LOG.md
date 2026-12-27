@@ -189,3 +189,11 @@ GitHub Actions [run 52063672076](https://github.com/yh192168/MINI-PROGRAMS/actio
 - The exact stripped measured executable passed the extended interaction test; the full reference tests and the broad repository tests are run separately in C11/root workflows.
 
 This is a size-optimization profile with an explicit precondition: only generated moves can reach the trusted apply path. Human board input is checked against the generator, and drops retain the full validation path. It is not claimed to implement repetition or all tournament end adjudication.
+
+
+### Follow-up size-matrix alternatives (run 52064027628)
+
+- `gcc-one-load-trust-generated-inplace`: 4,560 bytes, SHA-256 `7808d52088405b25ced4366dd63f98bed8a19cc6a60b86a877daf830af34ef3c`. Passed the same post-strip interaction test, but is 64 bytes larger than the selected profile.
+- `gcc-one-load-trust-generated-batched-board`: 4,512 bytes, SHA-256 `3e42180ea35215eacb498eacbbe20992d2affb4e10e81a24a1cf05977b1e4517`. Passed the same test, but is 16 bytes larger.
+- The selected `gcc-one-load-trust-generated` candidate remains 4,496 bytes with SHA-256 `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`.
+- GitHub Actions [run 52064027628](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52064027628) passed both terminal and size-matrix jobs. The exact measured build and every alternative in the matrix were stripped and tested before measurement.
