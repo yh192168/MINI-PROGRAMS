@@ -238,3 +238,13 @@ The terminal banner and prompts were also shortened: the banner is now
 `CPU:`, and terminal outcomes use `Mate.` / `Win.`. The README retains
 the full input notation. The interaction test was updated to check the
 shortened visible markers.
+
+
+The shared first-legal-action helper was tightened further: it now applies
+candidate moves and drops directly to its position argument. Both application
+functions are transactional (they commit only after legality checks, or roll
+back on rejection in the in-place profile), so failed candidates leave the
+position unchanged. This removes one full `Position` copy per candidate;
+the non-mutating `position_has_legal_move` wrapper still makes exactly one
+private copy before calling the helper. This remains a pending size/test
+experiment until CI completes.
