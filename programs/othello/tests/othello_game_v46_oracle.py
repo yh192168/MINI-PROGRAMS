@@ -87,7 +87,8 @@ def check_one(release,test,seed):
         if not output.rstrip().endswith(expected):
             raise AssertionError(f"seed {seed}: instrumented game winner marker {output[-100:]!r}, expected {expected!r}")
         raw=(d/"RESULT.DAT").read_bytes()
-        if len(raw)!=101:raise AssertionError(f"seed {seed}: expected 101 dump bytes, got {len(raw)}")
+        if len(raw)!=102:raise AssertionError(f"seed {seed}: expected 102 dump bytes, got {len(raw)}")
+        if raw[101]!=0x0B:raise AssertionError(f"seed {seed}: terminal BX low byte {raw[101]:02x} != 0b")
         got=[]
         for r in range(8):
             for col in range(8):
@@ -150,8 +151,8 @@ def check_v46_direct_cp437_render_and_score():
     rendered=bytes((0x7e,0x7f,0x80,0x0d,0x0a))
     if list(rendered)!=[0x7e,0x7f,0x80,13,10] or rendered[:3].decode("cp437")!="~⌂Ç":
         raise AssertionError(f"v46 direct-byte rendering mismatch: {rendered!r}")
-    baseline=100*0x7f-8*(2*0x7f-0x0d-0x0a)
-    if baseline&0xff!=0x64 or ((baseline+0x9c)&0xff)!=0:
+    baseline=83*0x7f-8*(2*0x7f-0x0d-0x0a)
+    if baseline&0xff!=0xf5 or ((baseline+0x0b)&0xff)!=0:
         raise AssertionError(f"v46 score baseline mismatch: {baseline:#x}")
     print("v46 direct-byte CP437 map and score baseline: PASS")
 
