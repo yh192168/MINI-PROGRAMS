@@ -17,7 +17,7 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | Linux x86-64 freestanding text-only human game | **4,816 B** | Human vs computer, ASCII board/hands, USI move input; GCC 15.2.0 one-load trimmed ELF |
 | DOS COM standard-start move generator | **209 B** | NASM 3.01; initializes start position and emits 30 pseudo-legal board-move pairs |
 | DOS COM RAM-input move generator | **145 B** | NASM 3.01; caller-supplied mailbox board; pseudo-legal board moves |
-| DOS COM text interaction prototype | **295 B** | NASM 3.01; human input and deterministic one-step reply; reduced rules only, not standard Shogi |
+| DOS COM text interaction prototype | **293 B** | NASM 3.01; human input and deterministic one-step reply; reduced rules only, not standard Shogi |
 
 The freestanding 5,264 B Linux ELF is a separate playable-engine profile. It uses direct Linux x86-64 syscalls and has no libc or dynamic-loader dependency. It accepts the standard-start USI workflow and filters legal moves; it does not load arbitrary SFEN positions, maintain in-process repetition history, or track move numbers. Its 5,264-byte size is therefore not the same contract as a general-purpose full-SFEN USI engine. The 5,264 B candidate, SHA-256 `b76f0132746714904fd0315b06fccc57cb32df258a0d54c2a4fba2010990f548`, passed the freestanding protocol tests in [GitHub Actions run #51913014049](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913014049). It is 8 bytes smaller than the prior 5,272 B candidate.
 
