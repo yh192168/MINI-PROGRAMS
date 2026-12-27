@@ -14,7 +14,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 
 | Project | Work directory | Current verified direction |
 |---|---|---|
-| Shogi | [programs/shogi](programs/shogi/README.md) | **4,816 B** freestanding Linux x86-64 human-vs-computer standard-rule-oriented terminal game; DOS COM reduced-rule experiments: **288 B** minimum, **289 B** with empty-source rejection, **299 B** with opponent-side-source rejection, **307 B** with three input checks; **300 B standard-Shogi target not yet reached** |
+| Shogi | [programs/shogi](programs/shogi/README.md) | **4,816 B** freestanding Linux x86-64 human-vs-computer standard-rule-oriented terminal game; DOS COM reduced-rule experiments: **288 B** minimum, **289 B** with empty-source rejection, **299 B** with opponent-side-source rejection, **307 B** with three input checks; **active 100 B caller-board Shogi move-selector target not yet verified** |
 | Othello | [programs/othello](programs/othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **47 B** DOS 8086 COM v30 selector (NO_MOVE supported); **45 B** v32 fast path when a legal move is guaranteed; **42 B** v33 when the first empty square is legal; **39 B** v35 SI-preloaded payload and **31 B** v36 register-preloaded payload (not standalone); 115 B explicit PASS/END DOS profile |
 | Chess | [programs/chess](programs/chess/README.md) | **3,536 B** stripped freestanding Linux x86-64 FEN-to-legal-UCI ELF; 8 valid / 7 invalid FEN tests |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,124 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
