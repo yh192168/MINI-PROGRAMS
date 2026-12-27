@@ -20,9 +20,6 @@ start:
     int 0x21
     cmp byte [input_buf+2],'q'
     je .quit
-    cmp byte [input_buf+1],4
-    jne .loop
-
     mov si,input_buf+2
     call parse_square
     mov [src],al
@@ -129,7 +126,6 @@ init:
     ret
 
 generate:
-    cld
     mov bp,board
     mov di,moves
     mov cx,130
@@ -195,7 +191,5 @@ directions:
     db 0xf5,0xf7,0x89,0x8b,0
     db 0xf6,0xff,0x81,0x8a,0
 
-prompt:
-    db 62,36
 input_buf:
     db 5,0,0,0,0,0,0,0,0
