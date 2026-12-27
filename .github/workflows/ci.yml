@@ -2,10 +2,9 @@ name: Shogi C11 build and test
 
 on:
   push:
-    if: github.head_ref != 'chess-100b'
-    branches-ignore: [chess-100b]
+    branches-ignore:
+      - chess-100b
   pull_request:
-    if: github.head_ref != 'chess-100b'
 
 concurrency:
   group: shogi-ci-${{ github.ref }}
@@ -16,7 +15,6 @@ permissions:
 
 defaults:
   run:
-    if: github.head_ref != 'chess-100b'
     working-directory: programs/shogi
 
 jobs:

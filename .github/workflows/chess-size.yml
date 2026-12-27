@@ -2,7 +2,8 @@ name: Chess freestanding ELF size probes
 
 on:
   push:
-    branches-ignore: [chess-100b]
+    branches-ignore:
+      - chess-100b
     paths:
       - "programs/chess/**"
       - "programs/othello/tiny/elf-x86_64.ld"
