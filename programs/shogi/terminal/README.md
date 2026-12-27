@@ -15,14 +15,14 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The current verified one-load ELF is **4,176 bytes** after stripping and
+The current verified one-load ELF is **4,144 bytes** after stripping and
 removing non-loadable section metadata. It uses GCC 15.2.0 on Ubuntu 26.04,
 Linux x86-64. The release SHA-256 is
-`e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0`.
-GitHub Actions [terminal run 52065245299](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52065245299)
+`da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
+GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778)
 passed the exact terminal interaction tests. The tested size matrix selected
-`gcc-one-load-shared-search-default`, also 4,176 bytes with the same hash.
-The normal Makefile release target now uses these default GCC pass settings.
+`gcc-shared-search-proven-capacity`, also 4,144 bytes with the same hash.
+The normal Makefile release target now enables the terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY` proof flag; it uses default GCC pass settings.
 
 The terminal uses one first-legal-action search routine for two purposes:
 it checks for a human-side legal action on a temporary position copy and
@@ -30,6 +30,8 @@ selects/applies the computer's first legal action on the live position.
 This replaces a separate legal-move-existence search loop. Move generation,
 promotion and mandatory-promotion checks, king safety, hand inventory,
 drops, nifu, dead-rank restrictions and pawn-drop-mate checks remain active.
+
+The 523-slot generator buffer is proven sufficient: board pseudo-legal destinations are bounded by the full physical piece inventory at 308 (18 pawns×6 + 4 lances×8 + 4 knights×6 + 4 silvers×6 + 4 golds×6 + 2 bishops×20 + 2 rooks×20 + 2 kings×8). Drop candidates are at most 523 (72 pawn + 72 lance + 63 knight + 79 each silver, gold, bishop and rook); the existing rules test explicitly reaches and asserts the 523 maximum. The terminal preconditions also guarantee valid positions and non-null output arrays, so negative generator returns are impossible. The normal generator API and reference builds keep all defensive checks.
 
 The terminal-only build also prechecks human board-move source/destination
 pairs against the pseudo-legal generator before using the trusted generated
