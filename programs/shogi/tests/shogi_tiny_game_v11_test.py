@@ -81,7 +81,7 @@ def run(path: str, keys: bytes):
 
 
 def main(path: str):
-    output, board = run(path, b"0001\r0504\r2625\r7675\r\x03\r")
+    output, board = run(path, b"6061\r0504\r2625\r7675\r\x03\r")
     expected = b"0001\r\n2031\r\n"
     if output != expected:
         raise AssertionError(f"unexpected computer replies: {output!r}")
@@ -90,6 +90,8 @@ def main(path: str):
         raise AssertionError("computer moves were not applied to the internal board")
     if board[82] != 0 or board[72] != 1 or board[87] != 0 or board[77] != 1:
         raise AssertionError("human moves were not applied to the internal board")
+    if board[26] != 0x84 or board[36] != 0:
+        raise AssertionError("human was able to move an opposing-side piece")
     print(f"Tiny DOS Shogi interaction passed: {Path(path).stat().st_size} bytes")
     print("Reduced rules: trusted input, no promotion, drops, hands, king safety, or checkmate.")
 
