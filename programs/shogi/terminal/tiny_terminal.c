@@ -276,7 +276,32 @@ static int reply(Position *p, char *text
     if (n < 0 || n > SHOGI_MAX_BOARD_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
-#if defined(MINI_SHOGI_DIRECT_REPLY_APPLY) && !defined(MINI_SHOGI_REPLY_DRY_RUN)
+#if defined(MINI_SHOGI_REPLY_DRY_RUN)
+        if (commit) {
+            MOVE_CANDIDATES[i].promote = 0;
+            if (position_apply_legal_move(p, MOVE_CANDIDATES[i])) {
+                format_move(MOVE_CANDIDATES[i], text);
+                return 1;
+            }
+        } else {
+            Position next = *p;
+            MOVE_CANDIDATES[i].promote = 0;
+            if (position_apply_legal_move(&next, MOVE_CANDIDATES[i]))
+                return 1;
+        }
+        if (commit) {
+            MOVE_CANDIDATES[i].promote = 1;
+            if (position_apply_legal_move(p, MOVE_CANDIDATES[i])) {
+                format_move(MOVE_CANDIDATES[i], text);
+                return 1;
+            }
+        } else {
+            Position next = *p;
+            MOVE_CANDIDATES[i].promote = 1;
+            if (position_apply_legal_move(&next, MOVE_CANDIDATES[i]))
+                return 1;
+        }
+#elif defined(MINI_SHOGI_DIRECT_REPLY_APPLY)
         MOVE_CANDIDATES[i].promote = 0;
         if (position_apply_legal_move(p, MOVE_CANDIDATES[i])) {
             format_move(MOVE_CANDIDATES[i], text);
@@ -291,29 +316,15 @@ static int reply(Position *p, char *text
         Position next = *p;
         MOVE_CANDIDATES[i].promote = 0;
         if (position_apply_legal_move(&next, MOVE_CANDIDATES[i])) {
-#ifdef MINI_SHOGI_REPLY_DRY_RUN
-            if (commit) {
-                *p = next;
-                format_move(MOVE_CANDIDATES[i], text);
-            }
-#else
             *p = next;
             format_move(MOVE_CANDIDATES[i], text);
-#endif
             return 1;
         }
         next = *p;
         MOVE_CANDIDATES[i].promote = 1;
         if (position_apply_legal_move(&next, MOVE_CANDIDATES[i])) {
-#ifdef MINI_SHOGI_REPLY_DRY_RUN
-            if (commit) {
-                *p = next;
-                format_move(MOVE_CANDIDATES[i], text);
-            }
-#else
             *p = next;
             format_move(MOVE_CANDIDATES[i], text);
-#endif
             return 1;
         }
 #endif
@@ -323,7 +334,18 @@ static int reply(Position *p, char *text
     if (n < 0 || n > SHOGI_MAX_DROP_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
-#if defined(MINI_SHOGI_DIRECT_REPLY_APPLY) && !defined(MINI_SHOGI_REPLY_DRY_RUN)
+#if defined(MINI_SHOGI_REPLY_DRY_RUN)
+        if (commit) {
+            if (position_apply_drop_if_king_safe(p, DROP_CANDIDATES[i])) {
+                format_drop(DROP_CANDIDATES[i], text);
+                return 1;
+            }
+        } else {
+            Position next = *p;
+            if (position_apply_drop_if_king_safe(&next, DROP_CANDIDATES[i]))
+                return 1;
+        }
+#elif defined(MINI_SHOGI_DIRECT_REPLY_APPLY)
         if (position_apply_drop_if_king_safe(p, DROP_CANDIDATES[i])) {
             format_drop(DROP_CANDIDATES[i], text);
             return 1;
@@ -331,15 +353,8 @@ static int reply(Position *p, char *text
 #else
         Position next = *p;
         if (position_apply_drop_if_king_safe(&next, DROP_CANDIDATES[i])) {
-#ifdef MINI_SHOGI_REPLY_DRY_RUN
-            if (commit) {
-                *p = next;
-                format_drop(DROP_CANDIDATES[i], text);
-            }
-#else
             *p = next;
             format_drop(DROP_CANDIDATES[i], text);
-#endif
             return 1;
         }
 #endif
