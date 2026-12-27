@@ -69,7 +69,7 @@ def run(image: bytes, board: bytearray) -> int:
     exits = []
     trace = []
 
-    def trace_code(machine, address, _size):
+    def trace_code(machine, address, _size, _user_data):
         bp = machine.reg_read(UC_X86_REG_BP)
         if bp == 0x101c and len(trace) < 80:
             bx = machine.reg_read(UC_X86_REG_BX)
