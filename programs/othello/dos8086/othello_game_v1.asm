@@ -87,10 +87,6 @@ start:
     jmp .move
 
 .cpu:
-    mov dx,cpumsg
-    mov ah,9
-    int 21h
-
 .move:
     call apply
     xor byte [side],80h
@@ -269,7 +265,6 @@ directions db -12,-11,-10,-2,8,9,10,0,-1
 header db "   a b c d e f g h",13,10,'$'
 prompt db 13,10,"X move (a1-h8, q quits): $"
 inputbuf db 3,0,3 dup(0)
-cpumsg db "O (CPU)",13,10,'$'
 passmsg db "PASS",13,10,'$'
 illegalmsg db "Illegal move",13,10,'$'
 xwins db 13,10,"X wins",13,10,'$'
