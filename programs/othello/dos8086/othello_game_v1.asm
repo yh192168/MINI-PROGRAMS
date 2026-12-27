@@ -56,23 +56,23 @@ start:
     mov dx,prompt
     mov ah,9
     int 21h
-    mov dx,inputbuf
-    mov ah,0Ah
+    mov ah,1
     int 21h
-    mov al,[inputbuf+2]
     cmp al,'q'
     je .exit
-    cmp byte [inputbuf+1],2
-    jne .turn
-    mov [inputchar],al
-    mov al,[inputbuf+3]
+    mov bl,al
+    mov ah,1
+    int 21h
 %else
     mov si,[inputpos]
     lodsb
-    mov [inputchar],al
+    mov bl,al
     lodsb
     mov [inputpos],si
 %endif
+    sub bl,'a'
+    cmp bl,7
+    ja .turn
     sub al,'1'
     cmp al,7
     ja .turn
@@ -80,10 +80,6 @@ start:
     add al,7
     mov cl,10
     mul cl
-    mov bl,[inputchar]
-    sub bl,'a'
-    cmp bl,7
-    ja .turn
     xor bh,bh
     add ax,bx
     mov di,board+12
@@ -231,10 +227,6 @@ side db 'X'
 directions db -12,-11,-10,-2,8,9,10,0,-1
 prompt db 13,10,"X>",36
 passmsg db "PASS",13,10,36
-%ifndef TEST_FILE_INPUT
-inputbuf db 3,0,3 dup(0)
-%endif
-inputchar db 0
 
 %ifdef TEST_FILE_INPUT
 passcount db 0
