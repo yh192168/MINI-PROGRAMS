@@ -2,7 +2,7 @@
 
 static Position game;
 
-static long rd(void *p, unsigned long n)
+static long rd(void *p, unsigned n)
 {
     long r;
 #if defined(__i386__)
@@ -13,7 +13,7 @@ static long rd(void *p, unsigned long n)
     return r;
 }
 
-static long wr(const void *p, unsigned long n)
+static long wr(const void *p, unsigned n)
 {
     long r;
 #if defined(__i386__)
@@ -24,19 +24,19 @@ static long wr(const void *p, unsigned long n)
     return r;
 }
 
-static void out(const char *s, unsigned long n)
+static void out(const char *s, unsigned n)
 {
     while (n) {
         long k = wr(s, n);
         if (k <= 0) return;
         s += k;
-        n -= (unsigned long)k;
+        n -= (unsigned)k;
     }
 }
 
 static void puts1(const char *s)
 {
-    unsigned long n = 0;
+    unsigned n = 0;
     while (s[n]) ++n;
     out(s, n);
 }
