@@ -1,0 +1,103 @@
+# Guinness World Records — application drafts for Othello and Shogi
+
+**Status: draft only.** No application has been submitted, no title has been approved, and neither result is a Guinness-certified record. These are two independent proposals; their byte counts must never be combined or ranked against each other.
+
+## Why two proposals?
+
+Each proposal concerns a different game with its own rules, implementation and benchmark. A single record must have one clear variable. The proposed variable for each game is the byte length of one complete runnable game executable. Guinness decides whether either title is sufficiently distinct from its existing records and defines the official measurement boundary.
+
+Guinness's public criteria include objective measurability, repeatability, standardisation, verifiability, one clear variable and sufficient distinction from existing titles. A public web search is not a substitute for checking the complete, logged-in record database.
+
+## Proposal A — Othello / Reversi
+
+### Proposed title (wording subject to GWR approval)
+
+**Smallest executable computer program for a complete human-versus-computer game of Othello (Reversi).**
+
+### Application description
+
+The proposed record measures the size, in bytes, of one executable file that plays a complete human-versus-computer game of Othello/Reversi from the standard 8×8 initial position. The player enters coordinates in a text-only interface. The computer selects a legal move using a deterministic first-legal-move policy. The game applies all required flips in eight directions, rejects illegal moves, handles forced passes, ends when neither side has a legal move, and reports the final result. No graphical interface or strong AI search is required by this proposed engineering contract.
+
+### Reproduced candidate
+
+- Release: **229 bytes**, flat Intel 8086 DOS COM, v29.
+- SHA-256: `677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c`.
+- Source: `programs/othello/dos8086/othello_game_v29.asm`.
+- Build: `programs/othello/dos8086/build-game-v29.sh`; NASM 3.01.
+- Independent full-game verification: [GitHub Actions run 52063045015](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015).
+- Tests: four DOSBox complete-game fixtures; CPU win, human wins, draw, forced passes, exact final-board and pass-count comparison, and illegal-opening-move rejection.
+
+The 464-byte test-only image includes file-input/state-export instrumentation. It is not the 229-byte release and is not part of the size claim.
+
+### Runtime and boundary disclosure
+
+The measured file is the 229-byte COM image, including its executable instructions and embedded direction data. It runs under a DOS COM environment and uses DOS services for character input/output. DOSBox is used for automated verification, but is not included in the measured file. The executable is not a bare-metal program and must not be described as independent of DOS. Guinness must decide whether this operating-system/runtime profile and its file boundary are eligible.
+
+The 47-byte and smaller Othello move selectors, and the 30-byte inline fragment, are not complete playable games and are excluded.
+
+## Proposal B — Japanese Shogi
+
+### Proposed title (wording subject to GWR approval)
+
+**Smallest executable computer program that plays Japanese Shogi from the standard initial position.**
+
+### Application description
+
+The proposed record measures the size, in bytes, of one runnable program that starts from the standard Japanese Shogi initial position and supports a text-only human-versus-computer game. The player enters moves and drops using a documented USI-style notation. The program maintains the board and both players' hands, applies captures and promotion, validates legal piece movement, checks king safety, and returns a deterministic first-legal-action response. A graphical interface or strong search engine is not part of the proposed engineering contract.
+
+### Reproduced candidate
+
+- Release: **4,656 bytes**, stripped one-load Linux x86-64 ELF.
+- SHA-256: `4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf`.
+- Source: `programs/shogi/terminal/tiny_terminal.c` with the shared rules engine.
+- Compiler/build: GCC 15.2.0; freestanding, no C library or dynamic loader; direct Linux x86-64 system calls.
+- Independent interaction and compiler-matrix verification: [GitHub Actions run 52062239445](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
+
+### Known scope limitations
+
+This compact profile starts only from the standard initial position. It does not load arbitrary SFEN positions, track repetition/perpetual-check history, or fully adjudicate every tournament ending (including full impasse conditions). These omissions are explicit. The 145-byte and other tiny Shogi programs in the repository are move generators, not complete playable games, and are excluded.
+
+The measured file is an ELF executable whose Linux kernel interface is an operating-system dependency. It uses no C library, dynamic loader or undefined external symbol. Guinness must determine whether a Linux-kernel-dependent executable is eligible and how any runtime dependency is treated. Do not describe this as a bare-metal or dependency-free executable.
+
+Because tournament-ending adjudication is not complete in this compact profile, the title wording and rules scope are especially subject to Guinness review. If Guinness requires full tournament Shogi, this candidate must be expanded and remeasured before an attempt.
+
+## Proposed single-variable measurement
+
+For each accepted title separately:
+
+1. Measure the exact final runnable executable file, in bytes, using the boundary and platform rules specified by Guinness.
+2. Include all executable code and embedded data in that file. Disclose any OS, loader, firmware, runtime, external data or service dependency.
+3. Do not count source-code length, compressed ZIP size, object-file size or test harness size as the executable size.
+4. Rebuild and test the exact measured artifact; retain its SHA-256 and source revision.
+5. Do not compare Othello's DOS COM bytes directly against Shogi's Linux ELF bytes. The games and runtime profiles are separate title proposals and any cross-platform comparison must follow the official GWR rules.
+
+The above is our proposed methodology, not an official GWR measurement rule.
+
+## Evidence package already available
+
+- Public source code and versioned development logs.
+- Reproducible build scripts and CI workflows.
+- Exact release hashes and file sizes.
+- Independent reference-rule test implementations.
+- Complete-game or interaction test output.
+- Runtime, OS, ISA, executable-format and compiler/assembler disclosures.
+- Historical candidate versions retained for comparison.
+
+If Guinness accepts either title, collect any extra items in the title-specific evidence checklist. This may include continuous video, independent witnesses, additional test positions, or a different executable build procedure; do not assume these are sufficient or complete until official guidelines arrive.
+
+## Application procedure
+
+1. Search Guinness's logged-in record database for the closest existing titles, including computer-program and board-game software categories.
+2. If no matching title is available, submit each candidate as a **separate new-title proposal** through the official Guinness application process.
+3. Provide the description, what/where/why/how, exact candidate data, source and reproducible evidence, and disclose the limitations above.
+4. Wait for Guinness to accept or reject the title and issue its specific Record Guidelines and evidence checklist.
+5. Only then freeze the record contract and produce the final attempt/evidence set.
+
+Official references:
+- [Guinness criteria for a record title](https://www.guinnessworldrecords.com/records/what-makes-a-guinness-world-records-record-title)
+- [Guinness FAQs, including title approval and similarity to existing records](https://www.guinnessworldrecords.com/records/faqs)
+- [How Guinness measures records and issues title-specific guidelines](https://www.guinnessworldrecords.com/records/how-are-records-measured)
+- [Official application process in Japanese](https://www.guinnessworldrecords.jp/records/the-application-process)
+- [Individual application process](https://www.guinnessworldrecords.com/contact/application-enquiry)
+
+**Current status:** both projects are reproducible engineering candidates. Neither has been submitted, approved or certified by Guinness World Records.
