@@ -231,3 +231,10 @@ together. It deliberately does not enable the trusted-input macro because the
 reference tests exercise rejection of arbitrary caller-supplied moves. The
 terminal interaction workflow separately tests the trusted-input boundary.
 No new byte count is accepted until CI completes for the latest branch head.
+
+
+The terminal banner and prompts were also shortened: the banner is now
+`SHOGI (B:you W:CPU)`, the human prompt is `> `, computer moves use
+`CPU:`, and terminal outcomes use `Mate.` / `Win.`. The README retains
+the full input notation. The interaction test was updated to check the
+shortened visible markers.
