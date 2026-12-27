@@ -15,10 +15,9 @@ int position_is_pseudo_legal_drop(const Position *p, Drop drop);
 
 #ifdef MINI_SHOGI_DOS_TEST_IO
 static char dos_test_input[128];
-static char dos_test_output[4096];
 static unsigned int dos_test_input_len;
 static unsigned int dos_test_input_pos;
-static unsigned int dos_test_output_len;
+static unsigned short dos_test_output_handle;
 #endif
 
 #ifdef MINI_SHOGI_DOS16
@@ -72,16 +71,16 @@ void dos_test_setup(void)
     dos_test_input_len = dos21(0x3f00u, h, sizeof(dos_test_input), dos_test_input);
     dos21(0x3e00u, h, 0, 0);
     dos_test_input_pos = 0;
-    dos_test_output_len = 0;
+    {
+        static char output_name[] = "OUTPUT.TXT";
+        dos_test_output_handle = (unsigned short)dos21(0x3c00u, 0, 0, output_name);
+    }
 }
 
 void dos_test_finish(void)
 {
-    static char output_name[] = "OUTPUT.TXT";
-    unsigned int h = dos21(0x3c00u, 0, 0, output_name);
-    if (h == 0xffffu) return;
-    dos21(0x4000u, h, dos_test_output_len, dos_test_output);
-    dos21(0x3e00u, h, 0, 0);
+    if (dos_test_output_handle != 0xffffu)
+        dos21(0x3e00u, dos_test_output_handle, 0, 0);
 }
 #endif
 
@@ -89,10 +88,9 @@ static io_result_t wr(const void *p, io_count_t n)
 {
     io_result_t r;
 #ifdef MINI_SHOGI_DOS_TEST_IO
-    if (dos_test_output_len + n > sizeof(dos_test_output)) return -1;
-    for (io_count_t i = 0; i < n; ++i)
-        dos_test_output[dos_test_output_len++] = ((const char *)p)[i];
-    return (io_result_t)n;
+    if (dos_test_output_handle == 0xffffu) return -1;
+    return (io_result_t)dos21(0x4000u, dos_test_output_handle,
+                              (unsigned int)n, (void *)p);
 #elif defined(MINI_SHOGI_DOS16)
     __asm__ volatile("int $0x21" : "=a"(r)
                      : "0"(0x4000), "b"(1), "c"(n), "d"(p)
