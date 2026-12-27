@@ -3,15 +3,26 @@
 ## 2026-12-27 — Platform decision
 
 - Primary minimum-size target changed from Linux x86-64 ELF to 16-bit DOS COM / 8086 assembly.
-- Rationale: flat COM avoids ELF/MZ headers, C runtime startup, dynamic loading, and linker metadata.
+- Flat COM avoids ELF/MZ headers, C runtime startup, dynamic loading, and linker metadata.
 - Toolchain: NASM -f bin; DOS character I/O for the eventual complete game.
 - Existing Linux terminal game remains a reference profile.
 
-## 2026-12-27 — Knight pseudo-legal component, size experiments
+## 2026-12-27 — Knight pseudo-legal component, measured experiments
 
-- v0: 44-byte prototype. It accepted the source square in SI, initialized the knight displacement table, enumerated eight offsets, filtered 0x88 boundaries and friendly-occupied squares, wrote destinations, and returned the count in CX. GNU as --32 / objcopy x86-16 probe measured 44 bytes. NASM measurement and emulator verification pending at the time.
-- v1: 37 bytes. Removed the output counter in DX and the final CX copy. The caller can derive the number of emitted destinations from the output pointer difference.
-- v2: 35-byte candidate. Changed the source-square input to caller-preloaded BP, eliminating the two-byte MOV BP,SI. The current NASM build script expects 35 bytes and compares default vs -Ox output.
-- Current behavior is deliberately narrow: knight pseudo-legal destinations only, with a fixed 0x88 board at DS:1000h and relative occupancy values 0/1/2. It does not check king safety, pins, check, or source-piece identity.
-- Current candidate is a callable code component, not a standalone COM game. The 100-byte target is therefore not yet achieved for a complete chess executable.
-- Current test plan: all 64 valid source squares plus 1,000 deterministic random board cases against a separate oracle in Unicorn's 16-bit x86 mode. The latest GitHub Actions run is the authoritative pass/fail result.
+- 44 B prototype: source square in SI; internally loaded direction table and count; output count in CX. GNU as / objcopy probe measured 44 B.
+- 37 B revision: removed the DX output counter and final CX copy. Caller derives output count from the DI pointer difference. NASM default and -Ox builds matched; 1,064 independent board cases passed. SHA-256: 1866839ea400548fd9754357b19594858371592f5a244ebd6eed0a3dba94548d.
+- 35 B revision: source square moved to caller-preloaded BP, removing MOV BP,SI. NASM default and -Ox builds matched; 1,064 independent board cases passed. SHA-256: 2ff98d6571ee01853ca2c1ac6b234d32946d2d4c55fa541bf6f0986dff48a924.
+- 27 B register-preloaded revision: caller provides BP, BX, SI, CX; embedded eight-byte direction table remains included in the count. NASM default and -Ox builds matched; 1,064 independent board cases passed. SHA-256: b9df521b2245cde43de5c673b342490949c1e821d3a4aa78ec1c7293e685d791.
+- New output representation: destination squares are emitted as one-byte 0x88 indices using STOSB instead of 16-bit words. The binary size is unchanged, while the output buffer requirement is halved. The byte-output revisions are being re-tested.
+
+## 2026-12-27 — Sentinel-border optimization
+
+- The explicit 0x88 range check can be removed when the caller supplies a 256-byte board where every invalid mailbox cell and every byte 80h..FFh contains the friendly-blocker value 1.
+- A 31 B standard-register version and a 23 B register-preloaded version were added. Both include their full eight-byte direction table.
+- This moves boundary validation from instructions into caller-provided board data. The additional 128 board bytes are an external memory precondition, not hidden executable code.
+- A 22 B inline fall-through variant removes RET and places the direction table before the entry point. It requires caller-preloaded registers and a defined continuation immediately after the fragment. It is not a callable routine or standalone COM game.
+- The 31 B, 23 B, and 22 B byte-output candidates await their current CI runs.
+
+## Scope
+
+All current candidates generate only knight pseudo-legal destination squares. They do not test whether the source contains a knight, whether moving exposes the king, whether a king destination is attacked, or any other piece's movement. None is a complete playable chess game. The eventual complete DOS game must be measured and reported as a separate binary profile.

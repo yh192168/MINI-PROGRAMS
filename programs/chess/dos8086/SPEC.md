@@ -15,33 +15,50 @@ A candidate may claim this profile only after it:
 
 A reduced-rule game is permitted as a research profile, but every omitted feature must be disclosed.
 
-## Profile B — component: 8086 knight pseudo-legal destinations
+## Profile B — callable knight pseudo-legal destination generator
 
-Candidate source: knight_moves.asm.
+The 35-byte standard and 27-byte preloaded profiles are callable routines. They enumerate knight destination squares, but do not validate king safety, pins, check, or source-piece identity.
 
-Input contract:
+### Explicit-boundary profile
 
-- BP: source square in 0x88 mailbox form, on-board.
-- DI: output-buffer offset with capacity for eight 16-bit words.
-- DS=ES.
-- DF=0.
-- DS:1000h points to a 128-byte 0x88 board.
-- Cell encoding is normalized to the moving side: 0=empty, 1=friendly, 2=enemy.
+- BP: source square in 0x88 form.
+- DI: output byte-buffer offset, capacity eight bytes.
+- DS=ES; DF=0.
+- DS:1000h: 128-byte 0x88 board; 0=empty, 1=friendly, 2=enemy.
+- Routine initializes the direction pointer and direction count.
+- Friendly and off-board destinations are omitted; empty and enemy squares are emitted.
 
-Output contract:
+### Register-preloaded profile
 
-- Each emitted word is a destination square index in 0x88 format.
-- Friendly-occupied and off-board destinations are omitted.
-- Empty squares and enemy-occupied squares are emitted.
-- DI advances by two bytes per emitted destination; the result count is the DI increase divided by two.
-- CX is exhausted to zero.
+- BP: source square.
+- BX: 1000h board base.
+- SI: address of the embedded eight-byte knight direction table.
+- CX: 8.
+- DI: output byte-buffer offset, capacity eight bytes.
+- DS=ES; DF=0.
+- DS:1000h: 128-byte 0x88 board with 0=empty, 1=friendly, 2=enemy.
 
-The routine clobbers AX, BX, SI, CX, and flags. BP is preserved. It does not verify that the source square contains a knight and does not check king safety, pins, check, or any other piece type. It is a pseudo-legal component, not a standalone chess executable.
+### Sentinel-border profiles
+
+The 31-byte and 23-byte profiles replace the explicit 0x88 check with a 256-byte board contract:
+
+- valid board squares use 0=empty, 1=friendly, 2=enemy;
+- every invalid 0x88 square and every offset 80h..FFh is set to 1;
+- BP is the source square;
+- DS=ES and DF=0;
+- the standard profile initializes BH=10h and the direction table/count itself;
+- the preloaded profile requires BX=1000h, SI pointing to the embedded table, and CX=8.
+
+The sentinel-board contract is safe only for the documented source-square and knight-offset range. The verifier tests all 64 valid source squares and 1,000 deterministic random board states.
+
+### Inline fall-through profile
+
+The 22-byte profile stores its eight-byte direction table at offset 0100h and begins code at 0108h. The caller must set SI=0100h, BP to the source square, BX=1000h, CX=8, DI to the output buffer, DS=ES, and DF=0. Execution falls through to the caller continuation at the byte immediately after the 22-byte fragment. It has no RET and is not a standalone COM executable or callable routine.
+
+## Output contract
+
+The callable and fall-through profiles emit one-byte 0x88 destination indices through ES:DI. DI advances by one byte per output. The count is DI_final minus DI_initial. CX is exhausted to zero.
 
 ## Size accounting
 
-The component byte count includes all machine code and its embedded direction table. The caller-provided board, output memory, register setup, DOS, and caller are external dependencies and must be disclosed. A component is never counted as a complete playable chess program.
-
-## Additional profiles
-
-Future pawn, king, rook, bishop, queen, check-detection, and full-game routines must receive separate behavior contracts and tests. They may share code only when the shared code is included in the measured complete executable or the caller contract explicitly identifies the external routine.
+The component byte count includes all machine code and all embedded direction tables. Caller-provided board memory, output memory, initial register setup, DOS, and caller continuation are external dependencies and must be disclosed. A component is never counted as a complete playable chess program.
