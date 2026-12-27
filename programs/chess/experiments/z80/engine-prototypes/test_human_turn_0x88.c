@@ -21,7 +21,7 @@
 #define BOARD_PAGE 0x7f00
 #define RETURN_ADDRESS 0x6000
 
-#define HUMAN_BYTES 22
+#define HUMAN_BYTES 30
 #define FILTER_BYTES 122
 #define SCAN_BYTES 119
 #define PAWN_BYTES 77
@@ -31,7 +31,7 @@
 #define MOVE_BYTES 20
 #define KING_BYTES 41
 #define INPUT_BYTES 44
-#define MATCHER_BYTES 17
+#define MATCHER_BYTES 22
 
 typedef struct { uint8_t mem[65536]; } Machine;
 
@@ -78,6 +78,11 @@ static void start_position(uint8_t board[256]) {
         board[0x60u+file]=0x07;
         board[0x70u+file]=black_back[file];
     }
+}
+
+static void no_white_moves_position(uint8_t board[256]) {
+    memset(board,0,256);
+    board[0x74]=0x43; /* Black king only: no white legal moves. */
 }
 
 static void capture_position(uint8_t board[256]) {
@@ -140,7 +145,7 @@ static int run_case(Z80EX_CONTEXT *cpu,Machine *m,
     }
 
     af=z80ex_get_reg(cpu,regAF);
-    if(((af&1u)!=0)!=should_apply ||
+    if(((af&1u)!=0)!=should_apply || (af&0x40u)!=0 ||
        memcmp(m->mem+BOARD_PAGE,expected,256)!=0 ||
        z80ex_get_reg(cpu,regSP)!=0xfffe ||
        m->mem[KEY_POINTER]!=(uint8_t)((KEY_BUFFER+4)&0xffu) ||
@@ -159,6 +164,45 @@ static int run_case(Z80EX_CONTEXT *cpu,Machine *m,
                     case_id,move);
             return 0;
         }
+    }
+    return 1;
+}
+
+static int run_no_white_moves(Z80EX_CONTEXT *cpu,Machine *m,
+                                const uint8_t board[256]) {
+    static const uint8_t key_input_rom[10]={
+        0x2a,0x10,0x5c,0x7e,0x23,0x22,0x10,0x5c,0x37,0xc9
+    };
+    unsigned steps;
+    Z80EX_WORD af;
+    memcpy(m->mem+BOARD_PAGE,board,256);
+    m->mem[RST16]=0xc9;
+    memcpy(m->mem+KEY_INPUT,key_input_rom,sizeof(key_input_rom));
+    m->mem[KEY_POINTER]=(uint8_t)(KEY_BUFFER&0xffu);
+    m->mem[KEY_POINTER+1]=(uint8_t)(KEY_BUFFER>>8);
+    memcpy(m->mem+KEY_BUFFER,"a1a1",4);
+    m->mem[0xfffc]=(uint8_t)(RETURN_ADDRESS&0xffu);
+    m->mem[0xfffd]=(uint8_t)(RETURN_ADDRESS>>8);
+    z80ex_reset(cpu);
+    z80ex_set_reg(cpu,regSP,0xfffc);
+    z80ex_set_reg(cpu,regPC,HUMAN_LOAD);
+    z80ex_set_reg(cpu,regIX,0);
+    for(steps=0;steps<10000000u;++steps) {
+        if(z80ex_get_reg(cpu,regPC)==RETURN_ADDRESS)break;
+        z80ex_step(cpu);
+    }
+    if(steps==10000000u) {
+        fprintf(stderr,"no-white-moves query timed out\\n");
+        return 0;
+    }
+    af=z80ex_get_reg(cpu,regAF);
+    if((af&0x40u)==0 || (af&1u)!=0 ||
+       memcmp(m->mem+BOARD_PAGE,board,256)!=0 ||
+       z80ex_get_reg(cpu,regSP)!=0xfffe ||
+       m->mem[KEY_POINTER]!=(uint8_t)(KEY_BUFFER&0xffu) ||
+       m->mem[KEY_POINTER+1]!=(uint8_t)(KEY_BUFFER>>8)) {
+        fprintf(stderr,"no-white-moves result/board/input pointer mismatch\\n");
+        return 0;
     }
     return 1;
 }
@@ -221,10 +265,14 @@ int main(int argc,char **argv) {
     capture_position(board);
     if(!run_case(cpu,&machine,board,"a1a4",1,passed++)) goto fail;
 
+    no_white_moves_position(board);
+    if(!run_no_white_moves(cpu,&machine,board)) goto fail;
+    ++passed;
+
     z80ex_destroy(cpu);
-    printf("PASS: %u human-turn cases (valid pawn/knight, rejected double-push/block/empty diagonal, legal capture)\n",
+    printf("PASS: %u human-turn cases (valid pawn/knight/capture, rejected inputs, and no-legal-move early exit)\n",
            passed);
-    return passed==6?0:1;
+    return passed==7?0:1;
 fail:
     z80ex_destroy(cpu);
     return 1;
