@@ -4,8 +4,8 @@
 
 #ifdef MINI_SHOGI_MAILBOX
 
-/* Width 10 needs only one side sentinel: it is shared by the left
-   edge of the next rank and the right edge of the current rank. */
+/* Ten-column mailbox: nine playable files and one side sentinel. A leading
+   guard byte protects the first knight's leftward probe in the top guard row. */
 #ifdef MINI_SHOGI_MAILBOX10
 #define MAILBOX_WIDTH 10
 #define MAILBOX_BIAS 1
