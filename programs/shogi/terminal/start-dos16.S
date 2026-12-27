@@ -1,3 +1,4 @@
+.code16
 .text
 .globl _start
 .type _start,@function
