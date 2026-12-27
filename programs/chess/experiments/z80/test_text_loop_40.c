@@ -15,17 +15,26 @@ typedef struct {
     uint8_t mem[65536];
     const char *keys;
     unsigned key_index;
+    uint8_t pending_key;
+    unsigned delay;
 } Machine;
 
 static Z80EX_BYTE mem_read(Z80EX_CONTEXT *cpu,Z80EX_WORD address,int m1,void *user){
-    (void)cpu;(void)m1;return ((Machine*)user)->mem[address];
+    Machine *m=(Machine*)user;
+    (void)cpu;(void)m1;
+    if(address==LAST_K && m->delay){
+        m->delay--;
+        if(!m->delay)m->mem[LAST_K]=m->pending_key;
+    }
+    return m->mem[address];
 }
 static void mem_write(Z80EX_CONTEXT *cpu,Z80EX_WORD address,Z80EX_BYTE value,void *user){
     Machine *m=(Machine*)user;
     (void)cpu;
     m->mem[address]=value;
     if(address==LAST_K && value==0 && m->keys && m->keys[m->key_index]){
-        m->mem[LAST_K]=(uint8_t)m->keys[m->key_index++];
+        m->pending_key=(uint8_t)m->keys[m->key_index++];
+        m->delay=3;
     }
 }
 static int load_binary(Machine *m,const char *path){
@@ -98,7 +107,7 @@ int main(int argc,char **argv){
         total++;
     }
     z80ex_destroy(cpu);
-    printf("PASS: %u/4096 2-key square-symbol moves; 589,824 text output bytes verified\n",
+    printf("PASS: %u/4096 delayed-key square-symbol moves; 589,824 text output bytes verified\n",
            total);
     return 0;
 }
