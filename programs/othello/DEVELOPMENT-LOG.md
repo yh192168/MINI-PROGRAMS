@@ -334,3 +334,21 @@ The last verified complete-game build remains v8 at 291 bytes until a later vers
 - SHA-256: `68f82dfc88d11cebf7d01a69d9c9fa5c5a501271cab33799f2d181747a325e47`.
 - GitHub Actions run `52040715797` passed: full DOSBox match, 2–51 final score, 11 forced passes, exact final-board comparison against the independent rules oracle. The release COM itself was run in DOSBox; the larger test-only COM adds file-backed input and result export.
 - Remaining to the 100-byte complete-game target: **157 bytes**.
+
+
+## 2026-12-27 — v14 / v15 complete-game candidates (257 bytes; verified)
+
+### v14a — 257 bytes
+- Source snapshot: `dos8086/othello_game_v14.asm` at commit `830c6a4eb045525025df0781dc3e430206fe0163`.
+- Actions run `52040564166` passed the complete DOSBox match against the independent oracle.
+- Size: **257 bytes**; SHA-256: `51e6718cb74a50233b007e9262f07d566258692aca5b2f09ff442d2cb58653b4`.
+- A later v14 rework at commit `0ac559cf6f0c940641eba9ed86f39a88b3d14ecb` was 259 bytes (SHA-256 `7989504abdffa99d65384a7639bddb1ce7bf40f75c946dea754bd111789f88fd`) and also passed run `52040645150`; it is retained as a measured alternative but is not the minimum.
+
+### v15 — 257 bytes (current source; verified tie)
+- Source: `dos8086/othello_game_v15.asm`; builder: `dos8086/build-game-v15.sh`.
+- Packed the 8-bit row multiplier and the CH apply-mode flag into one `MOV CX,010Ah`, removing separate register setup. The successful-ray path relies on the zero carry flag from the equality branch, so it omits a redundant `CLC`.
+- Size: **257 bytes**; SHA-256: `68f82dfc88d11cebf7d01a69d9c9fa5c5a501271cab33799f2d181747a325e47`.
+- GitHub Actions run `52040715797` passed: full human-vs-CPU game in DOSBox, final score 2–51, 11 forced passes, exact final board compared against the independent oracle.
+- v15 ties the 257-byte v14a image rather than reducing its byte count. It is the current main-branch reproducible candidate.
+
+Current verified complete-game minimum remains **257 bytes**. The 100-byte target is still 157 bytes away.
