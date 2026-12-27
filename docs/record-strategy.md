@@ -10,7 +10,7 @@ Every program is a separate potential submission. Candidate titles below are wor
 | Project | Candidate title direction | Present position |
 |---|---|---|
 | Shogi | [Smallest executable program that plays Japanese Shogi from the standard initial position](../programs/shogi/docs/record-definition.md) | 4,496 B text-only human-vs-CPU executable; standard-start-only, no repetition adjudication; repetition and full tournament adjudication excluded |
-| Othello | [Smallest executable program for a complete Othello/Reversi game](../programs/othello/GUINNESS-PROPOSAL.md) | 229 B text-only human-vs-CPU DOS COM, v29; flips, passes and end result; 8086 |
+| Othello | [Smallest executable program for a complete Othello/Reversi game](../programs/othello/GUINNESS-PROPOSAL.md) | 228 B text-only human-vs-CPU DOS COM, v30; flips, passes and end result; 8086 |
 | Chess | Smallest executable program that plays Chess under a defined legal-play contract | 4,248 B freestanding legal-move candidate; draw-history scope incomplete |
 | Pong | Smallest complete single-player computer game / Pong implementation | 1,728 B freestanding Linux TTY game |
 | Calculator | Smallest four-operation calculator | Planned; integer/overflow/division behavior to be fixed |
