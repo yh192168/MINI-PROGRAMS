@@ -609,7 +609,7 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - The one-past candidate address is 008Ch + square offset (0–77), so it remains within byte range 8Ch–D9h.
 - Coordinate formation changes from `ADD AX,200Ch / XCHG AX,DI` to `ADD AL,8Ch / XCHG AX,DI`. AAD has already cleared AH and the maximum sum D9h cannot carry into AH. This saves one byte.
 - The oracle now checks absolute PSP offsets 8Ch–D9h for all 64 square inputs.
-- Expected release size: **193 bytes**, pending NASM measurement and DOSBox full-game verification.
+- Expected release size: **192 bytes**, pending NASM measurement and DOSBox full-game verification.
 
 
 ## 2026-12-27 — complete DOS game v46 (verification pending)
@@ -618,7 +618,7 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Register invariant: each full `try` direction walk leaves BX=000Bh, because the last real direction is +11 and the sentinel exits before BX is overwritten. Terminal search either visits all empty squares (the final rejected candidate leaves this value) or the board was filled by the last successful move (which also leaves it).
 - The release score scan relies on BL=0Bh instead of loading an explicit bias. It sums `board+8` through `board+90` (83 bytes): three known empty padding bytes and the 80-byte display mailbox. The baseline is `83*7Fh - 8*(2*7Fh-0Dh-0Ah) = 21F5h`; its low byte F5h plus seed 0Bh gives zero on a draw. Disc-count differences remain within [-64,+64].
 - The test-only result saver preserves BX around DOS file operations, stores BL at `board+101`, and writes 102 bytes. The independent oracle requires terminal BL=0Bh for all outcome fixtures.
-- Expected saving: two bytes from removing `MOV BL,9Ch`; expected release size **191 bytes** against the v45 193-byte estimate. NASM measurement and complete DOSBox verification remain required.
+- Expected saving: two bytes from removing `MOV BL,9Ch`; expected release size **190 bytes** against the corrected v45 192-byte estimate. NASM measurement and complete DOSBox verification remain required.
 
 
 ## 2026-12-27 — rejected v47 direction-table experiment
@@ -654,12 +654,12 @@ The run was stopped at the v43 oracle's static CP437 Unicode-decoding assertion.
 
 The v41→v42 pointer-convention change did not reduce the measured image: both assembled to 197 bytes. Keep v42 as a tested alternative, not as a smaller revision.
 
-Latest candidate estimates after this measurement correction: v44 193 B, v45 192 B, v46 190 B, v47 191 B. These are not accepted until their release COM measurements and complete-game oracle steps pass.
+Latest candidate estimates after this measurement correction: v44 193 B, v45 192 B, v46 190 B, v47 191 B. The v46 estimate removes the two-byte immediate score seed; `MOV CH,DL` is the same two-byte length as `MOV CH,80h`, so it is a register-flow change, not a byte saving. v47 adds a two-byte `TEST BP,BP` in place of the one-byte `INC BP` to correctly detect its zero direction sentinel, making it one byte larger than v46. These are not accepted until their release COM measurements and complete-game oracle steps pass.
 
 
 ## 2026-12-27 — complete DOS game v48 (verification pending)
 
-- Parent: v46 (expected 191 bytes).
+- Parent: v46 (expected 190 bytes).
 - Optimization: replace `MOV CH,DL` with the one-byte `DEC CH` after a human-entered coordinate. The complete turn begins with `MOV CX,80`, which resets CH to zero. During human move search CH remains zero; after input, `DEC CH` changes it to FFh, setting the manual-apply sign bit. At the next turn, `MOV CX,80` clears it again.
 - In the shared ray routine, `OR CH,DH / JNS .valid` therefore preserves all three modes: human move search (7Eh OR 00h = 7Eh, check-only), CPU move application (80h OR 00h = 80h, apply), and manually entered human move application (7Eh OR FFh = FFh, apply).
 - Expected saving: 1 byte; expected release size **190 bytes**, pending NASM measurement and full DOSBox oracle verification.
