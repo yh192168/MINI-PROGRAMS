@@ -46,6 +46,7 @@ jobs:
           z80asm -o build/chess-z80/text-loop-60.bin programs/chess/experiments/z80/text-loop-60.asm
           z80asm -o build/chess-z80/text-loop-58.bin programs/chess/experiments/z80/text-loop-58.asm
           z80asm -o build/chess-z80/text-loop-57.bin programs/chess/experiments/z80/text-loop-57.asm
+          z80asm -o build/chess-z80/text-loop-135-init.bin programs/chess/experiments/z80/text-loop-135-init.asm
       - name: Verify exact payloads
         run: |
           python3 - <<'PY'
@@ -67,6 +68,7 @@ jobs:
               "text-loop-60.bin": "11 00 90 01 80 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 f1 d6 31 07 07 07 07 57 f1 d6 61 82 5f f1 d6 31 07 07 07 07 57 f1 d6 61 82 57 21 00 90 6a 7e 36 2e 6b 77 18 c4",
               "text-loop-58.bin": "11 00 90 01 80 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 62 f1 d6 31 07 07 07 07 6f f1 d6 61 85 6f f1 d6 31 07 07 07 07 5f f1 d6 61 83 5f eb 7e 36 2e eb 77 18 c6",
               "text-loop-57.bin": "11 00 90 01 80 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 62 f1 d6 31 07 07 07 07 5f f1 d6 61 83 5f f1 d6 31 07 07 07 07 6f f1 d6 61 85 6f 7e 36 2e eb 77 18 c7",
+              "text-loop-135-init.bin": "21 00 90 36 20 11 01 90 01 7f 00 ed b0 21 0f 90 11 10 00 06 08 36 0d 19 10 fb 21 af 75 11 00 90 06 08 7e e6 df 12 23 13 10 f8 21 af 75 11 70 90 01 08 00 ed b0 21 10 90 11 60 90 06 08 3e 70 36 50 12 23 13 10 f9 11 00 90 01 80 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 62 f1 d6 31 07 07 07 07 5f f1 d6 61 83 5f f1 d6 31 07 07 07 07 6f f1 d6 61 85 6f 7e 36 2e eb 77 18 c7 72 6e 62 71 6b 62 6e 72",
           }
           for name, hex_bytes in expected.items():
               p = Path("build/chess-z80") / name
@@ -88,6 +90,7 @@ jobs:
           assert (Path("build/chess-z80/text-loop-60.bin").stat().st_size) == 60
           assert (Path("build/chess-z80/text-loop-58.bin").stat().st_size) == 58
           assert (Path("build/chess-z80/text-loop-57.bin").stat().st_size) == 57
+          assert (Path("build/chess-z80/text-loop-135-init.bin").stat().st_size) == 135
           PY
       - name: Execute coordinate parser in Z80 emulator
         run: |
@@ -116,6 +119,8 @@ jobs:
           build/chess-z80/test-text-loop-58 build/chess-z80/text-loop-58.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_57.c -lz80ex -o build/chess-z80/test-text-loop-57
           build/chess-z80/test-text-loop-57 build/chess-z80/text-loop-57.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_135_init.c -lz80ex -o build/chess-z80/test-text-loop-135-init
+          build/chess-z80/test-text-loop-135-init build/chess-z80/text-loop-135-init.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_62.c -lz80ex -o build/chess-z80/test-text-loop-62
           build/chess-z80/test-text-loop-62 build/chess-z80/text-loop-62.bin
       - name: Upload Z80 binary probes
