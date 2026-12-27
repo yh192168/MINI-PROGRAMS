@@ -97,18 +97,39 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
     return count;
 }
 
+#ifdef MINI_SHOGI_MAILBOX_TABLE
+#ifdef MINI_SHOGI_MAILBOX10
+static const uint8_t mailbox_direction_table[] = {
+    0x75,0x76,0x77,0x09,0x0b,0,
+    0x75,0x76,0x77,0x7f,0x01,0x0a,0,
+    0xf5,0xf7,0x89,0x8b,0,
+    0xf6,0x8a,0xff,0x81,0,
+    0x75,0x76,0x77,0x7f,0x01,0x09,0x0a,0x0b,0,
+    0xf5,0xf7,0x89,0x8b,0x76,0x0a,0x7f,0x01,0,
+    0xf6,0x8a,0xff,0x81,0x75,0x77,0x09,0x0b,0
+};
+#else
+static const uint8_t mailbox_direction_table[] = {
+    0x74,0x75,0x76,0x0a,0x0c,0,
+    0x74,0x75,0x76,0x7f,0x01,0x0b,0,
+    0xf4,0xf6,0x8a,0x8c,0,
+    0xf5,0x8b,0xff,0x81,0,
+    0x74,0x75,0x76,0x7f,0x01,0x0a,0x0b,0x0c,0,
+    0xf4,0xf6,0x8a,0x8c,0x75,0x0b,0x7f,0x01,0,
+    0xf5,0x8b,0xff,0x81,0x74,0x76,0x0a,0x0c,0
+};
+#endif
+static const uint8_t mailbox_piece_offsets[15] = {
+    0, 0, 0, 0, 0, 6, 13, 18, 23, 6, 6, 6, 6, 32, 41
+};
+#endif
+
 int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 {
-#ifdef MINI_SHOGI_MAILBOX10
-#ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
-    static const int8_t silver_dirs[5] = {-11, -10, -9, 9, 11};
-    static const int8_t gold_dirs[6] = {-11, -10, -9, -1, 1, 10};
-#else
-    static const int8_t silver_black[5] = {-11, -10, -9, 9, 11};
-    static const int8_t silver_white[5] = {9, 10, 11, -11, -9};
-    static const int8_t gold_black[6] = {-11, -10, -9, -1, 1, 10};
-    static const int8_t gold_white[6] = {9, 10, 11, -1, 1, -10};
-#endif
+#ifndef MINI_SHOGI_MAILBOX_TABLE
+
+
+
     static const int8_t king_dirs[8] = {-11, -10, -9, -1, 1, 9, 10, 11};
     static const int8_t bishop_dirs[4] = {-11, -9, 9, 11};
     static const int8_t rook_dirs[4] = {-10, 10, -1, 1};
@@ -125,6 +146,8 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     static const int8_t king_dirs[8] = {-12, -11, -10, -1, 1, 10, 11, 12};
     static const int8_t bishop_dirs[4] = {-12, -10, 10, 12};
     static const int8_t rook_dirs[4] = {-11, 11, -1, 1};
+#endif
+
 #endif
     uint8_t board[MAILBOX_SIZE];
     int count = 0;
@@ -168,6 +191,63 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         source = (from / 9 + 2) * MAILBOX_WIDTH + (from % 9 + 1);
 #endif
 
+#ifdef MINI_SHOGI_MAILBOX_TABLE
+        if (kind == PAWN) {
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, source + forward, side);
+            if (next >= 0) count = next;
+        } else if (kind == LANCE) {
+            int target = source + forward;
+            while (board[target] != MAILBOX_OFFBOARD) {
+                next = mailbox_add_for_side(board, out, capacity, count,
+                                            from, target, side);
+                if (next < 0) break;
+                count = next;
+                if (board[target] != EMPTY) break;
+                target += forward;
+            }
+        } else if (kind == KNIGHT) {
+            int target = source + 2 * forward;
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, target - 1, side);
+            if (next >= 0) count = next;
+            next = mailbox_add_for_side(board, out, capacity, count,
+                                        from, target + 1, side);
+            if (next >= 0) count = next;
+        } else if (kind >= SILVER && kind <= DRAGON) {
+            const uint8_t *directions =
+                mailbox_direction_table + mailbox_piece_offsets[kind];
+            for (;;) {
+                unsigned encoded = *directions++;
+                int direction;
+                int sliding;
+                int target;
+                if (!encoded) break;
+                direction = (int)(encoded & 0x7f);
+                if (direction & 0x40) direction -= 0x80;
+                sliding = encoded & 0x80;
+                if (side) {
+#ifdef MINI_SHOGI_MAILBOX_NEGATE_DIRS
+                    direction = -direction;
+#else
+                    if (direction < -1)
+                        direction += MAILBOX_MIRROR_DELTA;
+                    else if (direction > 1)
+                        direction -= MAILBOX_MIRROR_DELTA;
+#endif
+                }
+                target = source + direction;
+                for (;;) {
+                    next = mailbox_add_for_side(board, out, capacity, count,
+                                                from, target, side);
+                    if (next < 0) break;
+                    count = next;
+                    if (!sliding || board[target] != EMPTY) break;
+                    target += direction;
+                }
+            }
+        }
+#else
         switch (kind) {
         case PAWN:
             next = mailbox_add_for_side(board, out, capacity, count,
@@ -245,6 +325,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         default:
             break;
         }
+#endif
     }
     return count;
 }
