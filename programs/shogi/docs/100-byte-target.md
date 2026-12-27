@@ -1,8 +1,24 @@
-# 100-byte target: platform and binary-format decision
+# Historical 100-byte experiment target
 
-## Active target and current measurement
+This document records an earlier component-size experiment. The active project
+target was revised on 2026-12-27 to **300 bytes for a single runnable,
+human-playable Shogi executable**. See [the active 300-byte target](300-byte-target.md).
 
-**Target: 100 bytes. Current verified best: 145 bytes.** The 100-byte figure is an optimization goal, not an achieved measurement and not a Guinness-approved record. The 145-byte artifact is a RAM-input, pseudo-legal board-move generator; it is not a playable Shogi engine. Keep the 209-byte standard-start binary as a separate behavior profile.
+The previous 100-byte objective referred to a narrow pseudo-legal move
+generator, not a complete Shogi game. Its smallest verified RAM-input DOS COM
+candidate is 145 bytes and requires a caller-supplied mailbox board. The
+standard-start 209-byte COM candidate initializes the starting board and emits
+pseudo-legal moves, but it still does not accept human moves or play a complete
+game.
+
+Those historical measurements remain useful for component experiments. They
+must not be represented as playable Shogi programs or compared with the
+human-playable 5,232-byte Linux terminal executable as equivalent behavior.
+
+The older detailed experiment notes and measurement hashes remain below for
+historical reproducibility.
+
+---
 
 ## Decision
 
