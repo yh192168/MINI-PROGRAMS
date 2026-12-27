@@ -343,7 +343,6 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v39-opt.com 0xc0
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v40.com 0xc0
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v40-opt.com 0xc0
-          build/venv/bin/python programs/shogi/tests/shogi_minimal-game-v38-opt.com 0x09
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v32.com 0x09
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v32-opt.com 0x09
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v31.com 0x09
