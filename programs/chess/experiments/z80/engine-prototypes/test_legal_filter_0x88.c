@@ -4,7 +4,7 @@
 #include <string.h>
 #include <z80ex/z80ex.h>
 
-#define FILTER_LOAD 32000
+#define FILTER_LOAD 31488
 #define SCAN_LOAD 30000
 #define PAWN_BASE 0x7600
 #define SLIDER_BASE 0x7700
@@ -247,7 +247,7 @@ static int run_filter(Z80EX_CONTEXT *cpu, Machine *m,
     Z80EX_WORD end;
     memcpy(m->mem+BOARD_PAGE,board,BOARD_BYTES);
     memset(m->mem+PSEUDO_BUFFER,0xcc,0x800);
-    memset(m->mem+LEGAL_BUFFER,0xcc,0x800);
+    memset(m->mem+LEGAL_BUFFER,0xcc,0x0ffc);
     m->mem[0xfffc]=(uint8_t)(RETURN_ADDRESS&0xffu);
     m->mem[0xfffd]=(uint8_t)(RETURN_ADDRESS>>8);
 
@@ -268,8 +268,8 @@ static int run_filter(Z80EX_CONTEXT *cpu, Machine *m,
         return 0;
     }
     end=LEGAL_BUFFER;
-    while(end<LEGAL_BUFFER+0x800 && m->mem[end]!=0xffu) ++end;
-    if(end==LEGAL_BUFFER+0x800) {
+    while(end<LEGAL_BUFFER+0x0ffc && m->mem[end]!=0xffu) ++end;
+    if(end==LEGAL_BUFFER+0x0ffc) {
         fprintf(stderr,"legal output missing terminator: position=%u side=%u\n",position_id,side);
         return 0;
     }
