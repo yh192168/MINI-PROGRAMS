@@ -49,7 +49,6 @@ start:
     mov ah,1
     int 21h
     xchg al,bl
-    mov ah,1
     int 21h
 %else
     mov si,[inputpos]
@@ -58,11 +57,12 @@ start:
     lodsb
     mov [inputpos],si
 %endif
-    xchg al,bh
-    sub bx,0x3161
-    test bx,0xF8F8
-    jnz .turn
-    xchg al,bh
+    sub bl,'a'
+    cmp bl,7
+    ja .turn
+    sub al,'1'
+    cmp al,7
+    ja .turn
     mov cx,0x010A
     mul cl
     add al,bl
