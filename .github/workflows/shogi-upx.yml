@@ -27,23 +27,33 @@ jobs:
         run: |
           sh programs/shogi/terminal/build-upx-elf.sh
           cp "${RUNNER_TEMP}/upx-elf/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64"
+          cp "${RUNNER_TEMP}/upx-elf/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED"
+          cp "${RUNNER_TEMP}/upx-elf/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386-BASE"
           cp "${RUNNER_TEMP}/upx-elf/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386"
       - name: Pack ELF executables as self-unpacking images
         run: |
           cp "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX"
+          cp "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED-UPX"
+          cp "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386-BASE-UPX"
           cp "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
           upx --best "${RUNNER_TEMP}/SHOGI-X64-UPX"
+          upx --best "${RUNNER_TEMP}/SHOGI-X64-TRUSTED-UPX"
+          upx --best "${RUNNER_TEMP}/SHOGI-I386-BASE-UPX"
           upx --best "${RUNNER_TEMP}/SHOGI-I386-UPX"
           upx -t "${RUNNER_TEMP}/SHOGI-X64-UPX"
+          upx -t "${RUNNER_TEMP}/SHOGI-X64-TRUSTED-UPX"
+          upx -t "${RUNNER_TEMP}/SHOGI-I386-BASE-UPX"
           upx -t "${RUNNER_TEMP}/SHOGI-I386-UPX"
       - name: Execute packed ELF images and compare behavior
         run: |
           python3 programs/shogi/terminal/test.py "${RUNNER_TEMP}/SHOGI-X64-UPX"
+          python3 programs/shogi/terminal/test.py "${RUNNER_TEMP}/SHOGI-X64-TRUSTED-UPX"
+          python3 programs/shogi/terminal/test.py "${RUNNER_TEMP}/SHOGI-I386-BASE-UPX"
           python3 programs/shogi/terminal/test.py "${RUNNER_TEMP}/SHOGI-I386-UPX"
       - name: Record sizes and SHA-256
         run: |
-          wc -c "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX" "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
-          sha256sum "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX" "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
+          wc -c "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED-UPX" "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386-BASE-UPX" "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
+          sha256sum "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED-UPX" "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386-BASE-UPX" "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
       - name: Upload self-extractor comparison
         uses: actions/upload-artifact@v4
         with:
@@ -51,6 +61,10 @@ jobs:
           path: |
             ${{ runner.temp }}/SHOGI-X64
             ${{ runner.temp }}/SHOGI-X64-UPX
+            ${{ runner.temp }}/SHOGI-X64-TRUSTED
+            ${{ runner.temp }}/SHOGI-X64-TRUSTED-UPX
+            ${{ runner.temp }}/SHOGI-I386-BASE
+            ${{ runner.temp }}/SHOGI-I386-BASE-UPX
             ${{ runner.temp }}/SHOGI-I386
             ${{ runner.temp }}/SHOGI-I386-UPX
           if-no-files-found: error
