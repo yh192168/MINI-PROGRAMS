@@ -29,6 +29,10 @@ PROFILES = {
 }
 
 
+def signed(byte: int) -> int:
+    return byte if byte < 128 else byte - 256
+
+
 def valid(square: int) -> bool:
     return 0 <= square < 128 and not (square & 0x88)
 
@@ -37,7 +41,7 @@ def make_board(rng: random.Random) -> bytes:
     board = bytearray([0x80] * 256)
     for square in range(128):
         if not (square & 0x88):
-            board[square] = rng.choice((0, 0, 0, -1, -2, -3, -4, -5, -6, 1, 2, 3, 4, 5, 6))
+            board[square] = rng.choice((0, 0, 0, -1, -2, -3, -4, -5, -6, 1, 2, 3, 4, 5, 6)) & 0xFF
     return bytes(board)
 
 
@@ -46,7 +50,7 @@ def oracle(board: bytes, source: int, kind: str, data, side: int) -> list[int]:
     if kind == "leaper":
         for delta in data:
             target = source + delta
-            if valid(target) and board[target] >= 0:
+            if valid(target) and signed(board[target]) >= 0:
                 result.append(target)
         return result
 
@@ -54,7 +58,7 @@ def oracle(board: bytes, source: int, kind: str, data, side: int) -> list[int]:
         for delta in data:
             target = source + delta
             while valid(target):
-                occupant = board[target]
+                occupant = signed(board[target])
                 if occupant < 0:
                     break
                 result.append(target)
@@ -65,11 +69,11 @@ def oracle(board: bytes, source: int, kind: str, data, side: int) -> list[int]:
 
     if kind == "pawn":
         forward = source + side * data[0]
-        if valid(forward) and board[forward] == 0:
+        if valid(forward) and signed(board[forward]) == 0:
             result.append(forward)
         for delta in data[1:]:
             target = source + side * delta
-            if valid(target) and board[target] > 0:
+            if valid(target) and signed(board[target]) > 0:
                 result.append(target)
         return result
 
