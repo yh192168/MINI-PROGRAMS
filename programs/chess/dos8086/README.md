@@ -35,11 +35,13 @@ The 100-byte aspiration is currently tracked as a component target. Every routin
 | Knight generator, sentinel border | 31 B | BP source, 256-byte board with invalid cells filled as friendly blockers | Verified; 1,064 cases; SHA-256 `f4701a8a0d5f83f02eec58a557f93f120badc28104a9b1b045af5ece88bba3e8` |
 | Knight generator, preloaded sentinel border | 23 B | Preloaded BP/BX/SI/CX, 256-byte sentinel board | Verified; 1,064 cases; SHA-256 `118e2c982a93e46878ac98c0d627bb9ad13e9879f3b818cb62fcd929b3d48c94` |
 | Knight generator, inline fall-through | 22 B | Direction table precedes entry; no RET; caller owns continuation | Verified; 1,064 cases; SHA-256 `c9d26cb4154f469da6381a6d4bb11b683a86b39af35da16f394597dc388c6dfa`; not standalone |
-| Shared knight/king leaper kernel | 35 B | 19 B code + two 8 B tables; preloaded registers; explicit 0x88 check | CI pending; tests both offset sets |
+| Shared knight/king leaper kernel | 35 B | 19 B code + two 8 B tables; preloaded registers; explicit 0x88 check | Verified; 2,128 cases; SHA-256 `a4d3a1199f9fdb1061070cd3b53d65059fca805901f446357b013cef3d08ee6b` |
+| Shared bishop/rook/queen ray kernel | 36 B | 28 B code + 8 B direction table; sentinel board | CI pending |
+| Combined pseudo-legal movegen bundle | 87 B | 3 kernels + all tables; seven piece profiles | CI pending; not a standalone game |
 | Shared knight/king sentinel-border kernel | 31 B | 15 B code + two 8 B tables; preloaded registers; 256-byte sentinel board | CI pending; tests both offset sets |
 | Shared knight/king leaper kernel | 35 B | 19 B code + two 8 B tables; preloaded registers; explicit 0x88 check | CI pending; tests both offset sets |
 
-The five verified images passed NASM default and -Ox byte-for-byte equality and were tested over all 64 valid source squares plus 1,000 deterministic random boards, 1,064 cases per image. The destination output is one-byte 0x88 square indices, so the output buffer is at most eight bytes. The 22-byte fall-through variant is a fragment with an external continuation; it is not a callable routine or standalone program. Shared knight/king kernels are combined move-generation components, not playable games, and await their latest CI runs.
+The five verified images passed NASM default and -Ox byte-for-byte equality and were tested over all 64 valid source squares plus 1,000 deterministic random boards, 1,064 cases per image. The destination output is one-byte 0x88 square indices, so the output buffer is at most eight bytes. The 22-byte fall-through variant is a fragment with an external continuation; it is not a callable routine or standalone program. The shared knight/king kernel passed 2,128 oracle cases (1,064 each for knight and king). The ray kernel and 87-byte combined bundle are under CI. All remain move-generation components, not playable games.
 
 ## Board representations
 
