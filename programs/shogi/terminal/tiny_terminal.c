@@ -215,16 +215,16 @@ static int apply_human(const char *s, int n)
     }
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
     {
-        Move m, candidates[SHOGI_MAX_MOVES];
+        Move m, candidates[SHOGI_MAX_BOARD_MOVES];
         uint8_t from, to;
         int count, i;
         if (!square(s[0], s[1], &from) || !square(s[2], s[3], &to)) return 0;
         m.from = from;
         m.to = to;
         m.promote = (uint8_t)(n == 5);
-        count = generate_pseudo_legal(&game, candidates, SHOGI_MAX_MOVES);
+        count = generate_pseudo_legal(&game, candidates, SHOGI_MAX_BOARD_MOVES);
         #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
-        if (count < 0 || count > SHOGI_MAX_MOVES) return 0;
+        if (count < 0 || count > SHOGI_MAX_BOARD_MOVES) return 0;
 #endif
         for (i = 0; i < count; ++i)
             if (candidates[i].from == from && candidates[i].to == to)
@@ -260,20 +260,20 @@ static int reply(Position *p, char *text
 {
 #ifdef MINI_SHOGI_REUSE_MOVE_DROP_BUFFER
     union {
-        Move moves[SHOGI_MAX_MOVES];
-        Drop drops[SHOGI_MAX_MOVES];
+        Move moves[SHOGI_MAX_BOARD_MOVES];
+        Drop drops[SHOGI_MAX_DROP_MOVES];
     } candidates;
 #define MOVE_CANDIDATES candidates.moves
 #define DROP_CANDIDATES candidates.drops
 #else
-    Move moves[SHOGI_MAX_MOVES];
-    Drop drops[SHOGI_MAX_MOVES];
+    Move moves[SHOGI_MAX_BOARD_MOVES];
+    Drop drops[SHOGI_MAX_DROP_MOVES];
 #define MOVE_CANDIDATES moves
 #define DROP_CANDIDATES drops
 #endif
-    int n = generate_pseudo_legal(p, MOVE_CANDIDATES, SHOGI_MAX_MOVES);
+    int n = generate_pseudo_legal(p, MOVE_CANDIDATES, SHOGI_MAX_BOARD_MOVES);
 #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
-    if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
+    if (n < 0 || n > SHOGI_MAX_BOARD_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
 #if defined(MINI_SHOGI_DIRECT_REPLY_APPLY) && !defined(MINI_SHOGI_REPLY_DRY_RUN)
@@ -318,9 +318,9 @@ static int reply(Position *p, char *text
         }
 #endif
     }
-    n = generate_pseudo_legal_drops(p, DROP_CANDIDATES, SHOGI_MAX_MOVES);
+    n = generate_pseudo_legal_drops(p, DROP_CANDIDATES, SHOGI_MAX_DROP_MOVES);
 #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
-    if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
+    if (n < 0 || n > SHOGI_MAX_BOARD_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
 #if defined(MINI_SHOGI_DIRECT_REPLY_APPLY) && !defined(MINI_SHOGI_REPLY_DRY_RUN)
