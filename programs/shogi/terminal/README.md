@@ -3,7 +3,7 @@
 A text-only, human-versus-computer Shogi game. No GUI, terminal UI library,
 C runtime, dynamic library, or external engine is used.
 
-Build on Linux x86-64 with GCC or Clang:
+Build on Linux x86-64 with GCC 15.2 or a compatible GCC release:
 
 ```sh
 make terminal-build
