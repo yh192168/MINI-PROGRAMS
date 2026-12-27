@@ -527,9 +527,11 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 
     side = p->side_to_move;
 #ifdef MINI_SHOGI_TRUST_GENERATED_DROPS
-    /* Candidate generation or the terminal input parser already checked this. */
+    /* Candidate generation or the terminal parser checked range and kind. */
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (drop.to >= SHOGI_SQUARES || drop.kind < PAWN || drop.kind > ROOK)
         return 0;
+#endif
 #else
     if (drop.to >= SHOGI_SQUARES ||
         !drop_is_pseudo_legal(p, side, drop.kind, drop.to))
