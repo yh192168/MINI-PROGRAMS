@@ -15,7 +15,7 @@ The display uses the Spectrum ROM's one-byte `RST 16` PRINT-A entry. The ROM rou
 
 ## Measurement
 
-The build is pinned in `.github/workflows/chess-z80.yml` and is designed to produce an 84-byte flat Z80 image. The exact byte sequence and SHA-256 will be recorded when the assembler/verification workflow passes.
+The build is pinned in `.github/workflows/chess-z80.yml` and produces an **84-byte** flat Z80 image. GitHub Actions run [#52047163505](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52047163505) verified the exact byte sequence and passed the Z80Ex test. SHA-256: `b56ab580656260dd770d3830faad51f19ad5e9f891516879df5730903a6c3dc2`.
 
 The 64-byte board must already be present in RAM at `0x9000`; this program does not initialize the standard chess position or embed its starting layout. The test harness supplies a standard starting ASCII board before execution. The 84-byte figure is therefore only the code image, not a self-contained game package.
 
@@ -33,7 +33,7 @@ It is useful for measuring the minimum text output + move input + raw state-upda
 
 ## Verification model
 
-`test_text_loop.c` seeds a known ASCII board and supplies the keystrokes `e2e4` by mocking LAST_K. It replaces the ROM routine at address 16 with a RET stub and captures A at every RST 16 entry. It checks the entire initial board output, the entire updated board output, and the resulting 64-byte RAM board. It validates the intended ROM call interface and program control flow, but does not emulate the Spectrum ULA or actual keyboard scanning.
+`test_text_loop.c` seeds a known ASCII board and supplies the keystrokes `e2e4` by mocking LAST_K. It replaces the ROM routine at address 16 with a RET stub and captures A at every RST 16 entry. It checks the entire initial board output, the entire updated board output, and the resulting 64-byte RAM board. The workflow reported: `PASS: text board displayed twice; e2e4 updated the 64-byte board; 144 ROM character calls verified`. It validates the intended ROM call interface and program control flow, but does not emulate the Spectrum ULA or actual keyboard scanning.
 
 ## Build
 
