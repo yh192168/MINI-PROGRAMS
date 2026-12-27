@@ -3,12 +3,16 @@ name: Chess freestanding ELF size probes
 on:
   push:
     paths:
-      - "programs/chess/**"
+      - "programs/chess/reference/**"
+      - "programs/chess/tiny/**"
+      - "programs/chess/tests/**"
       - "programs/othello/tiny/elf-x86_64.ld"
       - ".github/workflows/chess-size.yml"
   pull_request:
     paths:
-      - "programs/chess/**"
+      - "programs/chess/reference/**"
+      - "programs/chess/tiny/**"
+      - "programs/chess/tests/**"
       - "programs/othello/tiny/elf-x86_64.ld"
       - ".github/workflows/chess-size.yml"
 

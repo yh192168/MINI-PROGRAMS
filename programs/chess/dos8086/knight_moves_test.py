@@ -42,10 +42,10 @@ def emulate(code: bytes, board: bytes, source: int) -> list[int]:
     uc.mem_write(BOARD, board)
     uc.reg_write(UC_X86_REG_DS, 0)
     uc.reg_write(UC_X86_REG_ES, 0)
-    uc.reg_write(UC_X86_REG_SI, source)
+    uc.reg_write(UC_X86_REG_SI, 0x4321)
     uc.reg_write(UC_X86_REG_DI, OUT)
     uc.reg_write(UC_X86_REG_CX, 0xBEEF)
-    uc.reg_write(UC_X86_REG_BP, 0x5678)
+    uc.reg_write(UC_X86_REG_BP, source)
     uc.reg_write(UC_X86_REG_SP, 0xFEFE)
     uc.reg_write(UC_X86_REG_EFLAGS, 0)
     uc.mem_write(0xFEFE, RETURN.to_bytes(2, "little"))
@@ -87,8 +87,8 @@ def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("usage: knight_moves_test.py EXECUTABLE")
     code = Path(sys.argv[1]).read_bytes()
-    if len(code) != 37:
-        raise AssertionError(f"expected 37-byte candidate, got {len(code)}")
+    if len(code) != 35:
+        raise AssertionError(f"expected 35-byte candidate, got {len(code)}")
     if code[-8:] != bytes((223, 225, 238, 242, 14, 18, 31, 33)):
         raise AssertionError("unexpected knight displacement table")
 

@@ -5,7 +5,7 @@ org 100h
 ; 37-byte 8086 knight pseudo-legal destination generator.
 ;
 ; Input:
-;   SI = source square in 0x88 mailbox format (valid board square)
+;   BP = source square in 0x88 mailbox format (valid board square)
 ;   DI = destination word-buffer offset (capacity: 8 words)
 ;   DS = ES
 ;   DF = 0
@@ -21,7 +21,6 @@ org 100h
 ; This is a callable component, not a complete standalone COM game.
 
 start:
-    mov bp,si
     mov si,knight_dirs
     mov cx,8
 .loop:

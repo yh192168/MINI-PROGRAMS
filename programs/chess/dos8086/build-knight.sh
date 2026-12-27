@@ -11,8 +11,8 @@ nasm -f bin -o "$OUT" "$HERE/knight_moves.asm"
 nasm -Ox -f bin -o "$OUT.ox" "$HERE/knight_moves.asm"
 cmp "$OUT" "$OUT.ox"
 SIZE=$(wc -c < "$OUT" | tr -d '[:space:]')
-test "$SIZE" = 37 || {
-    echo "Unexpected size: $SIZE (expected 37)" >&2
+test "$SIZE" = 35 || {
+    echo "Unexpected size: $SIZE (expected 35)" >&2
     exit 1
 }
 printf '8086 knight generator: %s bytes\n' "$SIZE"
