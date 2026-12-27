@@ -333,19 +333,30 @@ The dispatcher is a **module, not a standalone executable**. It expects four bin
 
 **Scope:** this is the first cross-component integration, but still only pseudo-legal move enumeration. It does not reject pinned moves, determine whether a king is in check or would move into check, maintain turns, validate human input, apply a selected move, or generate a computer reply. The combined module set is not yet a playable engine.
 
+### 45-byte 0x88 king-square pseudo-attack detector (CI pending)
+
+The `engine-prototypes/king-attacked-0x88.asm` candidate is a **45-byte** Z80 subroutine at load address `$7918` (decimal 31000). SHA-256: `042a2df0349d6acec3ebbacf933f8aefe029f8e74d683bc6b0e5529fa8d88f12`. Entry: `A` contains the square to query and `IXH` contains the attacking side bit (white 0 / black 2). It calls the 119-byte board scanner at `$7530`, which in turn calls the pawn/slider/leaper modules, then searches the grouped destination list for the queried square. It returns `A=1` if found and `A=0` otherwise. The generated candidate buffer starts at `$9A00`; `$BFFF` is a scratch byte for the target square.
+
+The test places the opposing side's king on each queried square, then checks whether the attacking side's pseudo-legal destination list includes that square. This is important for pawns: a pawn attacks diagonally, not forward, and the generated attack list must see the king as the occupied enemy target. `test_king_attacked_0x88.c` checks **4,224 cases**: the standard starting position plus 32 deterministic random positions, all 64 squares, and both attacking colours. It compares the detector's Boolean result against an independent C geometric attack oracle.
+
+A separate local instruction-level emulator passed all **4,224/4,224** cases. During initial debugging, the manually entered local byte stream mistakenly used `LD A,(nn)` where the assembly source specified `LD (nn),A`; the byte stream was corrected to opcode `$32`, and the local test was rerun successfully. The final image SHA above and CI expected bytes use the corrected `$32` encoding. The Z80Ex workflow assembles the 45-byte detector and runs the same 4,224-case harness using the scanner and its three generator modules; hosted CI is pending.
+
+**Scope:** this detects whether a queried square is reached by an opponent's pseudo-legal piece movement, including pawn diagonals and king adjacency. It is not a complete legal-move filter: it does not account for the candidate move exposing the moving side's king, pinned-piece move legality, castling, en passant, promotion or turn/state transitions. It is a building block for king-safety analysis, not a finished chess engine.
+
 ## Current status
 - [x] 100-byte playable-game target and evidence/measurement assumptions documented.
-- [x] Upstream ChesSkelet Tiny 233-byte occupied-size report and 256/257-byte two-ply source reports documented with evidence limits; no unlicensed source copied.
+- [x] ChesSkelet Tiny 233-byte occupied-size report and 256/257-byte two-ply source reports documented with evidence limits; no unlicensed source copied.
 - [x] External MIT-licensed AttoChess 272-byte reduced-rules DOS COM source preserved; exact assembly and binary fingerprints passed in Actions run [#52048266143](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048266143).
 - [ ] AttoChess Unicorn differential runtime regression (latest hosted run queued).
 - [x] 57-byte preinitialized-board editor and 133-byte self-initializing-board editor added; local instruction-level tests passed 4,096/4,096 pairs for each.
 - [ ] Z80Ex CI verification of board-editor images (hosted queue pending).
-- [x] Independent 42-byte knight, 59-byte slider-ray, 77-byte pawn, and 48-byte shared knight/king leaper generator prototypes added.
-- [x] Local instruction-level emulator results: knight 3,072/3,072; slider 43,008/43,008; pawn 1,152/1,152; shared leaper 6,144/6,144.
-- [x] 119-byte 0x88 scan/dispatcher prototype integrates all four move-generator modules; local instruction-level emulator passed 258/258 board/side scans against an independent generator.
-- [ ] Z80Ex CI verification for all move-generation modules and the integrated scanner (hosted run queued).
-- [ ] King-safety/check filtering, special pawn rules and turn management.
-- [ ] Human move parsing, move application and computer move selection with a repeatable game transcript.
+- [x] Independent 42-byte knight, 59-byte slider-ray, 77-byte pawn, and 48-byte shared knight/king leaper generators added and locally verified.
+- [x] 119-byte 0x88 board scanner/dispatcher integrates pawn/slider/leaper modules; local emulator passed 258/258 board/side scans against an independent move-list oracle.
+- [x] 45-byte king-square pseudo-attack detector calls the scanner and searches for a queried square; local emulator passed 4,224/4,224 board/square/attacker-side queries against an independent attack oracle.
+- [ ] Z80Ex CI verification for generators, scanner and attack detector (latest hosted run queued).
+- [ ] Make/unmake board state and filter a candidate move by king safety.
+- [ ] Complete pawn special moves, check/checkmate, turn management and move input.
+- [ ] Computer move selection and a repeatable interactive game transcript.
 - [ ] 100-byte playable chess program.
 - [ ] Guinness title-specific byte-counting guidelines received.
 ## Engineering note
