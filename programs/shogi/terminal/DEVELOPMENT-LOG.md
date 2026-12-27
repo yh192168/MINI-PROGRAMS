@@ -239,3 +239,14 @@ The size matrix was extended with three combinations of compiler pass flags and 
 - The matrix's best candidate and the normal Makefile release are byte-identical by SHA-256.
 
 This is still a standard-start-only game profile. Repetition/perpetual-check history and complete tournament adjudication remain excluded and disclosed.
+
+
+## 2026-12-27 — Trusted generated-drop experiment (pending)
+
+Hypothesis: every terminal CPU drop is selected from `generate_pseudo_legal_drops()`, which already checks hand inventory, destination occupancy, nifu, and dead-rank restrictions. Human drop input is now checked against the same generated drop list before applying. A terminal-only `MINI_SHOGI_TRUST_GENERATED_DROPS` build can therefore omit the duplicate `drop_is_pseudo_legal()` call from the apply function, while retaining king-safety and uchifuzume checks. The normal reference build is unchanged.
+
+Changes on branch `size/shogi-trusted-drop-path-20261227`:
+- Human drop input must match a generated (piece-kind, destination) pair before reaching the terminal-only trusted apply function.
+- The trusted apply macro skips only the validation already guaranteed by the generator; it retains king safety and pawn-drop-mate validation.
+- Existing interaction tests still reject a pawn drop with no pawn in hand. Standard rule tests remain part of the root C11 test workflow.
+- Candidate is accepted only if terminal tests and standard reference tests pass, and final stripped size is below 4,176 bytes.
