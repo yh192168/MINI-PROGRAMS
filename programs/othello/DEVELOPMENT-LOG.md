@@ -476,9 +476,11 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 
 - Branch: `othello-complete-v29`; source: `dos8086/othello_game_v29.asm`.
 - Baseline: verified v28, 231-byte complete DOS COM, SHA-256 `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
-- Experiment A: remove the second `MOV AH,01h` between two consecutive DOS `INT 21h` function-01 reads. Function 01 returns the character in AL; the target DOSBox implementation leaves AH (the function selector) unchanged, allowing the second read to reuse it. This saves 2 bytes.
-- Experiment B: replace `INT 20h` with a one-byte `RET`. The DOS COM entry contract initializes the stack with a zero return address and places `INT 20h` at PSP:0000, so a balanced return terminates the COM program. This saves 1 byte.
-- The v28 coordinate parser and independent range checks remain unchanged. Expected release size: **228 bytes** (231 → 228), pending NASM measurement.
-- The release game is tested with redirected input, including malformed coordinate pairs and an illegal in-range opening move before a complete oracle-generated match. The instrumented image is separately compared against the independent Python board and pass-count oracle.
-- Compatibility assumptions to record: DOS INT 21h function 01h leaves AH=01h in the target DOS implementation; the COM loader provides the standard PSP return sentinel and balanced initial stack. Test other DOS implementations before broadening compatibility claims.
-- No size or correctness claim is accepted until the DOSBox v29 CI run passes.
+- Experiment A: remove the second `MOV AH,01h` between consecutive DOS `INT 21h` function-01 character reads. The target DOSBox implementation leaves AH (the function selector) unchanged, saving 2 bytes.
+- Experiment B: replace the two-byte `INT 20h` termination with a one-byte `RET`. The DOS COM startup contract places the zero return sentinel on the stack and `INT 20h` at PSP:0000, so a balanced return terminates the program, saving 1 byte.
+- Experiment C: use 8086 `AAD` to convert normalized row/column values to the 10-byte mailbox offset. `TEST AX,0F8F8h` validates both normalized 0–7 coordinates together. This replaces the two range-check sequences and multiply/add mapping with a shorter conversion, saving 3 bytes against v28.
+- The v29 oracle now exhausts all **65,536** possible two-byte coordinate pairs, verifies only a–h and 1–8 are accepted, and checks the resulting row-stride-10 offset. The DOSBox match harness also feeds malformed coordinates and an in-range illegal opening move before full games.
+- Expected release size: **225 bytes** (231 → 225), pending NASM measurement.
+- The instrumented image is separately compared against the independent Python board and pass-count oracle across both winners, a draw, and forced passes.
+- Compatibility assumptions: DOS INT 21h function 01h leaves AH=01h in the target DOS implementation; the COM loader provides the standard PSP return sentinel and balanced initial stack. Test other DOS implementations before broadening compatibility claims.
+- No size or correctness claim is accepted until the combined v28/v29 DOSBox workflow passes.
