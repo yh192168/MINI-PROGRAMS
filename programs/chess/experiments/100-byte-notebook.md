@@ -231,6 +231,14 @@ The dedicated Z80Ex harness checks all **4,096 source/target coordinate pairs in
 
 **Scope:** still only a board editor. It has no chess move rules, legality checks, turns, initial-position setup, or computer reply.
 
+### 135-byte self-initializing terminal board editor (CI pending)
+
+The `text-loop-135-init.asm` candidate is an expected **135-byte** ZX Spectrum 48K program. SHA-256: `63e0956cfdc72b6bbe86f0dae9cf77a361e4e24b07581579d319b480d76f7381`. Unlike the 57-byte editor, it does not require a preloaded board: at startup it fills a 128-byte 16-stride display buffer, writes the eight carriage returns, copies the white and black back ranks from one eight-byte data string, and generates both pawn ranks. It then falls through into the same PR-STRING display and four-key raw-move loop.
+
+Board layout: each rank contains eight square characters, seven spaces, and CR. The `LDIR` blank-fill starts from one seeded space and propagates it across 128 bytes; a short `ADD HL,DE` loop writes CR at offsets 15, 31, ..., 127. The back-rank data string is stored once in lowercase; the white-copy loop applies `AND $DF`, while the black side uses `LDIR`. The pawn loop writes `P` to the white row and `p` to the black row.
+
+The Z80Ex test starts with the entire board buffer poisoned (`0xA5`) for every run, then tests all **4,096 source/target coordinate pairs independently**. It verifies the program self-initializes the exact standard ASCII position, emits the initial 128-byte display, accepts the four keys, performs the byte move, emits the updated display, and leaves matching RAM. CI assembles the expected 135-byte payload, checks every byte and total size, and runs that exhaustive test. This is a self-initializing board editor, not yet a chess engine: it still has no legal-move validation, turns, check handling, or computer reply.
+
 ## Current status
 - [x] 100-byte playable-game target and measurement assumptions documented.
 - [x] Existing 3,536-byte orthodox-rule reference engine preserved.
