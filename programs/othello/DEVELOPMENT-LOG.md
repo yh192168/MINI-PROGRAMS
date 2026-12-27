@@ -367,3 +367,20 @@ Current verified complete-game minimum remains **257 bytes**. The 100-byte targe
 - SHA-256: `7ef5c893095d43cb1d30ce96d380f118d6d55c78108a6a61ddf0295049b653bc`.
 - GitHub Actions run `52041016267` passed: complete DOSBox match, final score 2–51, 11 forced passes, exact final board and pass-count comparison with the independent oracle.
 - Remaining to the 100-byte complete-game target: **154 bytes**.
+
+
+## 2026-12-27 — v16 and v17 complete-game reductions
+
+### v16 — 256 bytes (verified)
+- Source: `dos8086/othello_game_v16.asm`.
+- Direction-table entries are encoded as `delta-1`; `INC BP` reconstructs the real displacement and sets ZF when the table terminator is reached. This replaces the separate `TEST BP,BP` instruction.
+- Size: **256 bytes**; SHA-256: `9efedd48f8f85bdf548ab1bc62f0f49fe8e77a860d923e1afd4a827167b9351c`.
+- GitHub Actions run `52040949289` passed the full DOSBox match: 2–51, 11 forced passes, exact final-board oracle match.
+
+### v17 — 254 bytes (verified; current minimum at this point)
+- Source: `dos8086/othello_game_v17.asm`.
+- Replaced the 8-row initialization counter sequence `MOV BL,8 / DEC BL / JNZ` with `MOV CL,8 / LOOP`; the earlier REP fill leaves CH=0 so CX is exactly 8.
+- Size: **254 bytes**; SHA-256: `7ef5c893095d43cb1d30ce96d380f118d6d55c78108a6a61ddf0295049b653bc`.
+- GitHub Actions run `52041016267` passed the complete DOSBox match: 2–51, 11 forced passes, final board matched the independent oracle.
+
+The best verified complete game is now **254 bytes**, 154 bytes above the 100-byte target.
