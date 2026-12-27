@@ -421,3 +421,11 @@ partially table-driven, and all-piece table-driven. Each build uses the same
 10-column mailbox, bulk initialization, and negated direction mode. The
 reference rule engine still selects moves for the random legal-game sequence,
 so each implementation is compared on identical reachable positions.
+
+
+The mailbox move emitter now performs the offboard-sentinel test, friendly-piece
+block test, and move-record write in one function. The previous implementation
+read the same destination cell in `mailbox_add_for_side`, called
+`mailbox_add`, and read it a second time before writing. The merged helper
+preserves the same return convention and capacity behavior while removing
+the second function and redundant load.
