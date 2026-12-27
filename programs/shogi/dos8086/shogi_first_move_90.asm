@@ -12,6 +12,7 @@ org 0x100
 board equ 0x1001
 
 start:
+    cld
     mov bp,board
     mov cx,130
 .scan:
