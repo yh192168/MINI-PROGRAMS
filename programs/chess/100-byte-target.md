@@ -35,6 +35,7 @@ The 6502/KIM-1 path is also worth benchmarking if the Z80 route stalls, but the 
 |---|---:|---|
 | Guinness public record listing | **354 B** | Lists Alejandro García; achieved 23 September 2022. The public page may lag later attempts. |
 | ChesSkelet Z80 | **268–269 B** | The author's 2024-era work is described this way by a collaborator; this is a public prior-art claim, not a verified update to the Guinness listing. |
+| AttoChess | **272 B** | MIT-licensed Intel 80186 DOS COM; interactive board, coordinate input, and four-ply search. Omits castling, en passant, promotion, full check/checkmate adjudication, and complete move validation. Rebuilt in this repository; runtime regression added separately. |
 | LeanChess Barebone | **288 B** | DOS COM, IBM PC AT; omits input validation, pawn double-step, promotion, en passant, castling, checkmate/stalemate detection, repetition, and 50-move rules. |
 | MINI-PROGRAMS Linux candidate | **3,536 B** | Freestanding Linux x86-64 FEN-to-legal-UCI program; useful for differential testing, not the same interface or runtime profile. |
 

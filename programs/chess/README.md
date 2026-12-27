@@ -21,6 +21,12 @@ All values count the **complete loadable ELF image**, including its ELF header a
 
 The selected 3,536-byte image is 176 bytes (4.66%) smaller than the previous 3,776-byte candidate, and 520 bytes (12.62%) smaller than the earlier 4,120-byte `-Oz` ELF before section-header removal.
 
+## Small interactive comparison baseline
+
+A reproducible external reduced-rules program is retained under [experiments/atto](experiments/atto/README.md): **AttoChess, 272-byte Intel 80186 DOS COM**. Its source and complete inherited MIT notice are preserved. GitHub Actions run [#52048266143](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048266143) successfully rebuilt the exact 272-byte image and matched its published source and binary SHA-256 fingerprints. A separate Unicorn 2.1.4 runtime-regression step is now being added; until that updated run passes, only the build/fingerprint result is confirmed.
+
+AttoChess is an external comparison baseline, not the current MINI-PROGRAMS engine. It self-initializes, prints a board, reads coordinates, and searches four plies, but deliberately omits castling, en passant, promotion, complete check/checkmate adjudication, and full move validation. The Z80 66–84-byte experiments are smaller board editors only; they are not playable chess engines.
+
 ## Runtime and implementation
 
 The executable uses only Linux x86-64 `read`, `write`, and `exit` syscalls. It is statically linked with no C library, dynamic loader, or undefined external symbols. Its input FEN is read into a bounded 256-byte buffer and parsed in place by the compact CLI profile. The readable reference API keeps the const-input, atomic-parse behavior and its external-argument guards; the tiny profile omits checks that are unreachable through its fixed CLI call path.

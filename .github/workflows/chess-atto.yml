@@ -1,0 +1,62 @@
+name: Chess AttoChess baseline
+
+on:
+  push:
+    branches: [chess-atto-272-baseline]
+    paths:
+      - "programs/chess/experiments/atto/**"
+      - ".github/workflows/chess-atto.yml"
+  pull_request:
+    paths:
+      - "programs/chess/experiments/atto/**"
+      - ".github/workflows/chess-atto.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  attochess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: sudo apt-get update && sudo apt-get install -y nasm
+      - name: Assemble exact DOS COM image
+        run: |
+          mkdir -p build/attochess
+          nasm -f bin -w+error -o build/attochess/ATTOCHES.COM programs/chess/experiments/atto/AttoChess.asm
+          nasm -f bin -w+error -o build/attochess/ATTOCHES-272-zero-floor.COM programs/chess/experiments/atto/legacy/AttoChess-272-zero-floor.asm
+      - name: Verify size and fingerprint
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          source = Path("programs/chess/experiments/atto/AttoChess.asm").read_bytes()
+          image = Path("build/attochess/ATTOCHES.COM").read_bytes()
+          source_hash = hashlib.sha256(source).hexdigest()
+          image_hash = hashlib.sha256(image).hexdigest()
+          assert len(image) == 272, len(image)
+          assert source_hash == "f35cd48d7621ff73ec1013d17e9b216bf5564e47efd43691cc6a35dd1c15e5bc", source_hash
+          assert image_hash == "1e395c1e523f900674add7e86639f248c4658678f08c85b0d6bb2652f5657003", image_hash
+          print(f"AttoChess: {len(image)} bytes; source SHA-256 {source_hash}; image SHA-256 {image_hash}")
+          PY
+      - name: Run Unicorn differential and search regression
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --disable-pip-version-check unicorn==2.1.4
+          python programs/chess/experiments/atto/tools/validate_search.py
+          cp programs/chess/experiments/atto/proof/search-regression.json build/attochess/search-regression.json
+      - name: Disassemble for inspection
+        run: ndisasm -b 16 build/attochess/ATTOCHES.COM > build/attochess/ATTOCHES.disasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attochess-272-baseline
+          path: build/attochess/*
+          if-no-files-found: error
+          retention-days: 30
