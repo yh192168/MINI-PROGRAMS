@@ -184,6 +184,14 @@ jobs:
           make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
 
+  mailbox10-differential-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Differential-test compact mailbox against reference generator
+        run: sh tests/mailbox10_differential.sh
+
   binary-protocol-test:
     runs-on: ubuntu-latest
     steps:
