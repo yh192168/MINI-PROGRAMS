@@ -173,6 +173,14 @@ This version stores each rank as nine bytes: eight ASCII squares followed by car
 
 **Correctness boundary:** it remains a board editor, not a playable chess program. The buffer is preinitialized externally; the program does not validate coordinates or chess moves, enforce turns, or calculate a computer reply. The original 72-byte candidate is retained alongside this experiment. CI now assembles both candidates, checks exact bytes and sizes, and runs the 9-byte-stride `e2e4` test against the 68-byte image. The run is queued; the 68-byte count and runtime test are not yet CI-confirmed.
 
+### 67-byte terminal board editor using ROM string output (CI pending)
+
+The `text-loop-67.asm` candidate is an expected **67-byte** board editor. SHA-256: `c5951ffa1121284eaa9d721ba7d540ab5432dba4bc98b8f288e57f96575e9c7c`. It uses the ZX Spectrum 48K ROM's `PR-STRING` entry at `0x203C`, passing the board buffer in `DE` and its 72-byte length in `BC`, instead of implementing its own display loop.
+
+The RAM layout remains eight rows of nine bytes (eight piece characters plus CR). Coordinate parsing uses `rank*9+file`. This saves one byte compared with the 68-byte direct `RST 16` stream loop, but introduces another ROM entry-point dependency. The routine uses the active output channel; the Spectrum environment must already have a valid screen output stream.
+
+The Z80Ex test installs a small test double at `0x203C` that implements the documented DE/BC string-output contract by sending each byte through the existing `RST 16` output hook. It then checks both complete 72-byte displays, the four input keys `e2e4`, and the board state change from offset 13 to 31. This validates our call convention and program flow, not the original Spectrum ROM binary itself. The 67-byte image and test are pending GitHub Actions; do not call the result confirmed until CI passes.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
