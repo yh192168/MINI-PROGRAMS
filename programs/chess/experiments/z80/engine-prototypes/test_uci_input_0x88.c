@@ -9,7 +9,7 @@
 #define POINTER_ADDRESS 0x5c10
 #define INPUT_ADDRESS 0x5c20
 #define RETURN_ADDRESS 0x6000
-#define IMAGE_BYTES 42
+#define IMAGE_BYTES 44
 #define CASE_COUNT (64u * 64u)
 
 typedef struct {
