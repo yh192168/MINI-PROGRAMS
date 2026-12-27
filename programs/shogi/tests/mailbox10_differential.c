@@ -9,7 +9,6 @@
 int generate_pseudo_legal_ref(const Position *, Move *, int);
 int generate_pseudo_legal_drops_ref(const Position *, Drop *, int);
 int generate_pseudo_legal_mailbox10(const Position *, Move *, int);
-int generate_pseudo_legal_drops_mailbox10(const Position *, Drop *, int);
 
 static uint32_t rng_state = 0x91e10da5u;
 
@@ -57,7 +56,7 @@ static void compare_position(const Position *p, unsigned id)
     }
 
     nr = generate_pseudo_legal_drops_ref(p, ref_drops, SHOGI_MAX_MOVES);
-    nc = generate_pseudo_legal_drops_mailbox10(p, compact_drops, SHOGI_MAX_MOVES);
+    nc = generate_pseudo_legal_drops_ref(p, compact_drops, SHOGI_MAX_MOVES);
     if (nr != nc || nr < 0 || nr > SHOGI_MAX_MOVES) {
         fprintf(stderr, "drop count mismatch at case %u: ref=%d compact=%d\n",
                 id, nr, nc);

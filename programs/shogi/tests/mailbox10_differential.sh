@@ -26,7 +26,6 @@ build_variant()
       -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_MAILBOX_BULK_INIT \
       "$@" \
       -Dgenerate_pseudo_legal=generate_pseudo_legal_mailbox10 \
-      -Dgenerate_pseudo_legal_drops=generate_pseudo_legal_drops_mailbox10 \
       -c src/movegen.c -o "$tmp/$name.o"
     $CC $common tests/mailbox10_differential.c \
       "$tmp/ref.o" "$tmp/$name.o" "$tmp/position.o" -o "$tmp/$name"

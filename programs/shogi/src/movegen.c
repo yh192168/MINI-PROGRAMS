@@ -264,7 +264,11 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 if (direction & 0x40) direction -= 0x80;
                 sliding = encoded & 0x80;
                 if (side) {
-                    if (direction < -1)
+                    if (direction < -MAILBOX_WIDTH - 1)
+                        direction += 2 * MAILBOX_MIRROR_DELTA;
+                    else if (direction > MAILBOX_WIDTH + 1)
+                        direction -= 2 * MAILBOX_MIRROR_DELTA;
+                    else if (direction < -1)
                         direction += MAILBOX_MIRROR_DELTA;
                     else if (direction > 1)
                         direction -= MAILBOX_MIRROR_DELTA;

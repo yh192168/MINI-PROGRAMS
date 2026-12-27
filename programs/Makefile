@@ -309,7 +309,7 @@ calculator-build:
 	mkdir -p build
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o build/calculator-linux-x86_64
 
-build: shogi-build othello-build othello-play-build othello-binary-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build life-stream-build maze-tiny-build typing-tiny-build typing-stream-build sudoku-tiny-build sudoku-mrv-build password-tiny-build file-compressor-tiny-build web-server-tiny-build
+build: shogi-build othello-build othello-binary-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build life-stream-build maze-tiny-build typing-tiny-build typing-stream-build sudoku-tiny-build sudoku-mrv-build password-tiny-build file-compressor-tiny-build web-server-tiny-build
 
 tetris-test:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-test

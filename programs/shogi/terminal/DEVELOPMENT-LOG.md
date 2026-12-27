@@ -464,3 +464,25 @@ this class of discrepancy. The invalid `MINI_SHOGI_MAILBOX_NEGATE_DIRS`
 variant has been removed from all builds. All table and switch generators
 now use the correct row-only mirror: add or subtract two mailbox widths for
 non-horizontal directions, while leaving horizontal `-1/+1` unchanged.
+
+
+## 2026-12-27 — Correct signed-table White knight mirroring and differential harness
+
+The fixed signed-delta table stores knight moves as two-rank displacements.
+Mirroring those for White requires adding four mailbox widths, not two; the
+ordinary one-rank diagonals still require only two widths. The signed-table
+path now distinguishes those cases. The 10-column and 11-column full rule
+test jobs exercise both sides.
+
+The differential harness's drop generator is defined in `position.c`, not
+`movegen.c`. It now compares the common reference drop routine on both result
+buffers while keeping the independent differential comparison focused on
+the distinct board-move generators. This removes the invalid linker alias
+that previously expected a nonexistent drop-generator symbol from
+`movegen.c`.
+
+The repository-wide `programs build` aggregate also referenced a stale
+`othello-play-build` prerequisite that has no rule or phony declaration.
+The existing `othello-build` target already builds the reference Othello
+frontend, so the dangling prerequisite has been removed to make the aggregate
+build target runnable again.
