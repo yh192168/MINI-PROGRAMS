@@ -239,3 +239,19 @@ The size matrix was extended with three combinations of compiler pass flags and 
 - The matrix's best candidate and the normal Makefile release are byte-identical by SHA-256.
 
 This is still a standard-start-only game profile. Repetition/perpetual-check history and complete tournament adjudication remain excluded and disclosed.
+
+
+## 2026-12-27 — Proven move-generator capacity experiment (pending)
+
+The terminal's move-generation calls always receive a valid live/copy position, a non-null stack output array, and capacity `SHOGI_MAX_MOVES=523`. The terminal starts from `position_start()`, and only commits valid generated/legal moves, so side_to_move remains 0 or 1. Under those preconditions, generator return values cannot be negative.
+
+The 523-element capacity also exceeds a conservative physical-piece upper bound for board pseudo-legal moves (at most 308 candidate destinations when every physical Shogi piece is counted and each is assigned its maximum movement envelope) and the exact upper bound for pseudo-legal drop candidates:
+- Pawn: at most 72 squares (last rank excluded).
+- Lance: at most 72 squares (last rank excluded).
+- Knight: at most 63 squares (last two ranks excluded).
+- Silver, gold, bishop, rook: at most 79 each (one king-occupied square assumed; the loose 80-empty-square bound is also below 523).
+- Sum: 72 + 72 + 63 + 4×79 = 523.
+
+The experiment adds `MINI_SHOGI_ASSUME_MOVE_CAPACITY` only to the terminal build candidate and omits the three repeated `count < 0 || count > SHOGI_MAX_MOVES` checks in the human move, board-reply and drop-reply paths. Generic reference functions and the normal public generator API retain their defensive behavior.
+
+This remains pending until the exact stripped executable and reference rule tests pass. The candidate is selected only if it is smaller than 4,176 bytes. The capacity argument and terminal state preconditions must remain documented if adopted.
