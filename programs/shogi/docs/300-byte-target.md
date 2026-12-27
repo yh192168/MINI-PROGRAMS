@@ -8,6 +8,36 @@ This is a target, not an achieved result and not a Guinness-approved record. The
 
 The DOS COM files measuring 209 bytes and 145 bytes are move-generator experiments only. They do not accept a human move, maintain an entire game, choose a computer reply, or implement all Shogi legality rules. They are not evidence that a 300-byte playable game has been reached.
 
+## Measured 299-byte prototype — reduced rules only
+
+GitHub Actions [run 52039732595](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52039732595)
+successfully assembled and emulated the DOS COM candidate.
+
+| Metric | Result |
+|---|---|
+| Executable | \`programs/shogi/dos8086/shogi_tiny_game.asm\` |
+| Format / CPU | DOS COM, 8086 |
+| Assembler | NASM 3.01 |
+| Build | \`nasm -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o shogi-tiny-game.com\` |
+| File size | **299 bytes** |
+| SHA-256 | \`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31\` |
+
+The test enters two human moves, checks the two deterministic computer replies,
+and verifies that both sides' moves are reflected in the internal board. It
+also tests Ctrl-C termination.
+
+This candidate is **not standard Shogi**. It trusts the human's entered moves;
+does not implement promotions, drops, hands, captured-piece demotion, sliding
+piece range, king-safety checks, checkmate, or repetition; and selects a
+one-step pseudo-legal computer move. Captured pieces are discarded. It is a
+299-byte runnable experiment for that reduced behavior contract, not a 299-byte
+standard-Shogi game. Its byte count must not be used as evidence that the
+standard-Shogi 300-byte target has been reached.
+
+Implementation notes and rebuild instructions are in
+[\`dos8086/README.md\`](../dos8086/README.md) and
+[\`dos8086/DEVELOPMENT-LOG.md\`](../dos8086/DEVELOPMENT-LOG.md).
+
 ## What the 300 bytes must contain
 
 The measured file must itself contain the executable logic and data required for the declared game. No separate move engine, board-state helper, external data file, remote service, or companion executable may perform game logic on its behalf.
@@ -57,7 +87,7 @@ A flat binary that assumes a preloaded board, hidden helper code, or a caller-ma
 
 ## Feasibility and Guinness status
 
-A 300-byte standard-Shogi game is an extremely aggressive target. The current 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; it is already more than half the target while omitting the user interface, initial state, game loop, drops, promotion choice, and king-safety filtering. The 209-byte standard-start generator initializes the board but still does not play a game.
+A 300-byte standard-Shogi game is an extremely aggressive target. The 299-byte DOS prototype demonstrates that a very small human-input/computer-response loop is possible, but it omits substantial standard rules and is not eligible as a standard-Shogi result. The 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; the 209-byte standard-start generator initializes the board but still does not play a game. The verified human-playable standard-rule-oriented baseline remains 5,232 bytes.
 
 Therefore, 300 bytes is an optimization challenge, not a size estimate or a promise that full standard Shogi will fit. Any reduction of supported rules must be stated, and no reduced-rule result may be presented as a record for standard Shogi.
 
