@@ -35,17 +35,20 @@ terminal-build: terminal/tiny_terminal.c terminal/start.S src/position.c src/mov
 		-o mini-shogi-terminal
 
 terminal-test: terminal-build
+	test -z "$(nm -u mini-shogi-terminal)"
 	python3 terminal/test.py ./mini-shogi-terminal
 	cp mini-shogi-terminal mini-shogi-terminal-stripped
 	strip --strip-all mini-shogi-terminal-stripped
+	python3 ../othello/tiny/minimize_elf.py mini-shogi-terminal-stripped
 	python3 terminal/test.py ./mini-shogi-terminal-stripped
-	test -z "$$(nm -u mini-shogi-terminal-stripped)"
 
 terminal-size: terminal-build
 	printf "unstripped bytes: "; wc -c < mini-shogi-terminal
 	cp mini-shogi-terminal mini-shogi-terminal-stripped
 	strip --strip-all mini-shogi-terminal-stripped
 	printf "stripped bytes:   "; wc -c < mini-shogi-terminal-stripped
+	python3 ../othello/tiny/minimize_elf.py mini-shogi-terminal-stripped
+	printf "trimmed ELF bytes:"; wc -c < mini-shogi-terminal-stripped
 	sha256sum mini-shogi-terminal-stripped
 
 size:
