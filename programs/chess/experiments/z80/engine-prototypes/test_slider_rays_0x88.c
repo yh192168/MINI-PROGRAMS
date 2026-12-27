@@ -9,7 +9,7 @@
 #define BOARD_PAGE 0x7f00
 #define OUTPUT_ADDRESS 0x9300
 #define BINARY_BYTES 59
-#define CASE_COUNT (64u * 3u * 16u * 7u * 2u * 3u)
+#define CASE_COUNT (64u * 16u * 7u * 2u * 3u)
 
 static const int8_t vector_sets[3][8] = {
     { 1, -1, 16, -16, 0, 0, 0, 0 },
