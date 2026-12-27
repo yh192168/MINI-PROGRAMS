@@ -1,8 +1,12 @@
 #ifndef MINI_SHOGI_H
 #define MINI_SHOGI_H
 
+#ifdef MINI_SHOGI_DOSMC
+#include <dosmc.h>
+#else
 #include <stddef.h>
 #include <stdint.h>
+#endif
 
 #define SHOGI_SQUARES 81
 #define SHOGI_HAND_TYPES 7
