@@ -633,10 +633,9 @@ int position_has_legal_move(const Position *p)
     }
 
     return 0;
-}
-
 #endif
 }
+
 int position_is_checkmate(const Position *p)
 {
     int checked;
