@@ -9,8 +9,8 @@ Every program is a separate potential submission. Candidate titles below are wor
 
 | Project | Candidate title direction | Present position |
 |---|---|---|
-| Shogi | Smallest executable computer program that plays standard Japanese Shogi | 4,656 B text-only human-vs-CPU executable; repetition and full tournament adjudication excluded |
-| Othello | Smallest executable computer program that plays standard Othello/Reversi | 229 B text-only human-vs-CPU DOS COM, v29; flips, passes and end result; 8086 |
+| Shogi | [Smallest executable program that plays Japanese Shogi from the standard initial position](../programs/shogi/docs/record-definition.md) | 4,656 B text-only human-vs-CPU executable; repetition and full tournament adjudication excluded |
+| Othello | [Smallest executable program for a complete Othello/Reversi game](../programs/othello/GUINNESS-PROPOSAL.md) | 229 B text-only human-vs-CPU DOS COM, v29; flips, passes and end result; 8086 |
 | Chess | Smallest executable program that plays Chess under a defined legal-play contract | 4,248 B freestanding legal-move candidate; draw-history scope incomplete |
 | Pong | Smallest complete single-player computer game / Pong implementation | 1,728 B freestanding Linux TTY game |
 | Calculator | Smallest four-operation calculator | Planned; integer/overflow/division behavior to be fixed |
@@ -28,6 +28,8 @@ Every program is a separate potential submission. Candidate titles below are wor
 | File compressor | Smallest lossless file compressor/decompressor | Planned; round-trip and corruption behavior to be fixed |
 | Operating system | Smallest bootable OS that accepts keyboard input and runs a minimal command loop | Planned; boot stages, kernel, and device behavior included |
 | Standalone executable | Smallest self-contained bootable program that runs without a host OS or external runtime | Planned; complete boot image and firmware assumptions included |
+
+A consolidated pair of application drafts, current binary hashes, known exclusions and the official submission path is in [Guinness application drafts](guinness-application-drafts.md). These remain unsubmitted proposals.
 
 ## Standalone executable versus OS
 
