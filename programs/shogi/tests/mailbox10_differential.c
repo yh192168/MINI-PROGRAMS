@@ -130,14 +130,21 @@ int main(void)
                 compare_position(&p, id++);
             }
 
-    /* Check all-occupancy boundaries and maximum drop candidate pressure. */
+    /* Put both kings on the moving side's dead rank to maximize drops. */
     for (int side = 0; side < 2; ++side) {
+        Drop drops[SHOGI_MAX_MOVES];
         memset(&p, 0, sizeof(p));
         p.side_to_move = (uint8_t)side;
-        p.board[0] = MAKE_PIECE(1 - side, KING);
-        p.board[8] = MAKE_PIECE(side, KING);
+        if (side == 0) {
+            p.board[0] = MAKE_PIECE(1, KING);
+            p.board[8] = MAKE_PIECE(0, KING);
+        } else {
+            p.board[72] = MAKE_PIECE(0, KING);
+            p.board[80] = MAKE_PIECE(1, KING);
+        }
         for (int kind = PAWN; kind <= ROOK; ++kind)
             p.hand[side][kind - PAWN] = 1;
+        assert(generate_pseudo_legal_drops_ref(&p, drops, SHOGI_MAX_MOVES) == 523);
         compare_position(&p, id++);
     }
 
