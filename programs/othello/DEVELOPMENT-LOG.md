@@ -384,3 +384,21 @@ Current verified complete-game minimum remains **257 bytes**. The 100-byte targe
 - GitHub Actions run `52041016267` passed the complete DOSBox match: 2–51, 11 forced passes, final board matched the independent oracle.
 
 The best verified complete game is now **254 bytes**, 154 bytes above the 100-byte target.
+
+
+## 2026-12-27 — complete-game compact register reuse v18–v19
+
+### v18 — 253 bytes (verified)
+- Source: `dos8086/othello_game_v18.asm`.
+- Changed the final score scan setup from `mov cx,100` to `mov cl,100`. The high byte CH is already zero on the terminal path because the final no-move scan exhausts the 80-cell search counter; the instrumented result-export path also leaves CH zero.
+- Release size: **253 bytes**.
+- SHA-256: `260e598633453de35bcd9cbbb15498c3d02f39fd5c92fda92798a03ca895c65b`.
+- GitHub Actions run `52041273262` passed: full DOSBox match, final score 2–51, 11 forced passes, exact board/pass count oracle.
+
+### v19 — 252 bytes (verified)
+- Source: `dos8086/othello_game_v19.asm`.
+- Changed the move-search counter setup from `mov cx,80` to `mov cl,80`. The render loop establishes CH=0 before the first search; subsequent search paths and side changes preserve the zero high byte.
+- Release size: **252 bytes**, 1 byte below v18.
+- SHA-256: `5031edd0cc3d3cb55146c1d754615433c759533102e186355fd07fd16e05c14c`.
+- GitHub Actions run `52041477143` passed: complete DOSBox match, final score 2–51, 11 forced passes, exact independent board/pass-count comparison.
+- Remaining to the 100-byte complete-game target: **152 bytes**.
