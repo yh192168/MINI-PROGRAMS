@@ -6,7 +6,7 @@ Each entry is an independent, Guinness-oriented engineering project. The final o
 |---|---|---|---|---|
 | shogi | Japanese Shogi | Board game | [shogi](shogi/README.md) | 145 B DOS COM pseudo-legal generator; 100 B target; 5,264 B freestanding Linux x86-64 standard-start USI player |
 | othello | Othello / Reversi | Board game | [othello](othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **47 B** DOS COM v30 selector (NO_MOVE); **45 B** v32 legal-move-guaranteed fast path; **42 B** v33 first-empty-legal COM; **39 B** v35 SI-preloaded payload; **31 B** v36 register-preloaded payload (not standalone); 115 B PASS/END DOS profile; full reference game engine |
-| chess | Chess | Board game | [chess](chess/README.md) | **100 B playable-game target**; 3,536 B freestanding Linux legal-move reference; experimental 40/48 B Z80 terminal board editors (not games) |
+| chess | Chess | Board game | [chess](chess/README.md) | **100 B playable-game target**; 100 B self-initializing Z80 board-editor prototype (not a game); 40/48 B components; 3,536 B Linux legal-move reference |
 | pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | 1,124 B complete freestanding Linux terminal candidate; PTY-tested |
 | tetris | Tetris | Computer game | [computer-game/tetris](computer-game/tetris/README.md) | 2,072 B freestanding Linux x86-64 terminal candidate; PTY-tested |
 | calculator | Calculator | Utility | [calculator](calculator/README.md) | 848 B freestanding Linux x86-64 candidate; 13 protocol tests |
