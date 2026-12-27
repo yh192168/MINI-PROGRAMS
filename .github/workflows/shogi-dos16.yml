@@ -24,6 +24,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-ia16-elf binutils-ia16-elf
           ia16-elf-gcc --version
+      - name: Build and run 16-bit DOS COM smoke test
+        run: |
+          ia16-elf-gcc -march=i8086 -mcmodel=tiny -mmsdos -nostdlib \
+            -Wl,-e,_start programs/shogi/terminal/dos16-smoke.S \
+            -o "${RUNNER_TEMP}/SMOKE.COM"
+          file "${RUNNER_TEMP}/SMOKE.COM"
+          xxd -l 64 "${RUNNER_TEMP}/SMOKE.COM"
+          python3 programs/shogi/terminal/test-dos16-smoke.py "${RUNNER_TEMP}/SMOKE.COM"
       - name: Build native host reference
         working-directory: programs/shogi
         run: |
@@ -36,6 +44,11 @@ jobs:
             src/position.c src/movegen.c -o "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Build 8086 DOS COM
         run: sh programs/shogi/terminal/build-dos16.sh "${RUNNER_TEMP}/SHOGI.COM"
+      - name: Disassemble DOS COM release for diagnostics
+        run: |
+          file "${RUNNER_TEMP}/SHOGI.COM"
+          xxd -l 96 "${RUNNER_TEMP}/SHOGI.COM"
+          objdump -D -b binary -mi386 -Maddr16,data16 --adjust-vma=0x100 "${RUNNER_TEMP}/SHOGI.COM" | head -n 120
       - name: Build deterministic DOSBox test image
         run: sh programs/shogi/terminal/build-dos16-test.sh "${RUNNER_TEMP}/SHOGI-TEST.COM"
       - name: Test DOS COM output against native oracle
