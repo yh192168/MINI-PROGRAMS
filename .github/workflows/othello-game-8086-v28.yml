@@ -14,7 +14,7 @@ on:
       - "programs/othello/dos8086/build-game-v28.sh"
       - "programs/othello/dos8086/build-game-v28-test.sh"
       - "programs/othello/tests/othello_game_v28_oracle.py"
-      - ".github/workflows/othello-v28-ci.yml"
+      - ".github/workflows/othello-game-8086-v28.yml"
 permissions:
   contents: read
 jobs:
