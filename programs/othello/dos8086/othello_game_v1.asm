@@ -62,6 +62,8 @@ start:
     mov al,[inputbuf+2]
     cmp al,'q'
     je .exit
+    cmp byte [inputbuf+1],2
+    jne .turn
     sub al,'a'
     cmp al,7
     ja .turn
