@@ -22,6 +22,24 @@ Sources:
 - [2015 Code Golf page: ChesSkelet description and Z80 source](https://codegolf.stackexchange.com/questions/45179/smallest-chess-program/45544)
 - [LeanChess source and explicit rule omissions](https://leanchess.github.io/)
 
+
+## ChesSkelet scope comparison
+
+The 2019 Code Golf Stack Exchange publication describes the program as **352 bytes including code and data**. Its source exposes compile-time switches `gramod` and `feamod`; in the minimal `gramod=0, feamod=0` profile the human move is not compared against the generated legal-move list: the source takes the direct `jr aftsid` path. The same minimal profile omits the feature-gated pawn double-step, promotion, and castling code. The 352-byte line therefore cannot be described as a full orthodox rules arbiter.
+
+In 2024, the author of a JavaScript port said Alex García had supplied a **269-byte** Z80 version (the port README mentions 268 bytes). The exact source/binary and exact feature flags for that smaller count are not included with that claim, so it remains a useful prior-art lead but not a fully reproducible comparison in this repository.
+
+The Guinness public listing still shows **354 bytes**, achieved 23 September 2022. The published page itself says that records may not be immediately updated. Keep these as three different evidence statements: a public 352-byte source listing, a later 268/269-byte author-attributed claim, and the 354-byte Guinness listing. Never treat one as proof of another.
+
+A separate 2015 Code Golf challenge described a different and stricter behavior contract: only legal moves accepted, king safety, promotion, and side-to-move shown; castling and en passant were optional. That challenge is not the Guinness definition, but it is a useful reference when describing what our own game contract actually guarantees.
+
+References:
+- [2019 ChesSkelet Z80 source listing and feature switches](https://codegolf.stackexchange.com/questions/45179/smallest-chess-program/45513)
+- [2024 post attributing 269 bytes to Alex García](https://talkchess.com/viewtopic.php?t=83927)
+- [ChesSkelet JS port README (268-byte original source note)](https://github.com/maksimKorzh/chesskelet-js)
+- [Guinness public listing](https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme)
+- [2015 Code Golf legal-move challenge requirements](https://codegolf.stackexchange.com/questions/45179/smallest-chess-program)
+
 ## What the 100-byte claim must mean
 
 The measured object is the exact runnable image, not source characters, ZIP size, compressed payload, or a fragment that needs the rest of a program.
