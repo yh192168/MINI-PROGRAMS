@@ -186,3 +186,24 @@ Compared with the previously published 4,816-byte terminal baseline, the
 new 4,624-byte build saves 192 bytes (3.99%). This result is an experiment
 on the `shogi-trusted-move-optimization` branch; it is not yet merged into
 `main`, and the latest post-sync CI runs are still pending.
+
+
+## 2026-12-27 — Shared first-legal-action experiment (pending CI)
+
+The terminal reply path and `position_has_legal_move` previously duplicated
+the same search pattern: generate board candidates, test both promotion
+choices with full king-safety validation, then generate and test drops. The
+compact build now routes both through `position_first_legal_action`.
+
+The helper stores board moves and drops in one union-backed candidate buffer.
+It applies the selected legal action to the supplied position and optionally
+returns its move/drop record. The terminal reply path now formats that returned
+record instead of maintaining a second candidate-search loop. The
+`position_has_legal_move` wrapper calls the same helper on a private position
+copy so its query remains non-mutating.
+
+The feature is isolated behind `MINI_SHOGI_FIRST_LEGAL_ACTION` and enabled
+only in the freestanding compact build. The ordinary reference build retains
+its previous implementation. This is a code-sharing experiment only; no size
+reduction or correctness claim is accepted until terminal interaction tests
+and the reference-rule CI complete for this revision.
