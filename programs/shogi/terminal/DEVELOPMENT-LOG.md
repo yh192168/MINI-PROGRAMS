@@ -250,3 +250,18 @@ Changes on branch `size/shogi-trusted-drop-path-20261227`:
 - The trusted apply macro skips only the validation already guaranteed by the generator; it retains king safety and pawn-drop-mate validation.
 - Existing interaction tests still reject a pawn drop with no pawn in hand. Standard rule tests remain part of the root C11 test workflow.
 - Candidate is accepted only if terminal tests and standard reference tests pass, and final stripped size is below 4,176 bytes.
+
+
+## 2026-12-27 — Trusted generated-drop experiment rejected (4,208 bytes)
+
+GitHub Actions [run 52065767102](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52065767102) passed the terminal and size-matrix jobs. The trusted-drop terminal binary was 4,208 bytes (SHA-256 `25ce6fdf6967cf4cb4824b0b9705f0caf521a6db919428cbfa17ca7150ed4f62`) and passed the exact interaction test. This is **32 bytes larger** than the selected 4,176-byte build, so the trusted-drop change is rejected and must not be adopted.
+
+The reason is that the human drop parser now has to enumerate and compare generated drop candidates. Although the apply routine can skip one repeated validation call, that input-side candidate scan costs more machine code than the removed validation path saves.
+
+Other tests in the same matrix, all post-strip interaction-tested, were also larger:
+- Direct-attack variant: 4,944 B (`a7e639393e2fe71320d9d6ee662b47fc2d521d8eb7c99666d92c7a9b37842c5d`).
+- Start-position-only variant: 4,304 B (`7d04c6e125e1e2b1a0f4aecb65ed16be9fdb754932757ff6a5c7bcb71814f41e`).
+- Direct-attack + start-position-only: 4,944 B (same hash as direct-attack alone).
+- Direct-attack + trusted drops: 4,848 B (`d6b373552dd08f6e7d045275cc4ffbe619a9f767400095b2ad6c2af7c8a4df2e`).
+
+Conclusion: retain the 4,176-byte shared-search executable with the original full drop-validation path. PR #88 is closed unmerged as a size regression. The standard/reference Shogi engine was not changed by this experiment.
