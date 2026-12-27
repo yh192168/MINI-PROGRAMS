@@ -1,0 +1,38 @@
+name: MINI-SHOGI Linux i386 terminal size experiment
+on:
+  pull_request:
+    paths:
+      - "programs/shogi/terminal/**"
+      - "programs/shogi/src/**"
+      - ".github/workflows/shogi-i386-terminal.yml"
+permissions:
+  contents: read
+jobs:
+  i386:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the 32-bit compiler support
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib binutils
+          cc --version
+      - name: Build and measure the x86-64 baseline
+        run: |
+          make -C programs/shogi terminal-size
+          wc -c programs/shogi/mini-shogi-terminal-stripped
+          sha256sum programs/shogi/mini-shogi-terminal-stripped
+      - name: Build, strip, minimize, and execute the i386 ELF
+        run: |
+          sh programs/shogi/terminal/build-i386.sh "${RUNNER_TEMP}/mini-shogi-terminal-i386"
+          readelf -h "${RUNNER_TEMP}/mini-shogi-terminal-i386"
+          readelf -l "${RUNNER_TEMP}/mini-shogi-terminal-i386"
+      - name: Upload both tested executable files
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-x86-64-vs-i386
+          path: |
+            programs/shogi/mini-shogi-terminal-stripped
+            ${{ runner.temp }}/mini-shogi-terminal-i386
+          if-no-files-found: error
+          retention-days: 30
