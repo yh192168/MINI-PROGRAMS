@@ -24,36 +24,36 @@ jobs:
       - name: Build and test baseline x86-64 ELF
         run: |
           make -C programs/shogi terminal-size
-          cp programs/shogi/mini-shogi-terminal-stripped "\${RUNNER_TEMP}/SHOGI-X64"
-          python3 programs/shogi/terminal/test.py "\${RUNNER_TEMP}/SHOGI-X64"
+          cp programs/shogi/mini-shogi-terminal-stripped "${RUNNER_TEMP}/SHOGI-X64"
+          python3 programs/shogi/terminal/test.py "${RUNNER_TEMP}/SHOGI-X64"
       - name: Build and test baseline i386 ELF
         run: |
-          sh programs/shogi/terminal/build-i386.sh "\${RUNNER_TEMP}/SHOGI-I386"
+          sh programs/shogi/terminal/build-i386.sh "${RUNNER_TEMP}/SHOGI-I386"
       - name: Pack ELF executables as self-unpacking images
         run: |
-          cp "\${RUNNER_TEMP}/SHOGI-X64" "\${RUNNER_TEMP}/SHOGI-X64-UPX"
-          cp "\${RUNNER_TEMP}/SHOGI-I386" "\${RUNNER_TEMP}/SHOGI-I386-UPX"
-          upx --best "\${RUNNER_TEMP}/SHOGI-X64-UPX"
-          upx --best "\${RUNNER_TEMP}/SHOGI-I386-UPX"
-          upx -t "\${RUNNER_TEMP}/SHOGI-X64-UPX"
-          upx -t "\${RUNNER_TEMP}/SHOGI-I386-UPX"
+          cp "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX"
+          cp "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
+          upx --best "${RUNNER_TEMP}/SHOGI-X64-UPX"
+          upx --best "${RUNNER_TEMP}/SHOGI-I386-UPX"
+          upx -t "${RUNNER_TEMP}/SHOGI-X64-UPX"
+          upx -t "${RUNNER_TEMP}/SHOGI-I386-UPX"
       - name: Execute packed ELF images and compare behavior
         run: |
-          python3 programs/shogi/terminal/test.py "\${RUNNER_TEMP}/SHOGI-X64-UPX"
-          python3 programs/shogi/terminal/test.py "\${RUNNER_TEMP}/SHOGI-I386-UPX"
+          python3 programs/shogi/terminal/test.py "${RUNNER_TEMP}/SHOGI-X64-UPX"
+          python3 programs/shogi/terminal/test.py "${RUNNER_TEMP}/SHOGI-I386-UPX"
       - name: Record sizes and SHA-256
         run: |
-          wc -c "\${RUNNER_TEMP}/SHOGI-X64" "\${RUNNER_TEMP}/SHOGI-X64-UPX" "\${RUNNER_TEMP}/SHOGI-I386" "\${RUNNER_TEMP}/SHOGI-I386-UPX"
-          sha256sum "\${RUNNER_TEMP}/SHOGI-X64" "\${RUNNER_TEMP}/SHOGI-X64-UPX" "\${RUNNER_TEMP}/SHOGI-I386" "\${RUNNER_TEMP}/SHOGI-I386-UPX"
+          wc -c "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX" "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
+          sha256sum "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX" "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
       - name: Upload self-extractor comparison
         uses: actions/upload-artifact@v4
         with:
           name: mini-shogi-linux-upx-comparison
           path: |
-            \${{ runner.temp }}/SHOGI-X64
-            \${{ runner.temp }}/SHOGI-X64-UPX
-            \${{ runner.temp }}/SHOGI-I386
-            \${{ runner.temp }}/SHOGI-I386-UPX
+            ${{ runner.temp }}/SHOGI-X64
+            ${{ runner.temp }}/SHOGI-X64-UPX
+            ${{ runner.temp }}/SHOGI-I386
+            ${{ runner.temp }}/SHOGI-I386-UPX
           if-no-files-found: error
           retention-days: 30
 
@@ -79,31 +79,31 @@ jobs:
             -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
             -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
             terminal/host_main.c terminal/tiny_terminal.c \
-            src/position.c src/movegen.c -o "\${RUNNER_TEMP}/SHOGI-HOST"
+            src/position.c src/movegen.c -o "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Build uncompressed DOS COM release and test image
         run: |
-          sh programs/shogi/terminal/build-dos16.sh "\${RUNNER_TEMP}/SHOGI.COM"
-          sh programs/shogi/terminal/build-dos16-test.sh "\${RUNNER_TEMP}/SHOGI-TEST.COM"
+          sh programs/shogi/terminal/build-dos16.sh "${RUNNER_TEMP}/SHOGI.COM"
+          sh programs/shogi/terminal/build-dos16-test.sh "${RUNNER_TEMP}/SHOGI-TEST.COM"
       - name: Pack DOS COM release using 8086-compatible UPX stub
         run: |
-          upx --best --8086 -o "\${RUNNER_TEMP}/SHOGI-UPX.COM" "\${RUNNER_TEMP}/SHOGI.COM"
-          upx --best --8086 -o "\${RUNNER_TEMP}/SHOGI-TEST-UPX.COM" "\${RUNNER_TEMP}/SHOGI-TEST.COM"
-          upx -t "\${RUNNER_TEMP}/SHOGI-UPX.COM"
-          upx -t "\${RUNNER_TEMP}/SHOGI-TEST-UPX.COM"
+          upx --best --8086 -o "${RUNNER_TEMP}/SHOGI-UPX.COM" "${RUNNER_TEMP}/SHOGI.COM"
+          upx --best --8086 -o "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM" "${RUNNER_TEMP}/SHOGI-TEST.COM"
+          upx -t "${RUNNER_TEMP}/SHOGI-UPX.COM"
+          upx -t "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM"
       - name: Execute packed DOS COM and compare against host oracle
         run: |
-          python3 programs/shogi/terminal/test-dos16.py "\${RUNNER_TEMP}/SHOGI-TEST-UPX.COM" "\${RUNNER_TEMP}/SHOGI-HOST"
+          python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM" "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Record sizes and SHA-256
         run: |
-          wc -c "\${RUNNER_TEMP}/SHOGI.COM" "\${RUNNER_TEMP}/SHOGI-UPX.COM"
-          sha256sum "\${RUNNER_TEMP}/SHOGI.COM" "\${RUNNER_TEMP}/SHOGI-UPX.COM"
+          wc -c "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-UPX.COM"
+          sha256sum "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-UPX.COM"
       - name: Upload DOS COM self-extractor comparison
         uses: actions/upload-artifact@v4
         with:
           name: mini-shogi-dos-com-upx-comparison
           path: |
-            \${{ runner.temp }}/SHOGI.COM
-            \${{ runner.temp }}/SHOGI-UPX.COM
-            \${{ runner.temp }}/SHOGI-TEST-UPX.COM
+            ${{ runner.temp }}/SHOGI.COM
+            ${{ runner.temp }}/SHOGI-UPX.COM
+            ${{ runner.temp }}/SHOGI-TEST-UPX.COM
           if-no-files-found: error
           retention-days: 30
