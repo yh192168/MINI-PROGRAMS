@@ -157,6 +157,15 @@ The `text-loop.asm` image assembles to **84 bytes**, SHA-256 `b56ab580656260dd77
 
 This is the smallest terminal-facing integration currently measured in this branch, but **not a playable chess game**: the starting position is preloaded by the harness, and the program has no legality, turn, special-rule or computer-opponent logic. It uses 84% of the 100-byte target before any of those features.
 
+
+### 40 B and 48 B direct-symbol terminal board editors
+
+The 40 B image maps two typed ASCII symbols directly to source/destination offsets in a 72-byte board (ASCII 33 + 9*rank + file). The input alphabet covers 64 square positions; three characters require Spectrum Extended mode. The source, physical key mapping and launch assumptions are in [SQUARE-SYMBOL.md](z80/SQUARE-SYMBOL.md).
+
+A **48 B safe-mode variant** prepends RES 3,(IY+1) and RES 3,(IY+48) to clear the BASIC K-mode flag and Caps Lock flag before reading keys. It assumes the standard Spectrum ROM IY base (0x5C3A) and maskable keyboard interrupts enabled. This avoids relying on the mode left by the BASIC command line. Both images still require a preloaded 72-byte board and do no chess-rule validation or computer response.
+
+The active Z80 CI matrix now focuses on the 12/16/43/10/57/84 B component baselines and the 40 B / 48 B direct-symbol variants. The 48 B test starts with K mode and Caps Lock bits set, and checks that they are cleared before key input. Its Z80Ex run is pending.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
