@@ -6,13 +6,13 @@
 ; Omits double pushes, promotion, en-passant, check and king-safety tests.
         org 30000
 white_entry:
-        ld ixl,$10
+        db $dd,$2e,$10
         jr pawn_common
 black_entry:
-        ld ixl,$f0
+        db $dd,$2e,$f0
 pawn_common:
         ld a,b
-        add a,ixl
+        db $dd,$85
         ld c,a
         and $88
         jr nz,diag_left
@@ -26,7 +26,7 @@ pawn_common:
         inc de
 diag_left:
         ld a,b
-        add a,ixl
+        db $dd,$85
         dec a
         ld c,a
         and $88
@@ -37,14 +37,14 @@ diag_left:
         or a
         jr z,diag_right
         and 2
-        cp ixh
+        db $dd,$bc
         jr z,diag_right
         ld a,c
         ld (de),a
         inc de
 diag_right:
         ld a,b
-        add a,ixl
+        db $dd,$85
         inc a
         ld c,a
         and $88
@@ -55,7 +55,7 @@ diag_right:
         or a
         jr z,pawn_done
         and 2
-        cp ixh
+        db $dd,$bc
         jr z,pawn_done
         ld a,c
         ld (de),a
