@@ -14,11 +14,11 @@ The single measurement would be the complete executable file size in bytes. Inte
 
 ## Current verified complete game — 2026-12-27
 
-The latest verified complete-game candidate is DOS 8086 COM v42 at **197 bytes**. SHA-256: `911815eb2b30264b2d6c74e976fc0e98e4275c1bbe51c64934f339b3796ccb84`. In GitHub Actions run [52054741960](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52054741960), the v42 assembly and full-game oracle steps both succeeded. The oracle covered a CPU win, human wins, a draw, forced passes, illegal-move rejection, exact final-board equality, and pass-count equality. The overall serial workflow subsequently stopped at the v43 render-oracle check; that does not invalidate the earlier v42 step. v41 also measured 197 bytes, so v42 ties it rather than reducing it.
+The latest verified complete-game candidate is DOS 8086 COM **v46 at 190 bytes**. SHA-256: `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`. Test-image SHA-256: `d1e7e959e0720e9f2e84e122714b309b69cce75f71a14ea10d4006ee8faa3701`. GitHub Actions run [52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467) completed successfully. NASM built candidates v28–v47; the independent DOSBox oracle passed full matches for each, including CPU wins, human wins, draws, forced passes, illegal-move rejection, exact final-board equality and pass-count equality. v46 additionally exports and verifies the terminal BX score-seed invariant.
 
-This is the smallest complete-game size verified in this project so far (tied with v41). It is **not** a Guinness record claim. The proposed title remains unapproved and the official measurement/evidence rules have not been issued. The internal 100-byte goal remains a development target only.
+This is the smallest complete-game size verified in this project so far. It is **not** a Guinness record claim. The proposed title remains unapproved and official measurement/evidence rules have not been issued. The internal 100-byte goal remains a development target only.
 
-The v29 coordinate-parser optimization is a separate unverified experiment and must not replace v28 until its complete-game tests pass.
+v47 also passed the full-game oracle but assembled to 191 bytes, so it was removed as larger than v46. v48 was removed because its `DEC CH` replacement is the same two-byte length as `MOV CH,DL` and saves no bytes.
 
 ## Minimum functional scope proposed for a fair comparison
 
