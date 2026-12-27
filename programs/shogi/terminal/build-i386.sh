@@ -19,7 +19,7 @@ cd "$ROOT"
   -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_TRUST_GENERATED_DROPS \
   -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_STATIC_ZERO_POSITION \
   -DMINI_SHOGI_I386 \
-  -DSHOGI_MAX_MOVES=523 \
+  -DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523 -DSHOGI_MAX_MOVES=523 \
   -nostdlib -static -no-pie -Wl,-e,_start \
   -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld \
   terminal/tiny_terminal.c terminal/start-i386.S src/position.c src/movegen.c \
