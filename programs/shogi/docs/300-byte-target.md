@@ -4,7 +4,7 @@
 
 **Historical target (superseded 2026-12-27): 300 bytes for one runnable executable that lets a human play Shogi against the computer.** The active optimization objective is now the 100-byte DOS COM move-selector component documented in [100-byte-target.md](100-byte-target.md).
 
-This historical target was not achieved and is not a Guinness-approved record. The smallest verified human-playable standard-rule-oriented candidate is the freestanding Linux x86-64 terminal executable at 4,816 bytes after stripping and removing non-loadable ELF section metadata. The earlier 5,264-byte candidate is a USI engine, not the text game.
+This historical target was not achieved and is not a Guinness-approved record. The smallest verified human-playable standard-rule-oriented candidate is the freestanding Linux x86-64 terminal executable at 4,656 bytes after stripping and removing non-loadable ELF section metadata. The earlier 5,264-byte candidate is a USI engine, not the text game.
 
 The DOS COM files measuring 209 bytes and 145 bytes are move-generator experiments only. They do not accept a human move, maintain an entire game, choose a computer reply, or implement all Shogi legality rules. They are not evidence that a 300-byte playable game has been reached.
 
@@ -104,14 +104,14 @@ A flat binary that assumes a preloaded board, hidden helper code, or a caller-ma
 
 ## Development tracks
 
-1. **Playable baseline:** preserve the tested 4,816-byte terminal game and its rule implementation.
+1. **Playable baseline:** preserve the tested 4,656-byte terminal game and its rule implementation.
 2. **300-byte investigation:** explore a flat executable with direct text input/output, compact board representation, shared movement logic, and a deterministic first-legal-action policy.
 3. **Component experiments:** retain the 145-byte and 209-byte move generators as separately measured components; do not compare them as complete games.
 4. **Rule verification:** compare every optimized candidate against the C reference and independent test positions. Reject any smaller build that silently accepts illegal moves or loses required Shogi behavior.
 
 ## Feasibility and Guinness status
 
-A 300-byte standard-Shogi game is an extremely aggressive target. The 288-byte DOS COM v4 prototype demonstrates that a very small human-input/computer-response loop is possible, but it omits substantial standard rules and is not eligible as a standard-Shogi result. The 289-byte v8 adds empty-source rejection; the 299-byte v11 also rejects human attempts to move opponent-side pieces; and the 307-byte v13 adds rejection of friendly-occupied destinations. The 303-byte v9 separately tests that destination rule. All remain reduced-rule prototypes, not standard Shogi. The 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; the 209-byte standard-start generator initializes the board but still does not play a game. The verified human-playable standard-rule-oriented baseline is 4,816 bytes.
+A 300-byte standard-Shogi game is an extremely aggressive target. The 288-byte DOS COM v4 prototype demonstrates that a very small human-input/computer-response loop is possible, but it omits substantial standard rules and is not eligible as a standard-Shogi result. The 289-byte v8 adds empty-source rejection; the 299-byte v11 also rejects human attempts to move opponent-side pieces; and the 307-byte v13 adds rejection of friendly-occupied destinations. The 303-byte v9 separately tests that destination rule. All remain reduced-rule prototypes, not standard Shogi. The 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; the 209-byte standard-start generator initializes the board but still does not play a game. The verified human-playable standard-rule-oriented baseline is 4,656 bytes.
 
 Therefore, 300 bytes is an optimization challenge, not a size estimate or a promise that full standard Shogi will fit. Any reduction of supported rules must be stated, and no reduced-rule result may be presented as a record for standard Shogi.
 
