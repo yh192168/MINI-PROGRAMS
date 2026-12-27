@@ -96,7 +96,7 @@ int main(int argc, char **argv) {
         size_t got;
         if (!f) { perror(argv[1]); return 2; }
         got = fread(image, 1, sizeof(image), f);
-        if (ferror(f) || !feof(f) || got != sizeof(image)) {
+        if (ferror(f) || fgetc(f) != EOF || got != sizeof(image)) {
             fprintf(stderr, "expected exactly %u bytes, got %zu\n",
                     IMAGE_BYTES, got);
             fclose(f);

@@ -64,7 +64,7 @@ static int load_exact(const char *path, uint8_t *dst, size_t length) {
     size_t got;
     if (!f) { perror(path); return 0; }
     got = fread(dst, 1, length, f);
-    if (ferror(f) || !feof(f) || got != length) {
+    if (ferror(f) || fgetc(f) != EOF || got != length) {
         fprintf(stderr, "%s: expected exactly %zu bytes\n", path, length);
         fclose(f);
         return 0;

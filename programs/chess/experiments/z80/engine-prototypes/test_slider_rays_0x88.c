@@ -150,7 +150,7 @@ int main(int argc, char **argv) {
             return 2;
         }
         length = fread(image, 1, sizeof(image), f);
-        if (ferror(f) || !feof(f) || length != sizeof(image)) {
+        if (ferror(f) || fgetc(f) != EOF || length != sizeof(image)) {
             fprintf(stderr, "expected exactly %u bytes, got %zu\n",
                     BINARY_BYTES, length);
             fclose(f);
