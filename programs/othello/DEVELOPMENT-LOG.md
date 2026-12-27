@@ -627,3 +627,31 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Rejected: the subsequent `JZ .done` depends on the zero flag produced by `INC BP`. `LODSB`, `CBW`, and `XCHG` do not update flags, so removing `INC BP` makes the branch depend on stale flags and breaks move generation.
 - Adding `TEST BP,BP` restores the sentinel check but costs more bytes than the removed increment. The candidate therefore offers no valid size reduction and is removed from the release workflow.
 - The v46 one-past pointer / offsets-minus-one / `INC BP` convention remains the correct implementation.
+
+
+## 2026-12-27 — NASM/DOSBox measured-size correction (run 52054741960)
+
+The shared CI run assembled the candidates and completed their independent DOSBox full-game oracle in sequence through v42. These are the actual release COM sizes from NASM, replacing earlier static estimates:
+
+| Version | NASM size | DOSBox oracle |
+|---|---:|---|
+| v28 | 231 B | PASS |
+| v29 | 225 B | PASS |
+| v30 | 221 B | PASS |
+| v31 | 220 B | PASS |
+| v32 | 218 B | PASS |
+| v33 | 212 B | PASS |
+| v34 | 209 B | PASS |
+| v35 | 208 B | PASS |
+| v36 | 205 B | PASS |
+| v37 | 203 B | PASS |
+| v38 | 201 B | PASS |
+| v40 | 199 B | PASS |
+| v41 | 197 B | PASS |
+| v42 | 197 B | PASS (no reduction versus v41) |
+
+The run was stopped at the v43 oracle's static CP437 Unicode-decoding assertion. v43 did assemble to **195 bytes**, but its complete-game DOSBox tests did not run in that attempt. The assertion has since been corrected to check the exact byte stream without incorrectly forcing Python's CP437 codec to render DOS VGA glyphs.
+
+The v41→v42 pointer-convention change did not reduce the measured image: both assembled to 197 bytes. Keep v42 as a tested alternative, not as a smaller revision.
+
+Latest candidate estimates after this measurement correction: v44 193 B, v45 192 B, v46 190 B, v47 191 B. These are not accepted until their release COM measurements and complete-game oracle steps pass.
