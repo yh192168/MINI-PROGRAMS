@@ -195,7 +195,7 @@ The `text-loop-62.asm` candidate is an expected **62-byte** ZX Spectrum 48K boar
 
 After input, four `POP AF` instructions recover the coordinates in reverse order. The two ranks are converted to `rank*9`, the files are added, and the byte is moved. `DJNZ` controls the four-key loop; a final relative `JR start` redraws the board. The existing PR-STRING Z80Ex harness validates this image without modification.
 
-**Scope remains that of a board editor:** no move legality, side-to-move, initial position, special rules, or computer reply. GitHub Actions is configured to assert the exact 62-byte payload and test the full initial/update board output plus `e2e4`; the result is pending CI.
+**Scope remains that of a board editor:** no move legality, side-to-move, initial position, special rules, or computer reply. GitHub Actions asserts the exact 62-byte payload and runs two Z80Ex tests. The first checks initial/update board output for `e2e4`; the second tests all **4,096 source/target coordinate pairs independently**, resetting a unique 64-square test board for each pair and comparing both full 72-byte displays and final RAM state. This is exhaustive coordinate-index coverage for the move-editor logic, not chess-move legality. The workflow run is pending.
 
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
