@@ -6,8 +6,9 @@ import sys
 
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
 from unicorn.x86_const import (
-    UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS,
-    UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_EFLAGS,
+    UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_CS, UC_X86_REG_DS,
+    UC_X86_REG_ES, UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP,
+    UC_X86_REG_EFLAGS,
 )
 
 LOAD = 0x100
@@ -45,9 +46,6 @@ def run(path: str, keys: bytes):
             return
         if number != 0x21:
             raise AssertionError(f"unexpected interrupt {number:#x}")
-        ax = machine.reg_read(UC_X86_REG_EFLAGS)  # not the function number
-        del ax
-        from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_DX
         ah = (machine.reg_read(UC_X86_REG_AX) >> 8) & 0xFF
         dx = machine.reg_read(UC_X86_REG_DX)
         if ah == 0x09:
