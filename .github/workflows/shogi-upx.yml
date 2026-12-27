@@ -116,13 +116,20 @@ jobs:
           upx --best --8086 -o "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM" "${RUNNER_TEMP}/SHOGI-TEST.COM"
           upx -t "${RUNNER_TEMP}/SHOGI-UPX.COM"
           upx -t "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM"
+      - name: Try UPX ultra-brute with 8086-compatible stub
+        run: |
+          upx --ultra-brute --8086 -o "${RUNNER_TEMP}/SHOGI-UPX-ULTRA.COM" "${RUNNER_TEMP}/SHOGI.COM"
+          upx --ultra-brute --8086 -o "${RUNNER_TEMP}/SHOGI-TEST-UPX-ULTRA.COM" "${RUNNER_TEMP}/SHOGI-TEST.COM"
+          upx -t "${RUNNER_TEMP}/SHOGI-UPX-ULTRA.COM"
+          upx -t "${RUNNER_TEMP}/SHOGI-TEST-UPX-ULTRA.COM"
+          python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST-UPX-ULTRA.COM" "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Execute packed DOS COM and compare against host oracle
         run: |
           python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM" "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Record sizes and SHA-256
         run: |
-          wc -c "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-UPX.COM"
-          sha256sum "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-UPX.COM"
+          wc -c "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-UPX.COM" "${RUNNER_TEMP}/SHOGI-UPX-ULTRA.COM"
+          sha256sum "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-UPX.COM" "${RUNNER_TEMP}/SHOGI-UPX-ULTRA.COM"
       - name: Upload DOS COM self-extractor comparison
         uses: actions/upload-artifact@v4
         with:
@@ -130,6 +137,8 @@ jobs:
           path: |
             ${{ runner.temp }}/SHOGI.COM
             ${{ runner.temp }}/SHOGI-UPX.COM
+            ${{ runner.temp }}/SHOGI-UPX-ULTRA.COM
             ${{ runner.temp }}/SHOGI-TEST-UPX.COM
+            ${{ runner.temp }}/SHOGI-TEST-UPX-ULTRA.COM
           if-no-files-found: error
           retention-days: 30
