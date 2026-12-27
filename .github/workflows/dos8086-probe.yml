@@ -17,6 +17,7 @@ on:
       - "programs/shogi/tests/shogi_tiny_game_v5_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v6_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v7_test.py"
+      - "programs/shogi/tests/shogi_tiny_game_v8_test.py"
       - ".github/workflows/dos8086-probe.yml"
   pull_request:
     branches: [main]
@@ -73,10 +74,12 @@ jobs:
           nasm -Ox -f bin programs/shogi/dos8086/shogi_tiny_game_v6.asm -o build/shogi-tiny-game-v6-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v7.asm -o build/shogi-tiny-game-v7.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_tiny_game_v7.asm -o build/shogi-tiny-game-v7-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v8.asm -o build/shogi-tiny-game-v8.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_tiny_game_v8.asm -o build/shogi-tiny-game-v8-opt.com
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
-          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com build/shogi-tiny-game-v7.com build/shogi-tiny-game-v7-opt.com
+          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com build/shogi-tiny-game-v7.com build/shogi-tiny-game-v7-opt.com build/shogi-tiny-game-v8.com build/shogi-tiny-game-v8-opt.com
           sha256sum build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
@@ -96,6 +99,8 @@ jobs:
           test "$(wc -c < build/shogi-tiny-game-v6-opt.com)" -le 299
           test "$(wc -c < build/shogi-tiny-game-v7.com)" -le 299
           test "$(wc -c < build/shogi-tiny-game-v7-opt.com)" -le 299
+          test "$(wc -c < build/shogi-tiny-game-v8.com)" -le 299
+          test "$(wc -c < build/shogi-tiny-game-v8-opt.com)" -le 299
           test "$(sha256sum build/shogi-tiny-game.com | awk '{print $1}')" = "514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31"
       - name: Verify all candidates against the independent move oracle
         run: |
@@ -116,6 +121,8 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v6_test.py build/shogi-tiny-game-v6-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v7_test.py build/shogi-tiny-game-v7.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v7_test.py build/shogi-tiny-game-v7-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v8_test.py build/shogi-tiny-game-v8.com
+          build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v8_test.py build/shogi-tiny-game-v8-opt.com
       - name: Upload measured binaries
         uses: actions/upload-artifact@v4
         with:
@@ -140,4 +147,6 @@ jobs:
             build/shogi-tiny-game-v6-opt.com
             build/shogi-tiny-game-v7.com
             build/shogi-tiny-game-v7-opt.com
+            build/shogi-tiny-game-v8.com
+            build/shogi-tiny-game-v8-opt.com
           if-no-files-found: error
