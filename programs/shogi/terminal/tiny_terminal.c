@@ -131,7 +131,9 @@ static int apply_human(const char *s)
         m.to = to;
         m.promote = (uint8_t)(n == 5);
         count = generate_pseudo_legal(&game, candidates, SHOGI_MAX_MOVES);
+        #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
         if (count < 0 || count > SHOGI_MAX_MOVES) return 0;
+#endif
         for (i = 0; i < count; ++i)
             if (candidates[i].from == from && candidates[i].to == to)
                 return position_apply_legal_move(&game, m);
@@ -158,34 +160,38 @@ static void format_drop(Drop d, char *s)
     s[4] = 0;
 }
 
-static int reply(char *text)
+static int reply(Position *p, char *text)
 {
     Move m[SHOGI_MAX_MOVES];
     Drop d[SHOGI_MAX_MOVES];
-    int n = generate_pseudo_legal(&game, m, SHOGI_MAX_MOVES);
+    int n = generate_pseudo_legal(p, m, SHOGI_MAX_MOVES);
+    #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
+#endif
     for (int i = 0; i < n; ++i) {
-        Position p = game;
+        Position next = *p;
         m[i].promote = 0;
-        if (position_apply_legal_move(&p, m[i])) {
-            game = p;
+        if (position_apply_legal_move(&next, m[i])) {
+            *p = next;
             format_move(m[i], text);
             return 1;
         }
-        p = game;
+        next = *p;
         m[i].promote = 1;
-        if (position_apply_legal_move(&p, m[i])) {
-            game = p;
+        if (position_apply_legal_move(&next, m[i])) {
+            *p = next;
             format_move(m[i], text);
             return 1;
         }
     }
-    n = generate_pseudo_legal_drops(&game, d, SHOGI_MAX_MOVES);
+    n = generate_pseudo_legal_drops(p, d, SHOGI_MAX_MOVES);
+    #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
+#endif
     for (int i = 0; i < n; ++i) {
-        Position p = game;
-        if (position_apply_drop_if_king_safe(&p, d[i])) {
-            game = p;
+        Position next = *p;
+        if (position_apply_drop_if_king_safe(&next, d[i])) {
+            *p = next;
             format_drop(d[i], text);
             return 1;
         }
@@ -202,10 +208,20 @@ int tiny_terminal_main(void)
     hand(0); hand(1);
     for (;;) {
         int n;
+#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
+        {
+            Position probe = game;
+            if (!reply(&probe, move)) {
+                puts1("Mate\n");
+                break;
+            }
+        }
+#else
         if (!position_has_legal_move(&game)) {
             puts1("Mate\n");
             break;
         }
+#endif
         puts1("> ");
         n = line(input, sizeof(input));
         if (!n) break;
@@ -218,7 +234,11 @@ int tiny_terminal_main(void)
             puts1("!\n");
             continue;
         }
-        if (!reply(move)) {
+#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
+        if (!reply(&game, move)) {
+#else
+        if (!reply(&game, move)) {
+#endif
             puts1("Win\n");
             board(); hand(0); hand(1);
             break;
