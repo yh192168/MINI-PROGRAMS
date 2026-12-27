@@ -67,3 +67,23 @@ The user revised the stretch target from 100 bytes to **300 bytes**, with the re
 A compiler/rule-path matrix script was added at `terminal/size-matrix.sh` to compare GCC optimization variants and alternate legal-move paths. These experiments must all run the terminal interaction tests after stripping. The 145-byte and 209-byte DOS COM move generators remain component-only baselines and are not counted as playable games.
 
 No 300-byte human-playable candidate has been built or measured yet. Standard Shogi features must not be silently removed to meet the byte target.
+
+
+## 2026-12-27 — GCC size-matrix reduction to 5,216 bytes
+
+The compiler/rule-path matrix was added to \`terminal/size-matrix.sh\` and run
+in GitHub Actions [run 52040050255](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040050255).
+All candidates were stripped, checked for undefined external symbols, and run
+through the human-interaction test.
+
+The smallest tested candidate was:
+
+- GCC 15.2.0, Ubuntu 26.04, Linux x86-64;
+- \`-std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fomit-frame-pointer\`;
+- freestanding static ELF using the direct Linux syscall entry;
+- stripped executable: **5,216 bytes**;
+- SHA-256: \`dda2986da213e57d52249538d5d69fc4da975b319db9e89197a9c32369efebf6\`.
+
+This is 16 bytes smaller than the 5,232-byte baseline. The same flag was added
+to the normal terminal build. The 5,232-byte measurement remains a historical
+baseline; the current build target is the 5,216-byte profile.
