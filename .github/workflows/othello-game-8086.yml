@@ -6,6 +6,7 @@ on:
     paths:
       - "programs/othello/dos8086/othello_game_v1.asm"
       - "programs/othello/dos8086/build-game.sh"
+      - "programs/othello/dos8086/build-game-test.sh"
       - "programs/othello/tests/dos8086_game_test.py"
       - ".github/workflows/othello-game-8086.yml"
   pull_request:
@@ -32,11 +33,12 @@ jobs:
       - name: Assemble the complete game
         run: |
           sh programs/othello/dos8086/build-game.sh "${RUNNER_TEMP}/OTHELLO.COM"
-          wc -c "${RUNNER_TEMP}/OTHELLO.COM"
-          sha256sum "${RUNNER_TEMP}/OTHELLO.COM"
+          sh programs/othello/dos8086/build-game-test.sh "${RUNNER_TEMP}/OTHELLO-TEST.COM"
+          wc -c "${RUNNER_TEMP}/OTHELLO.COM" "${RUNNER_TEMP}/OTHELLO-TEST.COM"
+          sha256sum "${RUNNER_TEMP}/OTHELLO.COM" "${RUNNER_TEMP}/OTHELLO-TEST.COM"
       - name: Play full matches in DOSBox and compare with independent rules oracle
         run: |
-          python3 programs/othello/tests/dos8086_game_test.py "${RUNNER_TEMP}/OTHELLO.COM"
+          python3 programs/othello/tests/dos8086_game_test.py "${RUNNER_TEMP}/OTHELLO-TEST.COM"
       - name: Upload the exact tested COM executable
         uses: actions/upload-artifact@v4
         with:
