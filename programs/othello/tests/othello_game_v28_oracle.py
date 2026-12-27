@@ -70,7 +70,7 @@ def marker(board):
 
 def check_one(release,test,seed):
     moves,want,passes=game(seed)
-    with tempfile.TemporaryDirectory(prefix=f"othello-v27-{seed}-") as temp:
+    with tempfile.TemporaryDirectory(prefix=f"othello-v28-{seed}-") as temp:
         d=Path(temp);shutil.copyfile(release,d/"OTHELLO.COM");shutil.copyfile(test,d/"OTHTEST.COM")
         # a1 is deliberately illegal in the opening; the game must ignore it.
         (d/"PLAY.TXT").write_bytes(("a1"+"".join(moves)).encode("ascii"))
@@ -102,8 +102,8 @@ def main(release,test):
         check_one(release,test,seed)
     if outcomes!={">","<","="}:
         raise AssertionError(f"test seeds did not cover wins and draw: {outcomes}")
-    print(f"Othello v27 full-game verification: PASS ({release.stat().st_size} bytes; both winners and draw; board and pass-count oracles)")
+    print(f"Othello v28 full-game verification: PASS ({release.stat().st_size} bytes; both winners and draw; board and pass-count oracles)")
 
 if __name__=="__main__":
-    if len(sys.argv)!=3:raise SystemExit("usage: v27-oracle RELEASE.COM TEST.COM")
+    if len(sys.argv)!=3:raise SystemExit("usage: v28-oracle RELEASE.COM TEST.COM")
     main(sys.argv[1],sys.argv[2])
