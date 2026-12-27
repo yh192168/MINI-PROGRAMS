@@ -535,3 +535,21 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - The release uses DOS COM startup and DOS console services (INT 29h/direct console input). It is not a bare-metal/no-OS executable. Its 440-byte test build has DOS file-I/O instrumentation and must never be counted as the release.
 - v46 supersedes v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) as the smallest currently verified complete-game candidate in this repository. The old versions remain in history for reproducibility.
 - Guinness title approval and evidence requirements remain pending; this is an engineering result, not an official Guinness certification.
+
+
+## 2026-12-27 — NASM optimization matrix for complete game v46
+
+The 190-byte v46 complete game was rebuilt with four NASM optimization profiles. Each profile's standalone release was paired with an instrumented test image and passed the same independent DOSBox/Python full-game oracle before the release size was recorded.
+
+- Toolchain: NASM 3.01, 8086 instruction set, `-f bin`.
+- Verification: GitHub Actions [run 52086933433](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52086933433), job 161056443052.
+- All profiles passed the 256-byte input-map check, square conversion checks, and four full games covering both winners, a draw, and forced-pass scenarios. Exact final boards and pass counts matched the independent Python oracle.
+
+| NASM profile | Release size | SHA-256 | Result |
+|---|---:|---|---|
+| default | **190 B** | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` | PASS |
+| `-O0` | 194 B | `53fae3a83d16687cd751a02f99b0f58ce96fa280cc870c18624336c15a77ab4f` | PASS |
+| `-O1` | 244 B | `2abd96911b7886d67143457cff450214ccca1cfc7449c493c880543df616d2e2` | PASS |
+| `-Ox` | **190 B** | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` | PASS |
+
+For this program and NASM 3.01, `-Ox` produces a byte-identical image to the default profile. `-O0` is 4 bytes larger and `-O1` is 54 bytes larger. This matrix is evidence for this specific source, assembler, and behavior contract; it is not a universal ranking of NASM optimization flags. The 440-byte instrumented images are test harness artifacts and are excluded from the release counts.
