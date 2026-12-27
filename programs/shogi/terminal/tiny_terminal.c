@@ -247,10 +247,8 @@ static int apply_human(const char *s, int n)
         if (count < 0 || count > SHOGI_MAX_BOARD_MOVES) return 0;
 #endif
         for (i = 0; i < count; ++i)
-            if (HUMAN_CANDIDATES[i].from == from && HUMAN_CANDIDATES[i].to == to) {
-#undef HUMAN_CANDIDATES
+            if (HUMAN_CANDIDATES[i].from == from && HUMAN_CANDIDATES[i].to == to)
                 return position_apply_legal_move(&game, m);
-            }
 #undef HUMAN_CANDIDATES
         return 0;
     }
