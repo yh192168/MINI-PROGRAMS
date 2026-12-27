@@ -6,7 +6,7 @@
 #define LOAD_ADDRESS 31872
 #define RETURN_ADDRESS 0x6000
 #define LIST_ADDRESS 0x9000
-#define IMAGE_BYTES 17
+#define IMAGE_BYTES 22
 #define MATCH_CASES (64u * 64u)
 #define TOTAL_CASES (MATCH_CASES + (MATCH_CASES - 1u) + 1u)
 
