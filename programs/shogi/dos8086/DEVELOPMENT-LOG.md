@@ -216,3 +216,21 @@ A second file, `shogi_first_move_90.asm`, removes the packed AX return sequence.
 ### Boundary of the 100-byte claim
 
 The component depends on the caller to create and populate the mailbox and to interpret the return ABI. It is not a standalone executable game and must not be described as one. The 288-byte DOS COM interaction prototype and the 4,816-byte Linux terminal game remain separately measured artifacts with different behavior contracts. The new 100-byte target and these playable profiles are not interchangeable.
+
+
+## 2026-12-27 — Reduced-rule interaction candidate v3: 475 bytes (verified)
+
+This experiment targets the existing 486-byte reduced-rule DOS COM interaction prototype. It does not claim standard Shogi; its rule omissions are listed below.
+
+- Baseline: `shogi_minimal_game.asm`, 486 B.
+- v2 removes the materialized pseudo-legal move list and checks/returns candidates in one pass. It assembles to 488 B in both NASM default and `-Ox), and the existing interaction test passes. It is **not selected** because it is 2 B larger than the baseline.
+- v3 retains the single-pass candidate check and shortens coordinate conversion using 8086 `AAD`/`AAM` instructions. `LODSW` advances the input pointer over the two coordinate characters, so the old extra `ADD SI,2` is removed.
+- v3 release: **475 B** in both NASM default and `-Ox), a reduction of 11 B (2.26%) from the 486 B baseline.
+- v3 SHA-256: `4b5b11bd6c8c3ec99f267d5a68b830cf59ec4199c683cbac378057d01f3a4109`.
+- Both v3 images passed the same Unicorn DOS interaction test as the baseline in GitHub Actions [run 52087230959](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52087230959), job 161057397918. That workflow later stopped at the separate display candidate's test harness; the v3 test steps themselves completed successfully.
+
+### Contract and limitations
+
+v3 accepts four-character USI-style source/destination coordinates and returns a deterministic first pseudo-legal CPU reply. It implements piece movement vectors and sliding rays, but captured pieces are discarded rather than added to hands. It has no promotion, drops, nifu, dead-rank restrictions, king-safety/check evasion, pawn-drop mate, checkmate adjudication, or repetition. The compact executable also does not print the board. It is a reduced-rule interaction prototype, not a complete standard-Shogi game.
+
+A separate 583-byte display variant was assembled in the same workflow. Its display oracle initially exposed a Python test-harness register-import bug on DOS `INT 29h`; that harness is fixed in a follow-up commit, and the refreshed display test is pending. Do not treat the display variant as verified until that run passes.
