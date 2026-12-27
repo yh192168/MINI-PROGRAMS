@@ -78,7 +78,7 @@ def run(path: str, keys: bytes):
 
 def main(path: str):
     output, replies, board = run(path, b"6252\r6757\rq\r")
-    expected = [b"0010\\r\\n", b"0213\\r\\n"]
+    expected = [b"0010\r\n", b"0213\r\n"]
     if replies != expected:
         raise AssertionError(f"unexpected computer moves: {replies!r}; output={output!r}")
     if (board[20] != 0 or board[30] != 0x82 or
