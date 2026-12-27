@@ -36,36 +36,44 @@ jobs:
           cp "${RUNNER_TEMP}/upx-elf/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386"
       - name: Try UPX self-extraction on tiny ELF files
         run: |
+          mkdir -p "${RUNNER_TEMP}/packed-elf"
+          packed=0
           for name in SHOGI-X64 SHOGI-X64-TRUSTED SHOGI-I386-BASE SHOGI-I386; do
             input="${RUNNER_TEMP}/$name"
-            output="${RUNNER_TEMP}/$name-UPX"
+            output="${RUNNER_TEMP}/packed-elf/$name-UPX"
             if upx --best -o "$output" "$input"; then
               upx -t "$output"
               python3 programs/shogi/terminal/test.py "$output"
               printf 'PACKED %s ' "$name"
               wc -c < "$output"
+              packed=$((packed + 1))
             else
               rm -f "$output"
               echo "UPX_DECLINED $name: complete executable is below UPX's useful packing threshold"
             fi
           done
+          if [ "$packed" -eq 0 ]; then
+            echo "No Linux ELF image was accepted by UPX 4.2.4." > "${RUNNER_TEMP}/packed-elf/RESULT.txt"
+          fi
       - name: Record sizes and SHA-256
         run: |
-          wc -c "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED-UPX" "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386-BASE-UPX" "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
-          sha256sum "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED-UPX" "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386-BASE-UPX" "${RUNNER_TEMP}/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386-UPX"
+          wc -c "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386"
+          sha256sum "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386"
+          for file in "${RUNNER_TEMP}/packed-elf/"*; do
+            [ -f "$file" ] || continue
+            wc -c "$file"
+            sha256sum "$file"
+          done
       - name: Upload self-extractor comparison
         uses: actions/upload-artifact@v4
         with:
           name: mini-shogi-linux-upx-comparison
           path: |
             ${{ runner.temp }}/SHOGI-X64
-            ${{ runner.temp }}/SHOGI-X64-UPX
             ${{ runner.temp }}/SHOGI-X64-TRUSTED
-            ${{ runner.temp }}/SHOGI-X64-TRUSTED-UPX
             ${{ runner.temp }}/SHOGI-I386-BASE
-            ${{ runner.temp }}/SHOGI-I386-BASE-UPX
             ${{ runner.temp }}/SHOGI-I386
-            ${{ runner.temp }}/SHOGI-I386-UPX
+            ${{ runner.temp }}/packed-elf/
           if-no-files-found: error
           retention-days: 30
 
