@@ -180,3 +180,8 @@ The active Z80 CI matrix now focuses on the 12/16/43/10/57/84 B component baseli
 
 ## Engineering note
 The 100-byte target is far below the 268/269-byte ChesSkelet public claim and the 288-byte LeanChess COM. The first realistic milestone is to reproduce one published baseline under a pinned toolchain. Any claim of progress below it must then be measured against identical input/output and rule requirements.
+
+
+### Independent execution checks for 40 B / 48 B
+
+A second verification path is now part of the branch: `verify_square_symbol.py`, a minimal Python interpreter for the opcodes used by the two terminal board editors. The local independent instruction model completed all **4,096 / 4,096** moves for both expected byte images, checked both 72-byte output frames and final board RAM, and verified the 48 B mode-flag clears. This interpreter models RST 16 as PRINT-A followed by RET and mocks LAST_K delivery; it is not a full Spectrum or Z80 emulator. The repository CI now runs both this interpreter and the separate Z80Ex C harness against the assembled binaries. The GitHub Actions run for the latest integrated workflow is queued, so no CI pass is claimed yet.
