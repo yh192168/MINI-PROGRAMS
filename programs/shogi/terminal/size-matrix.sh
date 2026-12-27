@@ -131,6 +131,7 @@ build_elf_min gcc-one-load-bulk-init "${COMMON[@]}" -fno-tree-dominator-opts -DM
 build_elf_min gcc-one-load-mailbox-negate "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_NEGATE_DIRS
 build_elf_min gcc-one-load-mailbox-table "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_TABLE
 build_elf_min gcc-one-load-mailbox10-table "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE
+build_elf_min gcc-one-load-mailbox10-table-fast "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_MAILBOX_NEGATE_DIRS
 build_elf_min gcc-one-load-mailbox10 "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10
 build_elf_min gcc-one-load-mailbox10-negate "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_NEGATE_DIRS
 build_elf_min gcc-one-load-mailbox10-bulk-init "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_BULK_INIT
