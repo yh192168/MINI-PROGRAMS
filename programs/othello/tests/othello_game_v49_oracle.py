@@ -88,12 +88,12 @@ def check_one(release,test,seed):
             raise AssertionError(f"seed {seed}: instrumented game winner marker {output[-100:]!r}, expected {expected!r}")
         raw=(d/"RESULT.DAT").read_bytes()
         if len(raw)!=102:raise AssertionError(f"seed {seed}: expected 102 dump bytes, got {len(raw)}")
-        if raw[101]!=0x0B:raise AssertionError(f"seed {seed}: terminal BX low byte {raw[101]:02x} != 0b")
+        if raw[101]!=0x8B:raise AssertionError(f"seed {seed}: terminal BX low byte {raw[101]:02x} != 8b")
         got=[]
         for r in range(8):
             for col in range(8):
                 v=raw[(r+1)*10+col+1]
-                got.append("X" if v==0x3C else "O" if v==0x82 else "." if v==0xFF else f"?{v:02x}")
+                got.append("X" if v==0x7E else "O" if v==0x80 else "." if v==0xFF else f"?{v:02x}")
         if got!=want:raise AssertionError(f"seed {seed}: board mismatch\\nwant={''.join(want)}\\ngot={''.join(got)}")
         if raw[100]!=passes:raise AssertionError(f"seed {seed}: pass count {raw[100]} != {passes}")
         x,o=want.count("X"),want.count("O")
@@ -149,14 +149,14 @@ def check_v49_direct_cp437_render_and_score():
     # Verify the exact byte stream emitted by the 8086 renderer.
     # DOSBox's VGA font renders high/control CP437 slots; Python's cp437
     # codec maps some of these to control characters, not glyphs.
-    rendered=bytes((0x3c,0xff,0x82,0x0d,0x0a))
-    if rendered != bytes((0x3c,0xff,0x82,13,10)):
+    rendered=bytes((0x7e,0xff,0x80,0x0d,0x0a))
+    if rendered != bytes((0x7e,0xff,0x80,13,10)):
         raise AssertionError(f"v49 direct-byte rendering mismatch: {rendered!r}")
-    # Empty=FF, human=3C, CPU=82. The two starting pairs add
+    # Empty=FF, human=7E, CPU=80. The two starting pairs add
     # 2*3E + 2*80 - 4*FF = 80h modulo 256 to the all-empty baseline.
     baseline=(83*0xff-8*(2*0xff-0x0d-0x0a)
-              +2*0x3c+2*0x82-4*0xff)
-    if baseline&0xff!=0xf5 or ((baseline+0x0b)&0xff)!=0:
+              +2*0x7e+2*0x80-4*0xff)
+    if baseline&0xff!=0x75 or ((baseline+0x8b)&0xff)!=0:
         raise AssertionError(f"v49 score baseline mismatch: {baseline:#x}")
     print("v49 direct-byte CP437 map and score baseline: PASS")
 
@@ -165,9 +165,9 @@ def check_find_return_zero_flag_contract():
     # CH=0, DH=7e, so ZF=0. CPU applies flips and returns from .done
     # after CMP [DI],DH matches, so ZF=1. JZ .play skips human input
     # only for the CPU path.
-    human_or=(0x00|0x3c)&0xff
+    human_or=(0x00|0x7e)&0xff
     human_zf=(human_or==0)
-    cpu_cmp=(0x82-0x82)&0xff
+    cpu_cmp=(0x80-0x80)&0xff
     cpu_zf=(cpu_cmp==0)
     if human_zf or not cpu_zf:
         raise AssertionError(f"find return flags wrong: human ZF={human_zf}, CPU ZF={cpu_zf}")
