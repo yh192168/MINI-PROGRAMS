@@ -34,7 +34,7 @@ start:
     stosb
     loop .top
     mov si,back
-    mov di,board+120
+    mov di,board+150
     mov cl,9
     rep movsb
     mov byte [bp+46],135
