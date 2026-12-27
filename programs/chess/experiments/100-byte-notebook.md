@@ -293,6 +293,18 @@ Expected assembled bytes: **42**. SHA-256: `e9c8bc2ad1d193239cd7608ceaa16a161796
 
 **Scope:** this is only one move-generation primitive. It does not scan a board, generate moves for other pieces, validate check/king safety, read human input, choose a computer move, or play a game. The next independent components are slider rays, pawn direction/captures, and a shared board scan; each must be tested before integration.
 
+### Independent 0x88 sliding-ray generator prototype (59 bytes; CI pending)
+
+The new `engine-prototypes/slider-rays-0x88.asm` is a **59-byte** shared Z80 subroutine for rook, bishop, and queen rays. It accepts the address of a zero-terminated signed-vector list in `HL`, a source square in `B`, a side colour bit in `IXH` (0 or 2), and an output-list pointer in `DE`. The routine loads each signed delta into `IXL`, resets the ray cursor to the source, and steps one square at a time using the 0x88 off-board mask. Empty destinations are emitted and the ray continues; a friendly piece blocks without emission; an enemy is emitted as a capture candidate and terminates that ray.
+
+The same 40-byte code body is used with three embedded vector tables: rook (4 directions), bishop (4 diagonals), and queen (all 8 directions). Their table offsets in the flat image are 40, 45, and 50 bytes from the load address. Expected total image: **59 bytes**. SHA-256: `12afae0a0df31471caa5a559c155be1b66507527f240f00d4696e1fd5f227615`.
+
+`test_slider_rays_0x88.c` executes **43,008 Z80Ex cases**: all 64 source squares, all 16 direction entries across rook/bishop/queen tables, seven blocker distances, both sides, and empty/friendly/enemy blocker states. It compares the ordered generated destination list against an independent ray walker and checks the returned `DE` end pointer. Every invalid 0x88 square is prefilled with an opposing piece so missing edge checks are exposed.
+
+A separate local instruction-level emulator passed all **43,008/43,008** cases (about 5.5 seconds), using the same 59-byte instruction sequence and an independent ray-walking oracle. The test case-count macro was corrected before CI submission to 43,008. GitHub Actions is configured to verify every machine-code byte, exact 59-byte size, and run the Z80Ex harness; hosted CI remains pending.
+
+**Scope:** these are pseudo-legal destination generators only. They do not handle pins, checks, king safety, pawn rules, turns, input, move choice, or a complete game. The slider routine shares a general ray loop across piece classes but is not yet integrated with the knight routine.
+
 ## Current status
 - [x] 100-byte playable-game target and measurement assumptions documented.
 - [x] Existing 3,536-byte orthodox-rule reference engine preserved.
