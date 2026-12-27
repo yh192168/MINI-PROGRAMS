@@ -135,3 +135,12 @@ The normal `make terminal-size` target reported:
 The exact final 4,816-byte file passed `terminal/test.py`. This confirms that
 the normal Makefile build reproduces the matrix result, rather than relying
 only on a separate experiment script.
+
+
+## 2026-12-27 — Compact ASCII display experiment
+
+- Replaced the padded 21-byte display rows and separate file-heading line with 11-byte rows: one rank label, nine piece glyphs, and a newline.
+- Removed inter-square spaces while retaining distinct one-character glyphs for promoted/unpromoted piece kinds and side case.
+- Shortened fixed prompts and status strings. USI move input, hand display, standard-start setup, move legality, promotion, drops, king-safety checks, and the deterministic first-legal-reply policy are unchanged.
+- Updated the interaction test to check the compact board shape, a computer reply, hand display, illegal-move rejection, and the quit path.
+- The exact stripped executable size and SHA-256 are intentionally pending the GitHub Actions build and test. No size reduction is claimed until CI verifies the measured artifact.
