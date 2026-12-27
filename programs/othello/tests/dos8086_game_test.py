@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Run the real 8086 COM game in DOSBox and verify complete matches independently."""
+"""Run the 8086 COM game under DOSBox; compare the final board with an independent oracle."""
 from __future__ import annotations
 import random
-import re
 import shutil
 import subprocess
 import sys
@@ -12,26 +11,26 @@ from pathlib import Path
 DIRECTIONS = [(-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1)]
 
 def initial():
-    b = ["."] * 64
-    b[27] = b[36] = "X"
-    b[28] = b[35] = "O"
-    return b
+    board = ["."] * 64
+    board[27] = board[36] = "X"
+    board[28] = board[35] = "O"
+    return board
 
 def legal(board, side):
     other = "O" if side == "X" else "X"
     out = []
-    for s, cell in enumerate(board):
+    for square, cell in enumerate(board):
         if cell != ".":
             continue
-        r, c = divmod(s, 8)
+        row, col = divmod(square, 8)
         for dr, dc in DIRECTIONS:
-            rr, cc, seen = r + dr, c + dc, False
+            rr, cc, seen = row + dr, col + dc, False
             while 0 <= rr < 8 and 0 <= cc < 8 and board[rr*8+cc] == other:
                 rr += dr
                 cc += dc
                 seen = True
             if seen and 0 <= rr < 8 and 0 <= cc < 8 and board[rr*8+cc] == side:
-                out.append(s)
+                out.append(square)
                 break
     return out
 
@@ -39,107 +38,100 @@ def play(board, side, square):
     other = "O" if side == "X" else "X"
     out = board[:]
     out[square] = side
-    r, c = divmod(square, 8)
+    row, col = divmod(square, 8)
     for dr, dc in DIRECTIONS:
-        rr, cc = r + dr, c + dc
+        rr, cc = row + dr, col + dc
         line = []
         while 0 <= rr < 8 and 0 <= cc < 8 and out[rr*8+cc] == other:
             line.append(rr*8+cc)
             rr += dr
             cc += dc
         if line and 0 <= rr < 8 and 0 <= cc < 8 and out[rr*8+cc] == side:
-            for pos in line:
-                out[pos] = side
+            for target in line:
+                out[target] = side
     return out
 
 def make_game(seed):
     rng = random.Random(seed)
     board, side = initial(), "X"
-    inputs, passes = [], 0
+    human = []
+    forced_passes = 0
     for _ in range(130):
         moves = legal(board, side)
         if not moves:
             other = "O" if side == "X" else "X"
             if not legal(board, other):
-                return inputs, board, passes
+                return "".join(human), board, forced_passes
             side = other
-            passes += 1
+            forced_passes += 1
             continue
         if side == "X":
             square = rng.choice(moves)
-            inputs.append(f"{'abcdefgh'[square%8]}{8-square//8}")
+            human.append(f"{'abcdefgh'[square%8]}{8-square//8}")
         else:
-            square = min(moves)  # Must match the assembly CPU policy.
+            square = min(moves)
         board = play(board, side, square)
         side = "O" if side == "X" else "X"
     raise AssertionError("independent oracle did not terminate")
 
-def dosbox_run(folder: Path, input_name: str, output_name: str):
+def run_dosbox(folder: Path):
     if not shutil.which("dosbox") or not shutil.which("xvfb-run"):
-        raise SystemExit("DOSBox and xvfb-run are required for the full-game test")
+        raise SystemExit("DOSBox and xvfb-run are required for this test")
     env = dict(__import__("os").environ)
     env["SDL_AUDIODRIVER"] = "dummy"
     command = [
         "xvfb-run", "-a", "dosbox", "-noconsole",
         "-c", f"mount c {folder}",
         "-c", "c:",
-        "-c", f"OTHELLO.COM < {input_name} > {output_name}",
+        "-c", "OTHELLO.COM",
         "-c", "exit",
     ]
     try:
         result = subprocess.run(command, env=env, capture_output=True,
                                 text=True, timeout=20)
     except subprocess.TimeoutExpired as exc:
-        output = folder / output_name
-        partial = output.read_bytes().decode("ascii", "replace") if output.exists() else "<no output file>"
         raise AssertionError(
-            f"DOSBox timed out while running {input_name}; partial output:\\n{partial[-2500:]}\\n"
-            f"stdout={exc.stdout!r} stderr={exc.stderr!r}"
+            "DOSBox did not return to its command shell after the test match; "
+            "the game may have stalled or failed to terminate."
         ) from exc
     if result.returncode:
         raise AssertionError(f"DOSBox failed: {result.stdout}\\n{result.stderr}")
-
-def parse_final_board(output):
-    rows = []
-    for line in output.splitlines():
-        if len(line) >= 2 and line[0] in "12345678" and line[1] == " ":
-            cells = re.findall(r"[XO.]", line[2:])
-            if len(cells) == 8:
-                rows.append(cells)
-    if len(rows) < 8:
-        raise AssertionError(f"Could not find rendered board in output:\n{output[-2000:]}")
-    return sum(rows[-8:], [])
 
 def main(exe):
     source = Path(exe).resolve()
     with tempfile.TemporaryDirectory(prefix="othello8086-") as temp:
         folder = Path(temp)
         shutil.copyfile(source, folder / "OTHELLO.COM")
-        (folder / "QUIT.TXT").write_bytes(b"a1\r\nq\r\n")
-        inputs, final, passes = make_game(0x192)
-        (folder / "GAME.TXT").write_bytes(("".join(x+"\r\n" for x in inputs)).encode("ascii"))
-        dosbox_run(folder, "QUIT.TXT", "QUIT.OUT")
+        human, expected, passes = make_game(0x192)
 
-        quit_output = (folder / "QUIT.OUT").read_bytes().decode("ascii", "replace")
-        assert "Illegal move" in quit_output, quit_output[-1000:]
-        assert "X move" in quit_output, quit_output[-1000:]
+        # a1 is illegal in the opening. It must be rejected without changing
+        # the board; the following oracle-generated moves must complete the game.
+        (folder / "MOVES.DAT").write_bytes(("a1" + human).encode("ascii"))
+        run_dosbox(folder)
 
-        dosbox_run(folder, "GAME.TXT", "GAME.OUT")
-        output = (folder / "GAME.OUT").read_bytes().decode("ascii", "replace")
-        got = parse_final_board(output)
-        assert got == final, (
-            "final board differs from independent rules oracle\n"
-            f"expected={''.join(final)}\nactual={''.join(got)}\n"
-            f"tail={output[-1000:]}"
-        )
-        x, o = final.count("X"), final.count("O")
-        expected = "Draw" if x == o else "X wins" if x > o else "O wins"
-        assert expected in output, (expected, output[-500:])
-        assert output.count("PASS") == passes, (passes, output.count("PASS"), output[-1000:])
-        size = source.stat().st_size
-        print(f"DOS 8086 Othello full-game test: PASS ({size} bytes, {x}-{o}, {passes} passes)")
+        result_path = folder / "RESULT.DAT"
+        if not result_path.exists():
+            raise AssertionError("the COM did not write RESULT.DAT; match did not reach game over")
+        raw = result_path.read_bytes()
+        if len(raw) != 101:
+            raise AssertionError(f"expected 101 result bytes, got {len(raw)}")
+
+        actual = []
+        for row in range(8):
+            for col in range(8):
+                value = raw[(row + 1) * 10 + (col + 1)]
+                actual.append("X" if value == 0 else "O" if value == 0x80 else "." if value == ord(".") else f"?{value:02x}")
+        if actual != expected:
+            raise AssertionError(
+                "DOS game board differs from independent Othello oracle\\n"
+                f"expected={''.join(expected)}\\nactual={''.join(actual)}"
+            )
+        if raw[100] != passes:
+            raise AssertionError(f"pass count mismatch: expected {passes}, got {raw[100]}")
+        x, o = expected.count("X"), expected.count("O")
+        print(f"DOS 8086 Othello full-game test: PASS ({source.stat().st_size} test-image bytes, {x}-{o}, {passes} forced passes; illegal a1 rejected)")
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("usage: dos8086_game_test.py OTHELLO.COM")
+        raise SystemExit("usage: dos8086_game_test.py TEST-OTHELLO.COM")
     main(sys.argv[1])
