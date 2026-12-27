@@ -72,14 +72,17 @@ def check_one(release,test,seed):
     moves,want,passes=game(seed)
     with tempfile.TemporaryDirectory(prefix=f"othello-v29-{seed}-") as temp:
         d=Path(temp);shutil.copyfile(release,d/"OTHELLO.COM");shutil.copyfile(test,d/"OTHTEST.COM")
-        # a1 is deliberately illegal in the opening; the game must ignore it.
-        (d/"PLAY.TXT").write_bytes(("a1"+"".join(moves)).encode("ascii"))
+        # Exercise the packed-coordinate range checks before an in-range but
+        # illegal opening move. Each malformed pair must be rejected without
+        # changing the board; then the oracle's legal move sequence proceeds.
+        invalid = "A1a0i1a9a:"
+        (d/"PLAY.TXT").write_bytes((invalid+"a1"+"".join(moves)).encode("ascii"))
         run(d,"OTHELLO.COM < PLAY.TXT > PLAY.OUT")
         output=(d/"PLAY.OUT").read_bytes().decode("ascii","replace")
         expected=marker(want)
         if not output.rstrip().endswith(expected):
             raise AssertionError(f"seed {seed}: release COM winner marker {output[-100:]!r}, expected {expected!r}")
-        (d/"MOVES.DAT").write_bytes(("a1"+"".join(moves)).encode("ascii"))
+        (d/"MOVES.DAT").write_bytes((invalid+"a1"+"".join(moves)).encode("ascii"))
         run(d,"OTHTEST.COM")
         raw=(d/"RESULT.DAT").read_bytes()
         if len(raw)!=101:raise AssertionError(f"seed {seed}: expected 101 dump bytes, got {len(raw)}")
