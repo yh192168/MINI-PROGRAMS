@@ -55,6 +55,10 @@ static int mailbox_step(const uint8_t *board, Move *out, int capacity,
     for (int i = 0; i < direction_count; ++i) {
         int direction = directions[i];
 #ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
+#ifdef MINI_SHOGI_MAILBOX_NEGATE_DIRS
+        /* Every step/ray set is horizontally symmetric. */
+        if (side) direction = -direction;
+#else
         /* Flip row direction for White; preserve horizontal +/-1 steps. */
         if (side) {
             if (direction < -1)
@@ -62,6 +66,7 @@ static int mailbox_step(const uint8_t *board, Move *out, int capacity,
             else if (direction > 1)
                 direction -= MAILBOX_MIRROR_DELTA;
         }
+#endif
 #endif
         int target = source + direction;
         int next = mailbox_add_for_side(board, out, capacity, count,
