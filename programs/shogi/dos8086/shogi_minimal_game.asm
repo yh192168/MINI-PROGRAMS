@@ -18,9 +18,9 @@ start:
     mov dx,input_buf
     mov ah,0x0a
     int 0x21
-    cmp byte [input+2],'q'
+    cmp byte [input_buf+2],'q'
     je .quit
-    cmp byte [input+1],4
+    cmp byte [input_buf+1],4
     jne .loop
 
     mov si,input_buf+2
