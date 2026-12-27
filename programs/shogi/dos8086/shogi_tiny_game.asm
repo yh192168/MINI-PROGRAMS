@@ -22,7 +22,16 @@ start:
     jz .quit
     xchg ax,dx
     call apply
-    call print_move
+    mov di,input_buf+2
+    mov al,dl
+    call format_square
+    stosw
+    mov al,dh
+    call format_square
+    stosw
+    mov dx,input_buf+2
+    mov ah,9
+    int 0x21
     jmp .loop
 .quit:
     ret
@@ -42,20 +51,7 @@ apply:
     mov bl,dh
     mov [board+bx],al
     mov bl,dl
-    mov byte [board+bx],0
-    ret
-
-print_move:
-    mov di,input_buf+2
-    mov al,dl
-    call format_square
-    stosw
-    mov al,dh
-    call format_square
-    stosw
-    mov dx,input_buf+2
-    mov ah,9
-    int 0x21
+    mov [board+bx],bh
     ret
 
 format_square:
