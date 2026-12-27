@@ -4,9 +4,13 @@
 
 #ifdef MINI_SHOGI_MAILBOX
 
-/* 9 playable files + 2 side sentinels; 2 guard rows at each end cover
-   every Shogi move, including the two-rank knight jump. */
+/* Width 10 needs only one side sentinel: it is shared by the left
+   edge of the next rank and the right edge of the current rank. */
+#ifdef MINI_SHOGI_MAILBOX10
+#define MAILBOX_WIDTH 10
+#else
 #define MAILBOX_WIDTH 11
+#endif
 #define MAILBOX_ROWS 13
 #define MAILBOX_SIZE (MAILBOX_WIDTH * MAILBOX_ROWS)
 #define MAILBOX_OFFBOARD UINT8_MAX
@@ -16,16 +20,17 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
                        int count, int from, int target)
 {
     uint8_t piece = board[target];
-    int row;
-    int file;
-
     if (piece == MAILBOX_OFFBOARD)
         return -1;
-    row = target / MAILBOX_WIDTH - 2;
-    file = target % MAILBOX_WIDTH - 1;
     if (count < capacity) {
         out[count].from = (uint8_t)from;
+#ifdef MINI_SHOGI_MAILBOX10
+        out[count].to = (uint8_t)(target - target / MAILBOX_WIDTH - 18);
+#else
+        int row = target / MAILBOX_WIDTH - 2;
+        int file = target % MAILBOX_WIDTH - 1;
         out[count].to = (uint8_t)(row * 9 + file);
+#endif
         out[count].promote = 0;
     }
     return count + 1;
@@ -89,6 +94,20 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
 
 int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 {
+#ifdef MINI_SHOGI_MAILBOX10
+#ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
+    static const int8_t silver_dirs[5] = {-11, -10, -9, 9, 11};
+    static const int8_t gold_dirs[6] = {-11, -10, -9, -1, 1, 10};
+#else
+    static const int8_t silver_black[5] = {-11, -10, -9, 9, 11};
+    static const int8_t silver_white[5] = {9, 10, 11, -11, -9};
+    static const int8_t gold_black[6] = {-11, -10, -9, -1, 1, 10};
+    static const int8_t gold_white[6] = {9, 10, 11, -1, 1, -10};
+#endif
+    static const int8_t king_dirs[8] = {-11, -10, -9, -1, 1, 9, 10, 11};
+    static const int8_t bishop_dirs[4] = {-11, -9, 9, 11};
+    static const int8_t rook_dirs[4] = {-10, 10, -1, 1};
+#else
 #ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
     static const int8_t silver_dirs[5] = {-12, -11, -10, 10, 12};
     static const int8_t gold_dirs[6] = {-12, -11, -10, -1, 1, 11};
@@ -101,6 +120,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     static const int8_t king_dirs[8] = {-12, -11, -10, -1, 1, 10, 11, 12};
     static const int8_t bishop_dirs[4] = {-12, -10, 10, 12};
     static const int8_t rook_dirs[4] = {-11, 11, -1, 1};
+#endif
     uint8_t board[MAILBOX_SIZE];
     int count = 0;
     int forward;
@@ -114,9 +134,15 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     for (int i = 0; i < MAILBOX_SIZE; ++i)
         board[i] = MAILBOX_OFFBOARD;
     for (int row = 0; row < 9; ++row)
-        for (int file = 0; file < 9; ++file)
+        for (int file = 0; file < 9; ++file) {
+#ifdef MINI_SHOGI_MAILBOX10
+            board[(row + 2) * MAILBOX_WIDTH + file] =
+                p->board[row * 9 + file];
+#else
             board[(row + 2) * MAILBOX_WIDTH + file + 1] =
                 p->board[row * 9 + file];
+#endif
+        }
 
     side = p->side_to_move;
     forward = side ? MAILBOX_WIDTH : -MAILBOX_WIDTH;
@@ -130,7 +156,11 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         if (piece == EMPTY || PIECE_SIDE(piece) != side)
             continue;
         kind = PIECE_KIND(piece);
+#ifdef MINI_SHOGI_MAILBOX10
+        source = from + from / 9 + 20;
+#else
         source = (from / 9 + 2) * MAILBOX_WIDTH + (from % 9 + 1);
+#endif
 
         switch (kind) {
         case PAWN:
