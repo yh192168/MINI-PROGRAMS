@@ -13,9 +13,15 @@ Every platform service must be documented. If firmware or an operating system su
 
 ## Prior-art baseline as of 2026-12-27
 
-A recent MIT-licensed DOS COM project, AttoChess, provides a reproducible **272-byte** baseline: Intel 80186, NASM 3.02, interactive board display/input, and four-ply search, but it omits castling, en passant, promotion, full check/checkmate adjudication, and complete move validation. A separate 256-byte ChessLin listing exists, but its published scope is much narrower and its source has no stated licence. See [the experiment notebook](experiments/100-byte-notebook.md) for hashes, citations, and comparison notes.
+A public Z80 project, [ChesSkelet](https://github.com/reeagbo/Chesskelet), now has a selected Tiny source with an upstream-reported **233 occupied bytes** (189 bytes code + 44 bytes initialized data). It also preserves 256-byte and 257-byte two-ply sources. These are occupied-size reports, not a freshly rebuilt contiguous executable in this repository: the upstream recovery notes explicitly say no fresh assembly or emulator run was performed for that recovery milestone, and the repo does not assign a new licence.
 
-The 100-byte target is therefore 172 bytes below the best well-documented interactive reduced-rule baseline found so far. It is a stretch target, not a size result already achieved.
+
+
+For a directly reproducible executable comparison, the MIT-licensed DOS COM project [AttoChess](https://github.com/Nicholas-afk/AttoChess) remains our verified **272-byte contiguous binary** baseline: Intel 80186, NASM 3.02, interactive board display/input, and four-ply search. It omits castling, en passant, promotion, full check/checkmate adjudication, and complete move validation. This repository successfully rebuilt and fingerprint-verified its exact binary; the separate Unicorn runtime-regression workflow remains distinct.
+
+
+
+The 100-byte target is **133 bytes below the published 233-byte ChesSkelet Tiny occupied-size report**, or 172 bytes below the reproducible 272-byte AttoChess binary. These are different evidence and rule profiles, not an apples-to-apples score comparison. See [the experiment notebook](experiments/100-byte-notebook.md) for the detailed evidence boundary, architecture notes, hashes, and citations. The 100-byte target remains a stretch goal, not a size result already achieved.
 
 ## Platform direction
 
@@ -33,6 +39,8 @@ The 6502/KIM-1 path is also worth benchmarking if the Z80 route stalls, but the 
 
 | Program | Reported size | Notes |
 |---|---:|---|
+| **ChesSkelet Tiny selected source** | **233 B reported occupied** | Z80; 189 B code + 44 B initialized data according to the upstream recovery repository. No fresh build in this repository; no new licence assigned. |
+| ChesSkelet two-ply sources | 256 B / 257 B reported occupied | Z80; historical reference/optimized pair, not freshly reassembled here. |
 | Guinness public record listing | **354 B** | Lists Alejandro García; achieved 23 September 2022. The public page may lag later attempts. |
 | ChesSkelet Z80 | **268–269 B** | The author's 2024-era work is described this way by a collaborator; this is a public prior-art claim, not a verified update to the Guinness listing. |
 | LeanChess Barebone | **288 B** | DOS COM, IBM PC AT; omits input validation, pawn double-step, promotion, en passant, castling, checkmate/stalemate detection, repetition, and 50-move rules. |
@@ -44,7 +52,7 @@ References:
 - [2024 discussion attributing the 269-byte Z80 program to Alex García](https://talkchess.com/viewtopic.php?t=83927)
 - [LeanChess — source, sizes, platform, and documented omissions](https://leanchess.github.io/)
 
-The Guinness page currently displays 354 bytes, while later public ChesSkelet material reports 268/269 bytes. Those are different evidence levels. We will not call any unofficial size an official Guinness record.
+The Guinness page currently displays 354 bytes. The upstream ChesSkelet recovery repository now reports 233 occupied bytes for Tiny, while earlier public posts mention 268/269 bytes. The 233-byte source is not freshly rebuilt here and the 268/269 claims refer to older material. These are different evidence levels; none updates the official Guinness listing. We will not call any unofficial size an official Guinness record.
 
 ## Correctness boundary
 
