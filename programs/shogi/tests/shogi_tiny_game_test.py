@@ -71,13 +71,13 @@ def run(path: str, keys: bytes):
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=2_000_000, count=2_000_000)
     if exits != ["exit"]:
         raise AssertionError(f"no DOS exit: {exits}")
-    replies = re.findall(rb"[1-9][a-i][1-9][a-i]\r\n", bytes(output))
+    replies = re.findall(rb"[0-8]{4}\r\n", bytes(output))
     board = bytes(emu.mem_read(BOARD, 130))
     return bytes(output), replies, board
 
 
 def main(path: str):
-    output, replies, board = run(path, b"7g7f\r2g2f\rq\r")
+    output, replies, board = run(path, b"6252\r6757\rq\r")
     if len(replies) != 2:
         raise AssertionError(f"expected two computer moves, got {replies!r}: {output!r}")
     if board[82] != 0 or board[72] != 1 or board[87] != 0 or board[77] != 1:
