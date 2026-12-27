@@ -600,3 +600,13 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 ### v44 test-instrumentation correction
 
 - The test-only forced-pass counter increments flags, which would overwrite the ZF side marker inherited from the second successful `find`. The `TEST_FILE_INPUT` branch now wraps the counter increment with `PUSHF / POPF`; the release build is unchanged. The DOSBox oracle therefore exercises the same find-return side dispatch as the release binary.
+
+
+## 2026-12-27 — complete DOS game v45 (verification pending)
+
+- Parent: v44 (expected 194 bytes).
+- Board storage moves from arbitrary data-segment offset 2000h to PSP command-tail area 0080h. The program does not consume command-line arguments or use FCB-based file I/O; DOS handle-based open/read/write and keyboard input are unaffected. This is a documented COM/PSP runtime assumption.
+- The one-past candidate address is 008Ch + square offset (0–77), so it remains within byte range 8Ch–D9h.
+- Coordinate formation changes from `ADD AX,200Ch / XCHG AX,DI` to `ADD AL,8Ch / XCHG AX,DI`. AAD has already cleared AH and the maximum sum D9h cannot carry into AH. This saves one byte.
+- The oracle now checks absolute PSP offsets 8Ch–D9h for all 64 square inputs.
+- Expected release size: **193 bytes**, pending NASM measurement and DOSBox full-game verification.
