@@ -140,7 +140,7 @@ static void curated_position(uint8_t board[BOARD_BYTES], unsigned which) {
         break;
     case 5: /* Black king in bishop check; only safe destinations survive. */
         board[0x04] = 0x41; board[0x74] = 0x43;
-        board[0x31] = 0x19;
+        board[0x41] = 0x19;
         break;
     default:
         break;
