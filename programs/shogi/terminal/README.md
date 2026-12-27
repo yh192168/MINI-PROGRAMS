@@ -19,10 +19,10 @@ The current verified one-load ELF is **4,496 bytes** after stripping and
 removing non-loadable section metadata. It uses GCC 15.2.0 on Ubuntu 26.04,
 Linux x86-64. The release SHA-256 is
 `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`.
-GitHub Actions [run 52063672076](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063672076)
+GitHub Actions [run 52064027628](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52064027628)
 passed the exact terminal interaction tests and compiler/legality-path
 matrix. The selected matrix profile was
-`gcc-one-load-trust-generated`, also 4,496 bytes. The test rejects a
+`gcc-one-load-trust-generated`, also 4,496 bytes. The in-place rollback and batched-board-output experiments both passed the same tests but measured 4,560 and 4,512 bytes respectively, so they were rejected. The test rejects a
 pseudo-illegal move, an invalid promotion request, and a drop of a piece
 that is not in hand before confirming a legal move and computer reply.
 
