@@ -23,6 +23,7 @@ build()
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
         -DMINI_SHOGI_FIRST_LEGAL_ACTION \
+        -DMINI_SHOGI_FIRST_LEGAL_ACTION \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
@@ -67,6 +68,7 @@ build_elf_min()
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_FIRST_LEGAL_ACTION \
         -DMINI_SHOGI_FIRST_LEGAL_ACTION \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
@@ -126,6 +128,7 @@ build gcc-no-inline-functions "${COMMON[@]}" -fno-inline-functions
 build gcc-lto-one "${COMMON[@]}" -flto-partition=one
 build_elf_min gcc-one-load "${COMMON[@]}" -fno-tree-dominator-opts
 build_elf_min gcc-one-load-trusted "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_elf_min gcc-one-load-mailbox10 "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10
 build_elf_min gcc-one-load-shared-syscall "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_SHARED_SYSCALL
 build_elf_min gcc-one-load-trusted-no-tail "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -DMINI_SHOGI_TRUST_GENERATED_MOVES
 build_elf_min gcc-one-load-trusted-no-align "${COMMON[@]}" -fno-tree-dominator-opts -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_MOVES

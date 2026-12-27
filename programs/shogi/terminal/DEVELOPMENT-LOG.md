@@ -289,3 +289,24 @@ bytes and the formatter's runtime code.
 The quit command now matches only the exact single-character `q`. The
 optional shared-syscall version remains a size-matrix candidate, not the
 default production path.
+
+
+## 2026-12-27 — Ten-column sentinel mailbox experiment (pending differential tests)
+
+The move generator now has an optional `MINI_SHOGI_MAILBOX10` representation.
+It places the nine playable files at columns 0–8 and uses column 9 as a
+single sentinel shared by the right edge of one rank and the left edge of the
+next. Two guard rows at the top and bottom still contain the maximum two-rank
+knight jump. The mailbox shrinks from 11×13 (143 bytes initialized) to
+10×13 (130 bytes initialized).
+
+The ten-column index mapping is:
+- source mailbox index: `from + from / 9 + 20`;
+- destination square: `target - target / 10 - 18`;
+- forward displacement: 10;
+- diagonal, rook, bishop, king, and knight direction tables are adjusted to
+  this width.
+
+A size-matrix candidate and a two-platform reference-rule test job were added.
+The 11-column representation remains the default until the 10-column variant
+passes full differential/rule tests and produces a smaller final executable.
