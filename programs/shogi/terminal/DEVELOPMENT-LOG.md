@@ -513,3 +513,11 @@ legal moves/drops, so invalid piece-kind glyph handling was redundant. Drop
 input decoding also reuses the existing piece-name table instead of carrying
 a second seven-character piece string. The hand display passes its bounded
 length using the exact `unsigned` type expected by the output routine.
+
+
+The x86-64 matrix also measures signed-table generation with bulk mailbox
+initialization on the 11-column layout. The i386 matrix now probes the same
+signed table with bulk initialization, GCC's three-register argument calling
+convention, and a 4-byte stack alignment profile. These are separate candidates;
+each must pass the full interactive test on the exact stripped ELF before its
+size is considered.
