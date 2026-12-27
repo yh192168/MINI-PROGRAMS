@@ -1,18 +1,22 @@
 # Othello / Reversi
 
-Status: playable human-vs-CPU terminal game, readable reference engine, and independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate with an explicit NO_MOVE result is **47 bytes** (v30; requires ES=DS and DF=0; v24 was 54 bytes). A **45-byte v32 fast path** is available when the caller guarantees at least one legal move, and a **42-byte v33 micro-profile** when the first empty square found by the mailbox scan is already legal, while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). The 30-byte v37 inline fall-through fragment is the smallest measured Othello code blob, but it is not a callable routine or standalone executable: the caller must preload the scan registers and direction pointer, jump to its entry at offset 8, and continue execution immediately after the blob. The 31-byte v36 callable payload and 47-byte v30 standalone COM remain distinct functional profiles. Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. These selector profiles are not complete interactive games. A complete human-vs-CPU text-mode DOS 8086 COM game is verified at **224 bytes** (v32; SHA-256 `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`), down from v30's 228 bytes. v31 folds the scan-pointer increment into the invalid-candidate path; v32 shares the `stc; ret` failure return between exhausted scans and invalid moves. It accepts coordinate input, performs CPU replies and flips, handles forced passes, and reports the final result. Its DOS COM runtime assumptions are documented; no Guinness title or record is claimed.
+**Current complete-game minimum: 190 bytes (v46)** — a DOS 8086 COM that accepts a one-byte square code (`'0'` through `'o'`, 64 values) and prints the 8×8 board directly through DOS console output. It includes move legality, eight-direction flips, a deterministic first-legal CPU, forced passes, end detection and winner/draw output. SHA-256: `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`. The 440-byte test build is instrumentation only. v46 is the complete game; the smaller 30–47-byte selector fragments documented below are not full games.
+
+Status: playable human-vs-CPU terminal game, readable reference engine, and independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate with an explicit NO_MOVE result is **47 bytes** (v30; requires ES=DS and DF=0; v24 was 54 bytes). A **45-byte v32 fast path** is available when the caller guarantees at least one legal move, and a **42-byte v33 micro-profile** when the first empty square found by the mailbox scan is already legal, while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). The 30-byte v37 inline fall-through fragment is the smallest measured Othello code blob, but it is not a callable routine or standalone executable: the caller must preload the scan registers and direction pointer, jump to its entry at offset 8, and continue execution immediately after the blob. The 31-byte v36 callable payload and 47-byte v30 standalone COM remain distinct functional profiles. Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. These selector profiles are not complete interactive games. A previous complete human-vs-CPU text-mode DOS 8086 COM game was v32 at 224 bytes (SHA-256 `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`). v46 improves this by using a one-byte square-input encoding and compact direct-console board output. It remains a DOS COM executable and uses DOS console services; no Guinness title or record is claimed.
 
 ## Complete game size history
 
 | Version | Bytes | Change | SHA-256 |
 |---|---:|---|---|
-| v32 | **224** | Shares failed-move and end-of-scan carry-return code; full game CI passed | `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3` |
+| v46 | **190** | One-byte square code, direct CP437 board output; complete game and oracle-tested | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` |
+|---|---:|---|---|
+| v32 | 224 | Shares failed-move and end-of-scan carry-return code; full game CI passed | `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3` |
 | v31 | 226 | Moves scan pointer advance into the shared invalid path; full game CI passed | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | v30 | 228 | Replaces two-byte INT 20h with one-byte RET to DOS COM PSP termination stub; full game CI passed | `d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd` |
 | v29 | 229 | Removes redundant fall-through jump; verified in full game CI | `677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c` |
 | v28 | 231 | Previous verified release | `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89` |
 
-v32 verification: [GitHub Actions run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163896). DOSBox compared complete games for seeds 0, 11, 13 and 25 against the independent rules oracle, including final boards, pass counts, both winners and a draw. The 459-byte test-only instrumented file is not the release artifact. v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) remain historical releases.
+v46 verification: original candidate and full-game oracle passed in [run 52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467). The current dedicated workflow `.github/workflows/othello-game-8086-v46.yml` rebuilds the 190-byte release and 440-byte instrumented test image. The oracle checks all 256 input byte values, 64 square encodings, AAM/AAD conversion, CP437 output assumptions, four complete games (both winners and draw), final boards and pass counts. v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) remain historical releases.
 
 ## Minimum-size candidates
 
@@ -65,14 +69,14 @@ The target is an Intel 8086 DOS COM file assembled directly by NASM. The full `.
 Build and test:
 
 ```sh
-sh programs/othello/dos8086/build-game-v32.sh /tmp/othello-v32.com
-sh programs/othello/dos8086/build-game-v32-test.sh /tmp/othello-v32-test.com
-python3 programs/othello/tests/othello_game_v32_oracle.py /tmp/othello-v32.com /tmp/othello-v32-test.com
+sh programs/othello/dos8086/build-game-v46.sh /tmp/othello-v46.com
+sh programs/othello/dos8086/build-game-v46-test.sh /tmp/othello-v46-test.com
+python3 programs/othello/tests/othello_game_v46_oracle.py /tmp/othello-v46.com /tmp/othello-v46-test.com
 ```
 
 The test runs the assembled COM in DOSBox and compares a complete human-vs-CPU match against an independent Python rules oracle, including the final board, passes, and winner. NASM, DOSBox, and Xvfb are needed for this test target; they are not part of the distributed COM file.
 
-**The verified complete-game size is 224 bytes (v32)**; v31 (226 bytes), v30 (228 bytes), v29 (229 bytes) and v28 (231 bytes) are preserved as previous releases. The 30-byte v37 fragment is not eligible for this proposed record because it is only a conditional move-search fragment, not a playable game.
+**The verified complete-game size is 190 bytes (v46)**; v32 (224 bytes), v31 (226 bytes), v30 (228 bytes), v29 (229 bytes) and v28 (231 bytes) are preserved as previous releases. The 30-byte v37 fragment is not eligible for this proposed record because it is only a conditional move-search fragment, not a playable game.
 
 See [the Guinness proposal research](GUINNESS-PROPOSAL.md) for the proposed title, measurement boundary, published precedent, and evidence plan. Guinness must approve the title and issue its rules before any attempt can be called official.
 
@@ -363,9 +367,9 @@ The current verified minimum is **243 bytes** for the complete runnable human-vs
 v22 omits the entry `CLD` and requires DF=0 at DOS COM entry. The 100-byte target remains active; 143 bytes remain.
 
 
-### Current complete-game minimum — 242 bytes (DOS 8086 COM v23)
+### Historical complete-game baseline — 242 bytes (DOS 8086 COM v23; superseded by v46)
 
-The current verified minimum is **242 bytes** for the complete runnable human-vs-CPU game.
+At the time of the v23 experiment, the verified build measured **242 bytes**. This historical build has been superseded by v32 (224 B) and v46 (190 B).
 
 - Source: [`dos8086/othello_game_v23.asm`](dos8086/othello_game_v23.asm)
 - Builder: `sh programs/othello/dos8086/build-game-v23.sh`
