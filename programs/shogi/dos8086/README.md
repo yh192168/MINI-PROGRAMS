@@ -1,65 +1,63 @@
 # DOS COM Shogi experiments
 
-These 8086 flat-binary files are size experiments. Their byte counts must be
-read together with each program's actual rule and interaction contract.
+These 8086 flat-binary files are size experiments. Read every byte count
+together with the program's actual rule and interaction contract.
 
-## 293-byte human-input prototype
+## Current smallest interaction prototype: 293 bytes
 
-- File: \`shogi_tiny_game_v2.asm\`
-- Output: DOS COM, 8086, **293 bytes**
-- Assembler: NASM 3.01, \`nasm -f bin\` (also 295 bytes with \`-Ox\`)
-- SHA-256: \`29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f\`
-- CI evidence: [run 52040337880](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040337880)
+- Source: `shogi_tiny_game_v3.asm`
+- Format: DOS COM, 8086
+- Assembler: NASM 3.01
+- Build: `nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v3.asm -o shogi-tiny-game-v3.com`
+- Size: **293 bytes**
+- SHA-256: `5adba2145fcdd55dde2d336fa2759daef8a40e06b57d815f6c42ca027e25d88f`
+- CI: [run 52040681934](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040681934)
 
-Build from the repository root:
+NASM `-Ox` produces the same 293-byte executable and the same hash.
 
-\`\`\`sh
-nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v2.asm -o shogi-tiny-game-v2.com
-\`\`\`
+The v3 candidate includes two source-level reductions: v2 moved initial-position
+setup directly after the COM entry point, removing the separate initialization
+call and return (4 bytes); v3 keeps the signed move offset in DI and uses
+`lea bx,[bp+di]` instead of a three-instruction address calculation (2 bytes).
 
-This candidate includes the fall-through initialization from v2 and stores
-the signed direction offset in DI. A single `lea bx,[bp+di]` replaces the
-previous `xchg` + `mov` + `add` sequence, saving another two bytes. Both
-`nasm -f bin` and `nasm -Ox -f bin` produce 293-byte files.
+The human types four digits: source row, source file, destination row,
+destination file. For example, `6252` moves from row 6/file 2 to row 5/file 2.
+The computer prints a deterministic reply. Ctrl-C terminates the program.
+The executable maintains its board internally and has no companion engine or
+external board-state helper.
 
-The human types four digits for source row, source file, destination row and
-destination file. For example, \`6252\` moves from row 6/file 2 to row 5/file 2.
-The program then prints a deterministic computer reply. Press Ctrl-C to
-terminate. It maintains the board internally and has no companion engine or
-external board state.
+**This is not standard Shogi.** Human moves are trusted and are not validated.
+Captured pieces are discarded. Promotion, drops, hands, captured-piece
+demotion, sliding-piece range, king safety, checkmate and repetition are not
+implemented. The computer chooses the first available one-step pseudo-legal
+destination. Therefore, the 293-byte result does **not** meet the standard
+Shogi 300-byte objective and must not be presented as a smallest-standard-
+Shogi record.
 
-**Important rule limitations:** this is only a reduced Shogi-like interaction
-prototype, not a standard-Shogi game. Human moves are trusted and are not
-validated. Captured pieces are discarded, and there are no promotions, drops,
-hands, sliding-piece range, king-safety checks, checkmate detection, or
-repetition rules. The computer chooses the first available one-step
-pseudo-legal destination. The 293-byte result therefore does **not** meet the
-standard-Shogi 300-byte objective and must not be presented as a record for
-smallest standard-Shogi-playing executable.
+The v3 tests run both the normal and `-Ox` binaries under Unicorn. They input
+two human moves, check the two deterministic computer replies, verify the
+resulting board state for both sides, and test Ctrl-C termination. This verifies
+only the explicitly reduced behavior above.
 
-The tests \`tests/shogi_tiny_game_v2_test.py\` and the original
-\`tests/shogi_tiny_game_test.py\` execute the measured binaries under Unicorn,
-check two human inputs, check two deterministic replies, and inspect the
-resulting internal board state. The tests exercise this reduced behavior only.
+## Previous measured versions
 
-## Historical 295-byte v2 and 299-byte v1 prototypes
+| Source | Size | Change |
+|---|---:|---|
+| `shogi_tiny_game.asm` | 299 B | First tested trusted-input interaction prototype |
+| `shogi_tiny_game_v2.asm` | 295 B | Initialization falls through from the entry point |
+| `shogi_tiny_game_v3.asm` | **293 B** | Uses DI plus LEA for move destination calculation |
 
-- File: \`shogi_tiny_game.asm\`
-- Size: 299 bytes
-- SHA-256: \`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31\`
-- It calls a separate initialization routine; v2 removes that call/return
-  overhead without changing the tested behavior.
+v1 hash: `514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31`  
+v2 hash: `29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f`
 
 ## Other component and prototype sizes
 
-| File | Size | Contract |
+| Source | Size | Contract |
 |---|---:|---|
-| \`shogi_movegen.asm\` | 209 B | Standard-start pseudo-legal board-move generator; not a game |
-| \`shogi_ram_movegen.asm\` | 145 B | RAM-input pseudo-legal board-move generator; not a game |
-| \`shogi_minimal_game.asm\` | 486 B | Larger reduced-rule interactive prototype; not standard Shogi |
-| \`shogi_tiny_game.asm\` | 299 B | Trusted-input, one-step reduced-rule interaction prototype |
-| \`shogi_tiny_game_v2.asm\` | **295 B** | Same reduced interaction contract; initialization falls through from entry |
+| `shogi_movegen.asm` | 209 B | Standard-start pseudo-legal board-move generator; not a game |
+| `shogi_ram_movegen.asm` | 145 B | RAM-input pseudo-legal board-move generator; not a game |
+| `shogi_minimal_game.asm` | 486 B | Larger reduced-rule interactive prototype; not standard Shogi |
 
 The verified human-playable standard-rule-oriented terminal baseline remains
-the separate 5,216-byte freestanding Linux x86-64 executable described in
-\`programs/shogi/terminal/README.md\`.
+the separate 4,816-byte freestanding Linux x86-64 executable described in
+`programs/shogi/terminal/README.md`.
