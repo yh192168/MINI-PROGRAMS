@@ -311,6 +311,16 @@
           "profile": "same direct square-symbol board editor; also clears K-mode and Caps Lock flags via standard IY system-variable base",
           "status": "experimental component only; not a chess game; current Z80Ex CI pending",
           "limitations": "no board initialization, move legality, turns, chess rules, game adjudication, or computer opponent; requires 72-byte board preloaded at 0x9000, IY=0x5C3A, and maskable interrupts enabled"
+        },
+        {
+          "bytes": 100,
+          "platform": "Sinclair ZX Spectrum 48K / Z80",
+          "format": "flat Z80 machine-code image",
+          "profile": "self-initializes a 64-byte standard starting position, displays 8x8 ASCII board, accepts two direct square-symbol keys, moves one byte and redraws",
+          "sha256": "e0eeb99ff376e315d4992ef4ab4d4081d100a3f032f36cd354fdcf37133839bd",
+          "status": "experimental board-editor prototype only; not a chess game; assembler/Z80Ex CI pending",
+          "runtime": "Spectrum LAST_K keyboard scan, RST 16 PRINT-A ROM routine, 64-byte RAM board at 0x9000; interrupts enabled",
+          "limitations": "no legal-move checking, ownership or side-to-move, special rules, check/mate/draw adjudication, or computer opponent; keyboard must decode required direct character codes; ROM and RAM excluded from payload count"
         }
       ]
     },
