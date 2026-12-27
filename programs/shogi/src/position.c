@@ -57,7 +57,7 @@ static int captured_hand_index(uint8_t piece)
 int position_apply_pseudo_legal_move(Position *p, Move move)
 {
 #ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
-    Move generated[SHOGI_MAX_MOVES];
+    Move generated[SHOGI_MAX_BOARD_MOVES];
     int move_count;
     int found = 0;
 #endif
@@ -89,8 +89,8 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
 
 #ifndef MINI_SHOGI_TRUST_GENERATED_MOVES
     /* Require the exact move to be present in the pseudo-legal generator. */
-    move_count = generate_pseudo_legal(p, generated, SHOGI_MAX_MOVES);
-    if (move_count < 0 || move_count > SHOGI_MAX_MOVES)
+    move_count = generate_pseudo_legal(p, generated, SHOGI_MAX_BOARD_MOVES);
+    if (move_count < 0 || move_count > SHOGI_MAX_BOARD_MOVES)
         return 0;
     for (int i = 0; i < move_count; ++i) {
         if (generated[i].from == move.from &&
@@ -225,7 +225,7 @@ int position_is_square_attacked(const Position *p, int square, int by_side)
 int position_is_square_attacked(const Position *p, int square, int by_side)
 {
     Position probe;
-    Move moves[SHOGI_MAX_MOVES];
+    Move moves[SHOGI_MAX_BOARD_MOVES];
     int count;
 
 #ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
@@ -243,9 +243,9 @@ int position_is_square_attacked(const Position *p, int square, int by_side)
     probe.board[square] = EMPTY;
     probe.side_to_move = (uint8_t)by_side;
 
-    count = generate_pseudo_legal(&probe, moves, SHOGI_MAX_MOVES);
+    count = generate_pseudo_legal(&probe, moves, SHOGI_MAX_BOARD_MOVES);
 #ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
-    if (count < 0 || count > SHOGI_MAX_MOVES)
+    if (count < 0 || count > SHOGI_MAX_BOARD_MOVES)
         return -1;
 #endif
 
@@ -469,10 +469,10 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity)
  */
 static int side_has_legal_board_reply(const Position *p)
 {
-    Move moves[SHOGI_MAX_MOVES];
-    int count = generate_pseudo_legal(p, moves, SHOGI_MAX_MOVES);
+    Move moves[SHOGI_MAX_BOARD_MOVES];
+    int count = generate_pseudo_legal(p, moves, SHOGI_MAX_BOARD_MOVES);
 
-    if (count < 0 || count > SHOGI_MAX_MOVES)
+    if (count < 0 || count > SHOGI_MAX_BOARD_MOVES)
         return 0;
 
     for (int i = 0; i < count; ++i) {
@@ -555,8 +555,8 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 
 int position_has_legal_move(const Position *p)
 {
-    Move moves[SHOGI_MAX_MOVES];
-    Drop drops[SHOGI_MAX_MOVES];
+    Move moves[SHOGI_MAX_BOARD_MOVES];
+    Drop drops[SHOGI_MAX_DROP_MOVES];
     int side;
     int count;
 
@@ -566,8 +566,8 @@ int position_has_legal_move(const Position *p)
     if (position_in_check(p, side) < 0)
         return -1;
 
-    count = generate_pseudo_legal(p, moves, SHOGI_MAX_MOVES);
-    if (count < 0 || count > SHOGI_MAX_MOVES)
+    count = generate_pseudo_legal(p, moves, SHOGI_MAX_BOARD_MOVES);
+    if (count < 0 || count > SHOGI_MAX_BOARD_MOVES)
         return -1;
 
     for (int i = 0; i < count; ++i) {
@@ -584,8 +584,8 @@ int position_has_legal_move(const Position *p)
             return 1;
     }
 
-    count = generate_pseudo_legal_drops(p, drops, SHOGI_MAX_MOVES);
-    if (count < 0 || count > SHOGI_MAX_MOVES)
+    count = generate_pseudo_legal_drops(p, drops, SHOGI_MAX_DROP_MOVES);
+    if (count < 0 || count > SHOGI_MAX_BOARD_MOVES)
         return -1;
 
     for (int i = 0; i < count; ++i) {
