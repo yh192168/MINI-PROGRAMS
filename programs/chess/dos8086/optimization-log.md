@@ -24,6 +24,7 @@
 - A 22 B inline fall-through variant removes RET and places the direction table before the entry point. It requires caller-preloaded registers and a defined continuation immediately after the fragment. It is not a callable routine or standalone COM game.
 - The 22 B inline fall-through candidate has its direction table before its entry and has no RET. It requires caller-preloaded registers and an immediate continuation after the fragment; it is not a callable routine or standalone executable. Current CI verification is pending.
 - A generic 35 B knight/king leaper image was added: 19 B shared code plus 8 B knight offsets and 8 B king offsets. The caller selects the table through SI and supplies CX=8. This consolidates two leaper move classes in one image but does not test whether a king destination is attacked. Current CI verification is pending.
+- A 31 B sentinel-border shared leaper image was also added: 15 B code plus 16 B of tables. It uses the 256-byte padded board to eliminate the explicit 0x88 boundary test. Current CI verification is pending.
 
 ## Scope
 
