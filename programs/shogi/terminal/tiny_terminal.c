@@ -6,9 +6,9 @@ static int rd(void *p, unsigned n)
 {
     int r;
 #if defined(__i386__)
-    __asm__ volatile("int $0x80" : "=a"(r) : "0"(3L), "b"(0L), "c"(p), "d"(n) : "memory");
+    __asm__ volatile("int $0x80" : "=a"(r) : "0"(3), "b"(0), "c"(p), "d"(n) : "memory");
 #else
-    __asm__ volatile("syscall" : "=a"(r) : "0"(0L), "D"(0L), "S"(p), "d"(n) : "rcx", "r11", "memory");
+    __asm__ volatile("syscall" : "=a"(r) : "0"(0), "D"(0), "S"(p), "d"(n) : "rcx", "r11", "memory");
 #endif
     return r;
 }
@@ -17,9 +17,9 @@ static int wr(const void *p, unsigned n)
 {
     int r;
 #if defined(__i386__)
-    __asm__ volatile("int $0x80" : "=a"(r) : "0"(4L), "b"(1L), "c"(p), "d"(n) : "memory");
+    __asm__ volatile("int $0x80" : "=a"(r) : "0"(4), "b"(1), "c"(p), "d"(n) : "memory");
 #else
-    __asm__ volatile("syscall" : "=a"(r) : "0"(1L), "D"(1L), "S"(p), "d"(n) : "rcx", "r11", "memory");
+    __asm__ volatile("syscall" : "=a"(r) : "0"(1), "D"(1), "S"(p), "d"(n) : "rcx", "r11", "memory");
 #endif
     return r;
 }
