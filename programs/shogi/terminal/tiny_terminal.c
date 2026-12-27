@@ -18,6 +18,7 @@ static char dos_test_input[128];
 static unsigned int dos_test_input_len;
 static unsigned int dos_test_input_pos;
 static unsigned short dos_test_output_handle;
+static unsigned short dos_test_debug[8];
 #endif
 
 #ifdef MINI_SHOGI_DOS16
@@ -69,19 +70,44 @@ void dos_test_setup(void)
     static char output_name[] = "OUTPUT.TXT";
     unsigned int h;
 
+    dos_test_debug[0] = 0xffffu;
+    dos_test_debug[1] = 0xffffu;
+    dos_test_debug[2] = 0;
+    dos_test_debug[3] = 0xffffu;
+    dos_test_debug[4] = 0;
+    dos_test_debug[5] = 0;
+    dos_test_debug[6] = 0;
+    dos_test_debug[7] = 0xffffu;
     dos_test_output_handle = 0xffffu;
     dos_test_output_handle = (unsigned short)dos21(0x3c00u, 0, 0, output_name);
+    dos_test_debug[0] = dos_test_output_handle;
     dos_test_input_pos = 0;
     dos_test_input_len = 0;
 
     h = dos21(0x3d00u, 0, 0, input_name);
+    dos_test_debug[1] = (unsigned short)h;
     if (h == 0xffffu) return;
     dos_test_input_len = dos21(0x3f00u, h, sizeof(dos_test_input), dos_test_input);
-    dos21(0x3e00u, h, 0, 0);
+    dos_test_debug[2] = (unsigned short)dos_test_input_len;
+    dos_test_debug[3] = (unsigned short)dos21(0x3e00u, h, 0, 0);
+    dos_test_debug[4] = (unsigned char)dos_test_input[0];
+    dos_test_debug[5] = (unsigned char)dos_test_input[1];
+    dos_test_debug[6] = dos_test_input_len;
 }
 
 void dos_test_finish(void)
 {
+    static char state_name[] = "STATE.BIN";
+    unsigned int h;
+    dos_test_debug[4] = dos_test_input_pos;
+    dos_test_debug[5] = dos_test_input_len;
+    dos_test_debug[6] = (unsigned char)dos_test_input[0];
+    dos_test_debug[7] = dos_test_output_handle;
+    h = dos21(0x3c00u, 0, 0, state_name);
+    if (h != 0xffffu) {
+        dos21(0x4000u, h, sizeof(dos_test_debug), dos_test_debug);
+        dos21(0x3e00u, h, 0, 0);
+    }
     if (dos_test_output_handle != 0xffffu)
         dos21(0x3e00u, dos_test_output_handle, 0, 0);
 }
