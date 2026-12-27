@@ -13,13 +13,13 @@ init_position:
         ld bc,8
         ldir
         ld e,$10
-        ld b,8
+        ld c,8
         ldir
         ld e,$60
-        ld b,8
+        ld c,8
         ldir
         ld e,$70
-        ld b,8
+        ld c,8
         ldir
         ret
 start_position:
