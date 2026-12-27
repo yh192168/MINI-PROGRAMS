@@ -139,9 +139,14 @@ static const char names[] = ".PLNSGBRKTMCVHD";
 
 static char glyph(unsigned p)
 {
+#ifdef MINI_SHOGI_FAST_GLYPH
+    char c = names[PIECE_KIND(p)];
+    return PIECE_SIDE(p) ? (char)(c + 32) : c;
+#else
     unsigned k = PIECE_KIND(p);
     char c = k < sizeof(names) - 1 ? names[k] : '?';
     return p && PIECE_SIDE(p) ? (char)(c + 32) : c;
+#endif
 }
 
 static void board(void)
