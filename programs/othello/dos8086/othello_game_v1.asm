@@ -170,6 +170,8 @@ find:
 
 ; Check candidate at DI-1. Carry means illegal.
 check:
+    cmp byte [di-1],'.'
+    jne .bad
     mov si,directions
 .ray:
     lodsb
