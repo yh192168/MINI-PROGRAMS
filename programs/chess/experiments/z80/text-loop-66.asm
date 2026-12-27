@@ -1,4 +1,4 @@
-; 67-byte ASCII board + coordinate input + byte-move loop.
+; 66-byte ASCII board + coordinate input + byte-move loop.
 ; Board stores 8 squares plus CR per rank (9-byte stride); empty='.'.
 ; HL=LAST_K and C=-'1' are initialized before display.
 ; Spectrum ROM RST 16 preserves BC, DE and HL, so DE streams the board
@@ -46,7 +46,6 @@ apply_move:
         ld (hl),a
         jp start
 getkey:
-        ld (hl),0
 waitkey:
         xor a
         ld (hl),a
