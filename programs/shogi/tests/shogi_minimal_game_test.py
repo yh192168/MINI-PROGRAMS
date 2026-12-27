@@ -40,7 +40,7 @@ def run(path: str, keys: bytes):
         # The Shogi ray loop's unsegmented MOV AL,[BX] must always address the
         # 10x13 mailbox, including its sentinel border. This catches 8-bit
         # offset wraparound in the v13 low-byte stepping experiment.
-        if bytes(machine.mem_read(address, size)) == b"\\x8a\\x07":
+        if bytes(machine.mem_read(address, size)) == b"\x8a\x07":
             bx = machine.reg_read(UC_X86_REG_BX)
             if not BOARD <= bx < BOARD + 130:
                 raise AssertionError(f"ray escaped mailbox: BX={bx:#06x}, IP={address:#06x}")
@@ -110,7 +110,7 @@ def main(path: str):
     # force the movement engine close to mailbox sentinels and guard against
     # 8-bit address wrap in the compact direction-step implementation.
     for move in (b"9g9f", b"1g1f", b"5i5h"):
-        out, replies, _ = run(path, move + b"\\r q\\r".replace(b" ", b""))
+        out, replies, _ = run(path, move + b"\rq\r")
         if len(replies) != 1:
             raise AssertionError(f"edge move {move!r} did not produce a computer reply: {out!r}")
 
