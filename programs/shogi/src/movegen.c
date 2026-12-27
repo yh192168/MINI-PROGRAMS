@@ -27,9 +27,7 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
 #ifdef MINI_SHOGI_MAILBOX10
         out[count].to = (uint8_t)(target - target / MAILBOX_WIDTH - 18);
 #else
-        int row = target / MAILBOX_WIDTH - 2;
-        int file = target % MAILBOX_WIDTH - 1;
-        out[count].to = (uint8_t)(row * 9 + file);
+        out[count].to = (uint8_t)(target - 2 * (target / MAILBOX_WIDTH) - 19);
 #endif
         out[count].promote = 0;
     }
