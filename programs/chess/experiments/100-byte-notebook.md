@@ -232,16 +232,17 @@ The dedicated Z80Ex harness checks all **4,096 source/target coordinate pairs in
 **Scope:** still only a board editor. It has no chess move rules, legality checks, turns, initial-position setup, or computer reply.
 
 ## Current status
-- [x] 100-byte target recorded in the project README and registry.
-- [x] Existing 3,536-byte reference candidate preserved.
-- [x] Z80, 8086, and 6502 platform directions identified.
-- [x] Public prior-art sources collected.
-- [x] Z80 assembler and Z80Ex emulator installed and invoked in CI.
-- [ ] Reproducible ChesSkelet baseline rebuilt from a distributable assembly source.
-- [ ] First MINI-PROGRAMS Z80 candidate.
-- [x] Z80Ex coordinate-parser harness (4,096 / 4,096 index-pair tests); interactive-game harness still not implemented.
-- [ ] 100-byte executable candidate.
-- [ ] Guinness title definition and byte-counting rules received.
-
+- [x] 100-byte playable-game target and measurement assumptions documented.
+- [x] Existing 3,536-byte orthodox-rule reference engine preserved.
+- [x] External AttoChess 272-byte reduced-rules DOS COM source preserved with MIT notices; build and source/binary fingerprints passed in Actions run [#52048266143](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048266143).
+- [ ] AttoChess Unicorn differential runtime regression (latest run queued).
+- [x] Z80 terminal board-editor experiment reduced from 84 bytes to an expected 57-byte image, with exact-byte CI check and 4,096-coordinate Z80Ex harness configured; latest Actions run is queued.
+- [x] Separate local instruction-level emulator passed 4,096/4,096 coordinate pairs for 57-byte candidate, checking both 128-byte board displays and final RAM. This does not replace Z80Ex/real-ROM validation.
+- [ ] Self-initializing Z80 starting position.
+- [ ] Chess move legality / check handling in a compact Z80 implementation.
+- [ ] Computer response / search in a compact Z80 implementation.
+- [ ] Interactive Z80 chess candidate with a reproducible full game transcript.
+- [ ] 100-byte playable chess program.
+- [ ] Guinness title-specific byte-counting guidelines received.
 ## Engineering note
 The 100-byte target is far below the 268/269-byte ChesSkelet public claim and the 288-byte LeanChess COM. The first realistic milestone is to reproduce one published baseline under a pinned toolchain. Any claim of progress below it must then be measured against identical input/output and rule requirements.
