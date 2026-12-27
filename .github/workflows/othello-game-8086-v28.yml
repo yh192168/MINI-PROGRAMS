@@ -19,6 +19,10 @@ on:
       - "programs/othello/dos8086/build-game-v31.sh"
       - "programs/othello/dos8086/build-game-v31-test.sh"
       - "programs/othello/tests/othello_game_v31_oracle.py"
+      - "programs/othello/dos8086/othello_game_v32.asm"
+      - "programs/othello/dos8086/build-game-v32.sh"
+      - "programs/othello/dos8086/build-game-v32-test.sh"
+      - "programs/othello/tests/othello_game_v32_oracle.py"
       - ".github/workflows/othello-game-8086-v28.yml"
       - ".github/workflows/othello-game-8086-v29.yml"
   pull_request:
@@ -39,6 +43,10 @@ on:
       - "programs/othello/dos8086/build-game-v31.sh"
       - "programs/othello/dos8086/build-game-v31-test.sh"
       - "programs/othello/tests/othello_game_v31_oracle.py"
+      - "programs/othello/dos8086/othello_game_v32.asm"
+      - "programs/othello/dos8086/build-game-v32.sh"
+      - "programs/othello/dos8086/build-game-v32-test.sh"
+      - "programs/othello/tests/othello_game_v32_oracle.py"
       - ".github/workflows/othello-game-8086-v28.yml"
       - ".github/workflows/othello-game-8086-v29.yml"
 permissions:
@@ -89,6 +97,15 @@ jobs:
       - name: Verify v31 complete game against the independent oracle
         run: |
           python3 programs/othello/tests/othello_game_v31_oracle.py "${RUNNER_TEMP}/OTHELLO-v31.COM" "${RUNNER_TEMP}/OTHELLO-v31-TEST.COM"
+      - name: Assemble v32 candidate
+        run: |
+          sh programs/othello/dos8086/build-game-v32.sh "${RUNNER_TEMP}/OTHELLO-v32.COM"
+          sh programs/othello/dos8086/build-game-v32-test.sh "${RUNNER_TEMP}/OTHELLO-v32-TEST.COM"
+          wc -c "${RUNNER_TEMP}/OTHELLO-v32.COM" "${RUNNER_TEMP}/OTHELLO-v32-TEST.COM"
+          sha256sum "${RUNNER_TEMP}/OTHELLO-v32.COM" "${RUNNER_TEMP}/OTHELLO-v32-TEST.COM"
+      - name: Verify v32 complete game against the independent oracle
+        run: |
+          python3 programs/othello/tests/othello_game_v32_oracle.py "${RUNNER_TEMP}/OTHELLO-v32.COM" "${RUNNER_TEMP}/OTHELLO-v32-TEST.COM"
       - name: Upload the tested v28 release COM
         uses: actions/upload-artifact@v4
         with:
@@ -115,5 +132,12 @@ jobs:
         with:
           name: othello-complete-game-8086-v31
           path: ${{ runner.temp }}/OTHELLO-v31.COM
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload the tested v32 release COM
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-complete-game-8086-v32
+          path: ${{ runner.temp }}/OTHELLO-v32.COM
           if-no-files-found: error
           retention-days: 90
