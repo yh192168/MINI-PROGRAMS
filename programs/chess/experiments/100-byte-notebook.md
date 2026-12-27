@@ -239,6 +239,16 @@ Board layout: each rank contains eight square characters, seven spaces, and CR. 
 
 The Z80Ex test starts with the entire board buffer poisoned (`0xA5`) for every run, then tests all **4,096 source/target coordinate pairs independently**. It verifies the program self-initializes the exact standard ASCII position, emits the initial 128-byte display, accepts the four keys, performs the byte move, emits the updated display, and leaves matching RAM. A separate local instruction-level emulator assembled the planned 135-byte image and passed all **4,096/4,096** coordinate cases (about 1.1 seconds), including arbitrary poisoned starting RAM, both complete displays, and final board RAM. GitHub Actions assembles the source independently, checks the expected 135-byte payload byte-for-byte, and runs the same exhaustive Z80Ex test; that CI result is still pending. This is a self-initializing board editor, not yet a chess engine: it still has no legal-move validation, turns, check handling, or computer reply.
 
+### 133-byte self-initializing terminal board editor using EXX (CI pending)
+
+The `text-loop-133-init.asm` candidate is an expected **133-byte** ZX Spectrum 48K self-initializing board editor. SHA-256: `21bbf001e34a83cae75c4ec3b3d5b634c696059cd71f3619713bcff8d74b8315`. It is two bytes smaller than the 135-byte version.
+
+The reduction is in the back-rank initializer. The 135-byte version separately copies a single lowercase string to the white row with a conversion loop, then copies it to the black row with `LDIR`. The 133-byte version stores uppercase `RNBQKBNR`, sets the white destination in the main DE register bank and the black destination in the alternate DE' bank via `EXX`, then copies one character to white, applies `XOR $20`, and copies the lowercase form to black. `EXX` switches the pointer bank while the main B counter remains available to `DJNZ`.
+
+The local instruction-level emulator passed all **4,096/4,096** coordinate pairs (about 1.5 seconds), including board initialization from poisoned RAM, both 128-byte displays, and final RAM state. CI independently assembles the 133-byte source, compares every byte, asserts size, and runs the corresponding Z80Ex exhaustive test. The hosted run remains pending.
+
+**Scope:** this is still a self-initializing board editor only. It has no legal-move checks, side-to-move, check/checkmate, special moves, or computer reply. Its 133-byte size is above the 100-byte target.
+
 ## Current status
 - [x] 100-byte playable-game target and measurement assumptions documented.
 - [x] Existing 3,536-byte orthodox-rule reference engine preserved.
