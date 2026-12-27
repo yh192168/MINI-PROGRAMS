@@ -429,3 +429,10 @@ read the same destination cell in `mailbox_add_for_side`, called
 `mailbox_add`, and read it a second time before writing. The merged helper
 preserves the same return convention and capacity behavior while removing
 the second function and redundant load.
+
+
+The table-all regression matrix now checks both mailbox widths in the full
+C rule suite. The differential oracle runs the switch-based, partially
+table-driven, and all-piece table-driven generators against the independent
+coordinate/rank implementation. Duplicate ELF matrix entries for the
+all-piece table were removed so each configuration is built and measured once.
