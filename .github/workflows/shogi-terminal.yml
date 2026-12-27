@@ -39,3 +39,12 @@ jobs:
           path: programs/shogi/build/terminal-matrix
           if-no-files-found: error
           retention-days: 30
+
+  i386:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, test and measure 32-bit Linux ELF
+        run: |
+          make -C programs/shogi terminal32-test
+          make -C programs/shogi terminal32-size
