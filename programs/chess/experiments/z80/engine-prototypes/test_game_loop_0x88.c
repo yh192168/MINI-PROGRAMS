@@ -148,6 +148,37 @@ static int run_startup(Z80EX_CONTEXT *cpu,Machine *m) {
     return 1;
 }
 
+static int run_black_mate_reply(Z80EX_CONTEXT *cpu,Machine *m) {
+    uint8_t board[256];
+    unsigned steps;
+    Z80EX_WORD af;
+    make_expected_board(board); /* Qb7# board. */
+    memcpy(m->mem+BOARD_PAGE,board,256);
+    m->mem[0xfffc]=(uint8_t)(RETURN_ADDRESS&0xffu);
+    m->mem[0xfffd]=(uint8_t)(RETURN_ADDRESS>>8);
+    z80ex_reset(cpu);
+    z80ex_set_reg(cpu,regSP,0xfffc);
+    z80ex_set_reg(cpu,regPC,BLACK_REPLY_LOAD);
+    for(steps=0;steps<5000000u;++steps) {
+        if(z80ex_get_reg(cpu,regPC)==RETURN_ADDRESS) break;
+        z80ex_step(cpu);
+    }
+    af=z80ex_get_reg(cpu,regAF);
+    if(steps==5000000u ||
+       (af&0x40u)==0 ||
+       memcmp(m->mem+BOARD_PAGE,board,256)!=0 ||
+       z80ex_get_reg(cpu,regSP)!=0xfffe) {
+        fprintf(stderr,
+          "black-mate-reply mismatch steps=%u PC=%04x AF=%04x BC=%04x DE=%04x HL=%04x IX=%04x IY=%04x SP=%04x\\n",
+          steps,z80ex_get_reg(cpu,regPC),af,z80ex_get_reg(cpu,regBC),
+          z80ex_get_reg(cpu,regDE),z80ex_get_reg(cpu,regHL),
+          z80ex_get_reg(cpu,regIX),z80ex_get_reg(cpu,regIY),
+          z80ex_get_reg(cpu,regSP));
+        return 0;
+    }
+    return 1;
+}
+
 static int run_mate_sequence(Z80EX_CONTEXT *cpu,Machine *m) {
     static const uint8_t key_input_rom[10]={
         0x2a,0x10,0x5c,0x7e,0x23,0x22,0x10,0x5c,0x37,0xc9
@@ -292,6 +323,9 @@ int main(int argc,char **argv) {
                      NULL,NULL,NULL,NULL,NULL,NULL);
     if(!cpu){fprintf(stderr,"Z80Ex initialization failed\n");return 2;}
     if(!run_startup(cpu,&machine)) {
+        z80ex_destroy(cpu);return 1;
+    }
+    if(!run_black_mate_reply(cpu,&machine)) {
         z80ex_destroy(cpu);return 1;
     }
     if(!run_mate_sequence(cpu,&machine)) {
