@@ -81,7 +81,7 @@ def run(path: str, keys: bytes):
 
 
 def main(path: str):
-    output, board = run(path, b"0001\r0806\r0504\r2625\r7675\r\x03\r")
+    output, board = run(path, b"6061\r0806\r0504\r2625\r7675\r\x03\r")
     expected = b"0001\r\n2031\r\n"
     if output != expected:
         raise AssertionError(f"unexpected computer replies: {output!r}")
@@ -92,7 +92,7 @@ def main(path: str):
         raise AssertionError("human moves were not applied to the internal board")
     if board[100] != 2 or board[80] != 1:
         raise AssertionError("same-side destination move changed an occupied square")
-    if board[20] != 0x82:
+    if board[26] != 0x84 or board[36] != 0:
         raise AssertionError("human was able to move an opposing-side piece")
     if board[70] != 0 or board[92] != 0:
         raise AssertionError("empty-source move changed the board")
