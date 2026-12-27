@@ -302,7 +302,7 @@ calculator-build:
 	mkdir -p build
 	$(CC) -std=c11 -Oz -flto -ffreestanding -fno-builtin -fno-ident -fno-stack-protector -fno-pie -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer -nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,othello/tiny/elf-x86_64.ld -s calculator/tiny/linux_x86_64.c -o build/calculator-linux-x86_64
 
-build: shogi-build othello-build othello-binary-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build life-stream-build maze-tiny-build typing-tiny-build typing-stream-build sudoku-tiny-build sudoku-mrv-build password-tiny-build file-compressor-tiny-build web-server-tiny-build
+build: shogi-build othello-build othello-play-build othello-binary-build chess-build pong-build pong-tiny-build tetris-build tetris-tiny-build calculator-build ttt-tiny-build nim-tiny-build connect-four-tiny-build life-tiny-build life-stream-build maze-tiny-build typing-tiny-build typing-stream-build sudoku-tiny-build sudoku-mrv-build password-tiny-build file-compressor-tiny-build web-server-tiny-build
 
 tetris-test:
 	$(CC) $(CFLAGS) computer-game/tetris/reference/tetris.c computer-game/tetris/tests/test.c -o /tmp/tetris-test
@@ -359,7 +359,7 @@ size: shogi-size
 
 clean:
 	$(MAKE) -C shogi clean
-	rm -f othello/reference/othello chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
+	rm -f othello/reference/othello othello/reference/othello-play chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
 	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64 build/typing-game-linux-x86_64 build/typing-game-stream-linux-x86_64 build/sudoku-linux-x86_64 build/sudoku-mrv-linux-x86_64 build/password-generator-linux-x86_64 build/file-compressor-linux-x86_64 build/web-server-linux-x86_64
 	rm -rf build/pong-size build/tetris-size
 	$(MAKE) -C standalone-executable clean
