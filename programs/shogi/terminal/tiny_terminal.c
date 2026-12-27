@@ -194,10 +194,8 @@ static int square(char f, char r, uint8_t *s)
     return 1;
 }
 
-static int apply_human(const char *s)
+static int apply_human(const char *s, int n)
 {
-    unsigned n = 0;
-    while (s[n]) ++n;
     if (n == 4 && s[1] == '*') {
         static const char pieces[] = "PLNSGBR";
         Drop d;
@@ -351,7 +349,7 @@ int tiny_terminal_main(void)
             else break;
             continue;
         }
-        if (!apply_human(input)) {
+        if (!apply_human(input, n)) {
             puts1("!\n");
             continue;
         }
