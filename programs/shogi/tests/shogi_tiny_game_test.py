@@ -82,7 +82,7 @@ def run(path: str, keys: bytes):
 
 def main(path: str):
     output, board = run(path, b"6252\r6757\r\x03\r")
-    expected = b"0010\\r\\n0213\\r\\n"
+    expected = b"0010\r\n0213\r\n"
     if output != expected:
         raise AssertionError(f"unexpected computer replies: {output!r}")
     if (board[20] != 0 or board[30] != 0x82 or
