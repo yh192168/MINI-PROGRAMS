@@ -23,7 +23,7 @@ jobs:
       - name: Install Z80 assembler
         run: |
           sudo apt-get update
-          sudo apt-get install -y z80asm
+          sudo apt-get install -y z80asm libz80ex-dev
       - name: Assemble probes
         run: |
           mkdir -p build/chess-z80
@@ -49,3 +49,9 @@ jobs:
           assert (Path("build/chess-z80/move-echo.bin").stat().st_size) == 16
           assert (Path("build/chess-z80/uci-input.bin").stat().st_size) == 43
           PY
+      - name: Execute coordinate parser in Z80 emulator
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror \
+            programs/chess/experiments/z80/test_uci_input.c -lz80ex \
+            -o build/chess-z80/test-uci-input
+          build/chess-z80/test-uci-input build/chess-z80/uci-input.bin
