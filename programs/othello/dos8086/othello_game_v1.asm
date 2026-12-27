@@ -12,6 +12,9 @@ board equ 2000h
 
 start:
     cld
+%ifdef TEST_FILE_INPUT
+    call loadmoves
+%endif
     mov di,board
     mov cx,100
     mov al,2
@@ -45,6 +48,7 @@ start:
     xor dl,80h
     call find
     jc .gameover
+    inc byte [passcount]
     mov dx,passmsg
     mov ah,9
     int 21h
@@ -53,6 +57,7 @@ start:
 .hasmove:
     cmp byte [side],0
     jne .cpu
+%ifndef TEST_FILE_INPUT
     mov dx,prompt
     mov ah,9
     int 21h
@@ -64,11 +69,15 @@ start:
     je .exit
     cmp byte [inputbuf+1],2
     jne .turn
-    sub al,'a'
-    cmp al,7
-    ja .turn
-    mov bl,al
+    mov [inputchar],al
     mov al,[inputbuf+3]
+%else
+    mov si,[inputpos]
+    lodsb
+    mov [inputchar],al
+    lodsb
+    mov [inputpos],si
+%endif
     sub al,'1'
     cmp al,7
     ja .turn
@@ -77,6 +86,10 @@ start:
     add al,7
     mov cl,10
     mul cl
+    mov bl,[inputchar]
+    sub bl,'a'
+    cmp bl,7
+    ja .turn
     xor bh,bh
     add ax,bx
     mov di,board+12
@@ -101,6 +114,9 @@ start:
     jmp .turn
 
 .gameover:
+%ifdef TEST_FILE_INPUT
+    call saveresult
+%endif
     call score
     cmp bl,bh
     je .draw
@@ -263,10 +279,59 @@ score:
     ret
 
 side db 0
+%ifdef TEST_FILE_INPUT
+; Test-only deterministic input and final-state export; excluded from release COM.
+loadmoves:
+    mov dx,movesname
+    mov ax,3D00h
+    int 21h
+    jc .error
+    mov bx,ax
+    mov cx,128
+    mov dx,inputdata
+    mov ah,3Fh
+    int 21h
+    mov ah,3Eh
+    int 21h
+    ret
+.error:
+    mov ax,4C02h
+    int 21h
+
+saveresult:
+    mov al,[passcount]
+    mov [board+100],al
+    mov dx,resultname
+    xor cx,cx
+    mov ah,3Ch
+    int 21h
+    jc .error
+    mov bx,ax
+    mov dx,board
+    mov cx,101
+    mov ah,40h
+    int 21h
+    mov ah,3Eh
+    int 21h
+    ret
+.error:
+    mov ax,4C03h
+    int 21h
+%endif
 directions db -12,-11,-10,-2,8,9,10,0,-1
 header db "   a b c d e f g h",13,10,'$'
 prompt db 13,10,"X move (a1-h8, q quits): $"
+%ifndef TEST_FILE_INPUT
 inputbuf db 3,0,3 dup(0)
+%endif
+inputchar db 0
+passcount db 0
+%ifdef TEST_FILE_INPUT
+inputpos dw 0
+inputdata times 128 db 0
+movesname db "MOVES.DAT",0
+resultname db "RESULT.DAT",0
+%endif
 passmsg db "PASS",13,10,'$'
 illegalmsg db "Illegal move",13,10,'$'
 xwins db 13,10,"X wins",13,10,'$'
