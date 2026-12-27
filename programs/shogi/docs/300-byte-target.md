@@ -4,7 +4,7 @@
 
 **Target: 300 bytes for one runnable executable that lets a human play Shogi against the computer.**
 
-This is a target, not an achieved result and not a Guinness-approved record. The smallest verified human-playable candidate currently measured in this repository is the freestanding Linux x86-64 terminal executable at 5,232 bytes after \`strip --strip-all\`. The earlier 5,264-byte candidate is a USI engine, not the text game.
+This is a target, not an achieved result and not a Guinness-approved record. The smallest verified human-playable candidate currently measured in this repository is the freestanding Linux x86-64 terminal executable at 5,232 bytes after `strip --strip-all`. The earlier 5,264-byte candidate is a USI engine, not the text game.
 
 The DOS COM files measuring 209 bytes and 145 bytes are move-generator experiments only. They do not accept a human move, maintain an entire game, choose a computer reply, or implement all Shogi legality rules. They are not evidence that a 300-byte playable game has been reached.
 
@@ -15,12 +15,12 @@ successfully assembled and emulated the DOS COM candidate.
 
 | Metric | Result |
 |---|---|
-| Executable | \`programs/shogi/dos8086/shogi_tiny_game.asm\` |
+| Executable | `programs/shogi/dos8086/shogi_tiny_game.asm` |
 | Format / CPU | DOS COM, 8086 |
 | Assembler | NASM 3.01 |
-| Build | \`nasm -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o shogi-tiny-game.com\` |
+| Build | `nasm -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o shogi-tiny-game.com` |
 | File size | **299 bytes** |
-| SHA-256 | \`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31\` |
+| SHA-256 | `514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31` |
 
 The test enters two human moves, checks the two deterministic computer replies,
 and verifies that both sides' moves are reflected in the internal board. It
@@ -35,8 +35,8 @@ standard-Shogi game. Its byte count must not be used as evidence that the
 standard-Shogi 300-byte target has been reached.
 
 Implementation notes and rebuild instructions are in
-[\`dos8086/README.md\`](../dos8086/README.md) and
-[\`dos8086/DEVELOPMENT-LOG.md\`](../dos8086/DEVELOPMENT-LOG.md).
+[`dos8086/README.md`](../dos8086/README.md) and
+[`dos8086/DEVELOPMENT-LOG.md`](../dos8086/DEVELOPMENT-LOG.md).
 
 ## What the 300 bytes must contain
 
