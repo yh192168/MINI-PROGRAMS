@@ -10,16 +10,16 @@ start:
 %endif
     mov di,board
     mov cx,100
-    mov al,'='
+    mov al,0x7F
     rep stosb
     mov di,board+19
     mov cl,8
-    xor ax,ax
+    mov ax,0x4C4F
 .init:
     stosw
     add di,8
     loop .init
-    mov ax,0x3E3C
+    mov ax,0x807E
     mov [board+44],ax
     xchg al,ah
     mov [board+54],ax
@@ -30,6 +30,7 @@ start:
     mov cx,80
 .draw:
     lodsb
+    sub al,0x42
     int 29h
     loop .draw
     call find
@@ -43,7 +44,7 @@ start:
     jmp .movehuman
 
 .movehuman:
-    cmp dh,'<'
+    cmp dh,0x7E
     jne .play
 %ifndef TEST_FILE_INPUT
     mov ah,1
@@ -58,7 +59,7 @@ start:
     ja .turn
     aam 8
     aad
-    mov ch,2
+    mov ch,0x80
     add ax,board+11
     xchg ax,di
     call try
@@ -72,7 +73,7 @@ start:
 %ifdef TEST_FILE_INPUT
     call saveresult
 %endif
-    mov bl,0xFC
+    mov bl,0x7C
     mov si,board
     mov cl,100
 .count:
@@ -102,7 +103,7 @@ find:
     mov cl,80
     mov di,board+11
 .scan:
-    mov al,'='
+    mov al,0x7F
     repne scasb
     jnz .none
     dec di
@@ -118,7 +119,7 @@ find:
 
 ; DI = candidate square. Apply all flips if legal; CF reports invalid.
 try:
-    cmp byte [di],'='
+    cmp byte [di],0x7F
     jne .bad
     mov si,directions
 .ray:
@@ -139,8 +140,7 @@ try:
     jmp .ray
 .found:
     or ch,dh
-    test ch,2
-    jz .valid
+    js .flip
 .flip:
     sub bp,bx
     mov [di+bp],dh
