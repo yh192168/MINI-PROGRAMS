@@ -7,34 +7,26 @@ void position_start(Position *p)
     static const uint8_t back_rank[9] = {
         LANCE, KNIGHT, SILVER, GOLD, KING, GOLD, SILVER, KNIGHT, LANCE
     };
-    /* Files are indexed left-to-right as 9, 8, ..., 1. */
-    static const uint8_t white_hand_rank[9] = {
-        0, ROOK, 0, 0, 0, 0, 0, BISHOP, 0
-    };
-    static const uint8_t black_hand_rank[9] = {
-        0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
-    };
 
 #ifndef MINI_SHOGI_STATIC_ZERO_POSITION
     for (int i = 0; i < SHOGI_SQUARES; ++i)
         p->board[i] = EMPTY;
-
     for (int side = 0; side < 2; ++side)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             p->hand[side][i] = 0;
 #endif
 
-    /* Board index = rank * 9 + file. Black starts at the bottom. */
+    /* The back rank is symmetric; only non-empty initial squares are written. */
     for (int file = 0; file < 9; ++file) {
-        p->board[file] = MAKE_PIECE(1, back_rank[8 - file]);
-        p->board[9 + file] = white_hand_rank[file]
-            ? MAKE_PIECE(1, white_hand_rank[file]) : EMPTY;
-        p->board[2 * 9 + file] = MAKE_PIECE(1, PAWN);
-        p->board[6 * 9 + file] = MAKE_PIECE(0, PAWN);
-        p->board[7 * 9 + file] = black_hand_rank[file]
-            ? MAKE_PIECE(0, black_hand_rank[file]) : EMPTY;
-        p->board[8 * 9 + file] = MAKE_PIECE(0, back_rank[file]);
+        p->board[file] = MAKE_PIECE(1, back_rank[file]);
+        p->board[18 + file] = MAKE_PIECE(1, PAWN);
+        p->board[54 + file] = MAKE_PIECE(0, PAWN);
+        p->board[72 + file] = MAKE_PIECE(0, back_rank[file]);
     }
+    p->board[9 + 1] = MAKE_PIECE(1, ROOK);
+    p->board[9 + 7] = MAKE_PIECE(1, BISHOP);
+    p->board[63 + 1] = MAKE_PIECE(0, BISHOP);
+    p->board[63 + 7] = MAKE_PIECE(0, ROOK);
 
     p->side_to_move = 0;
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
