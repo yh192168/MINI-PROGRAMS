@@ -209,8 +209,10 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 #endif
     uint8_t board[MAILBOX_SIZE];
     int count = 0;
-    int forward;
     int side;
+#ifndef MINI_SHOGI_MAILBOX_TABLE_SIGNED
+    int forward;
+#endif
 
     if (p == NULL || p->side_to_move > 1)
         return -1;
@@ -232,13 +234,17 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 #endif
 
     side = p->side_to_move;
+#ifndef MINI_SHOGI_MAILBOX_TABLE_SIGNED
     forward = side ? MAILBOX_WIDTH : -MAILBOX_WIDTH;
+#endif
 
     for (int from = 0; from < 81; ++from) {
         uint8_t piece = p->board[from];
         int kind;
         int source;
+#ifndef MINI_SHOGI_MAILBOX_TABLE_SIGNED
         int next;
+#endif
 
         if (piece == EMPTY || PIECE_SIDE(piece) != side)
             continue;

@@ -486,3 +486,20 @@ The repository-wide `programs build` aggregate also referenced a stale
 The existing `othello-build` target already builds the reference Othello
 frontend, so the dangling prerequisite has been removed to make the aggregate
 build target runnable again.
+
+
+## 2026-12-27 — i386 executable size matrix and wider mailbox differential coverage
+
+A 32-bit Linux ELF matrix now tests the same complete terminal game with the
+i386 syscall/entry path. It compares the trusted reference mailbox, compact
+10-column mailbox, signed and dynamic table generators, bulk initialization,
+and single-write I/O. Every candidate is stripped, passed through the ELF32
+metadata trimmer, and executed by the same interactive test before its byte
+count and SHA-256 are recorded. CI uploads every candidate and a copy of the
+smallest tested one.
+
+The move-generator differential oracle now tests both 10×13 and 11×13 mailbox
+layouts for all four implementations: switch-based, compact table, dynamic
+all-piece table, and signed fixed-delta table. Each test uses the same 20,000
+deterministic random boards and 16 reachable legal games, ensuring the compact
+mailbox width does not hide a move-edge error.

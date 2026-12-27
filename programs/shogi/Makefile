@@ -18,7 +18,7 @@ TERMINAL32_FLAGS = $(TERMINAL_FLAGS) -m32 -march=i386
 TERMINAL32_LINK = -m32 -nostdlib -static -no-pie -Wl,-m,elf_i386 -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal32-build terminal32-test terminal32-size mailbox10-differential-test
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal32-build terminal32-test terminal32-size terminal32-size-matrix mailbox10-differential-test
 
 all: mini-shogi
 
@@ -75,6 +75,9 @@ terminal32-size: terminal32-build
 	printf "stripped ELF32 bytes: "; wc -c < mini-shogi-terminal32-stripped
 	sha256sum mini-shogi-terminal32-stripped
 
+terminal32-size-matrix:
+	bash terminal/size-matrix32.sh
+
 terminal-size-matrix:
 	bash terminal/size-matrix.sh
 
@@ -86,3 +89,4 @@ size:
 
 clean:
 	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped mini-shogi-terminal32 mini-shogi-terminal32-stripped test-mini-shogi test-history test-rules
+	rm -rf build/terminal-matrix build/terminal32-matrix

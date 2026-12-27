@@ -174,6 +174,6 @@ int main(void)
         }
     }
 
-    puts("Mailbox10 differential tests passed.");
+    puts("Mailbox differential tests passed.");
     return 0;
 }
