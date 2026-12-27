@@ -74,9 +74,9 @@ static uint8_t board_char(uint8_t piece) {
 static void make_expected(const uint8_t board[BOARD_BYTES],
                           uint8_t output[DISPLAY_BYTES]) {
     unsigned rank,file,k=0;
-    for(rank=0;rank<8;++rank) {
+    for(rank=8;rank>0;--rank) {
         for(file=0;file<8;++file)
-            output[k++]=board_char(board[rank*16u+file]);
+            output[k++]=board_char(board[(rank-1u)*16u+file]);
         output[k++]=13;
     }
 }
