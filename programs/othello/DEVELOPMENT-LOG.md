@@ -495,3 +495,14 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - Static instruction accounting predicts **221 bytes** from the 225-byte v29 candidate (four bytes saved by eliminating one character read and its associated byte-swap setup). NASM size and DOSBox behavior remain unverified.
 - The v30 oracle encodes each human square as one byte, exhausts all 256 possible input bytes, accepts exactly 64 codes, rejects below/above-range bytes, and deliberately attempts square 0 before supplying a legal game sequence.
 - No size/correctness claim will be made until the v30 DOSBox workflow passes. v28 remains the last verified release (231 bytes); v29 remains an unverified 225-byte candidate.
+
+
+## 2026-12-27 — complete DOS game v31 (verification pending)
+
+- Branch: `othello-complete-v30`; candidate source: `dos8086/othello_game_v31.asm`.
+- Parent experiment: one-character-input v30.
+- Optimization A: replace the eight-row CR/LF marker initialisation value `mov ax,0A0Dh` with `xor ax,ax`. The 16 mailbox border bytes remain non-empty markers because the move search only looks for '='. This changes the fixed board sum by `-8*(13+10)=-184`; the low-byte score correction changes from `44h` to `FCh`.
+- Optimization B: replace `mov di,board+11 / add di,ax` (5 bytes) with `add ax,board+11 / xchg ax,di` (4 bytes). This computes the same absolute square pointer while saving one byte.
+- Expected reduction versus v30: 2 bytes. Expected release size: **219 bytes**, subject to NASM measurement.
+- The same one-character move encoding and independent DOSBox full-game oracle are retained. The tests compare complete final boards, pass counts, both winners, and a draw.
+- No size or correctness claim is accepted until the v31 CI run passes. v28 remains the last verified release until v29/v30/v31 are measured and tested.
