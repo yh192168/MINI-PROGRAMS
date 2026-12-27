@@ -503,3 +503,13 @@ layouts for all four implementations: switch-based, compact table, dynamic
 all-piece table, and signed fixed-delta table. Each test uses the same 20,000
 deterministic random boards and 16 reachable legal games, ensuring the compact
 mailbox width does not hide a move-edge error.
+
+
+## 2026-12-27 — Reuse piece-name table at terminal boundaries
+
+The terminal's board renderer now indexes the fixed piece-name table directly.
+Its board is only ever initialized internally and changed through validated
+legal moves/drops, so invalid piece-kind glyph handling was redundant. Drop
+input decoding also reuses the existing piece-name table instead of carrying
+a second seven-character piece string. The hand display passes its bounded
+length using the exact `unsigned` type expected by the output routine.

@@ -76,8 +76,7 @@ static const char names[] = ".PLNSGBRKTMCVHD";
 
 static char glyph(unsigned p)
 {
-    unsigned k = PIECE_KIND(p);
-    char c = k < sizeof(names) - 1 ? names[k] : '?';
+    char c = names[PIECE_KIND(p)];
     return p && PIECE_SIDE(p) ? (char)(c + 32) : c;
 }
 
@@ -109,7 +108,7 @@ static void hand(int side)
     }
     if (n == 2) b[n++] = '-';
     b[n++] = '\n';
-    out(b, (unsigned long)n);
+    out(b, (unsigned)n);
 }
 
 static int square(char f, char r, uint8_t *s)
@@ -139,12 +138,11 @@ static int is_generated_move(Move move)
 static int apply_human(const char *s, unsigned n)
 {
     if (n == 4 && s[1] == '*') {
-        static const char pieces[] = "PLNSGBR";
         Drop d;
         int k;
-        for (k = 0; k < 7 && s[0] != pieces[k]; ++k) {}
-        if (k == 7 || !square(s[2], s[3], &d.to)) return 0;
-        d.kind = (uint8_t)(k + PAWN);
+        for (k = PAWN; k <= ROOK && s[0] != names[k]; ++k) {}
+        if (k > ROOK || !square(s[2], s[3], &d.to)) return 0;
+        d.kind = (uint8_t)k;
         return position_apply_drop_if_king_safe(&game, d);
     }
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
