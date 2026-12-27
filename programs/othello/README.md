@@ -53,7 +53,7 @@ make -C programs othello-play-build
 
 You play X (Black); the CPU plays O (White) and selects the lowest-index legal move. Enter coordinates such as `d3`; enter `q` to quit. The game renders the 8×8 board and score, applies all bracketed flips through the reference rules engine, handles forced passes, and reports the final score and winner. This is the playable game target; the 30-byte v37 fragment and the 47-byte v30 COM are only move-selection components.
 
-Run the scripted interactive smoke test with `make -C programs othello-play-test`. CI checks invalid-move rejection, a legal human move, a CPU reply, and clean quitting. The test is an end-to-end terminal smoke test; it is not a full transcript of every possible match.
+Run the scripted interactive smoke test with `make -C programs othello-play-test`. CI first checks illegal-move rejection and clean quitting, then plays a complete deterministic match against the CPU. An independent Python rules oracle supplies the human moves and checks the final score and winner. This verifies one complete match path, not every possible game tree.
 
 ## Behavior
 
