@@ -2,6 +2,10 @@
 
 static Position game;
 
+#ifdef MINI_SHOGI_TRUST_GENERATED_DROPS
+int position_is_pseudo_legal_drop(const Position *p, Drop drop);
+#endif
+
 #ifdef MINI_SHOGI_DOS_TEST_IO
 static char dos_test_input[128];
 static char dos_test_output[4096];
@@ -201,6 +205,9 @@ static int apply_human(const char *s)
         for (k = 0; k < 7 && s[0] != pieces[k]; ++k) {}
         if (k == 7 || !square(s[2], s[3], &d.to)) return 0;
         d.kind = (uint8_t)(k + PAWN);
+#ifdef MINI_SHOGI_TRUST_GENERATED_DROPS
+        if (!position_is_pseudo_legal_drop(&game, d)) return 0;
+#endif
         return position_apply_drop_if_king_safe(&game, d);
     }
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
