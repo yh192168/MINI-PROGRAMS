@@ -79,10 +79,14 @@ def run(path: str, keys: bytes):
 
 def main(path: str):
     output, replies, board = run(path, b"6252\r6757\rq\r")
-    if len(replies) != 2:
-        raise AssertionError(f"expected two computer moves, got {replies!r}: {output!r}")
+    expected = [b"0010\\r\\n", b"0213\\r\\n"]
+    if replies != expected:
+        raise AssertionError(f"unexpected computer moves: {replies!r}; output={output!r}")
+    if (board[0x20] != 0 or board[0x30] != 0x82 or
+        board[0x22] != 0 or board[0x33] != 0x84):
+        raise AssertionError("computer moves were not applied to the internal board")
     if board[0x82] != 0 or board[0x72] != 1 or board[0x87] != 0 or board[0x77] != 1:
-        raise AssertionError("internal board state did not retain both human moves")
+        raise AssertionError("human moves were not applied to the internal board")
     print(f"Tiny DOS Shogi interaction passed: {Path(path).stat().st_size} bytes")
     print("Trusted pseudo-legal input only; no promotion, drops, king safety, or hand pieces.")
 
