@@ -187,8 +187,8 @@ back:
 input_buf equ back+2
 src equ input_buf+2
 dst equ input_buf+3
-directions:
     db 0
+directions:
     db 0x76,0
     db 0xf6,0
     db 0x6b,0x6d,0
