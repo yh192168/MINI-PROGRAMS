@@ -7,14 +7,24 @@ on:
       - "programs/othello/dos8086/build-game-v28.sh"
       - "programs/othello/dos8086/build-game-v28-test.sh"
       - "programs/othello/tests/othello_game_v28_oracle.py"
+      - "programs/othello/dos8086/othello_game_v29.asm"
+      - "programs/othello/dos8086/build-game-v29.sh"
+      - "programs/othello/dos8086/build-game-v29-test.sh"
+      - "programs/othello/tests/othello_game_v29_oracle.py"
       - ".github/workflows/othello-game-8086-v28.yml"
+      - ".github/workflows/othello-game-8086-v29.yml"
   pull_request:
     paths:
       - "programs/othello/dos8086/othello_game_v28.asm"
       - "programs/othello/dos8086/build-game-v28.sh"
       - "programs/othello/dos8086/build-game-v28-test.sh"
       - "programs/othello/tests/othello_game_v28_oracle.py"
+      - "programs/othello/dos8086/othello_game_v29.asm"
+      - "programs/othello/dos8086/build-game-v29.sh"
+      - "programs/othello/dos8086/build-game-v29-test.sh"
+      - "programs/othello/tests/othello_game_v29_oracle.py"
       - ".github/workflows/othello-game-8086-v28.yml"
+      - ".github/workflows/othello-game-8086-v29.yml"
 permissions:
   contents: read
 jobs:
@@ -36,10 +46,26 @@ jobs:
       - name: Verify wins, passes, and final boards against the independent oracle
         run: |
           python3 programs/othello/tests/othello_game_v28_oracle.py "${RUNNER_TEMP}/OTHELLO-v28.COM" "${RUNNER_TEMP}/OTHELLO-v28-TEST.COM"
+      - name: Assemble v29 candidate
+        run: |
+          sh programs/othello/dos8086/build-game-v29.sh "${RUNNER_TEMP}/OTHELLO-v29.COM"
+          sh programs/othello/dos8086/build-game-v29-test.sh "${RUNNER_TEMP}/OTHELLO-v29-TEST.COM"
+          wc -c "${RUNNER_TEMP}/OTHELLO-v29.COM" "${RUNNER_TEMP}/OTHELLO-v29-TEST.COM"
+          sha256sum "${RUNNER_TEMP}/OTHELLO-v29.COM" "${RUNNER_TEMP}/OTHELLO-v29-TEST.COM"
+      - name: Verify v29 complete game against the independent oracle
+        run: |
+          python3 programs/othello/tests/othello_game_v29_oracle.py "${RUNNER_TEMP}/OTHELLO-v29.COM" "${RUNNER_TEMP}/OTHELLO-v29-TEST.COM"
       - name: Upload the tested v28 release COM
         uses: actions/upload-artifact@v4
         with:
           name: othello-complete-game-8086-v28
           path: ${{ runner.temp }}/OTHELLO-v28.COM
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload the tested v29 release COM
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-complete-game-8086-v29
+          path: ${{ runner.temp }}/OTHELLO-v29.COM
           if-no-files-found: error
           retention-days: 90
