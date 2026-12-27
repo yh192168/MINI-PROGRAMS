@@ -42,7 +42,16 @@ static int wr(const void *p, unsigned n)
 
 static void out(const char *s, unsigned n)
 {
+#ifdef MINI_SHOGI_SINGLE_WRITE
     (void)wr(s, n);
+#else
+    while (n) {
+        int k = wr(s, n);
+        if (k <= 0) return;
+        s += k;
+        n -= (unsigned)k;
+    }
+#endif
 }
 
 #define puts1(s) out((s), sizeof(s) - 1)

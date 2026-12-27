@@ -361,3 +361,12 @@ now compiles the bulk-init variant, so it compares the bulk memory setup
 against the independent coordinate/rank oracle over its full suite. The ELF
 size matrix measures bulk initialization on both 11-column and 10-column
 layouts separately.
+
+
+The write-all output routine is now restored as the default so the normal
+terminal game handles interrupted and partial writes correctly. The earlier
+single-syscall version is retained behind `MINI_SHOGI_SINGLE_WRITE` and added
+as a separate size-matrix candidate. It is only an optional size experiment;
+the robust implementation remains the default unless the record contract
+explicitly prioritizes the smaller output path and the partial-write behavior
+is accepted.
