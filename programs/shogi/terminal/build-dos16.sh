@@ -10,7 +10,10 @@ command -v "$CC" >/dev/null 2>&1 || {
   echo "IA-16 GCC is required (gcc-ia16-elf)." >&2
   exit 1
 }
-"$CC" -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny \
+
+# IA-16 GCC's native DOS tiny model emits a raw COM executable.
+# It places code and data in one 64 KiB segment; no MZ/ELF header is needed.
+"$CC" -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny -mmsdos \
   -fno-jump-tables -fno-inline-small-functions -fomit-frame-pointer \
   -fno-ident -fno-stack-protector -fno-pic -fno-pie \
   -ffreestanding -fno-builtin -ffunction-sections -fdata-sections \
@@ -18,8 +21,7 @@ command -v "$CC" >/dev/null 2>&1 || {
   -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
   -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
   -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
-  -nostdlib -static -Wl,-e,_start -Wl,--gc-sections \
-  -Wl,-T,terminal/dos16.ld \
+  -nostdlib -static -Wl,-e,_start -Wl,--gc-sections -Wl,--build-id=none \
   terminal/tiny_terminal.c terminal/start-dos16.S src/position.c src/movegen.c \
   -o "$OUT"
 test -s "$OUT"
@@ -27,3 +29,4 @@ bytes=$(wc -c < "$OUT" | tr -d ' ')
 test "$bytes" -lt 65536
 printf '8086 DOS COM Shogi executable: %s bytes\n' "$bytes"
 sha256sum "$OUT"
+file "$OUT"
