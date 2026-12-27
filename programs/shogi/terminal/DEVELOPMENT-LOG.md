@@ -167,3 +167,16 @@ GitHub Actions [run 52062239445](https://github.com/yh192168/MINI-PROGRAMS/actio
 - Overall this is 160 bytes (3.32%) below the previous verified 4,816-byte release. The earlier 4,816-byte artifact and hash remain historical baselines.
 
 The change shortens the board output to one rank label plus nine piece glyphs, removes inter-square padding and the column-heading row, and shortens prompts/status labels. Game rules and move processing were not intentionally reduced. Repetition and tournament draw adjudication remain outside this compact profile.
+
+
+## 2026-12-27 — Trusted-generated-move application experiment (pending measurement)
+
+Hypothesis: `reply()`, checkmate detection, and the uchi-fuzume board-reply check already iterate over moves returned by `generate_pseudo_legal()`. The current generic apply path re-runs pseudo-legal generation to prove that a candidate is in that same list. A compact-only build can avoid this duplicate proof if (and only if) untrusted human input is checked against the generator before it reaches the trusted apply routine.
+
+Changes on branch `size/shogi-trusted-movepath-20261227`:
+- Add an explicit source/destination membership check in the terminal's human-input path using `generate_pseudo_legal()`.
+- Enable `MINI_SHOGI_TRUST_GENERATED_MOVES` only for the compact terminal build. The shared rules engine's normal/reference build remains unchanged.
+- Extend the terminal interaction test to reject a pseudo-illegal board move, an illegal promotion request, and a drop of a piece not held in hand before accepting a legal move and CPU reply.
+- Add an independently measured size-matrix profile `gcc-one-load-trust-generated`. Every matrix profile is stripped, run through the interaction test, then measured.
+
+The experiment is not accepted unless the exact resulting binary passes the interaction tests and all standard Shogi rule tests; no size reduction is claimed until CI reports the exact final bytes and hash.
