@@ -39,7 +39,6 @@ terminal-test: terminal-build
 	python3 terminal/test.py ./mini-shogi-terminal
 	cp mini-shogi-terminal mini-shogi-terminal-stripped
 	strip --strip-all mini-shogi-terminal-stripped
-	python3 ../othello/tiny/minimize_elf.py mini-shogi-terminal-stripped
 	python3 terminal/test.py ./mini-shogi-terminal-stripped
 
 terminal-size: terminal-build
@@ -47,8 +46,6 @@ terminal-size: terminal-build
 	cp mini-shogi-terminal mini-shogi-terminal-stripped
 	strip --strip-all mini-shogi-terminal-stripped
 	printf "stripped bytes:   "; wc -c < mini-shogi-terminal-stripped
-	python3 ../othello/tiny/minimize_elf.py mini-shogi-terminal-stripped
-	printf "trimmed ELF bytes:"; wc -c < mini-shogi-terminal-stripped
 	sha256sum mini-shogi-terminal-stripped
 
 size:
