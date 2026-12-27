@@ -106,6 +106,18 @@ build_one gcc-Os-regparm-callused-di -mregparmcall -fcall-used-di
 build_one gcc-Os-regparm-callused-si-di -mregparmcall -fcall-used-si -fcall-used-di
 build_one gcc-Os-regparm-callused-si-di-bp -mregparmcall -fcall-used-si -fcall-used-di -fcall-used-bp
 
+build_one gcc-Os-regparm-fast-glyph -mregparmcall -DMINI_SHOGI_FAST_GLYPH
+build_one gcc-Os-regparm-fast-square -mregparmcall -DMINI_SHOGI_FAST_SQUARE
+build_one gcc-Os-regparm-fast-glyph-square -mregparmcall -DMINI_SHOGI_FAST_GLYPH -DMINI_SHOGI_FAST_SQUARE
+build_one gcc-Os-regparm-fast-glyph-rep -mregparmcall -DMINI_SHOGI_FAST_GLYPH -DMINI_SHOGI_REP_STRING_ROUTINES
+build_one gcc-Os-regparm-inplace-drop -mregparmcall -DMINI_SHOGI_INPLACE_DROP
+build_one gcc-Os-regparm-fast-glyph-inplace-drop -mregparmcall -DMINI_SHOGI_FAST_GLYPH -DMINI_SHOGI_INPLACE_DROP
+build_one gcc-Os-regparm-fast-glyph-batch-board -mregparmcall -DMINI_SHOGI_FAST_GLYPH -DMINI_SHOGI_BATCH_BOARD_OUTPUT
+build_one gcc-Os-regparm-inline-small -mregparmcall -finline-small-functions
+build_one gcc-Os-regparm-inline-functions -mregparmcall -finline-functions
+build_one gcc-Os-regparm-pack-struct -mregparmcall -fpack-struct=1
+build_one gcc-Os-regparm-short-enums -mregparmcall -fshort-enums
+build_one gcc-Os-regparm-fast-glyph-pack-struct -mregparmcall -DMINI_SHOGI_FAST_GLYPH -fpack-struct=1
 if [ -z "$BEST_RAW" ]; then
   echo "No DOS COM candidate passed build and DOSBox parity." >&2
   exit 1
