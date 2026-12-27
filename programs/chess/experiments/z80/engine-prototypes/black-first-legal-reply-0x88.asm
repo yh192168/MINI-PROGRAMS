@@ -4,7 +4,7 @@
 ; Dependencies: legal filter $7B00, selector $7C00, apply routine $7A00.
         org 31776
 black_reply:
-        ld ixh,2
+        db $dd,$26,$02
         call $7b00
         ld hl,$b000
         call $7c00
