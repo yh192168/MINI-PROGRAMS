@@ -76,7 +76,7 @@ The 72-byte board and Spectrum ROM services are not inside either binary. The cu
 
 The 40-byte and 48-byte C harnesses test all 64×64 = 4,096 source/destination pairs with delayed key delivery. They compare both 72-character board renderings and the final 72-byte RAM buffer. The 48-byte harness starts with K mode and Caps Lock set, then verifies that the binary clears both flags before reading its two keys.
 
-The harness provides already-decoded ASCII characters through a mock LAST_K variable. It does not emulate the Spectrum keyboard matrix, shift-key gestures, or the real ROM key-table decoder. The physical key mappings above are derived from the ROM key tables; they are not demonstrated by the Z80Ex harness.
+The C harnesses provide already-decoded ASCII characters through a mock LAST_K variable. They do not emulate the Spectrum keyboard matrix, shift-key gestures, or the real ROM key-table decoder. A second, independent Python interpreter for the limited instruction subset has been added as verify_square_symbol.py; it cross-checks the same 4,096 state transitions and the 48-byte mode-flag writes. Neither emulator demonstrates actual physical key decoding. The physical mappings above are derived from the ROM key tables.
 
 ## Scope limit
 
