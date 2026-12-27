@@ -157,6 +157,13 @@ The `text-loop.asm` image assembles to **84 bytes**, SHA-256 `b56ab580656260dd77
 
 This is the smallest terminal-facing integration currently measured in this branch, but **not a playable chess game**: the starting position is preloaded by the harness, and the program has no legality, turn, special-rule or computer-opponent logic. It uses 84% of the 100-byte target before any of those features.
 
+### 76-byte terminal board editor (corrected; CI pending)
+
+The new `text-loop-76.asm` candidate is a compact terminal-facing board editor. Its expected raw image is **76 bytes**, SHA-256 `593e1a40acc233d7e480007d35d5631a043bce632c6cf18ef7a3a56d7427a800`. It reuses ZX Spectrum ROM output (`RST 16`) and keyboard state (`LAST_K`), accepts four lowercase coordinate characters, prints the supplied 64-byte ASCII board, moves one byte, and prints the result.
+
+This is an 8-byte reduction from the earlier 84-byte display/input/editor loop. Reordering the routines lets the fourth coordinate read fall directly into the move routine, removing an unconditional jump. Empty squares are represented by `.` so the display loop does not need a zero-to-dot conversion.
+
+**Correctness boundary:** this remains a board editor, not a playable chess program. It assumes a preinitialized board at `0x9000`, does not validate coordinates or chess legality, does not enforce turns, and has no computer opponent. The first 74-byte draft was discarded during review because `DEC A` did not convert ASCII rank characters; the corrected version uses `SUB '1'` and is 76 bytes. GitHub Actions is configured to verify the exact assembled bytes, asserted image size, and an `e2e4` board-update integration test; the latest run is queued, so the byte count is not yet CI-confirmed.
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
