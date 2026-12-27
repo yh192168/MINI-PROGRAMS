@@ -629,11 +629,11 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - The v46 one-past pointer / offsets-minus-one / `INC BP` convention remains the correct implementation.
 
 
-## 2026-12-27 — NASM/DOSBox measured-size correction (run 52054741960)
+## 2026-12-27 — full NASM/DOSBox verification through v47
 
-The shared CI run assembled the candidates and completed their independent DOSBox full-game oracle in sequence through v42. These are the actual release COM sizes from NASM, replacing earlier static estimates:
+GitHub Actions run [52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467) completed successfully. NASM assembled each release COM, and the independent DOSBox oracle passed complete games for all candidates from v28 through v47. The fixture set covers CPU wins, human wins, draws, forced passes, illegal input, exact board equality, and pass-count equality. v29 additionally exhausts all 65,536 two-byte input pairs; v30 onward exhaust all 256 possible one-byte values. The v46 score-seed invariant was asserted for each full game.
 
-| Version | NASM size | DOSBox oracle |
+| Version | Measured COM size | Full-game oracle |
 |---|---:|---|
 | v28 | 231 B | PASS |
 | v29 | 225 B | PASS |
@@ -648,18 +648,15 @@ The shared CI run assembled the candidates and completed their independent DOSBo
 | v38 | 201 B | PASS |
 | v40 | 199 B | PASS |
 | v41 | 197 B | PASS |
-| v42 | 197 B | PASS (no reduction versus v41) |
+| v42 | 197 B | PASS (tie) |
+| v43 | 195 B | PASS |
+| v44 | 193 B | PASS |
+| v45 | 192 B | PASS |
+| **v46** | **190 B** | **PASS — current minimum** |
+| v47 | 191 B | PASS (larger; removed) |
 
-The run was stopped at the v43 oracle's static CP437 Unicode-decoding assertion. v43 did assemble to **195 bytes**, but its complete-game DOSBox tests did not run in that attempt. The assertion has since been corrected to check the exact byte stream without incorrectly forcing Python's CP437 codec to render DOS VGA glyphs.
+**Current best verified artifact: v46, 190 bytes.** SHA-256: `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`. Test-image SHA-256: `d1e7e959e0720e9f2e84e122714b309b69cce75f71a14ea10d4006ee8faa3701`. The release artifact was uploaded by Actions run [52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467).
 
-The v41→v42 pointer-convention change did not reduce the measured image: both assembled to 197 bytes. Keep v42 as a tested alternative, not as a smaller revision.
+v46 removes the explicit score bias by using the terminal direction-walk invariant BX=000Bh. The independent oracle exports that terminal value and confirms it for each tested outcome. v47 tested a different pointer/direction-table representation; its corrected zero-sentinel check requires `TEST BP,BP`, and its image is 191 bytes, so it was removed as a larger alternative. v48 was also removed because `DEC CH` and `MOV CH,DL` are both two-byte 8086 instructions and offered no size improvement.
 
-Latest candidate estimates after this measurement correction: v44 193 B, v45 192 B, v46 190 B, v47 191 B. The v46 estimate removes the two-byte immediate score seed; `MOV CH,DL` is the same two-byte length as `MOV CH,80h`, so it is a register-flow change, not a byte saving. v47 adds a two-byte `TEST BP,BP` in place of the one-byte `INC BP` to correctly detect its zero direction sentinel, making it one byte larger than v46. These are not accepted until their release COM measurements and complete-game oracle steps pass.
-
-
-## 2026-12-27 — rejected v48 flag setup experiment
-
-- The experiment replaced `MOV CH,DL` with `DEC CH` after a human-entered coordinate.
-- Rejected as a size optimization: on 8086, `DEC CH` encodes as `FE CD` (2 bytes), while `MOV CH,DL` encodes as `88 D5` (also 2 bytes). It changes the flag setup but does not reduce executable size.
-- The mode semantics are valid because `MOV CX,80` clears CH at each turn, and decrementing it after human input sets the sign bit; however, no size gain justifies carrying this extra candidate.
-- v46 remains the current smallest unverified candidate. v44 is the last version for which full-game verification status can be established only from the later corrected CI run.
+No Guinness record is claimed. Guinness has not approved the proposed title or issued record guidelines.
