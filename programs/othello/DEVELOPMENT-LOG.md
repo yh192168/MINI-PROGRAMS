@@ -470,3 +470,21 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
   - Seed 25: 32–32 draw.
   - All exact final boards and pass counts matched the Python Othello rules oracle. An initially illegal human move was rejected in every run.
 - This is a reproduced local candidate, not a Guinness-certified record. The proposed record title and evidence rules still require Guinness approval.
+
+
+## 2026-12-27 — Complete game v29: 229 bytes (verified)
+
+- Source: `dos8086/othello_game_v29.asm`; builder: `dos8086/build-game-v29.sh`.
+- Baseline: verified v28, 231-byte DOS 8086 COM.
+- Change: removed the two-byte unconditional `jmp .movehuman` immediately before the `.movehuman` label. The fall-through path already entered that exact next instruction; no state or flag was changed.
+- Release image: **229 bytes**, two bytes (0.87%) smaller than v28.
+- SHA-256: `677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c`.
+- Test-only instrumented image: 464 bytes; not used for the release measurement.
+- GitHub Actions run [52063045015](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015), job `160980303788`, succeeded.
+- DOSBox and the independent Python rules oracle passed four full games:
+  - Seed 0: X 2–51 O, 11 passes; CPU win.
+  - Seed 11: X 51–13 O, no passes; human win.
+  - Seed 13: X 52–12 O, one pass; human win.
+  - Seed 25: X 32–32 O; draw.
+- Final boards and pass counts matched the independent oracle in all four cases, and an initially illegal move was rejected.
+- This is an engineering measurement reproduced by CI, not a Guinness-certified record. Official title acceptance, platform rules, and measurement boundary remain undecided by Guinness.
