@@ -86,7 +86,6 @@ format_square:
     neg al
     add al,'9'
     add ah,'a'
-    xchg al,ah
     ret
 
 init:
