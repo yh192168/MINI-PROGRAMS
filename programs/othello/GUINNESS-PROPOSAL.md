@@ -1,6 +1,6 @@
 # Guinness World Records proposal research
 
-Status: **proposal research only**. No title has been approved, and no record is claimed.
+Status: **proposal research only**. No title has been approved, and no record is claimed. The current reproducible candidate is the 224-byte v32 complete-game DOS COM; all GWR wording and measurement assumptions below remain provisional.
 
 Research date: 2026-12-27.
 
@@ -161,3 +161,49 @@ v22 saves one byte by removing entry `CLD`; its contract assumes DOS enters the 
 The current verified complete-game DOS COM is **242 bytes**, v23. SHA-256: `23ab1d0c95b4a4d06afc82602a6e19a294219ead4bca97644d3cc322b8c7ef9d`. GitHub Actions [52042203359](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52042203359) passed a complete DOSBox match with 11 forced passes, a 2–51 final score, and exact independent-board comparison.
 
 v23 uses a relative ray offset and relies on the DOS COM DS=SS segment relationship. The 100-byte internal target remains unachieved. Guinness has not approved the proposed title and no official record is claimed.
+
+
+## Current verified candidate — 229 bytes (v29, 2026-12-27)
+
+The complete human-vs-CPU release is now **229 bytes**, flat DOS COM for Intel 8086. SHA-256: `677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c`. GitHub Actions [run 52063045015](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015) passed the NASM build and the full DOSBox verification suite. The test image with file-based input/state-export instrumentation is 464 bytes and is not the candidate being measured.
+
+The verified run covers four independent full-game fixtures:
+- CPU win with 11 forced passes (seed 0, 2–51);
+- human win (seed 11, 51–13);
+- human win with a forced pass (seed 13, 52–12);
+- draw (seed 25, 32–32).
+
+The oracle checks exact final boards and pass counts, and the release rejects an initially illegal move. v29 removes one redundant two-byte unconditional jump to the immediately following instruction from v28; all game-state transitions remain unchanged. v28 at 231 bytes is preserved as the previous release.
+
+### Exact candidate boundary and runtime assumptions
+
+The measured artifact is the 229-byte `.COM` release file, including all its executable instructions and embedded direction data. It relies on a DOS COM execution environment and DOS services for character input/output; the project test harness uses DOSBox but the emulator and test oracle are not included in the measured file. The repository must disclose those operating-system/runtime dependencies. Guinness may decide that a different platform or artifact boundary is required; do not claim that the DOS image is independent of DOS.
+
+### Revised evidence inventory
+
+- Exact 229-byte release artifact and SHA-256 above.
+- Source: `programs/othello/dos8086/othello_game_v29.asm`; reproducible builder: `programs/othello/dos8086/build-game-v29.sh`.
+- Toolchain: NASM 3.01, `bits 16`, `cpu 8086`, flat DOS COM output.
+- Reproduction workflow: [52063045015](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015); test oracle: `programs/othello/tests/othello_game_v29_oracle.py`.
+- Previous candidate retained: v28, 231 bytes and SHA-256 `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
+- Independent witness, video format, and any additional evidence will follow the official GWR evidence checklist only after title acceptance.
+
+The historical 100-byte target remains an internal engineering goal; the current verified result is 229 bytes. Do not describe the proposal as submitted, approved, or certified unless that status is actually granted by Guinness World Records.
+
+
+## Current verified candidate — 228 bytes (v30, 2026-12-27)
+
+The smallest currently tested complete-game image is 228 bytes, flat DOS COM for Intel 8086. SHA-256: d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd. Source: programs/othello/dos8086/othello_game_v30.asm; builder: programs/othello/dos8086/build-game-v30.sh; NASM 3.01. GitHub Actions run 52064255351 passed the exact v30 build and four complete DOSBox games against the independent rules oracle.
+
+The one-byte saving over v29 is the exit sequence: v29 used two-byte INT 20h; v30 uses one-byte RET to return to offset 0000h in the DOS COM PSP, where the terminate stub resides. This depends on the DOS COM startup stack/PSP convention. It is explicitly part of the runtime contract and is not a generic executable exit method.
+
+The 463-byte instrumented test image is not the candidate. Exact test outcomes remain: CPU win, human win, human win with forced pass, draw; final boards/pass counts match the independent oracle and invalid opening moves are rejected. The v29 (229 B) and v28 (231 B) release images are retained as history. The Guinness title remains unapproved, and no application has been submitted.
+
+
+## Current verified candidate — 224 bytes (v32, 2026-12-27)
+
+The smallest currently tested complete-game image is **224 bytes**, flat DOS COM for Intel 8086. SHA-256: `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`. Source: `programs/othello/dos8086/othello_game_v32.asm`; builder: `programs/othello/dos8086/build-game-v32.sh`; NASM 3.01. GitHub Actions [run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163896) passed the dedicated full-game build and DOSBox verification.
+
+The v31 saving moved the candidate-scan pointer increment into the shared invalid-move path (226 bytes). The v32 saving then shares the two-byte carry-return sequence between invalid-candidate and end-of-scan paths (224 bytes). The invalid-candidate path advances DI before falling through; the exhausted scan jumps directly to the same carry-return label without advancing it.
+
+Four full-game fixtures matched the independent oracle exactly: CPU win, two human wins (one forced pass), and a draw. Both final-board state and pass counts were checked. The 459-byte test-only image is instrumented and is not the candidate. v30 228B, v29 229B and v28 231B remain historical releases. Guinness has not approved the title or measurement protocol.

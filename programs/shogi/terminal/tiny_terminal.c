@@ -60,18 +60,26 @@ static char glyph(unsigned p)
 
 static void board(void)
 {
-    char row[21];
-    puts1("  9 8 7 6 5 4 3 2 1\n");
+#ifdef MINI_SHOGI_BATCH_BOARD_OUTPUT
+    char rows[99];
+    for (int r = 0; r < 9; ++r) {
+        char *row = rows + r * 11;
+        row[0] = (char)('a' + r);
+        for (int f = 0; f < 9; ++f)
+            row[1 + f] = glyph(game.board[r * 9 + 8 - f]);
+        row[10] = '\n';
+    }
+    out(rows, sizeof(rows));
+#else
+    char row[11];
     for (int r = 0; r < 9; ++r) {
         row[0] = (char)('a' + r);
-        row[1] = ' ';
-        for (int f = 0; f < 9; ++f) {
-            row[2 + f * 2] = glyph(game.board[r * 9 + 8 - f]);
-            row[3 + f * 2] = ' ';
-        }
-        row[20] = '\n';
+        for (int f = 0; f < 9; ++f)
+            row[1 + f] = glyph(game.board[r * 9 + 8 - f]);
+        row[10] = '\n';
         out(row, sizeof(row));
     }
+#endif
 }
 
 static void hand(int side)
@@ -115,13 +123,21 @@ static int apply_human(const char *s)
     }
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
     {
-        Move m;
+        Move m, candidates[SHOGI_MAX_MOVES];
         uint8_t from, to;
+        int count, i;
         if (!square(s[0], s[1], &from) || !square(s[2], s[3], &to)) return 0;
         m.from = from;
         m.to = to;
         m.promote = (uint8_t)(n == 5);
-        return position_apply_legal_move(&game, m);
+        count = generate_pseudo_legal(&game, candidates, SHOGI_MAX_MOVES);
+        #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
+        if (count < 0 || count > SHOGI_MAX_MOVES) return 0;
+#endif
+        for (i = 0; i < count; ++i)
+            if (candidates[i].from == from && candidates[i].to == to)
+                return position_apply_legal_move(&game, m);
+        return 0;
     }
 }
 
@@ -144,34 +160,38 @@ static void format_drop(Drop d, char *s)
     s[4] = 0;
 }
 
-static int reply(char *text)
+static int reply(Position *p, char *text)
 {
     Move m[SHOGI_MAX_MOVES];
     Drop d[SHOGI_MAX_MOVES];
-    int n = generate_pseudo_legal(&game, m, SHOGI_MAX_MOVES);
+    int n = generate_pseudo_legal(p, m, SHOGI_MAX_MOVES);
+    #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
+#endif
     for (int i = 0; i < n; ++i) {
-        Position p = game;
+        Position next = *p;
         m[i].promote = 0;
-        if (position_apply_legal_move(&p, m[i])) {
-            game = p;
+        if (position_apply_legal_move(&next, m[i])) {
+            *p = next;
             format_move(m[i], text);
             return 1;
         }
-        p = game;
+        next = *p;
         m[i].promote = 1;
-        if (position_apply_legal_move(&p, m[i])) {
-            game = p;
+        if (position_apply_legal_move(&next, m[i])) {
+            *p = next;
             format_move(m[i], text);
             return 1;
         }
     }
-    n = generate_pseudo_legal_drops(&game, d, SHOGI_MAX_MOVES);
+    n = generate_pseudo_legal_drops(p, d, SHOGI_MAX_MOVES);
+    #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
+#endif
     for (int i = 0; i < n; ++i) {
-        Position p = game;
-        if (position_apply_drop_if_king_safe(&p, d[i])) {
-            game = p;
+        Position next = *p;
+        if (position_apply_drop_if_king_safe(&next, d[i])) {
+            *p = next;
             format_drop(d[i], text);
             return 1;
         }
@@ -183,33 +203,47 @@ int tiny_terminal_main(void)
 {
     char input[8], move[8];
     position_start(&game);
-    puts1("MINI-SHOGI / Black: you, White: computer\n");
+    puts1("SHOGI\n");
     board();
     hand(0); hand(1);
     for (;;) {
         int n;
+#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
+        {
+            Position probe = game;
+            if (!reply(&probe, move)) {
+                puts1("Mate\n");
+                break;
+            }
+        }
+#else
         if (!position_has_legal_move(&game)) {
-            puts1("You are checkmated.\n");
+            puts1("Mate\n");
             break;
         }
-        puts1("Your move (7g7f, P*7f, q): ");
+#endif
+        puts1("> ");
         n = line(input, sizeof(input));
         if (!n) break;
         if (n < 0 || input[0] == 'q') {
-            if (n < 0) puts1("Illegal move.\n");
+            if (n < 0) puts1("!\n");
             else break;
             continue;
         }
         if (!apply_human(input)) {
-            puts1("Illegal move.\n");
+            puts1("!\n");
             continue;
         }
-        if (!reply(move)) {
-            puts1("You win.\n");
+#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
+        if (!reply(&game, move)) {
+#else
+        if (!reply(&game, move)) {
+#endif
+            puts1("Win\n");
             board(); hand(0); hand(1);
             break;
         }
-        puts1("Computer: ");
+        puts1("=");
         puts1(move);
         puts1("\n");
         board();

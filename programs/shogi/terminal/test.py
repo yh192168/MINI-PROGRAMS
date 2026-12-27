@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import re
 import subprocess
 import sys
 
@@ -11,18 +12,15 @@ def run(commands):
     assert p.returncode == 0, (p.returncode, p.stdout, p.stderr)
     return p.stdout
 
-s = run("7g7f\nq\n")
-assert "MINI-SHOGI" in s
-assert "Your move" in s
-assert "Computer:" in s, s
-assert "  9 8 7 6 5 4 3 2 1" in s
+s = run("7g7e\n7g7f+\nP*7f\n7g7f\nq\n")
+assert "SHOGI\n" in s
+assert "> " in s
+assert re.search(r"(?m)^[a-i].{9}$", s), s
+assert re.search(r"> =[1-9][a-i][1-9][a-i]\+?", s), s
+assert s.count("!\n") >= 3, s
 assert "B:" in s and "W:" in s
 
-s = run("7g7e\nq\n")
-assert "Illegal move." in s, s
-assert "Computer:" not in s, s
-
 s = run("q\n")
-assert "Your move" in s
-assert "Computer:" not in s
-print("Terminal Shogi tests passed.")
+assert "> " in s
+assert not re.search(r"(?m)^=", s)
+print("Compact terminal Shogi tests passed.")

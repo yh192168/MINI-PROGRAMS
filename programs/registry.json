@@ -11,7 +11,7 @@
       "id": "shogi",
       "name": "Japanese Shogi",
       "category": "board-game",
-      "status": "active-100-byte-target",
+      "status": "verified-text-game-4144B; standard-start-only; terminal-only proven 523-slot move bound; no repetition/perpetual-check or full tournament adjudication; separate-move-generator-components",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/shogi/README.md",
       "path": "programs/shogi",
@@ -42,6 +42,57 @@
       ],
       "playable_profiles": [
         {
+          "name": "Freestanding Linux x86-64 text-only human-vs-computer Shogi, shared search and proven 523-slot move capacity",
+          "bytes": 4144,
+          "platform": "Linux x86-64",
+          "format": "stripped one-load static ELF with non-loadable section metadata removed",
+          "sha256": "da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer; freestanding direct syscalls; custom one-load linker script; terminal-only MINI_SHOGI_TRUST_GENERATED_MOVES, MINI_SHOGI_SHARE_MOVE_SEARCH, MINI_SHOGI_ASSUME_MOVE_CAPACITY",
+          "scope": "Text-only human vs deterministic first-legal-action CPU from standard initial position. ASCII board/hands, USI move/drop input, promotion and legal-move filtering. Shared legal-action search for human-side no-move detection and CPU reply. Human board input is prechecked against generated candidates before trusted application. Terminal-only capacity assumption: board pseudo-legal moves bounded by 308 across all 40 physical pieces; drops bounded by 523 (72 pawn +72 lance +63 knight +4×79); rules test asserts the 523 maximum. Generic reference generator checks remain enabled. Does not track repetition/perpetual-check history or adjudicate all tournament endings.",
+          "verification": "GitHub Actions terminal run 52066917778 and reference/size run 52066917782 passed. Unstripped binary 5,816 B; stripped and metadata-trimmed ELF 4,144 B. SHA-256 da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2. Exact stripped file passed terminal interaction tests; matrix selected gcc-shared-search-proven-capacity with identical hash. Generic reference C11 path retains defensive checks.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "Freestanding Linux x86-64 Shogi shared legal-action search, default GCC (previous release)",
+          "bytes": 4176,
+          "platform": "Linux x86-64",
+          "format": "stripped one-load static ELF with non-loadable section metadata removed",
+          "sha256": "e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer, freestanding direct syscalls, custom one-load linker script; terminal-only MINI_SHOGI_TRUST_GENERATED_MOVES and MINI_SHOGI_SHARE_MOVE_SEARCH",
+          "scope": "Text-only human vs deterministic first-legal-action CPU from standard initial position. ASCII board/hands, USI move/drop input, promotion and legal move filtering. Shared legal-action search handles human-side no-move detection on a copy and CPU reply on live position. Human board input prechecked against generated pseudo-legal candidates before trusted application; drops retain full validation. No repetition/perpetual-check history or full tournament adjudication.",
+          "verification": "GitHub Actions run 52065245299: terminal and size-matrix jobs succeeded. Unstripped 5,848 B; stripped and section-metadata-trimmed one-load ELF 4,176 B; exact stripped artifact passed interaction tests. Matrix minimum gcc-one-load-shared-search-default matched the release hash. Rejected 4,192 B no-dom/no-tail variants and 4,272 B in-place variant.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+          "previous_release": true
+        },
+        {
+          "name": "Freestanding Linux x86-64 Shogi shared legal-action search profile (previous release)",
+          "bytes": 4208,
+          "platform": "Linux x86-64",
+          "format": "stripped one-load static ELF with non-loadable section metadata removed",
+          "sha256": "6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fno-tree-tail-merge -fomit-frame-pointer; freestanding direct syscalls; custom one-load linker script; MINI_SHOGI_TRUST_GENERATED_MOVES and MINI_SHOGI_SHARE_MOVE_SEARCH in terminal-only target",
+          "scope": "Text-only human vs deterministic first-legal-action CPU from the standard initial position. ASCII board/hands, USI move/drop input, promotion and legal-move filtering. One shared legal-action search handles human-side no-move detection on a copy and CPU reply on the live position. Human board input is checked against generated pseudo-legal candidates before trusted application; drops retain full validation. Does not track repetition/perpetual-check history or adjudicate every tournament ending.",
+          "verification": "GitHub Actions run 52064466075: terminal and compiler/legality-path matrix jobs succeeded. Unstripped 5,880 B; stripped and section-metadata-trimmed one-load ELF 4,208 B; exact stripped artifact passed extended interaction tests. Hash identical to gcc-one-load-shared-move-search matrix minimum. Invalid 7g7e, unavailable promotion 7g7f+, and unavailable drop P*7f rejected; legal 7g7f and computer reply accepted.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+          "previous_release": true
+        },
+        {
+          "name": "Freestanding Linux x86-64 Shogi trusted-generated-move profile (previous release)",
+          "bytes": 4496,
+          "platform": "Linux x86-64",
+          "format": "stripped one-load static ELF with non-loadable section metadata removed",
+          "sha256": "ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fno-tree-tail-merge -fomit-frame-pointer; freestanding direct syscalls; custom one-load linker script; MINI_SHOGI_TRUST_GENERATED_MOVES in terminal-only target",
+          "scope": "Text-only human vs deterministic first-legal-action CPU. Standard initial position, ASCII board/hands, USI board moves/drops, promotion, standard legal piece generation, king safety and drop constraints. Human board moves are checked against generated pseudo-legal moves before trusted application; generated CPU/checkmate/uchifuzume board candidates avoid duplicate membership scans. Does not track repetition and does not adjudicate all tournament endings.",
+          "verification": "GitHub Actions run 52063672076 passed terminal interaction tests after stripping and the compiler/legality-path size matrix. Tests rejected pseudo-illegal 7g7e, unavailable promotion 7g7f+, and unavailable drop P*7f before confirming 7g7f and a CPU reply.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+          "previous_release": true
+        },
+        {
           "name": "Freestanding Linux x86-64 standard-start USI player",
           "bytes": 5264,
           "platform": "Linux x86-64",
@@ -52,6 +103,19 @@
           "verification": "Freestanding release protocol test passed before and after stripping; no undefined symbols; selected smallest of extended compiler profiles; GitHub Actions run 51913014049",
           "readme": "programs/shogi/README.md",
           "measurement": "programs/shogi/docs/size-measurement.md"
+        },
+        {
+          "name": "Freestanding Linux x86-64 compact text-only human-vs-computer Shogi (previous compact-UI release)",
+          "bytes": 4656,
+          "platform": "Linux x86-64",
+          "format": "stripped one-load static ELF with non-loadable section metadata removed",
+          "sha256": "4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fno-tree-tail-merge -fomit-frame-pointer; freestanding direct syscalls; custom one-load linker script",
+          "scope": "Human vs deterministic first-legal-action CPU. Standard initial position, ASCII board and hands, USI board moves and drops, promotion, standard legal move filtering. Repetition and complete tournament draw adjudication are not tracked in this compact profile.",
+          "verification": "GitHub Actions run 52062239445 passed terminal tests before and after stripping and the compiler/legality-path size matrix; 4,656-byte result and SHA-256 reproduced by normal Makefile build.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+          "previous_release": true
         }
       ]
     },
@@ -59,7 +123,7 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "tiny-inline-fragment-30B-v37-verified; standalone-com-47B-v30",
+      "status": "verified-complete-game-224B-v32; separate-selector-fragments-are-not-complete-games",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
@@ -222,6 +286,68 @@
           "sha256": "2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770",
           "toolchain": "NASM 3.01; default and -Ox outputs byte-identical",
           "verification": "146 seeded game positions satisfying first-empty-is-legal precondition and 19 directional/ray-length cases passed; GitHub Actions run 51950870001; same 42-byte size as v33"
+        }
+      ],
+      "playable_profiles": [
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v32",
+          "bytes": 224,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3",
+          "toolchain": "NASM 3.01",
+          "scope": "Complete human-vs-computer 8x8 Othello from the standard initial board; coordinate input; deterministic first-legal-move CPU; all eight-direction flips; forced passes; game ends when neither side can move; winner/draw output. Text only. DOS COM services for I/O and RET-to-PSP exit.",
+          "verification": "GitHub Actions run 52066163896; four complete DOSBox games (seed 0 CPU win/11 passes, seed 11 human win, seed 13 human win/1 pass, seed 25 draw) matched independent oracle final boards and pass counts; illegal opening move rejected.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v31 (previous release)",
+          "bytes": 226,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc",
+          "toolchain": "NASM 3.01",
+          "scope": "Previous complete playable release.",
+          "verification": "GitHub Actions run 52065915432 passed four full DOSBox games against independent oracle.",
+          "previous_release": true
+        },
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v30",
+          "bytes": 228,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd",
+          "toolchain": "NASM 3.01",
+          "scope": "Human coordinate input vs deterministic first-legal-move computer; standard 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only. DOS I/O calls. Exit uses RET to the DOS COM PSP termination stub, relying on the DOS COM startup stack.",
+          "verification": "GitHub Actions run 52064255351; NASM build produced 228-byte release and 463-byte instrumented test image; DOSBox and independent Othello oracle passed four complete games (seed 0 CPU win/11 passes; seed 11 human win; seed 13 human win/1 pass; seed 25 draw), exact board and pass-count checks and illegal opening-move rejection.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v29 (previous release)",
+          "bytes": 229,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c",
+          "toolchain": "NASM 3.01",
+          "scope": "Human coordinate input vs deterministic first-legal-move computer; standard 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only. DOS COM relies on DOS services.",
+          "verification": "GitHub Actions run 52063045015; DOSBox full-game tests over seeds 0, 11, 13, and 25; independent oracle confirms final boards, pass counts, both winners, draw, and illegal opening move rejection.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md",
+          "previous_release": true
+        },
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v28 (previous release)",
+          "bytes": 231,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89",
+          "toolchain": "NASM 3.01",
+          "scope": "Human coordinate input vs deterministic first-legal-move computer; 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only.",
+          "verification": "GitHub Actions run 52047045231; DOSBox test over seeds 0, 11, 13, and 25; independent oracle confirms final boards, pass counts, winners/draws, and illegal opening move rejection.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
         }
       ]
     },

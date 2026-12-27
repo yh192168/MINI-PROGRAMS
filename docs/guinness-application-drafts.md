@@ -1,0 +1,122 @@
+# Guinness World Records — application drafts for Othello and Shogi
+
+**Status: draft only.** No application has been submitted, no title has been approved, and neither result is a Guinness-certified record. These are two independent proposals; their byte counts must never be combined or ranked against each other.
+
+## Why two proposals?
+
+Each proposal concerns a different game with its own rules, implementation and benchmark. A single record must have one clear variable. The proposed variable for each game is the byte length of one complete runnable game executable. Guinness decides whether either title is sufficiently distinct from its existing records and defines the official measurement boundary.
+
+Guinness's public criteria include objective measurability, repeatability, standardisation, verifiability, one clear variable and sufficient distinction from existing titles. A public web search is not a substitute for checking the complete, logged-in record database.
+
+## Proposal A — Othello / Reversi
+
+### Proposed title (wording subject to GWR approval)
+
+**Smallest executable computer program for a complete human-versus-computer game of Othello (Reversi).**
+
+### Application description
+
+The proposed record measures the size, in bytes, of one executable file that plays a complete human-versus-computer game of Othello/Reversi from the standard 8×8 initial position. The player enters coordinates in a text-only interface. The computer selects a legal move using a deterministic first-legal-move policy. The game applies all required flips in eight directions, rejects illegal moves, handles forced passes, ends when neither side has a legal move, and reports the final result. No graphical interface or strong AI search is required by this proposed engineering contract.
+
+### Reproduced candidate
+
+- Release: **224 bytes**, flat Intel 8086 DOS COM, v32.
+- SHA-256: `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`.
+- Source: `programs/othello/dos8086/othello_game_v32.asm`.
+- Build: `programs/othello/dos8086/build-game-v32.sh`; NASM 3.01.
+- Independent full-game verification: [GitHub Actions run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163896).
+- Tests: four DOSBox complete-game fixtures; CPU win, human wins, draw, forced passes, exact final-board and pass-count comparison, and illegal-opening-move rejection.
+
+The 459-byte test-only image includes file-input/state-export instrumentation. It is not the 224-byte release and is not part of the size claim.
+
+### Runtime and boundary disclosure
+
+The measured file is the 224-byte COM image, including its executable instructions and embedded direction data. Its one-byte RET exit depends on the standard DOS COM startup stack returning to the PSP's offset-zero INT 20h termination stub. It runs under a DOS COM environment and uses DOS services for character input/output. DOSBox is used for automated verification, but is not included in the measured file. The executable is not a bare-metal program and must not be described as independent of DOS. Guinness must decide whether this operating-system/runtime profile and its file boundary are eligible.
+
+The 47-byte and smaller Othello move selectors, and the 30-byte inline fragment, are not complete playable games and are excluded.
+
+The Othello candidate was reduced from 228 bytes to 224 bytes by folding scan-pointer movement and sharing failure-return code (v31/v32). Current SHA-256: `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`; four full DOSBox games passed the independent oracle in [run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163896).
+
+## Proposal B — Japanese Shogi
+
+### Proposed title (wording subject to GWR approval)
+
+**Smallest executable computer program that plays Japanese Shogi from the standard initial position.**
+
+### Application description
+
+The proposed record measures the size, in bytes, of one runnable program that starts from the standard Japanese Shogi initial position and supports a text-only human-versus-computer game. The player enters moves and drops using a documented USI-style notation. The program maintains the board and both players' hands, applies captures and promotion, validates legal piece movement, checks king safety, and returns a deterministic first-legal-action response. Human board moves are checked against generated pseudo-legal moves before the compact terminal profile uses a trusted generated-move application path for computer candidates. A graphical interface or strong search engine is not part of the proposed engineering contract.
+
+### Reproduced candidate
+
+- Release: **4,144 bytes**, stripped one-load Linux x86-64 ELF.
+- SHA-256: `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
+- Source: `programs/shogi/terminal/tiny_terminal.c` with the shared rules engine.
+- Compiler/build: GCC 15.2.0; freestanding, no C library or dynamic loader; direct Linux x86-64 system calls.
+- Independent interaction and compiler-matrix verification: [GitHub Actions run 52064027628](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
+
+### Known scope limitations
+
+The 4,144-byte profile uses a terminal-only 523-slot move-generator bound: board pseudo-legal candidates are bounded at 308 and drop candidates at 523. The existing rules test constructs the maximum 523-drop case. The terminal preconditions guarantee valid game positions and non-null generator output arrays; the general-purpose reference generators retain their defensive count checks. This compact profile starts only from the standard initial position. It does not load arbitrary SFEN positions, track repetition/perpetual-check history, or fully adjudicate every tournament ending (including full impasse conditions). These omissions are explicit. The 145-byte and other tiny Shogi programs in the repository are move generators, not complete playable games, and are excluded.
+
+The 4,144-byte candidate supersedes a previously verified 4,176-byte shared-search build, 4,208-byte shared-search build, 4,496-byte trusted-generated-move build and 4,656-byte compact-UI build. The measured file is an ELF executable whose Linux kernel interface is an operating-system dependency. It uses no C library, dynamic loader or undefined external symbol. Guinness must determine whether a Linux-kernel-dependent executable is eligible and how any runtime dependency is treated. Do not describe this as a bare-metal or dependency-free executable.
+
+Because tournament-ending adjudication is not complete in this compact profile, the title wording and rules scope are especially subject to Guinness review. If Guinness requires full tournament Shogi, this candidate must be expanded and remeasured before an attempt.
+
+## Proposed single-variable measurement
+
+For each accepted title separately:
+
+1. Measure the exact final runnable executable file, in bytes, using the boundary and platform rules specified by Guinness.
+2. Include all executable code and embedded data in that file. Disclose any OS, loader, firmware, runtime, external data or service dependency.
+3. Do not count source-code length, compressed ZIP size, object-file size or test harness size as the executable size.
+4. Rebuild and test the exact measured artifact; retain its SHA-256 and source revision.
+5. Do not compare Othello's DOS COM bytes directly against Shogi's Linux ELF bytes. The games and runtime profiles are separate title proposals and any cross-platform comparison must follow the official GWR rules.
+
+The above is our proposed methodology, not an official GWR measurement rule.
+
+## Evidence package already available
+
+- Public source code and versioned development logs.
+- Reproducible build scripts and CI workflows.
+- Exact release hashes and file sizes.
+- Independent reference-rule test implementations.
+- Complete-game or interaction test output.
+- Runtime, OS, ISA, executable-format and compiler/assembler disclosures.
+- Historical candidate versions retained for comparison.
+
+If Guinness accepts either title, collect any extra items in the title-specific evidence checklist. This may include continuous video, independent witnesses, additional test positions, or a different executable build procedure; do not assume these are sufficient or complete until official guidelines arrive.
+
+## Application procedure
+
+1. Search Guinness's logged-in record database for the closest existing titles, including computer-program and board-game software categories.
+2. If no matching title is available, submit each candidate as a **separate new-title proposal** through the official Guinness application process.
+3. Provide the description, what/where/why/how, exact candidate data, source and reproducible evidence, and disclose the limitations above.
+4. Wait for Guinness to accept or reject the title and issue its specific Record Guidelines and evidence checklist.
+5. Only then freeze the record contract and produce the final attempt/evidence set.
+
+Official references:
+- [Guinness criteria for a record title](https://www.guinnessworldrecords.com/records/what-makes-a-guinness-world-records-record-title)
+- [Guinness FAQs, including title approval and similarity to existing records](https://www.guinnessworldrecords.com/records/faqs)
+- [How Guinness measures records and issues title-specific guidelines](https://www.guinnessworldrecords.com/records/how-are-records-measured)
+- [Official application process in Japanese](https://www.guinnessworldrecords.jp/records/the-application-process)
+- [Individual application process](https://www.guinnessworldrecords.com/contact/application-enquiry)
+
+**Current status:** both projects are reproducible engineering candidates. Neither has been submitted, approved or certified by Guinness World Records.
+
+
+## Applicant age, review and evidence notes (official guidance checked 2026-12-27)
+
+The Japanese GWR application page says an applicant should log in/register, search the record database, and use the new-title proposal action when no matching title exists. If the proposal is accepted, GWR sends the title-specific Record Guidelines and next-step information. The published standard review time is up to 20 weeks; it may take longer when application volume is high. Do not attempt a formal record measurement until the official guidelines arrive.
+
+The Japanese FAQ states that children can submit record ideas, including new-title proposals. GWR also applies age restrictions to some titles: under-16 participants cannot attempt categories it considers unsuitable for minors. The general FAQ says a person under 13 needs a parent or guardian to create an account and submit on their behalf. The age policy is title-specific; GWR decides whether a software-program record has any age restriction. Check the notice displayed in the account for each proposed title before submitting, and involve a parent/guardian in reviewing the application and evidence plan.
+
+The Japanese evidence guidance states that a cover letter is required for every record submission and ordinarily requires certificates from **two independent witnesses**. It may require expert witnesses depending on the title. The accepted title's own guidelines and evidence guide take precedence over this general overview. For a software-size record, ask GWR whether the witnesses must observe the build, the measurement, the functional demonstration, or all three, and whether screen recording / source review / reproducible builds are additionally required.
+
+Official Japanese references:
+- Application process: https://www.guinnessworldrecords.jp/records/the-application-process
+- Frequently asked questions (including children and age restrictions): https://www.guinnessworldrecords.jp/records/faqs
+- Evidence collection and submission (cover letter and two independent witnesses): https://www.guinnessworldrecords.jp/records/how-to-collect-and-submit-evidence
+- Record acceptance criteria: https://www.guinnessworldrecords.jp/records/what-makes-a-guinness-world-records-record-title
+
+These are general published procedures. The application must not claim that a proposed Othello or Shogi title is accepted, that the current binaries satisfy official GWR rules, or that the evidence package is complete until GWR issues the title-specific guidelines.
