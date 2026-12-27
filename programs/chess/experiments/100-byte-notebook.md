@@ -175,15 +175,15 @@ This version stores each rank as nine bytes: eight ASCII squares followed by car
 
 ### 67-byte terminal board editor using ROM string output (CI pending)
 
-The `text-loop-67.asm` candidate is an expected **67-byte** board editor. SHA-256: `b0f1ec36ddc9b64c0686315b5da76ab6a9138e44de2307fce9f690801024ace2`. It uses the ZX Spectrum 48K ROM's `PR-STRING` entry at `0x203C`, passing the board buffer in `DE` and `BC=73` (payload length plus one), instead of implementing its own display loop.
+The `text-loop-67.asm` candidate is an expected **67-byte** board editor. SHA-256: `c5951ffa1121284eaa9d721ba7d540ab5432dba4bc98b8f288e57f96575e9c7c`. It uses the ZX Spectrum 48K ROM's `PR-STRING` entry at `0x203C`, passing the board buffer in `DE` and `BC=72` (exact payload length), instead of implementing its own display loop.
 
 The RAM layout remains eight rows of nine bytes (eight piece characters plus CR). Coordinate parsing uses `rank*9+file`. This saves one byte compared with the 68-byte direct `RST 16` stream loop, but introduces another ROM entry-point dependency. The routine uses the active output channel; the Spectrum environment must already have a valid screen output stream.
 
-The Z80Ex test installs a small test double at `0x203C` that reproduces the ROM's actual `LD A,B / OR C / DEC BC / RET Z / LD A,(DE) / INC DE / RST 16 / JR` sequence, including its pre-decremented count. It then checks both complete 72-byte displays, the four input keys `e2e4`, and the board state change from offset 13 to 31. This validates the documented instruction sequence and call convention, not the original Spectrum ROM binary itself. The 67-byte image and test are pending GitHub Actions; do not call the result confirmed until CI passes.
+The Z80Ex test installs a small test double at `0x203C` that reproduces the ROM's actual `LD A,B / OR C / DEC BC / RET Z / LD A,(DE) / INC DE / RST 16 / JR` sequence, including the preserved flags across `DEC BC`. It then checks both complete 72-byte displays, the four input keys `e2e4`, and the board state change from offset 13 to 31. This validates the documented instruction sequence and call convention, not the original Spectrum ROM binary itself. The 67-byte image and test are pending GitHub Actions; do not call the result confirmed until CI passes.
 
 ### 66-byte terminal board editor (CI pending)
 
-The `text-loop-66.asm` candidate is an expected **66-byte** variant of the 67-byte PR-STRING editor. SHA-256: `8cd4f900b60eab4ae20fd124b28289dacf7d5c18b91c94eca5ac38f137116a8c`. It changes the final absolute `JP start` into a relative `JR start`, saving one byte while keeping the same display, coordinate parsing, and RAM move.
+The `text-loop-66.asm` candidate is an expected **66-byte** variant of the 67-byte PR-STRING editor. SHA-256: `d2d9790a22c181213ae1a3370be80482f02994ff33077a05c1927f4f689c59ca`. It changes the final absolute `JP start` into a relative `JR start`, saving one byte while keeping the same display, coordinate parsing, and RAM move.
 
 The existing PR-STRING emulator test is reused unchanged for this binary. It checks the same two 72-byte board displays, `e2e4` input, and memory update. CI is configured to verify the exact 66-byte payload and run this integration test in addition to the 67-, 68-, and 72-byte versions.
 
@@ -191,7 +191,7 @@ The existing PR-STRING emulator test is reused unchanged for this binary. It che
 
 ### 62-byte terminal board editor with stacked input (CI pending)
 
-The `text-loop-62.asm` candidate is an expected **62-byte** ZX Spectrum 48K board editor. SHA-256: `e7cef753fac0b122aa6e892b6976a322c45149d41f230bada544911f25a5c86d`. It retains the 72-byte 9-stride board and `PR-STRING` display, but replaces four `CALL getkey` instructions with one four-key input loop that temporarily pushes the four ASCII characters onto the Z80 stack.
+The `text-loop-62.asm` candidate is an expected **62-byte** ZX Spectrum 48K board editor. SHA-256: `640bc6ac630d92577e3162a8b57dcb975d989c7a0e95eed38b2efae978e42890`. It retains the 72-byte 9-stride board and `PR-STRING` display, but replaces four `CALL getkey` instructions with one four-key input loop that temporarily pushes the four ASCII characters onto the Z80 stack.
 
 After input, four `POP AF` instructions recover the coordinates in reverse order. The two ranks are converted to `rank*9`, the files are added, and the byte is moved. `DJNZ` controls the four-key loop; a final relative `JR start` redraws the board. The existing PR-STRING Z80Ex harness validates this image without modification.
 
@@ -199,13 +199,27 @@ After input, four `POP AF` instructions recover the coordinates in reverse order
 
 ### 60-byte terminal board editor with 16-byte rows (CI pending)
 
-The `text-loop-60.asm` candidate is an expected **60-byte** ZX Spectrum 48K board editor. SHA-256: `c6fd855521e96774040d312c81fcdcc614d9dfa56ed81b4a5a6650f4d4355c31`. It retains the 4-key stack input loop and ROM `PR-STRING`, but changes the board layout from nine-byte rows to sixteen-byte rows.
+The `text-loop-60.asm` candidate is an expected **60-byte** ZX Spectrum 48K board editor. SHA-256: `886f91c4b8e16c7d8be5c77c3259ac80bc7ba7be0c6eaa7ae7026ed309f0f737`. It retains the 4-key stack input loop and ROM `PR-STRING`, but changes the board layout from nine-byte rows to sixteen-byte rows.
 
-Each row stores eight visible square characters, seven spaces, then carriage return. The spaces make each row 16 bytes wide; CR is the last byte, so the next rank starts at the left margin. `PR-STRING` prints 128 bytes with `BC=129`. This is a wider terminal layout, but it lets each rank index use `rank*16`, implemented by four `RLCA` instructions; the old nine-stride `rank*8+rank` correction is removed from both source and destination calculations.
+Each row stores eight visible square characters, seven spaces, then carriage return. The spaces make each row 16 bytes wide; CR is the last byte, so the next rank starts at the left margin. `PR-STRING` prints 128 bytes with `BC=128` exactly. This is a wider terminal layout, but it lets each rank index use `rank*16`, implemented by four `RLCA` instructions; the old nine-stride `rank*8+rank` correction is removed from both source and destination calculations.
 
 The Z80Ex harness tests all **4,096 source/target coordinate pairs independently**, resetting a distinctive 64-square board for each case and comparing both complete 128-byte display streams plus final RAM. A small local instruction-level emulator also ran `e2e4` through the candidate and matched the initial display, updated display, and 128-byte RAM image; this local check is supplementary, not a substitute for GitHub CI against Z80Ex.
 
 **Scope remains that of a board editor:** no legal-move generation, side-to-move, initialization, special rules, or computer reply. The 60-byte candidate is not a playable chess engine or record claim.
+
+### PR-STRING count correction
+
+The previous draft passed 73/129 to the ZX Spectrum ROM `PR-STRING` for 72/128 bytes. That was incorrect. At `$203C`, the ROM executes `LD A,B / OR C / DEC BC / RET Z`; the 16-bit `DEC BC` instruction does **not** modify flags, so the `RET Z` tests the zero result from `OR C` before the decrement. Therefore the call contract is `BC = exact payload byte count`, not payload length plus one. The Z80 sources and expected byte strings are corrected to `BC=72` or `BC=128` accordingly. Earlier results from a local emulator stub that incorrectly set Z after `DEC BC` are discarded; the current local verification uses an exact-count output stub, while GitHub CI uses Z80Ex with the ROM instruction sequence. See the [ZX Spectrum PR-STRING listing](https://k1.spdns.de/Vintage/Sinclair/82/Sinclair%20ZX%20Spectrum/ROMs/zx82%20Standard%20Rom/The%20Complete%20Spectrum%20ROM%20Disassembly.pdf) and [Z80 pair-DEC flag semantics](https://www.z80.de/z80/zip/programming_the_z80_3rd_edition.pdf).
+
+### 58-byte terminal board editor using post-ROM pointer reuse (CI pending)
+
+The `text-loop-58.asm` candidate is an expected **58-byte** ZX Spectrum 48K board editor. SHA-256: `14e189cc5af93ed68d86085e05eafefbbac80b4c7a5631089966e3fa10186e5b`. It uses the 128-byte, 16-stride display buffer (eight squares, seven spaces, CR), with `PR-STRING` called using `BC=128`.
+
+After printing, `PR-STRING` has advanced `DE` from `$9000` to `$9080`; therefore `D` still contains `$90`. The program reuses that high byte with `LD H,D`, builds the target address in `HL` and the source address in `DE`, then swaps the pairs with `EX DE,HL` to move the character. This removes the separate `LD HL,$9000` and index-to-memory conversion in the 60-byte form.
+
+The dedicated Z80Ex harness checks all **4,096 source/target coordinate pairs independently**, resetting a unique 64-square board for each case and comparing both complete 128-byte display streams and final RAM. The corrected local instruction-level emulator also passed all 4,096 pairs with `BC=128`; the GitHub Actions run remains pending.
+
+**Scope remains that of a board editor:** it has no chess legality, side-to-move, initial position, special rules, or computer opponent. It is not a playable chess game or a Guinness candidate.
 
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
