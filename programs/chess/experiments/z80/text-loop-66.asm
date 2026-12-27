@@ -1,5 +1,5 @@
 ; 66-byte terminal board editor using ZX Spectrum ROM PR-STRING.
-; PR-STRING at $203C receives DE=$9000 and BC=73 for 72 payload bytes.
+; PR-STRING at $203C prints 72 bytes when BC=72 (DEC BC preserves flags).
 ; Board: 8 rows x 9 bytes (8 ASCII squares + carriage return).
 ; Reads four coordinate keys through LAST_K and moves one byte in RAM.
 ; JR returns to the display; no legality, turn, or computer-opponent logic.
