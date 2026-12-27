@@ -615,6 +615,7 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 ## 2026-12-27 — complete DOS game v46 (verification pending)
 
 - Parent: v45 (expected 193 bytes).
-- Optimization: during a human turn, DL is already the CPU's tag (80h). Replace `MOV CH,80h` (3 bytes) with `MOV CH,DL` (2 bytes) before calling the shared `try` routine.
-- This retains the apply-mode sign bit after `OR CH,DH` while avoiding another immediate constant. At the human-input call site, the invariant is DH=7Eh (human) and DL=80h (CPU); the full-game oracle exercises this through complete games and the explicit ZF side-dispatch test.
-- Expected saving: 1 byte; expected release size **192 bytes**, pending NASM assembly and DOSBox oracle verification.
+- Register invariant: each full `try` direction walk leaves BX=000Bh, because the last real direction is +11 and the sentinel exits before BX is overwritten. Terminal search either visits all empty squares (the final rejected candidate leaves this value) or the board was filled by the last successful move (which also leaves it).
+- The release score scan relies on BL=0Bh instead of loading an explicit bias. It sums `board+8` through `board+90` (83 bytes): three known empty padding bytes and the 80-byte display mailbox. The baseline is `83*7Fh - 8*(2*7Fh-0Dh-0Ah) = 21F5h`; its low byte F5h plus seed 0Bh gives zero on a draw. Disc-count differences remain within [-64,+64].
+- The test-only result saver preserves BX around DOS file operations, stores BL at `board+101`, and writes 102 bytes. The independent oracle requires terminal BL=0Bh for all outcome fixtures.
+- Expected saving: two bytes from removing `MOV BL,9Ch); expected release size **191 bytes** against the v45 193-byte estimate. NASM measurement and complete DOSBox verification remain required.
