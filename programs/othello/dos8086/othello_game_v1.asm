@@ -5,7 +5,7 @@ org 100h
 ; Complete human-vs-CPU Othello game.
 ; Target: single-file DOS COM, original Intel 8086 instruction set.
 ; X is human, O is CPU. CPU selects the first legal square in row-major order.
-; Board: 10x10 mailbox at 2000h; X=00h, O=80h, empty='.', border=02h.
+; Board: 10x10 mailbox at 2000h; X='X', O='O', empty='.', border=02h.
 ; Input is a1..h8 (a1 bottom-left), one line per move; q quits.
 
 board equ 2000h
@@ -29,23 +29,23 @@ start:
     dec bp
     jnz .initrow
 
-    mov byte [board+44],0
-    mov byte [board+55],0
-    mov byte [board+45],80h
-    mov byte [board+54],80h
+    mov byte [board+44],'X'
+    mov byte [board+55],'X'
+    mov byte [board+45],'O'
+    mov byte [board+54],'O'
 
 .turn:
     call draw
     mov dh,[side]
-    mov dl,dh
-    xor dl,80h
+    mov dl,0A7h
+    sub dl,dh
     call find
     jnc .hasmove
 
-    xor byte [side],80h
+    xor byte [side],17h
     mov dh,[side]
-    mov dl,dh
-    xor dl,80h
+    mov dl,0A7h
+    sub dl,dh
     call find
     jc .gameover
 %ifdef TEST_FILE_INPUT
@@ -57,7 +57,7 @@ start:
     jmp .turn
 
 .hasmove:
-    cmp byte [side],0
+    cmp byte [side],'X'
     jne .cpu
 %ifndef TEST_FILE_INPUT
     mov dx,prompt
@@ -97,8 +97,8 @@ start:
     mov di,board+12
     add di,ax
     mov dh,[side]
-    mov dl,dh
-    xor dl,80h
+    mov dl,0A7h
+    sub dl,dh
     call check
     jc .illegal
     jmp .move
@@ -106,7 +106,7 @@ start:
 .cpu:
 .move:
     call apply
-    xor byte [side],80h
+    xor byte [side],17h
     jmp .turn
 
 .illegal:
@@ -153,19 +153,6 @@ draw:
     mov cx,8
 .cell:
     mov dl,[si]
-    test dl,dl
-    jz .black
-    js .white
-    jmp .emit
-.black:
-    mov dl,'X'
-    jmp .emit
-.white:
-    mov dl,'O'
-.emit:
-    mov ah,2
-    int 21h
-    mov dl,' '
     int 21h
     inc si
     loop .cell
@@ -263,9 +250,10 @@ score:
     mov cx,8
 .cell:
     mov al,[si]
-    test al,al
-    jz .black
-    js .white
+    cmp al,'X'
+    je .black
+    cmp al,'O'
+    je .white
     jmp .next
 .black:
     inc bl
@@ -280,7 +268,7 @@ score:
     jnz .row
     ret
 
-side db 0
+side db 'X'
 %ifdef TEST_FILE_INPUT
 ; Test-only deterministic input and final-state export; excluded from release COM.
 loadmoves:
@@ -321,7 +309,47 @@ saveresult:
     int 21h
 %endif
 directions db -12,-11,-10,-2,8,9,10,0,-1
-header db "   a b c d e f g h",13,10,'$'
+header db "  abcdefgh",13,10,'
+prompt db 13,10,"X a1-h8> $"
+%ifndef TEST_FILE_INPUT
+inputbuf db 3,0,3 dup(0)
+%endif
+inputchar db 0
+%ifdef TEST_FILE_INPUT
+passcount db 0
+inputpos dw 0
+inputdata times 128 db 0
+movesname db "MOVES.DAT",0
+resultname db "RESULT.DAT",0
+%endif
+passmsg db "PASS",13,10,'$'
+illegalmsg db "Illegal",13,10,'
+xwins db 13,10,"X wins",13,10,'$'
+owins db 13,10,"O wins",13,10,'$'
+drawmsg db 13,10,"Draw",13,10,'$'
+
+prompt db 13,10,"X move (a1-h8, q quits): $"
+%ifndef TEST_FILE_INPUT
+inputbuf db 3,0,3 dup(0)
+%endif
+inputchar db 0
+%ifdef TEST_FILE_INPUT
+passcount db 0
+inputpos dw 0
+inputdata times 128 db 0
+movesname db "MOVES.DAT",0
+resultname db "RESULT.DAT",0
+%endif
+passmsg db "PASS",13,10,'$'
+illegalmsg db "Illegal move",13,10,'$'
+xwins db 13,10,"X wins",13,10,'$'
+owins db 13,10,"O wins",13,10,'$'
+drawmsg db 13,10,"Draw",13,10,'$'
+
+xwins db 13,10,"X wins",13,10,'$'
+owins db 13,10,"O wins",13,10,'$'
+drawmsg db 13,10,"Draw",13,10,'$'
+
 prompt db 13,10,"X move (a1-h8, q quits): $"
 %ifndef TEST_FILE_INPUT
 inputbuf db 3,0,3 dup(0)
