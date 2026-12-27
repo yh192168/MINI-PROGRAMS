@@ -45,18 +45,13 @@ static int mailbox_step(const uint8_t *board, Move *out, int capacity,
     for (int i = 0; i < direction_count; ++i) {
         int direction = directions[i];
 #ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
-#ifdef MINI_SHOGI_MAILBOX_NEGATE_DIRS
-        /* Every step/ray set is horizontally symmetric. */
-        if (side) direction = -direction;
-#else
-        /* Flip row direction for White; preserve horizontal +/-1 steps. */
+/* Change row direction for White; keep file direction unchanged. */
         if (side) {
             if (direction < -1)
                 direction += MAILBOX_MIRROR_DELTA;
             else if (direction > 1)
                 direction -= MAILBOX_MIRROR_DELTA;
         }
-#endif
 #endif
         int target = source + direction;
         int next = mailbox_add(board, out, capacity, count,
@@ -269,14 +264,10 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 if (direction & 0x40) direction -= 0x80;
                 sliding = encoded & 0x80;
                 if (side) {
-#ifdef MINI_SHOGI_MAILBOX_NEGATE_DIRS
-                    direction = -direction;
-#else
                     if (direction < -1)
                         direction += MAILBOX_MIRROR_DELTA;
                     else if (direction > 1)
                         direction -= MAILBOX_MIRROR_DELTA;
-#endif
                 }
                 target = source + direction;
                 for (;;) {
@@ -312,14 +303,10 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                     direction = (int)(encoded & 0x3f);
                     if (direction & 0x20) direction -= 0x40;
                     if (side) {
-#ifdef MINI_SHOGI_MAILBOX_NEGATE_DIRS
-                        direction = -direction;
-#else
                         if (direction < -1)
                             direction += MAILBOX_MIRROR_DELTA;
                         else if (direction > 1)
                             direction -= MAILBOX_MIRROR_DELTA;
-#endif
                     }
                 }
                 target = source + direction;
@@ -369,14 +356,10 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 if (direction & 0x40) direction -= 0x80;
                 sliding = encoded & 0x80;
                 if (side) {
-#ifdef MINI_SHOGI_MAILBOX_NEGATE_DIRS
-                    direction = -direction;
-#else
                     if (direction < -1)
                         direction += MAILBOX_MIRROR_DELTA;
                     else if (direction > 1)
                         direction -= MAILBOX_MIRROR_DELTA;
-#endif
                 }
                 target = source + direction;
                 for (;;) {

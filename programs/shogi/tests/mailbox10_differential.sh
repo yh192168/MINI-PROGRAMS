@@ -24,7 +24,7 @@ build_variant()
     shift
     $CC $common -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 \
       -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_MAILBOX_BULK_INIT \
-      -DMINI_SHOGI_MAILBOX_NEGATE_DIRS "$@" \
+      "$@" \
       -Dgenerate_pseudo_legal=generate_pseudo_legal_mailbox10 \
       -Dgenerate_pseudo_legal_drops=generate_pseudo_legal_drops_mailbox10 \
       -c src/movegen.c -o "$tmp/$name.o"

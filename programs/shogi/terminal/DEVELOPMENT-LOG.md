@@ -454,3 +454,16 @@ and helper functions at preprocessing time. This avoids unused static data
 and keeps the three alternative generator bodies mutually exclusive:
 switch-based, partially table-driven, and fully table-driven (dynamic-relative
 or fixed signed-delta encoding).
+
+
+## 2026-12-27 — Corrected side mirroring
+
+A review of the optional whole-delta negation experiment found a correctness
+error: changing Black to White reverses the rank component of a move vector,
+but does **not** reverse its file component. Negating an entire diagonal
+delta swaps left and right and is therefore invalid for asymmetric step
+sets such as Gold and Silver. The differential test was designed to catch
+this class of discrepancy. The invalid `MINI_SHOGI_MAILBOX_NEGATE_DIRS`
+variant has been removed from all builds. All table and switch generators
+now use the correct row-only mirror: add or subtract two mailbox widths for
+non-horizontal directions, while leaving horizontal `-1/+1` unchanged.
