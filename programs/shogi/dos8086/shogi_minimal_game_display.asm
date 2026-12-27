@@ -51,8 +51,9 @@ start:
 
 parse_square:
     lodsw
-    sub ax,0x6139
+    sub al,'9'
     neg al
+    sub ah,'a'
     aad
     add al,20
     ret
