@@ -274,3 +274,25 @@ These candidates use an output contract that trades result information for fewer
 - Current verified release game: **291 bytes**.
 - Target: **100 bytes** for the entire runnable Othello game. Remaining reduction: **191 bytes**.
 - The 30-byte v37 inline fragment and other selector fragments remain outside the complete-game measurement.
+
+
+## 2026-12-27 — complete-game experiments v9–v11 (failed; retained)
+
+### v9 — 258-byte incomplete candidate
+- Source: `dos8086/othello_game_v9.asm`.
+- Experiment: merged candidate validation and flipping into one routine. The intended saving was to avoid separate full direction scans.
+- Size: 258 bytes; SHA-256 for the measured image: `17ceb4e71573cdacb882d4528739afeba96b553e99e7cceedd13c0fe4e19baa5`.
+- Actions runs `52039332433` and `52039575028` failed the full-game test. The shared routine applied the first legal move while checking whether the human had any legal move, so the human's turn was not preserved. It is not a valid playable build.
+
+### v10 — 253-byte incomplete candidate
+- Source: `dos8086/othello_game_v10.asm`.
+- Experiment: same merged move routine plus empty-square initialization as blank cells and in-buffer CRLF output.
+- Size: 253 bytes; full-game CI run `52039654331` failed for the same human-turn/CPU-turn mode separation problem. Not a valid playable build.
+
+### v11 — 295-byte incomplete candidate
+- Source: `dos8086/othello_game_v11.asm`.
+- Experiment: add a mode bit in CH to distinguish check-only from apply while sharing the routine.
+- Size: 295 bytes; CI run `52039918714` still failed the full-game result comparison. The register-mode approach was not reliably preserved through the scan path and is not accepted.
+- These failed experiments remain in the repository and are not counted toward the verified minimum.
+
+The last verified complete-game build remains v8 at 291 bytes until a later version passes all end-to-end checks.
