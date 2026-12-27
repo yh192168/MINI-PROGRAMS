@@ -1,14 +1,20 @@
 # Chess
 
-Status: readable orthodox 0x88 reference engine, verified 3,536-byte freestanding Linux x86-64 FEN-to-UCI candidate, and an active DOS 8086 assembly minimization track.
+Status: readable orthodox 0x88 reference engine; a 3,536-byte freestanding Linux FEN-to-UCI candidate; a 1,074-byte standalone DOS COM reduced-rules human-vs-computer game; and separate smaller DOS 8086 move-generation components.
 
-The reference engine implements orthodox movement, captures, check detection, legal-move filtering, castling, en passant, all four promotion choices, checkmate, stalemate, FEN input, and UCI coordinate output. Its deterministic opponent selects the first legal move in generation order. Repetition and complete draw adjudication remain out of scope.
+The C reference engine implements orthodox movement, captures, check detection, legal-move filtering, castling, en passant, all four promotion choices, checkmate, stalemate, FEN input, and UCI coordinate output. Its deterministic opponent selects the first legal move in generation order. Repetition and complete draw adjudication remain out of scope.
 
 ## Primary size-minimization platform
 
-The primary minimum-size direction is a flat 16-bit DOS COM binary assembled directly by NASM. It avoids ELF/MZ headers, dynamic loading, C runtime startup, and linker-generated metadata. DOS itself and its interrupt services are external runtime dependencies and are disclosed.
+The primary minimum-size direction is a flat 16-bit DOS COM binary assembled directly by NASM. It avoids ELF/MZ headers, dynamic loading, C runtime startup, and linker-generated metadata. DOS and its interrupt services are external runtime dependencies and are disclosed.
 
-See the [DOS 8086 development plan](dos8086/README.md), [behavior contracts](dos8086/SPEC.md), and [optimization log](dos8086/optimization-log.md).
+See the DOS 8086 development plan, behavior contracts, and optimization log under dos8086/.
+
+## Standalone DOS COM playable profile
+
+The 1,074-byte DOS COM program lets a human play White against a deterministic computer opponent using coordinate text input. It draws an ASCII board, validates moves against its pseudo-legal move list, updates the board, prints computer replies, and supports quitting. Its SHA-256 is 8cfd948d033654dc2e40ca5e74b48c3029fd327cf6be8387355614bf9dd1eaf6; GitHub Actions run 52044169676 passed the DOS/8086 tests.
+
+This is a reduced-rules variant, not full FIDE chess. It omits check/self-check/pin legality, castling, pawn double-step, promotion, en passant, repetition, and draw adjudication. King capture ends the game; the computer selects the first pseudo-legal move in deterministic scan order. The full 1,074-byte COM file includes its code, strings, move tables, and starting position; it does not include DOS itself.
 
 ## Verified DOS 8086 components
 
@@ -20,54 +26,43 @@ These are component measurements, not complete playable-game sizes.
 | Knight generator, registers preloaded | 27 | 1,064 cases |
 | Knight generator, sentinel-padded board | 31 | 1,064 cases |
 | Knight generator, preloaded sentinel board | 23 | 1,064 cases |
-| Knight inline fall-through fragment | **22** | 1,064 cases; not callable or standalone |
+| Knight inline fall-through fragment | 22 | 1,064 cases; not callable or standalone |
 | Shared knight/king kernel, explicit bounds | 35 | 2,128 cases |
 | Shared knight/king kernel, sentinel border | 31 | 2,128 cases |
 | Shared bishop/rook/queen ray kernel | 36 | 3,192 cases |
+| Combined seven-profile bundle | 83 | 7,448 cases |
+| Combined seven-profile bundle | 87 | 7,448 cases |
 
-All verified candidates include their embedded direction tables in their reported bytes. NASM default and -Ox outputs were compared byte-for-byte. Tests execute the exact raw machine code in Unicorn's 16-bit x86 mode against independent move-generation oracles.
+All verified images include embedded tables, and NASM default and -Ox outputs were compared byte-for-byte. The 22-byte image is a preloaded-register inline fragment with caller continuation. The 83/87-byte images are caller-prepared pseudo-legal move-generation bundles; they omit king-safety and special chess rules. None is a complete playable game.
 
-The 22-byte candidate is an inline fragment with preloaded registers and a caller-supplied continuation, not a standalone chess executable. The shared kernels are pseudo-legal move-generation components: they do not perform full king-safety, check, pin, or match adjudication.
+## Experimental signed-piece bundles
 
-## Experimental combined move generator
-
-Two combined binary bundles now pass NASM and independent 8086-emulator CI. The **87-byte** image has separate white/black pawn tables; the smaller **83-byte** image shares one pawn table and takes direction from a preloaded register. Both define seven caller-selected move classes: knight, king, bishop, rook, queen, white pawn, and black pawn. Each passed 7,448 independent tests (1,064 per profile), and NASM default and -Ox outputs were byte-identical.
-
-Its pawn behavior is limited to one-square pushes and diagonal captures. The bundle omits castling, pawn double-step, promotion, en passant, check legality, pins, king safety, user input, board rendering, and a standalone program entry point. Even after passing CI, it will be a move-generation bundle rather than a complete playable game.
-
-An additional **96-byte signed-piece-board bundle** is being tested. Its single board byte represents both piece type and ownership: negative values are the moving side's pieces, positive values are the opponent's, zero is empty, and 0x80 marks sentinel squares. This eliminates the separate occupancy map and is a better integration basis for a complete game. It is not yet CI-verified.
+The 96-byte bundle stores side and piece type in one signed board byte. Its first test harness incorrectly stored negative Python integers in bytearray cells; the harness is corrected and a new CI run is pending. A 91-byte variant optimizes the pawn kernel further and has been measured with GNU as/objcopy; NASM and emulator verification are pending. See the DOS optimization log for exact scope.
 
 ## Existing Linux reference candidate
 
 | Candidate | Complete ELF bytes | Compiler flags |
 |---|---:|---|
-| Freestanding FEN → legal UCI | **3,536** | GCC 15.2.0, -Oz -flto -fno-ipa-cp, CHESS_TINY_PROFILE |
+| Freestanding FEN → legal UCI | 3,536 | GCC 15.2.0, -Oz -flto -fno-ipa-cp, CHESS_TINY_PROFILE |
 
-The complete loadable ELF image is counted, including its ELF header and program header. It uses only Linux x86-64 read/write/exit syscalls, with no C library, dynamic loader, or undefined external symbols. It returns the first legal move and does not search for a strategically strong move.
+The complete loadable ELF image includes its ELF and program headers. It uses only Linux x86-64 read/write/exit syscalls, with no C library or dynamic loader. It returns the first legal move and does not search for a strategically strong move.
 
-The separate text-only Linux human-vs-computer terminal profile is a reference build, not the primary size target. See [terminal profile](terminal/README.md).
+## Verification and record policy
 
-## Verification and measurement policy
+Every candidate records its complete file bytes, CPU/platform, file format, toolchain, flags, SHA-256, runtime dependencies, input/output contract, and tested feature set. A fragment is never described as a standalone executable. A component is never described as a playable chess game.
 
-Every candidate must record the executable format, complete byte count, CPU/platform assumptions, assembler/compiler version, flags, SHA-256, runtime dependencies, input/output contract, and tested feature set. A source fragment, caller-prepared payload, or code with an external continuation is never described as a standalone executable. A move generator is never described as a playable chess game.
-
-The readable C reference tests include initial-position perft depth 4 (197,281 nodes), Kiwipete perft depth 3 (97,862 nodes), castling, en passant, all four promotions, checkmate, and stalemate.
-
-Guinness application, title approval, evidence review, and certification are separate stages. No Guinness title has been approved and no record has been certified.
+No Guinness title has been approved and no record has been certified.
 
 ## Build and test
 
 From the repository root:
 
-```sh
-make -C programs chess-build
-make -C programs test
-make -C programs size
-make -C programs/chess/terminal size
-sh programs/chess/dos8086/build-knight.sh
-sh programs/chess/dos8086/build-leaper.sh
-sh programs/chess/dos8086/build-ray.sh
-sh programs/chess/dos8086/build-movegen-bundle.sh
-```
-
-The DOS build scripts assemble default and -Ox outputs, compare the binaries, run the independent tests, and report complete component sizes and SHA-256 hashes.
+    make -C programs chess-build
+    make -C programs test
+    make -C programs size
+    sh programs/chess/dos8086/build-reduced-game.sh
+    sh programs/chess/dos8086/build-knight.sh
+    sh programs/chess/dos8086/build-leaper.sh
+    sh programs/chess/dos8086/build-ray.sh
+    sh programs/chess/dos8086/build-movegen-bundle.sh
+    sh programs/chess/dos8086/build-movegen-bundle-shared-pawn.sh

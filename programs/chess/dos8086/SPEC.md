@@ -1,64 +1,75 @@
 # Chess DOS COM behavior contracts
 
-## Profile A — complete terminal game
+## Profile A — standalone reduced-rules terminal game
 
-A candidate may claim this profile only after it:
+Candidate: reduced_game.asm.
 
-- starts from a standard chess initial position;
-- accepts a human coordinate move repeatedly;
-- rejects moves illegal under the published rule set;
-- updates board state correctly;
-- generates and applies a legal computer reply;
-- handles checkmate or stalemate if those outcomes are claimed;
-- displays the board with plain terminal text;
-- runs as a standalone DOS COM file without an uncounted chess engine.
+- Format: standalone DOS COM raw binary, loaded at 0100h.
+- CPU: Intel 8086 real mode.
+- Human controls White; computer controls Black.
+- Input: four coordinate characters such as e2e3; q exits.
+- Output: ASCII board and move text through DOS INT 21h.
+- The human move is checked against the current side's pseudo-legal move list.
+- The computer chooses the first pseudo-legal move in deterministic board-scan order.
+- Board updates and captures are applied; capturing the opposing king ends the game.
+- If the computer finds no pseudo-legal move, the program ends the game.
 
-A reduced-rule game is permitted as a research profile, but every omitted feature must be disclosed.
+This is a reduced-rules variant and must not be called a complete FIDE chess engine. It omits:
+- check and check evasion;
+- self-check and pin filtering;
+- castling;
+- pawn double-step;
+- promotion;
+- en passant;
+- repetition and draw adjudication.
 
-## Profile B — callable knight pseudo-legal destination generator
+It therefore permits moves that would be illegal under standard chess when they expose the king or leave the king in check. The AI is not a search engine.
 
-The 35-byte standard and 27-byte preloaded profiles are callable routines. They enumerate knight destination squares, but do not validate king safety, pins, check, or source-piece identity.
+The verified COM file is 1,074 bytes including code, strings, direction tables, and initial-position data. The 256-byte runtime board buffer is allocated in the DOS COM segment and is not stored as a board image in the file. DOS INT 21h is an external platform service.
 
-### Explicit-boundary profile
+## Profile B — move-generation components
 
-- BP: source square in 0x88 form.
-- DI: output byte-buffer offset, capacity eight bytes.
-- DS=ES; DF=0.
-- DS:1000h: 128-byte 0x88 board; 0=empty, 1=friendly, 2=enemy.
-- Routine initializes the direction pointer and direction count.
-- Friendly and off-board destinations are omitted; empty and enemy squares are emitted.
+A component is not a playable game. Each component documents exact input registers, board layout, output format, clobbers, and omitted rules.
 
-### Register-preloaded profile
+### Signed-piece board format
 
-- BP: source square.
-- BX: 1000h board base.
-- SI: address of the embedded eight-byte knight direction table.
-- CX: 8.
-- DI: output byte-buffer offset, capacity eight bytes.
-- DS=ES; DF=0.
-- DS:1000h: 128-byte 0x88 board with 0=empty, 1=friendly, 2=enemy.
+- Board base: DS:1000h; size 256 bytes.
+- 0 means empty.
+- Negative signed values -1..-6 represent pieces belonging to the moving side.
+- Positive signed values +1..+6 represent opponent pieces.
+- 0x80 is a sentinel in all invalid 0x88 cells and offsets 80h..FFh.
+- DS=ES and DF=0.
+- BP is the source square in 0x88 format.
+- BX=1000h.
+- DI points to an output byte buffer.
+- Destination squares are one-byte 0x88 indices.
 
-### Sentinel-border profiles
+### 96-byte shared-bundle profile
 
-The 31-byte and 23-byte profiles replace the explicit 0x88 check with a 256-byte board contract:
+The 96-byte candidate contains:
+- a shared knight/king leaper kernel;
+- a shared bishop/rook/queen ray kernel;
+- a pawn kernel with movement direction supplied in DH;
+- all direction tables.
 
-- valid board squares use 0=empty, 1=friendly, 2=enemy;
-- every invalid 0x88 square and every offset 80h..FFh is set to 1;
-- BP is the source square;
-- DS=ES and DF=0;
-- the standard profile initializes BH=10h and the direction table/count itself;
-- the preloaded profile requires BX=1000h, SI pointing to the embedded table, and CX=8.
+Entry points are at offsets 0 (leaper), 15 (ray), and 43 (pawn). The board and registers are caller-provided. The initial NASM size probe succeeded, but the original oracle test harness failed due to signed-byte encoding in Python. The harness has been corrected; independent retest is pending.
 
-The sentinel-board contract is safe only for the documented source-square and knight-offset range. The verifier tests all 64 valid source squares and 1,000 deterministic random board states.
+### 91-byte shared-bundle profile
 
-### Inline fall-through profile
-
-The 22-byte profile stores its eight-byte direction table at offset 0100h and begins code at 0108h. The caller must set SI=0100h, BP to the source square, BX=1000h, CX=8, DI to the output buffer, DS=ES, and DF=0. Execution falls through to the caller continuation at the byte immediately after the 22-byte fragment. It has no RET and is not a standalone COM executable or callable routine.
-
-## Output contract
-
-The callable and fall-through profiles emit one-byte 0x88 destination indices through ES:DI. DI advances by one byte per output. The count is DI_final minus DI_initial. CX is exhausted to zero.
+The 91-byte candidate uses the same signed-piece board and table layout. The pawn kernel distinguishes the first forward step from later diagonal captures by the CX loop count and uses signed comparison to reject friendly pieces. It is a callable pseudo-legal move-generation bundle, not a full game. GNU as/objcopy measured a 91-byte image; NASM/Unicorn retesting is pending.
 
 ## Size accounting
 
-The component byte count includes all machine code and all embedded direction tables. Caller-provided board memory, output memory, initial register setup, DOS, and caller continuation are external dependencies and must be disclosed. A component is never counted as a complete playable chess program.
+A component's reported byte count includes all executable instructions and embedded tables in that image. Caller-provided board memory, output buffers, register initialization, callers, DOS, and caller continuation code are external requirements and must be stated. A preloaded-register fragment or inline fall-through image is not a standalone COM file.
+
+## Verification
+
+For each DOS image:
+- assemble with NASM default and -Ox;
+- compare the files byte-for-byte;
+- measure the entire raw image;
+- record SHA-256;
+- run the exact bytes in an independent 16-bit x86 emulator;
+- compare outputs against a separately implemented oracle.
+
+The standalone game must separately pass multi-turn input, valid/invalid move handling, board updates, computer replies, and quit behavior under its declared reduced-rules contract.

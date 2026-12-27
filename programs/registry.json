@@ -229,7 +229,7 @@
       "id": "chess",
       "name": "Chess",
       "category": "board-game",
-      "status": "linux-fen-uci-3536B; dos-components-22B-36B-verified; 87B-movegen-bundle-pending; no-complete-dos-game",
+      "status": "dos-reduced-rules-game-1074B-verified; 22B-inline-knight-fragment; 83B-and-87B-movegen-bundles-verified; signed-board-91B-and-96B-pending",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/chess/README.md",
       "spec": "programs/chess/SPEC.md",
@@ -329,17 +329,62 @@
           "sha256": "a4d3a1199f9fdb1061070cd3b53d65059fca805901f446357b013cef3d08ee6b",
           "verification": "NASM default and -Ox byte-identical; 2,128 Unicorn cases; GitHub Actions run 52041838982",
           "limitations": "King attack filtering and all general chess legality checks are omitted"
+        },
+        {
+          "name": "DOS 8086 combined seven-profile movegen bundle",
+          "bytes": 83,
+          "platform": "Intel 8086 real mode",
+          "format": "caller-prepared flat binary with three entry points and embedded tables",
+          "profile": "Knight, king, bishop, rook, queen, white pawn, black pawn; shared pawn table; one-step pawn push and diagonal captures only",
+          "sha256": "984bb9b58a840ad36450b676daa922e11c90f995593c751ac1fd47f294a05f33",
+          "verification": "NASM default and -Ox byte-identical; 7,448 Unicorn oracle cases; GitHub Actions run 52043095502",
+          "limitations": "Not a standalone COM/game; caller provides board and registers; no check/pin/king safety, castling, pawn double-step, promotion, or en passant"
+        },
+        {
+          "name": "DOS 8086 combined seven-profile movegen bundle",
+          "bytes": 87,
+          "platform": "Intel 8086 real mode",
+          "format": "caller-prepared flat binary with three entry points and embedded tables",
+          "profile": "Knight, king, bishop, rook, queen, white pawn, black pawn; separate white/black pawn tables",
+          "sha256": "ee8c1fbeef882d11caccdff3c28635c478dd6fd96027001f631ca8ee14b722aa",
+          "verification": "NASM default and -Ox byte-identical; 7,448 Unicorn oracle cases; GitHub Actions run 52043095502",
+          "limitations": "Not a standalone COM/game; caller provides board and registers; no check/pin/king safety, castling, pawn double-step, promotion, or en passant"
         }
       ],
       "experimental_component_candidates": [
         {
-          "name": "Combined pseudo-legal move-generation bundle",
-          "bytes": 87,
+          "name": "Signed-piece-board movegen bundle",
+          "bytes": 96,
           "platform": "Intel 8086 real mode",
-          "format": "three callable kernels and all direction/condition tables in one flat binary",
-          "profile": "Seven caller-selected profiles: knight, king, bishop, rook, queen, white pawn, black pawn",
-          "verification": "Pending NASM and Unicorn CI",
-          "limitations": "Not a standalone COM game; pawns support only one-square pushes and diagonal captures; no pawn double-step, promotion, en passant, castling, check, pins, or king-safety filtering"
+          "format": "caller-prepared binary with three entry points and tables",
+          "profile": "Single signed board cell per square; negative current side, positive opponent, zero empty, 0x80 sentinel; all seven pseudo-legal move classes",
+          "sha256": "3b13dc478424bd819a8ce54210b36d8b7216e07c9a957f6c5fd678aee44b5718",
+          "verification": "NASM size probe 96 B; first oracle run exposed bytearray signed-value bug; harness corrected and CI retest pending",
+          "limitations": "Component only; no full legal-move filtering, special rules, or standalone UI"
+        },
+        {
+          "name": "Optimized signed-piece-board movegen bundle",
+          "bytes": 91,
+          "platform": "Intel 8086 real mode",
+          "format": "caller-prepared binary with three entry points and tables",
+          "profile": "Same signed board and seven pseudo-legal move classes; pawn capture phase shortened with signed comparison",
+          "sha256": "2565b7cf43df0c9e868d36f932d0c7c45b5958c8cc059539338c73c0556e386a",
+          "verification": "91 B GNU as/objcopy x86-16 raw-binary probe; NASM default/-Ox and Unicorn verification pending",
+          "limitations": "Component only; no full legal-move filtering, special rules, or standalone UI"
+        }
+      ],
+      "verified_playable_profiles": [
+        {
+          "name": "Reduced-rules DOS COM human-vs-computer chess",
+          "bytes": 1074,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "standalone DOS COM flat binary",
+          "sha256": "8cfd948d033654dc2e40ca5e74b48c3029fd327cf6be8387355614bf9dd1eaf6",
+          "toolchain": "NASM; default and -Ox raw COM builds",
+          "runtime": "DOS INT 21h for text input/output; 256-byte runtime board in COM segment",
+          "profile": "Human plays White using coordinate text input; deterministic computer plays Black; ASCII board; pseudo-legal move validation and moves; king capture ends the game",
+          "verification": "DOS/8086 Unicorn protocol tests passed for human move, computer reply, illegal move rejection, quit; GitHub Actions run 52044169676",
+          "limitations": "Reduced-rules variant, not FIDE-legal chess: no check/self-check/pin filtering, castling, pawn double-step, promotion, en passant, repetition, or draw adjudication; computer chooses first pseudo-legal move"
         }
       ]
     },
