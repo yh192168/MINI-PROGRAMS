@@ -9,6 +9,8 @@ These are engineering probes, **not chess programs or record candidates**. They 
 | `rom-echo.asm` | **12 B** | Repeatedly reads one key from LAST_K and echoes it with RST 16 | `aa3a855d31796a2eaf09952478c38c24e1874878c62b871cc00ecf6ce2335827` |
 | `move-echo.asm` | **16 B** | Reads and echoes four characters | `81ddec00c614600908694dd71a9e325b5fa6536d223382fe7fbb22ecc8d0cff5` |
 | `uci-input.asm` | **43 B** | Reads four lowercase UCI coordinate characters and returns source/target square indices in D/E | `6c654d1b33b070cd1b03ca405f577c20b23e409c7fe2191c6cab508fdf519105` |
+| `apply-move.asm` | **10 B** | Copies one source byte to target on the caller-preloaded 64-byte RAM board | `aeea6ac53d0aff6b86ec0e9aa11bd34ec8e8ada12a8d959d61814f1e31075ae5` |
+| `move-loop.asm` | **57 B** | Reads coordinates, updates a RAM board, and repeats | `abccc1a9da984f064054bc29dde3b98dbfaf501227f3fcb70e8b397bfd93692b`
 
 These exact payloads are built with Debian `z80asm` and their byte strings are checked in GitHub Actions. The 12 B and 16 B probes are I/O demonstrations only. The 43 B parser does not echo, validate coordinates, display the board, maintain chess state, check move legality, or choose an opponent reply.
 
@@ -24,7 +26,7 @@ The parser uses LAST_K at decimal address 23560. The ZX Spectrum system-variable
 
 ## Emulator verification
 
-`test_uci_input.c` runs the assembled 43 B payload on the Z80Ex CPU emulator. The test harness simulates the LAST_K byte becoming available after the program clears it, then checks all 64×64 = 4,096 possible source/target coordinate pairs. It is verification code and its size is not part of the 43 B program. The harness passed all 4,096 combinations in [GitHub Actions run #52045770978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52045770978). It emulates the assembled parser and mocks LAST_K key availability; it does not emulate the Spectrum's keyboard scanner, ROM startup mode, or physical keyboard.
+`test_uci_input.c` runs the assembled 43 B payload on the Z80Ex CPU emulator. The test harness simulates the LAST_K byte becoming available after the program clears it, then checks all 64×64 = 4,096 possible source/target coordinate pairs. It is verification code and its size is not part of the 43 B program. The coordinate parser passed all 4,096 combinations in [GitHub Actions run #52045770978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52045770978). The 10-byte board-copy routine and 57-byte integrated move loop also passed all 4,096 square pairs in [run #52046514813](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52046514813). The harness mocks LAST_K key availability; it does not emulate the Spectrum's keyboard scanner, ROM startup mode, or physical keyboard.
 
 ## Build
 
