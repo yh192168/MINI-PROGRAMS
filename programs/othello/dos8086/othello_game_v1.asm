@@ -74,12 +74,12 @@ start:
     ja .turn
     mov ah,0
     neg al
-    add al,8
+    add al,7
     mov cl,10
     mul cl
     xor bh,bh
     add ax,bx
-    mov di,board+2
+    mov di,board+11
     add di,ax
     mov dh,[side]
     mov dl,dh
