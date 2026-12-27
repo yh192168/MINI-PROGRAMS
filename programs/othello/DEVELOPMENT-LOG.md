@@ -657,10 +657,9 @@ The v41→v42 pointer-convention change did not reduce the measured image: both 
 Latest candidate estimates after this measurement correction: v44 193 B, v45 192 B, v46 190 B, v47 191 B. The v46 estimate removes the two-byte immediate score seed; `MOV CH,DL` is the same two-byte length as `MOV CH,80h`, so it is a register-flow change, not a byte saving. v47 adds a two-byte `TEST BP,BP` in place of the one-byte `INC BP` to correctly detect its zero direction sentinel, making it one byte larger than v46. These are not accepted until their release COM measurements and complete-game oracle steps pass.
 
 
-## 2026-12-27 — complete DOS game v48 (verification pending)
+## 2026-12-27 — rejected v48 flag setup experiment
 
-- Parent: v46 (expected 190 bytes).
-- Optimization: replace `MOV CH,DL` with the one-byte `DEC CH` after a human-entered coordinate. The complete turn begins with `MOV CX,80`, which resets CH to zero. During human move search CH remains zero; after input, `DEC CH` changes it to FFh, setting the manual-apply sign bit. At the next turn, `MOV CX,80` clears it again.
-- In the shared ray routine, `OR CH,DH / JNS .valid` therefore preserves all three modes: human move search (7Eh OR 00h = 7Eh, check-only), CPU move application (80h OR 00h = 80h, apply), and manually entered human move application (7Eh OR FFh = FFh, apply).
-- Expected saving: 1 byte; expected release size **190 bytes**, pending NASM measurement and full DOSBox oracle verification.
-- A direct test checks the CH mode invariant; all independent full-game fixtures continue to verify exact boards, pass counts and outcomes.
+- The experiment replaced `MOV CH,DL` with `DEC CH` after a human-entered coordinate.
+- Rejected as a size optimization: on 8086, `DEC CH` encodes as `FE CD` (2 bytes), while `MOV CH,DL` encodes as `88 D5` (also 2 bytes). It changes the flag setup but does not reduce executable size.
+- The mode semantics are valid because `MOV CX,80` clears CH at each turn, and decrementing it after human input sets the sign bit; however, no size gain justifies carrying this extra candidate.
+- v46 remains the current smallest unverified candidate. v44 is the last version for which full-game verification status can be established only from the later corrected CI run.
