@@ -31,5 +31,6 @@ getkey:
         xor a
         ld (hl),a
         or (hl)
-        jr z,getkey+2
+waitkey:
+        jr z,waitkey
         ret
