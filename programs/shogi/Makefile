@@ -81,4 +81,4 @@ size:
 	sh bench/measure-size.sh
 
 clean:
-	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped test-mini-shogi test-history test-rules
+	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped mini-shogi-terminal32 mini-shogi-terminal32-stripped test-mini-shogi test-history test-rules
