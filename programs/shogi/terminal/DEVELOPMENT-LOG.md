@@ -197,3 +197,25 @@ This is a size-optimization profile with an explicit precondition: only generate
 - `gcc-one-load-trust-generated-batched-board`: 4,512 bytes, SHA-256 `3e42180ea35215eacb498eacbbe20992d2affb4e10e81a24a1cf05977b1e4517`. Passed the same test, but is 16 bytes larger.
 - The selected `gcc-one-load-trust-generated` candidate remains 4,496 bytes with SHA-256 `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`.
 - GitHub Actions [run 52064027628](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52064027628) passed both terminal and size-matrix jobs. The exact measured build and every alternative in the matrix were stripped and tested before measurement.
+
+
+## 2026-12-27 — Shared legal-action search: 4,208 bytes (verified)
+
+Design hypothesis: the previous terminal build used one loop to check whether the human side had any legal action, and a second very similar loop to choose the CPU's first legal action. The shared helper now searches through a Position pointer. The terminal pre-turn check searches on a temporary copy; after a human move, the same helper applies the first legal reply to the live game. This lets the linker discard the separate position_has_legal_move implementation and shares promotion/drop legality traversal.
+
+Implementation on branch size/shogi-shared-legal-search-20261227:
+- Refactored reply to accept Position *p and output text. It can either mutate the live game or operate on a local Position copy for an existence check.
+- Enabled MINI_SHOGI_SHARE_MOVE_SEARCH only in the compact terminal build. Standard C11/reference builds retain the reference path.
+- Kept MINI_SHOGI_TRUST_GENERATED_MOVES terminal-only; human board moves are still explicitly checked against pseudo-legal source/destination candidates. CPU candidates are generator-produced. Drop legality and king-safety remain active.
+- Existing extended interaction tests reject pseudo-illegal 7g7e, illegal promotion 7g7f+ outside the promotion zone, and unavailable drop P*7f; then they accept 7g7f, verify CPU's first legal response, board/hands output and clean exit.
+
+GitHub Actions run 52064466075 passed terminal and size-matrix jobs.
+- Unstripped executable: 5,880 bytes.
+- Stripped ELF before non-loadable section metadata removal: 4,488 bytes.
+- Final stripped one-load ELF after section metadata removal: 4,208 bytes.
+- SHA-256: 6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889.
+- Matrix minimum: gcc-one-load-shared-move-search, 4,208 bytes with the same hash. The exact final executable passed the interaction test after stripping.
+- The earlier generic trusted-generated path was 4,496 bytes. The shared-search design saves another 288 bytes (6.41%). Compared with the original 4,816-byte release, the current file saves 608 bytes (12.62%).
+- Other measured variants remain larger: in-place rollback 4,560 B; batched board output 4,512 B. The shared search is the selected minimum.
+
+No repetition/perpetual-check history or complete tournament-end adjudication is added by this size optimization. Those limitations remain disclosed in the terminal README and record proposal.
