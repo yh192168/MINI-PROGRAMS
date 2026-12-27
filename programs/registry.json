@@ -11,7 +11,7 @@
       "id": "shogi",
       "name": "Japanese Shogi",
       "category": "board-game",
-      "status": "verified-text-game-4496B; standard-start-only; no repetition adjudication; separate-145B-move-generator-component",
+      "status": "verified-text-game-4208B; standard-start-only; repetition/perpetual-check and full tournament adjudication excluded; separate-move-generator-components",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/shogi/README.md",
       "path": "programs/shogi",
@@ -42,7 +42,19 @@
       ],
       "playable_profiles": [
         {
-          "name": "Freestanding Linux x86-64 text-only human-vs-computer Shogi, trusted generated-move profile",
+          "name": "Freestanding Linux x86-64 text-only human-vs-computer Shogi, shared legal-action search profile",
+          "bytes": 4208,
+          "platform": "Linux x86-64",
+          "format": "stripped one-load static ELF with non-loadable section metadata removed",
+          "sha256": "6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fno-tree-tail-merge -fomit-frame-pointer; freestanding direct syscalls; custom one-load linker script; MINI_SHOGI_TRUST_GENERATED_MOVES and MINI_SHOGI_SHARE_MOVE_SEARCH in terminal-only target",
+          "scope": "Text-only human vs deterministic first-legal-action CPU from the standard initial position. ASCII board/hands, USI move/drop input, promotion and legal-move filtering. One shared legal-action search handles human-side no-move detection on a copy and CPU reply on the live position. Human board input is checked against generated pseudo-legal candidates before trusted application; drops retain full validation. Does not track repetition/perpetual-check history or adjudicate every tournament ending.",
+          "verification": "GitHub Actions run 52064466075: terminal and compiler/legality-path matrix jobs succeeded. Unstripped 5,880 B; stripped and section-metadata-trimmed one-load ELF 4,208 B; exact stripped artifact passed extended interaction tests. Hash identical to gcc-one-load-shared-move-search matrix minimum. Invalid 7g7e, unavailable promotion 7g7f+, and unavailable drop P*7f rejected; legal 7g7f and computer reply accepted.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "Freestanding Linux x86-64 Shogi trusted-generated-move profile (previous release)",
           "bytes": 4496,
           "platform": "Linux x86-64",
           "format": "stripped one-load static ELF with non-loadable section metadata removed",
@@ -51,7 +63,8 @@
           "scope": "Text-only human vs deterministic first-legal-action CPU. Standard initial position, ASCII board/hands, USI board moves/drops, promotion, standard legal piece generation, king safety and drop constraints. Human board moves are checked against generated pseudo-legal moves before trusted application; generated CPU/checkmate/uchifuzume board candidates avoid duplicate membership scans. Does not track repetition and does not adjudicate all tournament endings.",
           "verification": "GitHub Actions run 52063672076 passed terminal interaction tests after stripping and the compiler/legality-path size matrix. Tests rejected pseudo-illegal 7g7e, unavailable promotion 7g7f+, and unavailable drop P*7f before confirming 7g7f and a CPU reply.",
           "readme": "programs/shogi/terminal/README.md",
-          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md"
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+          "previous_release": true
         },
         {
           "name": "Freestanding Linux x86-64 standard-start USI player",
