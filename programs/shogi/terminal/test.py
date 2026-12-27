@@ -12,15 +12,15 @@ def run(commands):
     return p.stdout
 
 s = run("7g7f\nq\n")
-assert "MINI-SHOGI" in s
-assert "Your move" in s
-assert "Computer:" in s, s
+assert "SHOGI" in s
+assert "> " in s
+assert "CPU:" in s, s
 assert "  9 8 7 6 5 4 3 2 1" in s
 assert "B:" in s and "W:" in s
 
 s = run("7g7e\nq\n")
 assert "Illegal move." in s, s
-assert "Computer:" not in s, s
+assert "CPU:" not in s, s
 
 # The trusted core path must still reject a move by White on Black's turn.
 s = run("7a7b\nq\n")
