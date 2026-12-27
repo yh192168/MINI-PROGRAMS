@@ -183,7 +183,7 @@ The Z80Ex test installs a small test double at `0x203C` that reproduces the ROM'
 
 ### 66-byte terminal board editor (CI pending)
 
-The `text-loop-66.asm` candidate is an expected **66-byte** variant of the 67-byte PR-STRING editor. SHA-256: `36e6060bc244a143cf3082542dce2ca0b28e547b87d3f678b79e0aab972fa5b8`. It changes the final absolute `JP start` into a relative `JR start`, saving one byte while keeping the same display, coordinate parsing, and RAM move.
+The `text-loop-66.asm` candidate is an expected **66-byte** variant of the 67-byte PR-STRING editor. SHA-256: `8cd4f900b60eab4ae20fd124b28289dacf7d5c18b91c94eca5ac38f137116a8c`. It changes the final absolute `JP start` into a relative `JR start`, saving one byte while keeping the same display, coordinate parsing, and RAM move.
 
 The existing PR-STRING emulator test is reused unchanged for this binary. It checks the same two 72-byte board displays, `e2e4` input, and memory update. CI is configured to verify the exact 66-byte payload and run this integration test in addition to the 67-, 68-, and 72-byte versions.
 
