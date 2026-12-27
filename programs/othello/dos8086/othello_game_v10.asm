@@ -64,7 +64,7 @@ start:
     mul cl
     xor bh,bh
     add ax,bx
-    mov di,board+12
+    mov di,board+11
     add di,ax
     cmp byte [di],' '
     jne .turn
