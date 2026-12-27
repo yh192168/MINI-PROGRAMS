@@ -1,0 +1,37 @@
+name: Othello complete DOS 8086 game v30
+on:
+  pull_request:
+    paths:
+      - "programs/othello/dos8086/othello_game_v30.asm"
+      - "programs/othello/dos8086/build-game-v30.sh"
+      - "programs/othello/dos8086/build-game-v30-test.sh"
+      - "programs/othello/tests/othello_game_v30_oracle.py"
+      - ".github/workflows/othello-v30-ci.yml"
+permissions:
+  contents: read
+jobs:
+  dos-8086:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM and DOSBox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm dosbox xvfb
+          nasm -v
+      - name: Assemble release and instrumented images
+        run: |
+          sh programs/othello/dos8086/build-game-v30.sh "${RUNNER_TEMP}/OTHELLO-V30.COM"
+          sh programs/othello/dos8086/build-game-v30-test.sh "${RUNNER_TEMP}/OTHELLO-V30-TEST.COM"
+          wc -c "${RUNNER_TEMP}/OTHELLO-V30.COM" "${RUNNER_TEMP}/OTHELLO-V30-TEST.COM"
+          sha256sum "${RUNNER_TEMP}/OTHELLO-V30.COM" "${RUNNER_TEMP}/OTHELLO-V30-TEST.COM"
+      - name: Verify wins, passes, and final boards against the independent oracle
+        run: |
+          python3 programs/othello/tests/othello_game_v30_oracle.py "${RUNNER_TEMP}/OTHELLO-V30.COM" "${RUNNER_TEMP}/OTHELLO-V30-TEST.COM"
+      - name: Upload the tested v30 release COM
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-complete-game-8086-v30
+          path: ${{ runner.temp }}/OTHELLO-V30.COM
+          if-no-files-found: error
+          retention-days: 90
