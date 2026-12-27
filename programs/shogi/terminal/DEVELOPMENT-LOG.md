@@ -347,3 +347,15 @@ Acceptance remains strict: build the complete game; strip and remove only non-lo
 - Startup exit paths use push/pop immediates for Linux exit syscall numbers and omit unreachable `hlt` instructions. Exact ELF execution tests are still required.
 - Added workflow-level concurrency cancellation so new commits supersede stale queued Shogi experiments instead of building every intermediate snapshot.
 - Further candidates are now in the x86-64, GCC i386, and Clang i386 matrices: union board/drop buffers, direct transactional move application, non-committing mate checks, REP MOVSB/STOSB memory helpers, and unchecked glyph lookup. Their sizes and pass/fail status remain pending.
+
+
+### Separate board-move and drop capacities
+
+The terminal previously allocated 523 entries for both `Move[]` and `Drop[]` buffers. They have different proven upper bounds:
+
+- **Board pseudo-legal moves: 308.** Count every physical piece in a standard set, including both colors, at the largest movement envelope for its piece class: 18 pawns × 6, 4 lances × 8, 4 knights × 6, 4 silvers × 6, 4 golds × 6, 2 bishops × 20, 2 rooks × 20, and 2 kings × 8. This gives 308. Promoted minors are bounded as gold movers; horses and dragons are bounded by the corresponding slider reach plus their four added one-step moves.
+- **Drop candidates: 523.** The previous proven maximum remains 72 pawn + 72 lance + 63 knight + 79 silver + 79 gold + 79 bishop + 79 rook = 523.
+
+Added `SHOGI_MAX_BOARD_MOVES` and `SHOGI_MAX_DROP_MOVES` so each buffer and generator call uses its own bound. Their defaults inherit `SHOGI_MAX_MOVES`, preserving the public/reference build's existing capacity. The compact terminal builds explicitly select 308/523. The 523-capacity rules test for drop generation remains unchanged; terminal interaction and full reference rule tests must pass before the smaller board buffer is considered verified.
+
+The terminal arrays change from 523 to 308 Move entries while Drop arrays remain 523 entries. With packed 2-byte Move values, this reduces the CPU reply candidate Move buffer by 430 bytes and the human-input Move buffer by another 430 bytes at runtime; the executable-file effect is to be measured rather than assumed.
