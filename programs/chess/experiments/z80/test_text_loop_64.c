@@ -42,7 +42,7 @@ int main(int argc,char **argv){
     const char keys[]="e2e4";
     unsigned i,n=0,steps;
 
-    if(argc!=2){fprintf(stderr,"usage: %s text-loop-67.bin\n",argv[0]);return 2;}
+    if(argc!=2){fprintf(stderr,"usage: %s text-loop-64.bin\n",argv[0]);return 2;}
     {
         FILE *f=fopen(argv[1],"rb");size_t len;
         if(!f){perror(argv[1]);return 2;}
