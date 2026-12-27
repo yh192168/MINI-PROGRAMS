@@ -106,7 +106,7 @@ find:
     mov cl,80
     mov di,board+11
 .scan:
-    mov al,'='
+    xor al,al
     repne scasb
     jnz .none
     dec di
