@@ -17,6 +17,19 @@ Status: playable human-vs-CPU terminal game, readable reference engine, and inde
 
 v46 verification: original candidate and full-game oracle passed in [run 52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467). The current dedicated workflow `.github/workflows/othello-game-8086-v46.yml` rebuilds the 190-byte release and 440-byte instrumented test image. The oracle checks all 256 input byte values, 64 square encodings, AAM/AAD conversion, CP437 output assumptions, four complete games (both winners and draw), final boards and pass counts. v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) remain historical releases.
 
+### NASM optimizer matrix (v46, verified)
+
+The same standalone complete game was assembled with NASM 3.01 using four optimization profiles. **Every candidate passed the same four-game DOSBox/Python oracle before its size was compared** ([CI run 52086933433](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52086933433)).
+
+| Profile | Bytes | SHA-256 |
+|---|---:|---|
+| default | **190** | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` |
+| `-O0` | 194 | `53fae3a83d16687cd751a02f99b0f58ce96fa280cc870c18624336c15a77ab4f` |
+| `-O1` | 244 | `2abd96911b7886d67143457cff450214ccca1cfc7449c493c880543df616d2e2` |
+| `-Ox` | **190** | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` |
+
+For this source, NASM's `-Ox` output is byte-identical to default. The stronger-sounding `-O1` option is 54 bytes larger, demonstrating why each assembled output must be measured and tested rather than inferred from the option name.
+
 ## Minimum-size candidates
 
 | Candidate | Bytes | Contract | SHA-256 |
