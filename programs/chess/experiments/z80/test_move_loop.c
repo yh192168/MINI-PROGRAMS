@@ -52,6 +52,7 @@ int main(int argc,char **argv){
         }
         m.keys=keys;m.key_index=0;m.mem[LAST_K]=0;
         z80ex_reset(cpu);
+        z80ex_set_reg(cpu,regSP,0xfffe);
         z80ex_set_reg(cpu,regPC,LOAD_ADDRESS);
         for(i=0;i<200;i++){
             if(i && z80ex_get_reg(cpu,regPC)==LOAD_ADDRESS)break;
