@@ -484,3 +484,14 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - The instrumented image is separately compared against the independent Python board and pass-count oracle across both winners, a draw, and forced passes.
 - Compatibility assumptions: DOS INT 21h function 01h leaves AH=01h in the target DOS implementation; the COM loader provides the standard PSP return sentinel and balanced initial stack. Test other DOS implementations before broadening compatibility claims.
 - No size or correctness claim is accepted until the combined v28/v29 DOSBox workflow passes.
+
+
+## 2026-12-27 — complete DOS game v30 (verification pending)
+
+- Branch: `othello-complete-v30`; source: `dos8086/othello_game_v30.asm`.
+- Candidate interface: one printable byte in `0x30..0x6F`, displayed as `0` through `o`. The value minus `0x30` is the row-major square index 0..63: 0=a1, 1=b1, ..., 7=h1, 8=a2, ..., 63=h8.
+- Conversion: subtract `'0'`, reject values above 63, divide by 8 to obtain quotient=row and remainder=column, exchange the bytes, then use `AAD` to form the 10×10 mailbox offset.
+- This replaces the two-character coordinate parser. It is an interface trade-off: a single key is shorter to enter but less conventional and includes punctuation.
+- Static instruction accounting predicts **221 bytes** from the 225-byte v29 candidate (four bytes saved by eliminating one character read and its associated byte-swap setup). NASM size and DOSBox behavior remain unverified.
+- The v30 oracle encodes each human square as one byte, exhausts all 256 possible input bytes, accepts exactly 64 codes, rejects below/above-range bytes, and deliberately attempts square 0 before supplying a legal game sequence.
+- No size/correctness claim will be made until the v30 DOSBox workflow passes. v28 remains the last verified release (231 bytes); v29 remains an unverified 225-byte candidate.
