@@ -96,7 +96,7 @@ start:
     ret
 
 
-; DH=current side, DL=opponent; DI points one past candidate.
+; DH=current side, DL=opponent; DI points at the candidate square.
 find:
     mov cl,80
     mov di,board+10
@@ -114,7 +114,7 @@ bad_common:
     stc
     ret
 
-; DI points one past candidate. Apply all flips if legal; CF reports invalid.
+; DI = candidate square. Apply all flips if legal; CF reports invalid.
 try:
     cmp byte [di],0x7F
     jne bad_common
