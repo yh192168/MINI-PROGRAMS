@@ -248,3 +248,12 @@ position unchanged. This removes one full `Position` copy per candidate;
 the non-mutating `position_has_legal_move` wrapper still makes exactly one
 private copy before calling the helper. This remains a pending size/test
 experiment until CI completes.
+
+
+The output routine now issues one Linux `write` syscall for each short
+display chunk instead of looping to retry partial writes. Every normal output
+chunk is bounded by the 32-byte hand buffer or the 11-byte board row, and
+literal status messages are shorter than that. This is an explicit compact
+terminal-I/O trade-off: interrupted or partial writes are not retried. The
+terminal tests use both pipes and the ordinary text interface; the build is
+not accepted until those tests pass on the exact stripped executable.
