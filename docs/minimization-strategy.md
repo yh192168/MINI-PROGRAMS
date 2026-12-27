@@ -14,10 +14,10 @@ For every size result, preserve the exact bytes, SHA-256, source commit, CPU/OS/
 
 | Game | Verified runnable binary | Contract and known exclusions |
 |---|---:|---|
-| Othello / Reversi | **224 B** — DOS COM, 8086, v32 | Human vs deterministic first-legal-move CPU; ASCII board, coordinate input, flips, forced passes, end detection and outcome. Verified by DOSBox against an independent rules oracle. |
+| Othello / Reversi | **190 B** — DOS COM, 8086, v46 | Human vs deterministic first-legal-move CPU; one-byte square input, direct CP437-compatible 8×8 board output, flips, forced passes, end detection and outcome. Verified by DOSBox against an independent rules oracle. |
 | Japanese Shogi | **4,144 B** — Linux x86-64 freestanding one-load ELF | Human vs deterministic first-legal-action CPU; ASCII board/hands, USI move and drop input, promotion, standard piece movement and king-safe legal actions. This compact profile does not track repetition or adjudicate every tournament ending. |
 
-The 224-byte and 4,144-byte binaries are different games, instruction sets and executable formats. They are not ranked against one another. Each game has its own proposed record definition and must be compared only with candidates implementing the same approved rules and interface.
+The 190-byte and 4,144-byte binaries are different games, instruction sets and executable formats. They are not ranked against one another. Each game has its own proposed record definition and must be compared only with candidates implementing the same approved rules and interface.
 
 Separate component experiments remain useful but are not playable-game records: Othello's 30-byte inline fragment / 47-byte DOS COM move selector and Shogi's 145-byte pseudo-legal board move generator are not complete games.
 
@@ -35,8 +35,8 @@ Separate component experiments remain useful but are not playable-game records: 
 
 ### Othello
 
-- Preserve v28 (231 B), v29 (229 B), v30 (228 B), v31 (226 B), and v32 (224 B) as immutable complete-game releases. v29 removes a redundant jump, v30 replaces INT 20h with RET to the DOS COM PSP termination stub, v31 folds the scan pointer increment into the invalid path, and v32 shares the carry-return sequence.
-- First inspect the assembled disassembly and optimize loops whose cost is measurable: board initialization/rendering, two-character coordinate parsing, mailbox scan, shared eight-direction ray traversal, flips and final score.
+- v46 is the current verified complete-game candidate at **190 B**. It reduces the human input to one byte per square (`'0'` through `'o'`) and emits the board via compact direct console bytes. v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B), and v28 (231 B) are retained historical complete-game releases. Selector fragments of 30–47 B remain components, not complete games.
+- Next inspect v46's disassembly and one-byte square mapping. Continue reducing board initialization, output bytes, the mailbox scan, shared eight-direction ray traversal, flips, pass/end logic and the final score without narrowing legal play.
 - Compare alternative mailbox cell encodings and sentinel layouts; keep the eight directional ray cases and edge cases in the independent oracle.
 - Benchmark a two-bitboard implementation only if its input/output and complete game behavior are identical; lower memory use does not automatically mean a smaller executable.
 - Build an 80186 and a Z80 version under the same human/CPU, pass and final-result contract before choosing the smaller architecture.
