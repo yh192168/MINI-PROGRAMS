@@ -7,6 +7,8 @@ This is the continuation of the original MINI-SHOGI project. The C11 reference e
 
 ## Project status
 
+The current complete-game reduction track is documented in [`docs/human-game-minimization.md`](docs/human-game-minimization.md). It is kept separate from the 100-byte caller-board component challenge and from reduced-rule DOS prototypes.
+
 The readable C11 reference implements standard Shogi movement, captures, promotion, drops, king safety, nifu, dead-rank restrictions, uchifuzume, checkmate, the documented USI subset, and repetition/perpetual-check detection. Entering-king and 500-move impasse checks are partial; full tournament adjudication and complete USI compatibility are not claimed. The engine uses deterministic first-legal-action selection, not strategic search.
 
 ### Verified size profiles
@@ -28,7 +30,7 @@ The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi 
 
 An earlier build of the unchanged RAM-input source measured 152 B with a different NASM toolchain. The current CI pins NASM 3.01 and reproduces 145 B. The 152-byte result remains in the chronological log as a historical measurement, not the current best. Its SHA-256 is `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`. The standard-start 209 B image hash is `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
 
-**The active target is now 100 bytes for a caller-board DOS COM move-selector component; it has not been achieved or independently verified yet.** This is a component target, not a complete playable Shogi game. The smallest artifact is 288 B but has no move-input validation. The smallest with empty-source rejection is 289 B; the smallest with both empty-source and opponent-side-source rejection is 299 B. The broadest tested input-sanity checks are in v13 at 307 B. None validates standard movement geometry or implements the remaining standard rules. The smallest verified human-playable standard-rule-oriented executable is the 4,624-byte Linux terminal game on the `shogi-trusted-move-optimization` branch. The 100-byte component experiment is separate; its 145-byte result is only a pseudo-legal move generator. See `docs/100-byte-target.md` for the component contract and `docs/300-byte-target.md` for the human-playable target.
+The **100-byte DOS COM move-selector** is a separate component experiment, not a complete game. Its 145-byte predecessor is only a pseudo-legal move generator, and the 95-byte candidate still fails its independent oracle. The current complete-game minimization work is tracked separately in [`docs/human-game-minimization.md`](docs/human-game-minimization.md). Its last fully verified human-playable build is the 4,624-byte Linux terminal executable; subsequent code-size and 32-bit architecture experiments remain pending CI. The reduced-rule 288–307-byte DOS COM interaction prototypes are not standard Shogi. See `docs/100-byte-target.md` for the component contract and `docs/300-byte-target.md` for the 300-byte complete-game stretch target.
 
 ### Text-only human game
 
