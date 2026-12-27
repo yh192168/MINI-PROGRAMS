@@ -19,10 +19,11 @@
 #define MAILBOX_MIRROR_DELTA (2 * MAILBOX_WIDTH)
 
 static int mailbox_add(const uint8_t *board, Move *out, int capacity,
-                       int count, int from, int target)
+                       int count, int from, int target, int side)
 {
     uint8_t piece = board[target];
-    if (piece == MAILBOX_OFFBOARD)
+    if (piece == MAILBOX_OFFBOARD ||
+        (piece != EMPTY && PIECE_SIDE(piece) == side))
         return -1;
     if (count < capacity) {
         out[count].from = (uint8_t)from;
@@ -34,18 +35,6 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
         out[count].promote = 0;
     }
     return count + 1;
-}
-
-static int mailbox_add_for_side(const uint8_t *board, Move *out, int capacity,
-                                int count, int from, int target, int side)
-{
-    uint8_t piece = board[target];
-
-    if (piece == MAILBOX_OFFBOARD)
-        return -1;
-    if (piece != EMPTY && PIECE_SIDE(piece) == side)
-        return -1;
-    return mailbox_add(board, out, capacity, count, from, target);
 }
 
 #if !defined(MINI_SHOGI_MAILBOX_TABLE) && !defined(MINI_SHOGI_MAILBOX_TABLE_ALL)
@@ -70,7 +59,7 @@ static int mailbox_step(const uint8_t *board, Move *out, int capacity,
 #endif
 #endif
         int target = source + direction;
-        int next = mailbox_add_for_side(board, out, capacity, count,
+        int next = mailbox_add(board, out, capacity, count,
                                         from, target, side);
         if (next >= 0)
             count = next;
@@ -85,7 +74,7 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
     for (int i = 0; i < direction_count; ++i) {
         int target = source + directions[i];
         while (board[target] != MAILBOX_OFFBOARD) {
-            int next = mailbox_add_for_side(board, out, capacity, count,
+            int next = mailbox_add(board, out, capacity, count,
                                             from, target, side);
             if (next < 0)
                 break;
@@ -267,7 +256,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 }
                 target = source + direction;
                 for (;;) {
-                    next = mailbox_add_for_side(board, out, capacity, count,
+                    next = mailbox_add(board, out, capacity, count,
                                                 from, target, side);
                     if (next < 0) break;
                     count = next;
@@ -278,13 +267,13 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         }
 #elif defined(MINI_SHOGI_MAILBOX_TABLE)
         if (kind == PAWN) {
-            next = mailbox_add_for_side(board, out, capacity, count,
+            next = mailbox_add(board, out, capacity, count,
                                         from, source + forward, side);
             if (next >= 0) count = next;
         } else if (kind == LANCE) {
             int target = source + forward;
             while (board[target] != MAILBOX_OFFBOARD) {
-                next = mailbox_add_for_side(board, out, capacity, count,
+                next = mailbox_add(board, out, capacity, count,
                                             from, target, side);
                 if (next < 0) break;
                 count = next;
@@ -293,10 +282,10 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             }
         } else if (kind == KNIGHT) {
             int target = source + 2 * forward;
-            next = mailbox_add_for_side(board, out, capacity, count,
+            next = mailbox_add(board, out, capacity, count,
                                         from, target - 1, side);
             if (next >= 0) count = next;
-            next = mailbox_add_for_side(board, out, capacity, count,
+            next = mailbox_add(board, out, capacity, count,
                                         from, target + 1, side);
             if (next >= 0) count = next;
         } else if (kind >= SILVER && kind <= DRAGON) {
@@ -323,7 +312,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
                 }
                 target = source + direction;
                 for (;;) {
-                    next = mailbox_add_for_side(board, out, capacity, count,
+                    next = mailbox_add(board, out, capacity, count,
                                                 from, target, side);
                     if (next < 0) break;
                     count = next;
@@ -335,14 +324,14 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 #else
         switch (kind) {
         case PAWN:
-            next = mailbox_add_for_side(board, out, capacity, count,
+            next = mailbox_add(board, out, capacity, count,
                                         from, source + forward, side);
             if (next >= 0) count = next;
             break;
         case LANCE: {
             int target = source + forward;
             while (board[target] != MAILBOX_OFFBOARD) {
-                next = mailbox_add_for_side(board, out, capacity, count,
+                next = mailbox_add(board, out, capacity, count,
                                              from, target, side);
                 if (next < 0) break;
                 count = next;
@@ -353,10 +342,10 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         }
         case KNIGHT: {
             int target = source + 2 * forward;
-            next = mailbox_add_for_side(board, out, capacity, count,
+            next = mailbox_add(board, out, capacity, count,
                                         from, target - 1, side);
             if (next >= 0) count = next;
-            next = mailbox_add_for_side(board, out, capacity, count,
+            next = mailbox_add(board, out, capacity, count,
                                         from, target + 1, side);
             if (next >= 0) count = next;
             break;
