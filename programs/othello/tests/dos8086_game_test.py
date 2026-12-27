@@ -102,7 +102,9 @@ def main(exe):
     with tempfile.TemporaryDirectory(prefix="othello8086-") as temp:
         folder = Path(temp)
         shutil.copyfile(source, folder / "OTHELLO.COM")
-        human, expected, passes = make_game(0x192)
+        human, expected, passes = make_game(0)
+        if not passes:
+            raise AssertionError('selected oracle game must exercise forced-pass handling')
 
         # a1 is illegal in the opening. It must be rejected without changing
         # the board; the following oracle-generated moves must complete the game.
