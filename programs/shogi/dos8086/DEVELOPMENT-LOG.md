@@ -234,3 +234,30 @@ This experiment targets the existing 486-byte reduced-rule DOS COM interaction p
 v3 accepts four-character USI-style source/destination coordinates and returns a deterministic first pseudo-legal CPU reply. It implements piece movement vectors and sliding rays, but captured pieces are discarded rather than added to hands. It has no promotion, drops, nifu, dead-rank restrictions, king-safety/check evasion, pawn-drop mate, checkmate adjudication, or repetition. The compact executable also does not print the board. It is a reduced-rule interaction prototype, not a complete standard-Shogi game.
 
 A separate 583-byte display variant was assembled and verified in the follow-up [CI run 52087554978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52087554978), job 161058466719. The test checks the initial ASCII 9×9 board, rank/file labels, piece-side case, board redraw after two legal human moves and CPU replies, and successful exit. The first display test attempt found a test-harness bug: the register constants for `INT 29h` were imported inside the later `INT 21h` branch, making them local variables before assignment. The constants were moved to module scope, and the complete DOS COM probe workflow then passed. The 583-byte file remains a reduced-rule Shogi-like game, not standard Shogi.
+
+
+## 2026-12-27 — Reduced-rule COM v4–v6 and self-extractor measurement
+
+### Direct 8086 size reductions
+
+- v4 combines the source and destination comparison into one 16-bit compare. The move generator already forms the candidate as `AX = source | (destination << 8)`, and the two human input bytes are adjacent at `src`. Therefore `cmp ax,[src]` replaces separate low-byte and high-byte comparisons.
+- v4 measures **469 B**, down from v3's 475 B. NASM default and `-Ox` are byte-identical. SHA-256: `07c0940837b773454b7e7aa1462faf82fd0a8dec1e886cd13115e3516b1ea366`.
+- v5 stores the CPU's packed move in one word with `mov [src],ax` instead of two byte writes. It measures **465 B**, 4 B less than v4. SHA-256: `87e017907e803bc6e17ef5b2c82a05440886a135ba1101c627ba6755507d3892`.
+- v6 removes the 7-byte output buffer and changes move output to direct DOS character writes with `INT 29h`. This avoids formatting the entire move in RAM and then issuing DOS string output; it measures **458 B**, 7 B less than v5. SHA-256: `bc7e5fed9226ba792f6f551012603026412aa2c75d5fddaf360b82b141ceb970`.
+- For each v4, v5 and v6 build, both normal NASM 3.01 and `-Ox` variants are the same size and pass the same Unicorn interaction test. v6 passed in [CI run 52091598454](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52091598454), job 161071471423.
+
+### Self-extracting / self-decompressing experiment
+
+The request to test a self-extracting executable was evaluated against v6, counting the loader, compressed stream, and dictionary in the final COM image.
+
+- Payload: v6 reassembled with `ORG 0x2000` so its absolute data references remain correct after it is expanded to offset 2000h in the COM program's segment.
+- Compressor: a deterministic one-level byte-pair encoder reserves six unused byte values as dictionary tokens. It replaces repeated two-byte sequences with one-byte tokens and appends a one-byte end marker.
+- Compressed stream: **425 B**.
+- Dictionary: **12 B** (six first-byte entries followed by six second-byte entries).
+- 8086 loader plus decompressor and transfer: **47 B**.
+- Total self-extracting COM: **484 B**, SHA-256 `6d1dafc62d8cfb6adf36dfbc434c39442fea1dadbd653d185d5b8b084b2cc4b7`.
+- The 484-byte package is **26 B (5.68%) larger** than the 458-byte direct executable. The pair substitutions save 21 B after the dictionary is counted, but the 47-byte loader costs more than that saving. Therefore this self-extracting image is retained as a measured experiment, **not selected as the size winner**.
+- The first loader test exposed a direction-flag issue: the COM test starts with DF set, while the decompressor uses `LODSB` and `STOSB`. Adding `CLD` before expansion fixed it. The CI test now verifies the expanded 458-byte payload byte-for-byte before the normal interaction test runs.
+- Both the exact-payload reconstruction test and the normal game interaction test pass in [CI run 52091598454](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52091598454).
+
+The smallest accepted standalone candidate in this reduced-rule interaction series is therefore v6 at **458 bytes**, not the 484-byte self-extractor. Neither version implements full standard Shogi rules; captured pieces are discarded, with no promotion, hands/drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, or repetition.
