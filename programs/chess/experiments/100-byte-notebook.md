@@ -151,6 +151,12 @@ The `move-loop.asm` image combines coordinate input, board-byte movement, and a 
 
 This is a state-mutation loop, **not chess**: there is no board initialization, rendering, ownership check, move legality, turn enforcement, promotion, check handling, or computer opponent. The 57 B number therefore must not be presented as a playable chess game. It shows that input plus raw board mutation already consume 57% of the 100-byte budget before chess rules and visible output.
 
+### 84-byte terminal display + input + state update
+
+The `text-loop.asm` image assembles to **84 bytes**, SHA-256 `b56ab580656260dd770d3830faad51f19ad5e9f891516879df5730903a6c3dc2`. It displays a preloaded 64-byte ASCII board, reads a move such as `e2e4` through LAST_K, moves one byte in RAM, and redraws the board. [Run #52047163505](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52047163505) passed the Z80Ex integration test: both 72-character boards matched the expected text, all 144 RST 16 outputs were captured, and the 64-byte RAM board matched the expected state after e2e4.
+
+This is the smallest terminal-facing integration currently measured in this branch, but **not a playable chess game**: the starting position is preloaded by the harness, and the program has no legality, turn, special-rule or computer-opponent logic. It uses 84% of the 100-byte target before any of those features.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
