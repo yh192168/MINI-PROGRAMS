@@ -585,7 +585,7 @@ int position_has_legal_move(const Position *p)
     }
 
     count = generate_pseudo_legal_drops(p, drops, SHOGI_MAX_DROP_MOVES);
-    if (count < 0 || count > SHOGI_MAX_BOARD_MOVES)
+    if (count < 0 || count > SHOGI_MAX_DROP_MOVES)
         return -1;
 
     for (int i = 0; i < count; ++i) {
