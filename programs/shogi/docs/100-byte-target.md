@@ -1,3 +1,44 @@
+# Active 100-byte target: DOS COM Shogi move selector
+
+## Current objective
+
+The active target is **100 bytes for a flat DOS COM component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. The component is not a complete Shogi game: it does not initialize the board, read human input, print a move, or implement the full rules. The caller supplies the board and interprets the result. The exact CPU, board encoding, guard bytes and register-return contract are part of the measurement.
+
+The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,816-byte Linux terminal program remains the most useful standard-rule-oriented human-playable baseline.
+
+## Current candidate status (2026-12-27)
+
+| Candidate | Measured size | Current status |
+|---|---:|---|
+| `shogi_first_move_100.asm` | **95 B** | Assembles under NASM 3.01, but fails randomized oracle testing; not accepted |
+| `shogi_first_move_90.asm` | Pending CI measurement | Register-return API variant; unverified |
+| Existing RAM-input generator | 145 B | Verified previous component baseline; emits all pseudo-legal moves |
+
+The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
+
+The 95-byte candidate is **not accepted yet**: one randomized board exposed a move that the oracle did not permit. The latest test instrumentation records registers and memory around the failing source square. The 90-byte candidate changes the API to return the source and destination addresses in BP/BX and status in CF, avoiding packing the result into AX. It must pass the same independent tests before its size is recorded as a valid result.
+
+## Component contract
+
+- File format: flat DOS COM binary; NASM 3.01; strict 8086 instruction set for the current baseline.
+- Input: caller-supplied 10×13 mailbox at segment offset 1001h, with a leading 00h guard at 1000h.
+- Board values: 00h sentinel, 80h empty, 01h–08h Black pieces, 81h–88h White pieces.
+- Side: Black only.
+- Move result: candidate-specific ABI. The 95-byte version packs source/destination in AX; the 90-byte variant returns pointers in BP/BX and status in CF.
+- Movement scope: the current experiment checks one step for every direction, including sliders; it does not trace slider rays.
+- Excluded: board setup, input/output, turn management, captures-to-hand, promotion, drops, king safety, check/checkmate and repetition.
+
+This is a **move-selector component**, not a playable Shogi program or a legal-move generator for complete standard Shogi. A smaller component is not accepted just because it assembles under 100 bytes. The exact measured binary must pass the same independent oracle suite as the unoptimized reference contract.
+
+## Measurement rules
+
+Every accepted entry must record: byte count, SHA-256, NASM version and command, supported CPU, memory layout, caller responsibilities, return ABI, test command, tested cases and CI run. Ordinary and `-Ox` outputs must be compared. No helper code or external service may perform any of the component's measured logic. Board storage supplied by the caller is reported separately from the binary size.
+
+---
+
+
+---
+
 # Historical 100-byte experiment target
 
 This document records an earlier component-size experiment. The active project

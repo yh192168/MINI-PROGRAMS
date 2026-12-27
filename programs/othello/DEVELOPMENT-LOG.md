@@ -448,3 +448,25 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - GitHub Actions run `52042203359` passed: complete DOSBox match, final score 2–51, 11 forced passes, independent final-board/pass-count comparison.
 - Compatibility precondition: DS=SS, satisfied by the tested DOS COM startup environment.
 - Remaining to the 100-byte complete-game target: **142 bytes**.
+
+## 2026-12-27 — complete DOS game v28 (verified)
+
+- Source: `dos8086/othello_game_v28.asm`; builder: `dos8086/build-game-v28.sh`.
+- Baseline: v27, 238-byte complete DOS COM, verified by GitHub Actions run `52043414270`.
+- Release image: **231 bytes**, a 7-byte reduction (2.94%) from v27.
+- SHA-256: `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
+- Test image: 466 bytes (instrumented file-I/O harness; not the release measurement).
+- Changes:
+  - Remove explicit `CLD` and rely on the DOS COM entry contract that DF is clear.
+  - Replace first-input save (`MOV BL,AL`) with `XCHG AL,BL`.
+  - Use A1 as the top-left coordinate and remove row inversion; the independent oracle generates the corresponding coordinates.
+  - Replace 16-bit absolute board-score accumulation with an 8-bit signed score difference. Initial accumulator `44h` cancels the low byte of the fixed board baseline `14BCh`; the final difference is in [-64,+64], so sign distinguishes the winning side and zero detects a draw.
+  - Preserve final result on DOS standard output.
+- GitHub Actions run: `52047045231`, job `160929013116`, **success**.
+- Independent DOSBox oracle results:
+  - Seed 0: X 2–51 O, 11 passes; CPU win.
+  - Seed 11: X 51–13 O, no passes; human win.
+  - Seed 13: X 52–12 O, one pass; human win.
+  - Seed 25: 32–32 draw.
+  - All exact final boards and pass counts matched the Python Othello rules oracle. An initially illegal human move was rejected in every run.
+- This is a reproduced local candidate, not a Guinness-certified record. The proposed record title and evidence rules still require Guinness approval.
