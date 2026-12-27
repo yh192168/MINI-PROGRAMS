@@ -22,6 +22,16 @@ s = run("7g7e\nq\n")
 assert "Illegal move." in s, s
 assert "Computer:" not in s, s
 
+# The trusted core path must still reject a move by White on Black's turn.
+s = run("7a7b\nq\n")
+assert "Illegal move." in s, s
+assert "Computer:" not in s, s
+
+# A same-square move must not reach the trusted application routine.
+s = run("7g7g\nq\n")
+assert "Illegal move." in s, s
+assert "Computer:" not in s, s
+
 s = run("q\n")
 assert "Your move" in s
 assert "Computer:" not in s
