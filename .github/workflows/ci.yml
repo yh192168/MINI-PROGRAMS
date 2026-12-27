@@ -2,6 +2,7 @@ name: Shogi C11 build and test
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
