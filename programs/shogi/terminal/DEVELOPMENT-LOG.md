@@ -436,3 +436,14 @@ C rule suite. The differential oracle runs the switch-based, partially
 table-driven, and all-piece table-driven generators against the independent
 coordinate/rank implementation. Duplicate ELF matrix entries for the
 all-piece table were removed so each configuration is built and measured once.
+
+
+Added a third table encoding, `MINI_SHOGI_MAILBOX_TABLE_SIGNED`. Unlike the
+all-piece dynamic-relative table, every descriptor is a precomputed signed
+7-bit mailbox displacement; the top bit marks a sliding ray. Width-10 and
+width-11 tables contain the exact movement deltas for both sides via the
+horizontal-symmetry mirror operation. Pawn, lance, and knight now use the
+same descriptor interpreter as every other piece, with no dynamic-forward
+decode switch. The differential oracle and full rule suite compare both
+mailbox widths, and the size matrix measures the signed table separately from
+the dynamic table and the original switch generator.

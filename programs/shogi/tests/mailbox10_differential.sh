@@ -37,3 +37,4 @@ build_variant()
 build_variant mailbox10-switch
 build_variant mailbox10-table -DMINI_SHOGI_MAILBOX_TABLE
 build_variant mailbox10-table-all -DMINI_SHOGI_MAILBOX_TABLE_ALL
+build_variant mailbox10-table-signed -DMINI_SHOGI_MAILBOX_TABLE_SIGNED
