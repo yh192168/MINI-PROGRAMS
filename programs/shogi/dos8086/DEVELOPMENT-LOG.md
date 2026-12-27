@@ -77,3 +77,29 @@ The move output and internal board state matched the expected reduced-rule
 test. This remains a deliberately reduced Shogi-like prototype, not a
 standard-Shogi implementation. Its size is not evidence that the 300-byte
 standard-Shogi target has been achieved.
+
+
+## 2026-12-27 — 288-byte coordinate/occupancy variant
+
+Added \`shogi_tiny_game_v4.asm\` from the 293-byte v3 candidate.
+
+- Switched the text coordinate order to file-row so the parsed byte order
+  matches the mailbox square calculation and output conversion.
+- Removed the two \`xchg al,ah\` operations from coordinate parsing/formatting.
+- Replaced the load/or/conditional-sign move-target test with a direct
+  high-bit test.
+- Kept the same two-turn input/reply/internal-board verification contract.
+
+GitHub Actions [run 52041176135](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041176135)
+passed both regular and NASM \`-Ox\` builds and tests.
+
+| Candidate | NASM flags | Size | SHA-256 |
+|---|---|---:|---|
+| \`shogi_tiny_game_v3.asm\` | \`-f bin\` | 293 B | \`5adba2145fcdd55dde2d336fa2759daef8a40e06b57d815f6c42ca027e25d88f\` |
+| \`shogi_tiny_game_v4.asm\` | \`-f bin\` | **288 B** | \`5ccba47c3d01b914533ef136409b58f06868fbda7f9183882ac7e586ef24fd73\` |
+| \`shogi_tiny_game_v4.asm\` | \`-Ox -f bin\` | **288 B** | same |
+
+This is a 5-byte reduction over v3 and 12 bytes below the 300-byte threshold.
+The behavior limitations remain unchanged: it is a trusted-input, one-step,
+reduced-rule Shogi-like experiment, not a standard-Shogi game. The standard
+300-byte objective remains unachieved.
