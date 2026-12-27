@@ -15,7 +15,7 @@ s = run("7g7f\nq\n")
 assert "SHOGI" in s
 assert "> " in s
 assert "CPU:" in s, s
-assert "  9 8 7 6 5 4 3 2 1" in s
+assert "  987654321" in s
 assert "B:" in s and "W:" in s
 
 s = run("7g7e\nq\n")
@@ -31,6 +31,10 @@ assert "CPU:" not in s, s
 s = run("7g7g\nq\n")
 assert "Illegal move." in s, s
 assert "CPU:" not in s, s
+
+s = run("qbad\nq\n")
+assert "Illegal move." in s, s
+assert "CPU:" not in s
 
 s = run("q\n")
 assert "> " in s

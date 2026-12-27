@@ -2,6 +2,21 @@
 
 static Position game;
 
+#ifdef MINI_SHOGI_SHARED_SYSCALL
+static int io(unsigned fd, void *p, unsigned n) __attribute__((noinline));
+static int io(unsigned fd, void *p, unsigned n)
+{
+    int r;
+#if defined(__i386__)
+    __asm__ volatile("int $0x80" : "=a"(r) : "0"(fd + 3), "b"(fd), "c"(p), "d"(n) : "memory");
+#else
+    __asm__ volatile("syscall" : "=a"(r) : "0"(fd), "D"(fd), "S"(p), "d"(n) : "rcx", "r11", "memory");
+#endif
+    return r;
+}
+#define rd(p,n) io(0, p, n)
+#define wr(p,n) io(1, (void *)(p), n)
+#else
 static int rd(void *p, unsigned n)
 {
     int r;
@@ -23,6 +38,7 @@ static int wr(const void *p, unsigned n)
 #endif
     return r;
 }
+#endif
 
 static void out(const char *s, unsigned n)
 {
@@ -64,7 +80,7 @@ static char glyph(unsigned p)
 static void board(void)
 {
     char row[11];
-    puts1("  9 8 7 6 5 4 3 2 1\n");
+    puts1("  987654321\n");
     for (int r = 0; r < 9; ++r) {
         row[0] = (char)('a' + r);
         for (int f = 0; f < 9; ++f)
@@ -194,7 +210,7 @@ int tiny_terminal_main(void)
         puts1("> ");
         n = line(input, sizeof(input));
         if (!n) break;
-        if (n < 0 || input[0] == 'q') {
+        if (n < 0 || (n == 1 && input[0] == 'q')) {
             if (n < 0) puts1("Illegal move.\n");
             else break;
             continue;

@@ -257,3 +257,20 @@ literal status messages are shorter than that. This is an explicit compact
 terminal-I/O trade-off: interrupted or partial writes are not retried. The
 terminal tests use both pipes and the ordinary text interface; the build is
 not accepted until those tests pass on the exact stripped executable.
+
+
+## 2026-12-27 — Shared syscall and parser edge-case experiment
+
+Added an optional `MINI_SHOGI_SHARED_SYSCALL` implementation that sends
+read and write through one non-inlined Linux syscall routine. The x86-64
+read/write syscall number is also the corresponding file descriptor (0/1);
+the i386 backend maps those descriptors to syscall numbers 3/4. This makes
+the shared-call variant a fair measured alternative to the two separately
+inlined syscall paths. It is added to the ELF64 size matrix, not selected by
+default unless the final tested file is smaller.
+
+The compact board heading now uses the unspaced file labels `987654321`,
+matching the nine contiguous piece glyphs. The command parser now treats
+only the exact one-character command `q` as quit; inputs such as `qbad`
+are rejected as malformed moves rather than silently terminating the game.
+The interaction test covers this edge case.
