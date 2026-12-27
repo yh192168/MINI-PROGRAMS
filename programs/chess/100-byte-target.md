@@ -11,6 +11,12 @@ The candidate must accept a human move, maintain a board position, make a comput
 
 Every platform service must be documented. If firmware or an operating system supplies keyboard input, screen output, loading, or other functionality, the exact calls and platform assumptions will be listed separately. Guinness's official guidelines may define a different measurement method; this proposed metric must not be represented as approved until those guidelines are received.
 
+## Prior-art baseline as of 2026-12-27
+
+A recent MIT-licensed DOS COM project, AttoChess, provides a reproducible **272-byte** baseline: Intel 80186, NASM 3.02, interactive board display/input, and four-ply search, but it omits castling, en passant, promotion, full check/checkmate adjudication, and complete move validation. A separate 256-byte ChessLin listing exists, but its published scope is much narrower and its source has no stated licence. See [the experiment notebook](experiments/100-byte-notebook.md) for hashes, citations, and comparison notes.
+
+The 100-byte target is therefore 172 bytes below the best well-documented interactive reduced-rule baseline found so far. It is a stretch target, not a size result already achieved.
+
 ## Platform direction
 
 The first experimental target is **Z80 machine code on a Sinclair ZX Spectrum-class environment**. Z80 is an 8-bit architecture with compact instructions, and the published ChesSkelet line of work provides a relevant small-program baseline. ROM input/output calls may be tested, but their use will be explicit and no external chess engine or library will be assumed.
