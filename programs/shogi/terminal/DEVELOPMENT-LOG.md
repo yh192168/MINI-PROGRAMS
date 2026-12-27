@@ -135,3 +135,20 @@ The normal `make terminal-size` target reported:
 The exact final 4,816-byte file passed `terminal/test.py`. This confirms that
 the normal Makefile build reproduces the matrix result, rather than relying
 only on a separate experiment script.
+
+
+## 2026-12-27 — Guarded trusted-move experiment
+
+The terminal build now tests the private `MINI_SHOGI_TRUST_GENERATED_MOVES`
+core profile. This profile removes the core's repeated pseudo-legal move-list
+validation when applying a board move. Because terminal input is untrusted,
+the human-input boundary first parses both squares and then checks that the
+(from, to) pair occurs in the current side's generated pseudo-legal list.
+Promotion choice, mandatory-promotion rules, captured-king rejection, and
+self-check validation remain in the legal-move application path. Drops still
+use the dedicated hand, nifu, dead-rank, king-safety, and pawn-drop-mate checks.
+
+The interaction test additionally rejects an opponent-side move and a
+same-square move. The size matrix compares the guarded profile with direct
+attack detection and in-place rollback variants. No smaller size is claimed
+until the final stripped executable has passed the same tests in CI.
