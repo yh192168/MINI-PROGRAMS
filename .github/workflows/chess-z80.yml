@@ -80,6 +80,7 @@ jobs:
               "slider-rays-0x88.bin": "7e 23 b7 c8 dd 6f 48 79 dd 85 4f e6 88 20 f1 e5 26 7f 69 7e b7 28 06 e6 02 dd bc 28 08 79 12 13 e1 28 e4 18 db e1 18 d8 01 ff 10 f0 00 0f f1 11 ef 00 01 ff 10 f0 0f f1 11 ef 00",
               "pawn-moves-0x88.bin": "dd 2e 10 18 03 dd 2e f0 78 dd 85 4f e6 88 20 0a 26 7f 69 7e b7 20 03 79 12 13 78 dd 85 3d 4f e6 88 20 10 26 7f 69 7e b7 28 09 e6 02 dd bc 28 03 79 12 13 78 dd 85 3c 4f e6 88 20 10 26 7f 69 7e b7 28 09 e6 02 dd bc 28 03 79 12 13 c9",
               "leaper-0x88.bin": "7e 23 b7 c8 80 4f e6 88 20 f6 e5 26 7f 69 7e b7 28 06 e6 02 dd bc 28 03 79 12 13 e1 18 e2 df e1 ee f2 0e 12 1f 21 00 ef f0 f1 ff 01 0f 10 11 00",
+              "scan-dispatch-0x88.bin": "06 00 78 e6 88 20 65 26 7f 68 7e b7 28 57 e6 02 dd bc 20 51 78 12 13 7e cb 57 20 18 cb 77 20 0c cb 5f 20 1f 21 1e 78 cd 00 78 18 35 21 27 78 cd 00 78 18 2d dd 7c b7 28 05 cd 05 76 18 23 cd 00 76 18 1e cb 67 28 0c cb 6f 28 10 21 32 77 cd 00 77 18 0e 21 28 77 cd 00 77 18 06 21 2d 77 cd 00 77 3e 88 12 13 04 cb 58 20 02 18 96 78 e6 f0 c6 10 47 cb 78 c0 18 8b",
           }
           for name, hex_bytes in expected.items():
               p = Path("build/chess-z80") / name
@@ -107,7 +108,7 @@ jobs:
           assert (Path("build/chess-z80/slider-rays-0x88.bin").stat().st_size) == 59
           assert (Path("build/chess-z80/pawn-moves-0x88.bin").stat().st_size) == 77
           assert (Path("build/chess-z80/leaper-0x88.bin").stat().st_size) == 48
-          assert 0 < Path("build/chess-z80/scan-dispatch-0x88.bin").stat().st_size < 208
+          assert (Path("build/chess-z80/scan-dispatch-0x88.bin").stat().st_size) == 119
           PY
       - name: Execute coordinate parser in Z80 emulator
         run: |
