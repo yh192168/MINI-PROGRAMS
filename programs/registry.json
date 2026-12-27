@@ -84,7 +84,7 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "verified-complete-game-228B-v30; separate-47B-move-selector-and-30B-inline-fragment",
+      "status": "verified-complete-game-224B-v32; separate-selector-fragments-are-not-complete-games",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
@@ -250,6 +250,29 @@
         }
       ],
       "playable_profiles": [
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v32",
+          "bytes": 224,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3",
+          "toolchain": "NASM 3.01",
+          "scope": "Complete human-vs-computer 8x8 Othello from the standard initial board; coordinate input; deterministic first-legal-move CPU; all eight-direction flips; forced passes; game ends when neither side can move; winner/draw output. Text only. DOS COM services for I/O and RET-to-PSP exit.",
+          "verification": "GitHub Actions run 52066163896; four complete DOSBox games (seed 0 CPU win/11 passes, seed 11 human win, seed 13 human win/1 pass, seed 25 draw) matched independent oracle final boards and pass counts; illegal opening move rejected.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v31 (previous release)",
+          "bytes": 226,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc",
+          "toolchain": "NASM 3.01",
+          "scope": "Previous complete playable release.",
+          "verification": "GitHub Actions run 52065915432 passed four full DOSBox games against independent oracle.",
+          "previous_release": true
+        },
         {
           "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v30",
           "bytes": 228,
