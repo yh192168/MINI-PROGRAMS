@@ -30,8 +30,8 @@ jobs:
       - name: Install NASM and DOSBox
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm dosbox xvfb
-          nasm -v
+          sudo apt-get install -y nasm=3.01-1 dosbox xvfb
+          test "$(nasm -v)" = "NASM version 3.01"
 
       - name: Assemble and assert exact release size
         run: |
