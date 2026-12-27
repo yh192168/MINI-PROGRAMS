@@ -126,3 +126,10 @@ A previous v14a image tied at 257 bytes and was independently verified; a later 
 The current verified complete-game DOS COM is **254 bytes**, v17. SHA-256: `7ef5c893095d43cb1d30ce96d380f118d6d55c78108a6a61ddf0295049b653bc`. GitHub Actions [52041016267](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041016267) passed a complete DOSBox match with 11 forced passes, a 2–51 final score, and exact independent-board comparison.
 
 The internal engineering target remains 100 bytes for the complete playable executable. The current prototype is 154 bytes above this target. Guinness has not approved the proposed title and no official record is claimed.
+
+
+## Prototype progress — 254 bytes (2026-12-27)
+
+The latest verified complete-game build at this point is DOS 8086 COM v17, **254 bytes**, SHA-256 `7ef5c893095d43cb1d30ce96d380f118d6d55c78108a6a61ddf0295049b653bc`. GitHub Actions [52041016267](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041016267) passed a complete match with final score 2–51, 11 forced passes, and exact independent board verification.
+
+The internal complete-game target remains 100 bytes, 154 bytes below the current verified prototype. The record title remains unapproved by Guinness.
