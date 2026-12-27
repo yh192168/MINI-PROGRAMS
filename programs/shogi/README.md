@@ -73,6 +73,10 @@ The normal C build needs a C11 compiler. The DOS COM experiment additionally use
 
 All Shogi implementation files are inside `programs/shogi/`. The project-wide website and shared Guinness strategy remain at repository level.
 
+## Minimum-size executable platform
+
+The current size-optimization priority is flat DOS COM, starting with strict 8086 assembly and NASM. The platform choice and measurement rules are documented in [executable platform selection](docs/executable-platform.md). Linux ELF remains a separate portability/playability profile; it is not the primary target for the current minimum-byte experiments.
+
 ## Guinness objective
 
 This is one independent record project in MINI-PROGRAMS. Its record title, supported rules, executable format, target platform, byte-counting method, and evidence requirements must be proposed and accepted by Guinness before an official attempt is described as approved. No official Shogi record is claimed.
