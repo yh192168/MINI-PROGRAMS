@@ -30,5 +30,7 @@ getmove:
 getkey:
         call $10a8
         jr nc,getkey
+        push af
         rst 16
+        pop af
         ret
