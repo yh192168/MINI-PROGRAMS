@@ -12,6 +12,10 @@ on:
       - ".github/workflows/chess-z80.yml"
   workflow_dispatch:
 
+concurrency:
+  group: chess-z80-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
