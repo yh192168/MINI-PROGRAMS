@@ -11,7 +11,7 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -f
 	-DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
 	-DSHOGI_MAX_MOVES=523
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
-	-Wl,--gc-sections -Wl,--build-id=none -Wl,-N
+	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
 
 .PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix
 
@@ -45,7 +45,9 @@ terminal-size: terminal-build
 	printf "unstripped bytes: "; wc -c < mini-shogi-terminal
 	cp mini-shogi-terminal mini-shogi-terminal-stripped
 	strip --strip-all mini-shogi-terminal-stripped
-	printf "stripped bytes:   "; wc -c < mini-shogi-terminal-stripped
+	python3 ../othello/tiny/minimize_elf.py mini-shogi-terminal-stripped
+	python3 terminal/test.py ./mini-shogi-terminal-stripped
+	printf "stripped ELF bytes: "; wc -c < mini-shogi-terminal-stripped
 	sha256sum mini-shogi-terminal-stripped
 
 terminal-size-matrix:
