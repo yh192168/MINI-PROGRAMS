@@ -1,3 +1,8 @@
+; Experimental 299-byte DOS COM interaction prototype.
+; This is NOT standard Shogi: human input is trusted, captures are discarded,
+; and promotion, drops/hands, sliding movement, king safety, checkmate and
+; repetition are omitted. The computer returns the first available one-step
+; pseudo-legal destination. Coordinates are row/file digits, e.g. 6252.
 bits 16
 cpu 8086
 org 0x100
