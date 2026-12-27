@@ -506,3 +506,14 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - Expected reduction versus v30: 2 bytes. Expected release size: **219 bytes**, subject to NASM measurement.
 - The same one-character move encoding and independent DOSBox full-game oracle are retained. The tests compare complete final boards, pass counts, both winners, and a draw.
 - No size or correctness claim is accepted until the v31 CI run passes. v28 remains the last verified release until v29/v30/v31 are measured and tested.
+
+
+## 2026-12-27 — complete DOS game v32 (verification pending)
+
+- Branch: `othello-complete-v30`; candidate source: `dos8086/othello_game_v32.asm`.
+- Parent: v31 (expected 219 bytes), including zero-valued row separators and compact absolute-square address formation.
+- Optimization: replace the final DOS standard-output sequence `MOV AH,2 / INT 21h` with direct-console `INT 29h`. The outcome marker is selected in AL, so no register-transfer instruction is needed. The normal release saves 2 bytes. The TEST_FILE_INPUT image retains redirected stdout output for automated capture.
+- Compatibility note: INT 29h is direct console output and bypasses file-handle redirection; this is appropriate for a text-mode interactive program, but it is not equivalent to redirected STDOUT.
+- Expected release size: **217 bytes**, pending NASM measurement.
+- The oracle now obtains the final marker from the instrumented test build's redirected STDOUT and independently checks the final board and pass count.
+- No size/correctness claim is accepted until DOSBox CI passes.
