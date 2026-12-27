@@ -1,7 +1,7 @@
 ; 60-byte terminal board editor using ZX Spectrum ROM PR-STRING.
 ; Board: 8 rows x 16 bytes at $9000: 8 squares, 7 spaces, CR.
 ; 16-byte stride makes rank*16 a four-bit rotate with no correction add.
-; PR-STRING prints 128 bytes with BC=129 because it decrements before output.
+; PR-STRING prints exactly BC bytes; this 128-byte buffer uses BC=128.
 ; Byte mover only: no legality, turn, initialization, or computer reply.
         org 30000
 start:
