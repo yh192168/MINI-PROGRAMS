@@ -203,7 +203,24 @@ static int run_mate_sequence(Z80EX_CONTEXT *cpu,Machine *m) {
         z80ex_step(cpu);
     }
     if(steps==50000000u) {
-        fprintf(stderr,"game-loop timed out\n");
+        fprintf(stderr,
+          "game-loop timed out PC=%04x AF=%04x BC=%04x DE=%04x HL=%04x IX=%04x IY=%04x SP=%04x KEY=%04x OUT=%u\\n",
+          z80ex_get_reg(cpu,regPC),z80ex_get_reg(cpu,regAF),
+          z80ex_get_reg(cpu,regBC),z80ex_get_reg(cpu,regDE),
+          z80ex_get_reg(cpu,regHL),z80ex_get_reg(cpu,regIX),
+          z80ex_get_reg(cpu,regIY),z80ex_get_reg(cpu,regSP),
+          (unsigned)m->mem[KEY_POINTER]|
+          ((unsigned)m->mem[KEY_POINTER+1]<<8),m->output_count);
+        fprintf(stderr,"OUTPUT:");
+        for(unsigned oi=0;oi<m->output_count;++oi)
+            fprintf(stderr," %02x",m->output[oi]);
+        fprintf(stderr,"\\nKEYBUF:");
+        for(unsigned ki=0;ki<12;++ki)
+            fprintf(stderr," %02x",m->mem[KEY_BUFFER+ki]);
+        fprintf(stderr,"\\nBOARD:");
+        for(unsigned bi=0;bi<128;++bi)
+            if((bi&0x88u)==0) fprintf(stderr," %02x",m->mem[BOARD_PAGE+bi]);
+        fprintf(stderr,"\\n");
         return 0;
     }
     af=z80ex_get_reg(cpu,regAF);
