@@ -13,9 +13,17 @@ make terminal-build
 You play Black. Enter moves in USI square notation, for example `7g7f`,
 or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
-search or evaluate strategy. The board and hands are plain ASCII.
+search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The executable is freestanding and uses Linux x86-64 read/write/exit syscalls. The verified one-load ELF candidate is 4,816 bytes after stripping and removing non-loadable section metadata (GCC 15.2.0, Ubuntu 26.04, x86-64; `-fno-tree-dominator-opts`; `terminal/elf-x86_64.ld`). SHA-256: `50ed9081649462f86b6a535d92e53fb320ef52c70d1f8c5f4110c50fa5bfed4f`. It passed the human-interaction test in [size-matrix CI run 52040374277](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040374277).
+The freestanding executable uses Linux x86-64 read/write/exit syscalls. The
+current verified one-load ELF is **4,656 bytes** after stripping and removing
+non-loadable section metadata. Toolchain: GCC 15.2.0 on Ubuntu 26.04, x86-64.
+The release SHA-256 is
+`4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf`.
+GitHub Actions [run 52062239445](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445)
+passed the exact interaction test after stripping and the executable-size
+matrix. The best matrix profile was `gcc-one-load-no-tail`, also 4,656 bytes.
+
 The rules implementation is shared with the C reference engine. This compact
 profile starts only from the standard position and does not track repetition
 or tournament draw adjudication. It is a playable minimal opponent, not a
