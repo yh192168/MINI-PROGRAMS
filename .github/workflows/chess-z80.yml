@@ -91,6 +91,11 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_48.c -lz80ex -o build/chess-z80/test-text-loop-48
           build/chess-z80/test-text-loop-48 build/chess-z80/text-loop-48.bin
 
+      - name: Cross-check both images with independent subset interpreter
+        run: |
+          python3 programs/chess/experiments/z80/verify_square_symbol.py \
+            build/chess-z80/text-loop-40.bin build/chess-z80/text-loop-48.bin
+
       - name: Upload active Z80 binary baselines
         uses: actions/upload-artifact@v4
         with:
