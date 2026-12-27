@@ -1,6 +1,6 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
-.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build othello-binary-build othello-binary-test othello-binary-size chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-stream-build typing-test sudoku-build sudoku-tiny-build sudoku-mrv-build sudoku-test password-build password-tiny-build password-test file-compressor-build file-compressor-tiny-build file-compressor-test web-server-build web-server-tiny-build web-server-test standalone-build standalone-test standalone-size standalone-clean
+.PHONY: test build size clean shogi-test shogi-build shogi-size othello-build othello-binary-build othello-binary-test othello-binary-size othello-dos-game-build othello-dos-game-test chess-build pong-build pong-tiny-build pong-tiny-test pong-size tetris-build tetris-test tetris-tiny-build tetris-tiny-test tetris-size calculator-build ttt-build ttt-tiny-build ttt-test nim-build nim-tiny-build nim-test connect-four-build connect-four-tiny-build connect-four-test life-build life-tiny-build life-stream-build life-test maze-build maze-tiny-build maze-test typing-build typing-tiny-build typing-stream-build typing-test sudoku-build sudoku-tiny-build sudoku-mrv-build sudoku-test password-build password-tiny-build password-test file-compressor-build file-compressor-tiny-build file-compressor-test web-server-build web-server-tiny-build web-server-test standalone-build standalone-test standalone-size standalone-clean
 
 shogi-build:
 	$(MAKE) -C shogi all
@@ -30,6 +30,12 @@ othello-binary-test: othello-binary-build
 othello-binary-size: othello-binary-test
 	printf "Othello binary-protocol ELF bytes: "; wc -c < build/othello-linux-x86_64
 	sha256sum build/othello-linux-x86_64
+
+othello-dos-game-build:
+	sh othello/dos8086/build-game.sh build/othello-game-v1.com
+
+othello-dos-game-test: othello-dos-game-build
+	python3 othello/tests/dos8086_game_test.py build/othello-game-v1.com
 
 chess-build:
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o chess/reference/chess
@@ -360,7 +366,7 @@ size: shogi-size
 clean:
 	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello othello/reference/othello-play chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
-	rm -f build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64 build/typing-game-linux-x86_64 build/typing-game-stream-linux-x86_64 build/sudoku-linux-x86_64 build/sudoku-mrv-linux-x86_64 build/password-generator-linux-x86_64 build/file-compressor-linux-x86_64 build/web-server-linux-x86_64
+	rm -f build/othello-game-v1.com build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64 build/typing-game-linux-x86_64 build/typing-game-stream-linux-x86_64 build/sudoku-linux-x86_64 build/sudoku-mrv-linux-x86_64 build/password-generator-linux-x86_64 build/file-compressor-linux-x86_64 build/web-server-linux-x86_64
 	rm -rf build/pong-size build/tetris-size
 	$(MAKE) -C standalone-executable clean
 	rm -rf build/size
