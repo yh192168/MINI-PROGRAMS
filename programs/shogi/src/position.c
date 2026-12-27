@@ -544,20 +544,16 @@ int position_first_legal_action(Position *p, Move *out_move, Drop *out_drop)
         return -1;
 
     for (int i = 0; i < count; ++i) {
-        Position next = *p;
         Move candidate = actions.moves[i];
 
         candidate.promote = 0;
-        if (position_apply_legal_move(&next, candidate)) {
-            *p = next;
+        if (position_apply_legal_move(p, candidate)) {
             if (out_move) *out_move = candidate;
             return 1;
         }
 
-        next = *p;
         candidate.promote = 1;
-        if (position_apply_legal_move(&next, candidate)) {
-            *p = next;
+        if (position_apply_legal_move(p, candidate)) {
             if (out_move) *out_move = candidate;
             return 1;
         }
@@ -568,10 +564,8 @@ int position_first_legal_action(Position *p, Move *out_move, Drop *out_drop)
         return -1;
 
     for (int i = 0; i < count; ++i) {
-        Position next = *p;
         Drop candidate = actions.drops[i];
-        if (position_apply_drop_if_king_safe(&next, candidate)) {
-            *p = next;
+        if (position_apply_drop_if_king_safe(p, candidate)) {
             if (out_drop) *out_drop = candidate;
             return 2;
         }
