@@ -220,3 +220,22 @@ These candidates use an output contract that trades result information for fewer
 - Current verified complete-game minimum: **378 bytes**. Remaining reduction to target: 278 bytes.
 - The 30-byte v37 move fragment, 31-byte v36 payload, and standalone move selectors remain ineligible as complete-game sizes.
 - Failed 10/11-stride experiments were not promoted. The v1 383-byte source is retained as a verified fallback.
+
+
+## 2026-12-27 — complete-game terminal reduction v3 and v4
+
+### v3 — 356-byte complete game (verified)
+- Source: `dos8086/othello_game_v3.asm`.
+- Removed the PASS text message and error explanation; the game still automatically changes turns on a forced pass and rejects invalid moves without changing the board.
+- Reduced the input prompt to a single terminal character.
+- Release size: **356 bytes**; SHA-256: `0d8533062b7c4a804ef1e5c4d1728c7ca3d9dd4f5c70e7c5433e1ced417728a8`.
+- GitHub Actions run `52037856866` passed a complete match and independent board/pass-count comparison.
+
+### v4 — 347-byte complete game (verified; current minimum)
+- Source: `dos8086/othello_game_v4.asm`.
+- Kept the 10×10 mailbox, but stores CR/LF bytes directly after each row. The renderer uses one DOS file-handle write for all 80 board bytes, rather than eight DOS string-output calls or per-row newline output.
+- This removes the per-row DOS '$' sentinel and the row-by-row renderer.
+- Release size: **347 bytes**, 9 bytes smaller than v3.
+- SHA-256: `9c8964c25dae4f1b5be4f42f92376132db0dfdf5b1d48aaa30e5180e2733691d`.
+- GitHub Actions run `52038036898` passed: complete human-vs-CPU match, 11 forced passes, final score 2–51, and exact final-board comparison against the independent oracle.
+- The instrumented test COM is larger because it adds file-input and final-state export code; only the release COM's 347-byte size is counted.
