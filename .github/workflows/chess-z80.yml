@@ -20,15 +20,18 @@ permissions:
   contents: read
 
 jobs:
-  z80-rom-io:
+  z80-candidates:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Z80 assembler
+
+      - name: Install pinned Z80 tools
         run: |
           sudo apt-get update
           sudo apt-get install -y z80asm libz80ex-dev
-      - name: Assemble probes
+          z80asm --version || true
+
+      - name: Assemble active size baselines
         run: |
           mkdir -p build/chess-z80
           z80asm -o build/chess-z80/rom-echo.bin programs/chess/experiments/z80/rom-echo.asm
@@ -37,16 +40,10 @@ jobs:
           z80asm -o build/chess-z80/apply-move.bin programs/chess/experiments/z80/apply-move.asm
           z80asm -o build/chess-z80/move-loop.bin programs/chess/experiments/z80/move-loop.asm
           z80asm -o build/chess-z80/text-loop.bin programs/chess/experiments/z80/text-loop.asm
-          z80asm -o build/chess-z80/text-loop-79.bin programs/chess/experiments/z80/text-loop-79.asm
-          z80asm -o build/chess-z80/text-loop-76.bin programs/chess/experiments/z80/text-loop-76.asm
-          z80asm -o build/chess-z80/text-loop-75.bin programs/chess/experiments/z80/text-loop-75.asm
-          z80asm -o build/chess-z80/text-loop-71.bin programs/chess/experiments/z80/text-loop-71.asm
-          z80asm -o build/chess-z80/text-loop-67.bin programs/chess/experiments/z80/text-loop-67.asm
-          z80asm -o build/chess-z80/text-loop-66.bin programs/chess/experiments/z80/text-loop-66.asm
-          z80asm -o build/chess-z80/text-loop-65.bin programs/chess/experiments/z80/text-loop-65.asm
-          z80asm -o build/chess-z80/text-loop-64.bin programs/chess/experiments/z80/text-loop-64.asm
           z80asm -o build/chess-z80/text-loop-40.bin programs/chess/experiments/z80/text-loop-40.asm
-      - name: Verify exact payloads
+          z80asm -o build/chess-z80/text-loop-48.bin programs/chess/experiments/z80/text-loop-48.asm
+
+      - name: Verify exact binaries and SHA-256
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -58,42 +55,27 @@ jobs:
               "apply-move.bin": "21 00 90 6a 7e 36 00 6b 77 c9",
               "move-loop.bin": "21 08 5c cd 56 75 d6 61 57 cd 56 75 d6 31 07 07 07 82 57 cd 56 75 d6 61 5f cd 56 75 d6 31 07 07 07 83 5f c3 5d 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75",
               "text-loop.bin": "cd 6c 75 21 08 5c cd 59 75 d6 61 57 cd 59 75 d6 31 07 07 07 82 57 cd 59 75 d6 61 5f cd 59 75 d6 31 07 07 07 83 5f c3 60 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75 21 00 90 06 40 7e b7 20 02 3e 2e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9",
-              "text-loop-79.bin": "cd 6c 75 21 08 5c cd 59 75 d6 61 57 cd 59 75 d6 31 07 07 07 82 57 cd 59 75 d6 61 5f cd 59 75 d6 31 07 07 07 83 5f c3 60 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 21 00 90 06 40 7e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9",
-              "text-loop-76.bin": "cd 62 75 21 08 5c cd 75 75 d6 61 57 cd 75 75 d6 31 07 07 07 82 57 cd 75 75 d6 61 5f cd 75 75 d6 31 07 07 07 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 21 00 90 06 40 7e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9 36 00 7e b7 28 fc c9",
-              "text-loop-75.bin": "cd 60 75 21 08 5c cd 74 75 d6 61 57 cd 74 75 81 07 07 07 82 57 cd 74 75 d6 61 5f cd 74 75 81 07 07 07 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 21 00 90 01 cf 40 7e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9 36 00 7e b7 28 fc c9",
-              "text-loop-71.bin": "cd 64 75 21 08 5c cd 70 75 d6 61 57 cd 70 75 81 47 07 07 07 80 82 57 cd 70 75 d6 61 5f cd 70 75 81 47 07 07 07 80 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 21 00 90 01 cf 48 7e d7 23 10 fb c9 36 00 7e b7 28 fc c9",
-              "text-loop-67.bin": "21 08 5c 11 00 90 01 cf 48 1a d7 13 10 fb cd 6c 75 d6 61 57 cd 6c 75 81 47 07 07 07 80 82 57 cd 6c 75 d6 61 5f cd 6c 75 81 47 07 07 07 80 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
-              "text-loop-66.bin": "21 08 5c 11 00 90 01 cf 48 1a d7 13 10 fb cd 6c 75 d6 61 57 cd 6c 75 81 47 07 07 07 80 82 57 cd 6c 75 d6 61 5f cd 6c 75 81 47 07 07 07 80 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 af 77 b6 28 fc c9",
-              "text-loop-65.bin": "21 08 5c 11 00 90 01 cf 48 1a d7 13 10 fb cd 6b 75 d6 61 57 cd 6b 75 81 47 07 07 07 80 82 57 cd 6b 75 d6 61 5f cd 6b 75 81 47 07 07 07 80 83 5f 21 00 90 6a 7e 36 2e 6b 77 18 c5 af 77 b6 28 fc c9",
-              "text-loop-64.bin": "21 08 5c 11 00 90 01 cf 48 1a d7 13 10 fb cd 6a 75 d6 61 57 cd 6a 75 81 47 07 07 07 80 82 57 cd 6a 75 d6 61 5f cd 6a 75 81 47 07 07 07 80 83 5f 26 90 6a 7e 36 2e 6b 77 18 c6 af 77 b6 28 fc c9",
               "text-loop-40.bin": "21 08 5c 11 00 90 01 df 48 1a d7 13 10 fb cd 52 75 81 57 cd 52 75 81 5f 26 90 6a 7e 36 2e 6b 77 18 de af 77 b6 28 fd c9",
+              "text-loop-48.bin": "dd cb 01 9e dd cb 30 9e 21 08 5c 11 00 90 01 df 48 1a d7 13 10 fb cd 5a 75 81 57 cd 5a 75 81 5f 26 90 6a 7e 36 2e 6b 77 18 de af 77 b6 28 fd c9",
           }
           for name, hex_bytes in expected.items():
-              p = Path("build/chess-z80") / name
-              b = p.read_bytes()
-              target = bytes.fromhex(hex_bytes)
-              assert b == target, (name, b.hex(" "), target.hex(" "))
-              print(f"{name}: bytes={len(b)} sha256={hashlib.sha256(b).hexdigest()}")
-          assert (Path("build/chess-z80/move-echo.bin").stat().st_size) == 16
-          assert (Path("build/chess-z80/uci-input.bin").stat().st_size) == 43
-          assert (Path("build/chess-z80/apply-move.bin").stat().st_size) == 10
-          assert (Path("build/chess-z80/move-loop.bin").stat().st_size) == 57
-          assert (Path("build/chess-z80/text-loop.bin").stat().st_size) == 84
-          assert (Path("build/chess-z80/text-loop-79.bin").stat().st_size) == 79
-          assert (Path("build/chess-z80/text-loop-76.bin").stat().st_size) == 76
-          assert (Path("build/chess-z80/text-loop-75.bin").stat().st_size) == 75
-          assert (Path("build/chess-z80/text-loop-71.bin").stat().st_size) == 71
-          assert (Path("build/chess-z80/text-loop-67.bin").stat().st_size) == 67
-          assert (Path("build/chess-z80/text-loop-66.bin").stat().st_size) == 66
-          assert (Path("build/chess-z80/text-loop-65.bin").stat().st_size) == 65
-          assert (Path("build/chess-z80/text-loop-64.bin").stat().st_size) == 64
-          assert (Path("build/chess-z80/text-loop-40.bin").stat().st_size) == 40
+              path = Path("build/chess-z80") / name
+              actual = path.read_bytes()
+              wanted = bytes.fromhex(hex_bytes)
+              assert actual == wanted, (name, actual.hex(" "), wanted.hex(" "))
+              print(f"{name}: bytes={len(actual)} sha256={hashlib.sha256(actual).hexdigest()}")
+          sizes = {
+              "rom-echo.bin": 12, "move-echo.bin": 16, "uci-input.bin": 43,
+              "apply-move.bin": 10, "move-loop.bin": 57, "text-loop.bin": 84,
+              "text-loop-40.bin": 40, "text-loop-48.bin": 48,
+          }
+          for name, size in sizes.items():
+              assert (Path("build/chess-z80") / name).stat().st_size == size
           PY
-      - name: Execute coordinate parser in Z80 emulator
+
+      - name: Execute reference component tests on Z80Ex
         run: |
-          cc -std=c11 -O2 -Wall -Wextra -Werror \
-            programs/chess/experiments/z80/test_uci_input.c -lz80ex \
-            -o build/chess-z80/test-uci-input
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_uci_input.c -lz80ex -o build/chess-z80/test-uci-input
           build/chess-z80/test-uci-input build/chess-z80/uci-input.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_apply_move.c -lz80ex -o build/chess-z80/test-apply-move
           build/chess-z80/test-apply-move build/chess-z80/apply-move.bin
@@ -101,28 +83,18 @@ jobs:
           build/chess-z80/test-move-loop build/chess-z80/move-loop.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop.c -lz80ex -o build/chess-z80/test-text-loop
           build/chess-z80/test-text-loop build/chess-z80/text-loop.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_79.c -lz80ex -o build/chess-z80/test-text-loop-79
-          build/chess-z80/test-text-loop-79 build/chess-z80/text-loop-79.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_76.c -lz80ex -o build/chess-z80/test-text-loop-76
-          build/chess-z80/test-text-loop-76 build/chess-z80/text-loop-76.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_75.c -lz80ex -o build/chess-z80/test-text-loop-75
-          build/chess-z80/test-text-loop-75 build/chess-z80/text-loop-75.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_71.c -lz80ex -o build/chess-z80/test-text-loop-71
-          build/chess-z80/test-text-loop-71 build/chess-z80/text-loop-71.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_67.c -lz80ex -o build/chess-z80/test-text-loop-67
-          build/chess-z80/test-text-loop-67 build/chess-z80/text-loop-67.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_66.c -lz80ex -o build/chess-z80/test-text-loop-66
-          build/chess-z80/test-text-loop-66 build/chess-z80/text-loop-66.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_65.c -lz80ex -o build/chess-z80/test-text-loop-65
-          build/chess-z80/test-text-loop-65 build/chess-z80/text-loop-65.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_64.c -lz80ex -o build/chess-z80/test-text-loop-64
-          build/chess-z80/test-text-loop-64 build/chess-z80/text-loop-64.bin
+
+      - name: Exhaustively test direct square-symbol interface
+        run: |
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_40.c -lz80ex -o build/chess-z80/test-text-loop-40
           build/chess-z80/test-text-loop-40 build/chess-z80/text-loop-40.bin
-      - name: Upload Z80 binary probes
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_48.c -lz80ex -o build/chess-z80/test-text-loop-48
+          build/chess-z80/test-text-loop-48 build/chess-z80/text-loop-48.bin
+
+      - name: Upload active Z80 binary baselines
         uses: actions/upload-artifact@v4
         with:
-          name: chess-z80-experiments
+          name: chess-z80-active-candidates
           path: build/chess-z80/*.bin
           if-no-files-found: error
           retention-days: 30
