@@ -354,3 +354,13 @@ knight probe safe too: a Black knight on the top rank probes the leading
 guard instead of reading before the mailbox array. The compact allocation is
 therefore 131 bytes (one leading guard plus 13×10), versus 143 bytes for the
 11×13 reference mailbox.
+
+
+An optional `MINI_SHOGI_MAILBOX_BULK_INIT` implementation uses explicit
+compiler memory builtins: `__builtin_memset` sets the offboard sentinels and
+nine fixed-length `__builtin_memcpy` calls copy the board ranks. The standard
+initialization loops remain the default. The mailbox10 differential runner
+now compiles the bulk-init variant, so it compares the bulk memory setup
+against the independent coordinate/rank oracle over its full suite. The ELF
+size matrix measures bulk initialization on both 11-column and 10-column
+layouts separately.
