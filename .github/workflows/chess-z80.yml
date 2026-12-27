@@ -1,0 +1,43 @@
+name: Chess Z80 experiments
+
+on:
+  push:
+    branches: [chess-100b]
+    paths:
+      - "programs/chess/experiments/z80/**"
+      - ".github/workflows/chess-z80.yml"
+  pull_request:
+    paths:
+      - "programs/chess/experiments/z80/**"
+      - ".github/workflows/chess-z80.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  z80-rom-io:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Z80 assembler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z80asm
+      - name: Assemble the ROM I/O probe
+        run: |
+          mkdir -p build/chess-z80
+          z80asm -o build/chess-z80/rom-echo.bin programs/chess/experiments/z80/rom-echo.asm
+      - name: Verify exact payload
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p = Path("build/chess-z80/rom-echo.bin")
+          b = p.read_bytes()
+          expected = bytes.fromhex("21 08 5c 36 00 7e b7 28 fc d7 18 f7")
+          assert b == expected, (b.hex(" "), expected.hex(" "))
+          print(f"bytes={len(b)}")
+          print(f"sha256={hashlib.sha256(b).hexdigest()}")
+          assert len(b) == 12
+          PY
