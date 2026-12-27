@@ -251,40 +251,53 @@ static void format_drop(Drop d, char *s)
 
 static int reply(Position *p, char *text)
 {
-    Move m[SHOGI_MAX_MOVES];
-    Drop d[SHOGI_MAX_MOVES];
-    int n = generate_pseudo_legal(p, m, SHOGI_MAX_MOVES);
-    #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
+#ifdef MINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+    union {
+        Move moves[SHOGI_MAX_MOVES];
+        Drop drops[SHOGI_MAX_MOVES];
+    } candidates;
+#define MOVE_CANDIDATES candidates.moves
+#define DROP_CANDIDATES candidates.drops
+#else
+    Move moves[SHOGI_MAX_MOVES];
+    Drop drops[SHOGI_MAX_MOVES];
+#define MOVE_CANDIDATES moves
+#define DROP_CANDIDATES drops
+#endif
+    int n = generate_pseudo_legal(p, MOVE_CANDIDATES, SHOGI_MAX_MOVES);
+#ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
         Position next = *p;
-        m[i].promote = 0;
-        if (position_apply_legal_move(&next, m[i])) {
+        MOVE_CANDIDATES[i].promote = 0;
+        if (position_apply_legal_move(&next, MOVE_CANDIDATES[i])) {
             *p = next;
-            format_move(m[i], text);
+            format_move(MOVE_CANDIDATES[i], text);
             return 1;
         }
         next = *p;
-        m[i].promote = 1;
-        if (position_apply_legal_move(&next, m[i])) {
+        MOVE_CANDIDATES[i].promote = 1;
+        if (position_apply_legal_move(&next, MOVE_CANDIDATES[i])) {
             *p = next;
-            format_move(m[i], text);
+            format_move(MOVE_CANDIDATES[i], text);
             return 1;
         }
     }
-    n = generate_pseudo_legal_drops(p, d, SHOGI_MAX_MOVES);
-    #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
+    n = generate_pseudo_legal_drops(p, DROP_CANDIDATES, SHOGI_MAX_MOVES);
+#ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
         Position next = *p;
-        if (position_apply_drop_if_king_safe(&next, d[i])) {
+        if (position_apply_drop_if_king_safe(&next, DROP_CANDIDATES[i])) {
             *p = next;
-            format_drop(d[i], text);
+            format_drop(DROP_CANDIDATES[i], text);
             return 1;
         }
     }
+#undef MOVE_CANDIDATES
+#undef DROP_CANDIDATES
     return 0;
 }
 
