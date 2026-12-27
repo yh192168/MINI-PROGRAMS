@@ -21,7 +21,7 @@ $CC $common \
 
 # Ten-column, one-sentinel mailbox generator.
 $CC $common -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 \
-  -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_MAILBOX_NEGATE_DIRS \
+  -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_MAILBOX_NEGATE_DIRS -DMINI_SHOGI_MAILBOX_TABLE \
   -Dgenerate_pseudo_legal=generate_pseudo_legal_mailbox10 \
   -Dgenerate_pseudo_legal_drops=generate_pseudo_legal_drops_mailbox10 \
   -c src/movegen.c -o "$tmp/mailbox10.o"

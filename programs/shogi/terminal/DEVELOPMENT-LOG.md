@@ -381,3 +381,16 @@ the prior per-direction add/subtract of two mailbox widths. The optional
 oracle and measured separately for 11-column and 10-column mailboxes. It may
 change candidate enumeration order, so it remains an optional engine profile
 until the exact output behavior and size are checked.
+
+
+A fully table-driven move-generation variant is now available behind
+`MINI_SHOGI_MAILBOX_TABLE`. Piece kinds map to byte offsets in one compact
+direction table; each encoded byte stores a signed seven-bit mailbox delta,
+with the high bit indicating a sliding ray. Pawn, lance and knight retain
+their small specialized paths, while Silver, Gold, Bishop, Rook, King, Horse,
+Dragon and promoted minors share a single direction-walk loop. The table mode
+is being tested with the 10-column mailbox, bulk initialization, and negated
+direction mirroring against the independent coordinate/rank oracle. It is
+also added to the full C rule-test matrix on Ubuntu and macOS. The original
+switch-based generator remains the default until the table version passes
+and produces a smaller measured executable.
