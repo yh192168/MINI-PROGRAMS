@@ -52,3 +52,28 @@ passed for both the original and v2 candidate, including NASM \`-Ox\` builds.
 Both v2 binaries passed the same two-turn interaction and internal-board checks.
 This is still the reduced-rule prototype described above; standard Shogi
 remains far beyond this 295-byte implementation.
+
+
+## 2026-12-27 — 293-byte LEA-based variant
+
+Added \`shogi_tiny_game_v3.asm\` on top of the 295-byte fall-through
+initialization version. The move generator now transfers the signed direction
+offset into DI and calculates the candidate square with \`lea bx,[bp+di]\`.
+This replaces the previous three-instruction address calculation and saves
+two bytes.
+
+GitHub Actions [run 52040665812](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040665812)
+passed both the regular and \`-Ox\` builds and ran the exact binaries through
+the two-turn interaction and internal-board tests.
+
+| Candidate | NASM flags | Size |
+|---|---|---:|
+| \`shogi_tiny_game_v2.asm\` | \`-f bin\` | 295 B |
+| \`shogi_tiny_game_v2.asm\` | \`-Ox -f bin\` | 295 B |
+| \`shogi_tiny_game_v3.asm\` | \`-f bin\` | **293 B** |
+| \`shogi_tiny_game_v3.asm\` | \`-Ox -f bin\` | **293 B** |
+
+The move output and internal board state matched the expected reduced-rule
+test. This remains a deliberately reduced Shogi-like prototype, not a
+standard-Shogi implementation. Its size is not evidence that the 300-byte
+standard-Shogi target has been achieved.
