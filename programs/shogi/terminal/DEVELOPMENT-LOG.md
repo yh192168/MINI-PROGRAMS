@@ -112,6 +112,26 @@ board rendering, hand display, and quit interaction tests. It has no undefined
 external symbols. This is 400 bytes smaller than the prior 5,216-byte ELF.
 
 The normal Makefile terminal build has been switched to this linker script and
-the size target repeats the strip/metadata-removal/test sequence. A separate
-normal-target CI run is required to confirm exact reproducibility outside the
-matrix job; the matrix candidate itself is already verified.
+the size target repeats the strip/metadata-removal/test sequence. The normal
+target was independently verified in CI run [52040571961](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040571961): the terminal job and size-matrix job both passed.
+
+
+## 2026-12-27 — Normal Makefile build reproduces 4,816 bytes
+
+GitHub Actions [run 52040571961](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040571961)
+passed both jobs:
+
+- `terminal`: build, raw interaction test, strip, ELF metadata trimming,
+  final trimmed interaction test, size and SHA-256;
+- `size-matrix`: compiler/rule-path comparisons, including the one-load ELF
+  candidate.
+
+The normal `make terminal-size` target reported:
+- unstripped ELF: 6,672 bytes;
+- stripped ELF before metadata removal: 5,096 bytes;
+- final one-load stripped ELF after metadata removal: **4,816 bytes**;
+- SHA-256: `50ed9081649462f86b6a535d92e53fb320ef52c70d1f8c5f4110c50fa5bfed4f`.
+
+The exact final 4,816-byte file passed `terminal/test.py`. This confirms that
+the normal Makefile build reproduces the matrix result, rather than relying
+only on a separate experiment script.
