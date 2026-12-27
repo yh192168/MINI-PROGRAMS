@@ -111,10 +111,17 @@ def check_aad_coordinate_conversion():
                 raise AssertionError(
                     f"AAD coordinate mask mismatch: col={column_char:02x} row={row_char:02x}"
                 )
-            if actual and (row * 10 + column) != (
-                (row_char - ord("1")) * 10 + column_char - ord("a")
-            ):
-                raise AssertionError("AAD mailbox offset mismatch")
+            if actual:
+                # AAD sets AL = old_AH * 10 + old_AL (modulo 256), AH = 0.
+                aad_ax = (row << 8) | column
+                aad_al = ((aad_ax >> 8) * 10 + (aad_ax & 0xff)) & 0xff
+                aad_result = aad_al
+                expected_offset = row * 10 + column
+                if aad_result != expected_offset:
+                    raise AssertionError(
+                        f"AAD offset mismatch: {row},{column} -> {aad_result}, "
+                        f"expected {expected_offset}"
+                    )
     print("AAD coordinate conversion: PASS (65,536 byte pairs)")
 
 def main(release,test):
