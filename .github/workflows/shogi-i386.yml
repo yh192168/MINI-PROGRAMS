@@ -1,4 +1,8 @@
 name: MINI-SHOGI Linux i386 executable size
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main, shogi/cross-architecture-size-study]
