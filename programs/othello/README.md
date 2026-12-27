@@ -9,7 +9,6 @@ Status: playable human-vs-CPU terminal game, readable reference engine, and inde
 | Version | Bytes | Change | SHA-256 |
 |---|---:|---|---|
 | v46 | **190** | One-byte square code, direct CP437 board output; complete game and oracle-tested | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` |
-|---|---:|---|---|
 | v32 | 224 | Shares failed-move and end-of-scan carry-return code; full game CI passed | `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3` |
 | v31 | 226 | Moves scan pointer advance into the shared invalid path; full game CI passed | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | v30 | 228 | Replaces two-byte INT 20h with one-byte RET to DOS COM PSP termination stub; full game CI passed | `d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd` |
