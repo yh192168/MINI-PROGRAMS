@@ -32,6 +32,9 @@ on:
       - "programs/shogi/tests/shogi_tiny_game_v4_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v5_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v6_test.py"
+      - "programs/shogi/tests/shogi_tiny_game_v7_test.py"
+      - "programs/shogi/tests/shogi_tiny_game_v8_test.py"
+      - "programs/shogi/tests/shogi_tiny_game_v9_test.py"
       - ".github/workflows/dos8086-probe.yml"
 
 concurrency:
