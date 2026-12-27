@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Independent Unicorn oracle tests for the 8086 knight generator."""
+"""Independent Unicorn oracle tests for the 8086 knight generators."""
 from __future__ import annotations
 import random
 import sys
 from pathlib import Path
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
 from unicorn.x86_const import (
-    UC_X86_REG_BP, UC_X86_REG_CX, UC_X86_REG_DI, UC_X86_REG_DS,
-    UC_X86_REG_EFLAGS, UC_X86_REG_ES, UC_X86_REG_IP, UC_X86_REG_SI,
-    UC_X86_REG_SP,
+    UC_X86_REG_BP, UC_X86_REG_BX, UC_X86_REG_CX, UC_X86_REG_DI,
+    UC_X86_REG_DS, UC_X86_REG_EFLAGS, UC_X86_REG_ES, UC_X86_REG_IP,
+    UC_X86_REG_SI, UC_X86_REG_SP,
 )
 
 LOAD = 0x100
@@ -28,7 +28,7 @@ def oracle(board: bytes, source: int) -> list[int]:
     return result
 
 
-def emulate(code: bytes, board: bytes, source: int) -> list[int]:
+def emulate(code: bytes, board: bytes, source: int, mode: str) -> list[int]:
     if len(board) != 128:
         raise ValueError("board must be exactly 128 bytes")
     if source < 0 or source >= 128 or (source & 0x88):
@@ -42,12 +42,20 @@ def emulate(code: bytes, board: bytes, source: int) -> list[int]:
     uc.mem_write(BOARD, board)
     uc.reg_write(UC_X86_REG_DS, 0)
     uc.reg_write(UC_X86_REG_ES, 0)
-    uc.reg_write(UC_X86_REG_SI, 0x4321)
-    uc.reg_write(UC_X86_REG_DI, OUT)
-    uc.reg_write(UC_X86_REG_CX, 0xBEEF)
     uc.reg_write(UC_X86_REG_BP, source)
+    uc.reg_write(UC_X86_REG_DI, OUT)
     uc.reg_write(UC_X86_REG_SP, 0xFEFE)
     uc.reg_write(UC_X86_REG_EFLAGS, 0)
+    if mode == "preloaded":
+        uc.reg_write(UC_X86_REG_BX, BOARD)
+        uc.reg_write(UC_X86_REG_SI, LOAD + len(code) - 8)
+        uc.reg_write(UC_X86_REG_CX, 8)
+    elif mode == "standard":
+        uc.reg_write(UC_X86_REG_BX, 0xA55A)
+        uc.reg_write(UC_X86_REG_SI, 0x4321)
+        uc.reg_write(UC_X86_REG_CX, 0xBEEF)
+    else:
+        raise ValueError(f"unknown profile: {mode}")
     uc.mem_write(0xFEFE, RETURN.to_bytes(2, "little"))
     uc.reg_write(UC_X86_REG_IP, LOAD)
 
@@ -63,8 +71,8 @@ def emulate(code: bytes, board: bytes, source: int) -> list[int]:
 
     if not reached_return:
         raise AssertionError("generator did not return to caller")
-    count = (uc.reg_read(UC_X86_REG_DI) - OUT) // 2
     end = uc.reg_read(UC_X86_REG_DI)
+    count = (end - OUT) // 2
     if count > 8 or end != OUT + 2 * count:
         raise AssertionError(f"bad result pointer: DI={end:#x}")
     if uc.reg_read(UC_X86_REG_CX) != 0:
@@ -84,11 +92,13 @@ def make_board(rng: random.Random) -> bytes:
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: knight_moves_test.py EXECUTABLE")
-    code = Path(sys.argv[1]).read_bytes()
-    if len(code) != 35:
-        raise AssertionError(f"expected 35-byte candidate, got {len(code)}")
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: knight_moves_test.py EXECUTABLE standard|preloaded")
+    path, mode = sys.argv[1:]
+    code = Path(path).read_bytes()
+    expected_size = 35 if mode == "standard" else 27
+    if len(code) != expected_size:
+        raise AssertionError(f"expected {expected_size}-byte candidate, got {len(code)}")
     if code[-8:] != bytes((223, 225, 238, 242, 14, 18, 31, 33)):
         raise AssertionError("unexpected knight displacement table")
 
@@ -98,7 +108,7 @@ def main() -> None:
     for source in valid_squares:
         board = make_board(rng)
         expected = oracle(board, source)
-        actual = emulate(code, board, source)
+        actual = emulate(code, board, source, mode)
         if actual != expected:
             raise AssertionError(f"square {source:#04x}: expected {expected}, got {actual}")
         cases += 1
@@ -106,11 +116,11 @@ def main() -> None:
         source = rng.choice(valid_squares)
         board = make_board(rng)
         expected = oracle(board, source)
-        actual = emulate(code, board, source)
+        actual = emulate(code, board, source, mode)
         if actual != expected:
             raise AssertionError(f"random {n}, square {source:#04x}: expected {expected}, got {actual}")
         cases += 1
-    print(f"8086 knight generator: PASS ({cases} board cases, {len(code)} bytes)")
+    print(f"8086 knight generator {mode}: PASS ({cases} board cases, {len(code)} bytes)")
 
 
 if __name__ == "__main__":
