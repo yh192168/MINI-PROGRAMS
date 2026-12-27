@@ -10,24 +10,23 @@ start:
     call loadmoves
 %endif
     mov di,board
-    mov cx,110
+    mov cx,100
     xor al,al
     rep stosb
-    mov di,board+12
+    mov di,board+11
     mov bp,8
 .init:
     mov al,'.'
     mov cx,8
     rep stosb
-    mov word [di],0A0Dh
-    mov byte [di+2],36
-    add di,3
+    mov byte [di],36
+    add di,2
     dec bp
     jnz .init
-    mov byte [board+49],'X'
-    mov byte [board+59],'X'
-    mov byte [board+48],'O'
-    mov byte [board+60],'O'
+    mov byte [board+44],'X'
+    mov byte [board+55],'X'
+    mov byte [board+45],'O'
+    mov byte [board+54],'O'
 
 .turn:
     call draw
@@ -79,11 +78,11 @@ start:
     ja .turn
     neg al
     add al,7
-    mov cl,11
+    mov cl,10
     mul cl
     xor bh,bh
     add ax,bx
-    mov di,board+13
+    mov di,board+12
     add di,ax
     mov dh,[side]
     mov dl,0A7h
@@ -117,21 +116,26 @@ start:
     int 21h
 
 draw:
-    mov si,board+12
+    mov si,board+11
     mov bp,8
 .row:
     mov dx,si
     mov ah,9
     int 21h
-    add si,11
+    add si,10
+    mov dl,13
+    mov ah,2
+    int 21h
+    mov dl,10
+    int 21h
     dec bp
     jnz .row
     ret
 
 ; DH=current side, DL=opponent; DI points one past candidate.
 find:
-    mov cx,88
-    mov di,board+12
+    mov cx,100
+    mov di,board
 .scan:
     mov al,'.'
     repne scasb
@@ -204,7 +208,7 @@ apply:
 score:
     xor bx,bx
     mov si,board
-    mov cx,110
+    mov cx,100
 .count:
     lodsb
     cmp al,'X'
@@ -220,7 +224,7 @@ score:
     ret
 
 side db 'X'
-directions db -13,-12,-11,-2,0,9,10,11,-1
+directions db -12,-11,-10,-2,8,9,10,0,-1
 prompt db 13,10,"X>",36
 passmsg db "PASS",13,10,36
 
@@ -250,7 +254,7 @@ loadmoves:
 
 saveresult:
     mov al,[passcount]
-    mov [board+110],al
+    mov [board+100],al
     mov dx,resultname
     xor cx,cx
     mov ah,3Ch
@@ -258,7 +262,7 @@ saveresult:
     jc .saveerror
     mov bx,ax
     mov dx,board
-    mov cx,111
+    mov cx,101
     mov ah,40h
     int 21h
     mov ah,3Eh
