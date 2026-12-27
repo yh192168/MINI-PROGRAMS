@@ -101,3 +101,20 @@ Official references:
 - [Individual application process](https://www.guinnessworldrecords.com/contact/application-enquiry)
 
 **Current status:** both projects are reproducible engineering candidates. Neither has been submitted, approved or certified by Guinness World Records.
+
+
+## Applicant age, review and evidence notes (official guidance checked 2026-12-27)
+
+The Japanese GWR application page says an applicant should log in/register, search the record database, and use the new-title proposal action when no matching title exists. If the proposal is accepted, GWR sends the title-specific Record Guidelines and next-step information. The published standard review time is up to 20 weeks; it may take longer when application volume is high. Do not attempt a formal record measurement until the official guidelines arrive.
+
+The Japanese FAQ states that children can submit record ideas, including new-title proposals. GWR also applies age restrictions to some titles: under-16 participants cannot attempt categories it considers unsuitable for minors. The general FAQ says a person under 13 needs a parent or guardian to create an account and submit on their behalf. The age policy is title-specific; GWR decides whether a software-program record has any age restriction. Check the notice displayed in the account for each proposed title before submitting, and involve a parent/guardian in reviewing the application and evidence plan.
+
+The Japanese evidence guidance states that a cover letter is required for every record submission and ordinarily requires certificates from **two independent witnesses**. It may require expert witnesses depending on the title. The accepted title's own guidelines and evidence guide take precedence over this general overview. For a software-size record, ask GWR whether the witnesses must observe the build, the measurement, the functional demonstration, or all three, and whether screen recording / source review / reproducible builds are additionally required.
+
+Official Japanese references:
+- Application process: https://www.guinnessworldrecords.jp/records/the-application-process
+- Frequently asked questions (including children and age restrictions): https://www.guinnessworldrecords.jp/records/faqs
+- Evidence collection and submission (cover letter and two independent witnesses): https://www.guinnessworldrecords.jp/records/how-to-collect-and-submit-evidence
+- Record acceptance criteria: https://www.guinnessworldrecords.jp/records/what-makes-a-guinness-world-records-record-title
+
+These are general published procedures. The application must not claim that a proposed Othello or Shogi title is accepted, that the current binaries satisfy official GWR rules, or that the evidence package is complete until GWR issues the title-specific guidelines.
