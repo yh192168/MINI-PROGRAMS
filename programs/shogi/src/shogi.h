@@ -8,6 +8,15 @@
 #include <stdint.h>
 #endif
 
+#ifdef MINI_SHOGI_DOSMC
+#ifndef UINT8_MAX
+#define UINT8_MAX 255U
+#endif
+#ifndef UINT32_MAX
+#define UINT32_MAX 0xffffffffUL
+#endif
+#endif
+
 #define SHOGI_SQUARES 81
 #define SHOGI_HAND_TYPES 7
 #ifndef SHOGI_MAX_MOVES
