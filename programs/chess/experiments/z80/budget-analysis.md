@@ -9,6 +9,12 @@ The Z80 experiment in z80/rom-echo.asm uses the Sinclair ZX Spectrum ROM:
 
 This is only a one-character echo loop. It does not read four move coordinates, draw a board, store chess state, validate moves, or select a computer response.
 
+## Measured coordinate input component
+
+The 43-byte `uci-input.asm` routine reads four coordinate characters from LAST_K and converts them to two 0–63 square indices. Its binary hash is `6c654d1b33b070cd1b03ca405f577c20b23e409c7fe2191c6cab508fdf519105`. It consumes **43% of the entire 100-byte budget** before any board display, state storage, legality checking, move application, or computer reply. It is not yet executed against a Z80 emulator; exact bytes are verified by the assembler CI. The emulator test harness has been added and its 4,096-case run is pending.
+
+This makes a 100-byte *interactive human-vs-computer game* an extreme stretch target. It is not a proof of impossibility: a different input representation, platform service, or record-approved game contract could change the budget. No runtime service is treated as free; Spectrum ROM dependence remains disclosed.
+
 ## Published move-generation component
 
 The older 352-byte ChesSkelet Z80 source published on Code Golf Stack Exchange marks its shared move-list generator as 92 bytes plus a 9-byte add-to-list path. That one routine family is already larger than the 100-byte target. This figure refers to that source listing, not a proven lower bound for all possible chess algorithms.
