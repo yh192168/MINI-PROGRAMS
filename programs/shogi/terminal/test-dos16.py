@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 CASES = (
-    "7g7e\n7g7f+\nP*7f\n7g7f\nq\n",
+    "7g7e\n7g7f+\nP*7f\n0g7f\n7g7z\nP*0f\nP*7j\nABCDEFGHXYZ\n7g7f\nq\n",
     "7g7f\nq\n",
     "q\n",
 )
