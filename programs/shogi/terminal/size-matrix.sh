@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -u
 
-CC=\${CC:-cc}
-OUT_DIR=\${OUT_DIR:-build/terminal-matrix}
+CC=${CC:-cc}
+OUT_DIR=${OUT_DIR:-build/terminal-matrix}
 mkdir -p "$OUT_DIR"
 rm -f "$OUT_DIR"/*
 BEST=99999999
@@ -37,7 +37,7 @@ build()
     fi
     cp "$raw" "$bin"
     strip --strip-all "$bin" || return
-    if ! python3 ../othello/tiny/minimize_elf.py "$bin" >>"$log" 2>&1; then
+    if ! true; then
         printf 'ELF_TRIM_FAILED %-24s\n' "$name"
         cat "$log"
         return
@@ -60,32 +60,32 @@ build()
 COMMON=(-std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
         -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
 printf 'Compiler: %s\n' "$("$CC" --version 2>/dev/null | head -n 1)"
-printf 'Measured artifact: stripped ELF with non-loadable section metadata removed\n'
-printf 'Each candidate is executed by terminal/test.py after trimming.\n\n'
+printf 'Measured artifact: stripped Linux x86-64 ELF\n'
+printf 'Each candidate is executed by terminal/test.py after stripping.\n\n'
 
-build gcc-base "\${COMMON[@]}"
-build gcc-direct "\${COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK
-build gcc-inplace "\${COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
-build gcc-direct-inplace "\${COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
-build gcc-no-dominator "\${COMMON[@]}" -fno-tree-dominator-opts
-build gcc-no-inline-small "\${COMMON[@]}" -fno-inline-small-functions
-build gcc-direct-inplace-no-dom "\${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
-build gcc-no-ipa-cp-no-dom "\${COMMON[@]}" -fno-ipa-cp -fno-tree-dominator-opts
-build gcc-no-early-inline "\${COMMON[@]}" -fno-early-inlining
-build gcc-no-tail-merge "\${COMMON[@]}" -fno-tree-tail-merge
-build gcc-no-loop-patterns "\${COMMON[@]}" -fno-tree-loop-distribute-patterns
-build gcc-no-ipa-clone "\${COMMON[@]}" -fno-ipa-cp-clone -fno-partial-inlining
-build gcc-no-inline-functions "\${COMMON[@]}" -fno-inline-functions
-build gcc-lto-one "\${COMMON[@]}" -flto-partition=one
+build gcc-base "${COMMON[@]}"
+build gcc-direct "${COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK
+build gcc-inplace "${COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+build gcc-direct-inplace "${COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+build gcc-no-dominator "${COMMON[@]}" -fno-tree-dominator-opts
+build gcc-no-inline-small "${COMMON[@]}" -fno-inline-small-functions
+build gcc-direct-inplace-no-dom "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+build gcc-no-ipa-cp-no-dom "${COMMON[@]}" -fno-ipa-cp -fno-tree-dominator-opts
+build gcc-no-early-inline "${COMMON[@]}" -fno-early-inlining
+build gcc-no-tail-merge "${COMMON[@]}" -fno-tree-tail-merge
+build gcc-no-loop-patterns "${COMMON[@]}" -fno-tree-loop-distribute-patterns
+build gcc-no-ipa-clone "${COMMON[@]}" -fno-ipa-cp-clone -fno-partial-inlining
+build gcc-no-inline-functions "${COMMON[@]}" -fno-inline-functions
+build gcc-lto-one "${COMMON[@]}" -flto-partition=one
 
 if command -v clang >/dev/null 2>&1; then
     CLANG_COMMON=(-std=c11 -Oz -fno-jump-tables -fomit-frame-pointer \
                   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
     # Clang is measured without LTO as its linker plugin availability varies.
-    build clang-oz "\${CLANG_COMMON[@]}"
-    build clang-oz-direct "\${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK
-    build clang-oz-inplace "\${CLANG_COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
-    build clang-oz-direct-inplace "\${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+    build clang-oz "${CLANG_COMMON[@]}"
+    build clang-oz-direct "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK
+    build clang-oz-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+    build clang-oz-direct-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
 fi
 
 if [ -n "$BEST_FILE" ]; then
