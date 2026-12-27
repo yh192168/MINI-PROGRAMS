@@ -353,21 +353,35 @@ Both entries use the board page `$7F00`, with source square in `B` and destinati
 
 **Scope:** this is the board-state mutation primitive needed by a make/test/unmake legal-move filter. It does not choose moves, validate geometry, enforce turns, or check king safety on its own.
 
+### 122-byte integrated pseudo-to-legal filter (CI pending)
+
+The `engine-prototypes/legal-filter-0x88.asm` image is an expected **122 bytes** at load address `$7B00`. It composes the previously tested modules into a candidate legality test: generate the current side's pseudo-legal move groups; skip any candidate that captures the opposing king; apply a candidate using `make-unmake` at `$7A00`; locate the moving side's king using `find-king` at `$7A20`; switch `IXH` to the opponent; call `king-attacked` at `$7918`; restore the side; and either undo/reject or undo/emit the source/target pair. The legal output is a flat list of `[source,destination]` pairs terminated by `$FF` at `$B000`.
+
+The full module group required at runtime is **531 bytes**: filter 122 + scanner 119 + pawn generator 77 + slider generator 59 + shared knight/king leaper 48 + attack detector 45 + make/undo 20 + king locator 41. These are separate images with fixed load addresses (`$7B00`, `$7530`, `$7600`, `$7700`, `$7800`, `$7918`, `$7A00`, `$7A20`). The 122-byte filter is not a standalone chess program; the complete 531-byte group still expects the board to be initialized in RAM and has no keyboard interface, turn loop, or computer move-selection logic.
+
+`test_legal_filter_0x88.c` compares the complete ordered legal-move list against an independent C make/test/unmake reference. It uses the standard start position, 64 deterministic random positions with one king per side, and six curated cases: a pinned white rook, a king stepping onto a rook-controlled square, a king capturing a rook-protected pawn, the corresponding pinned black rook, a black king stepping onto a rook-controlled square, and a bishop check. Both sides are tested for every position, for **142 position/side cases**. The harness also checks that the entire 256-byte board is restored and the stack returns to its initial balance after filtering.
+
+The GitHub Actions workflow assembles and byte-compares the 122-byte image, runs the C/Z80Ex integration test, and verifies all dependency image sizes. The current hosted run is queued; no Z80Ex pass is claimed yet. The test is deliberately stricter than the earlier per-module tests because it exercises nested calls, state preservation, attack detection, and make/unmake in one execution.
+
+**Rule boundary:** the current pawn generator only supports one-square forward moves and diagonal captures. Castling, en passant, promotion, two-square pawn pushes, repetition, draw rules, and a human/computer game loop are still absent. This filter enforces king safety for the generated candidate set; it does not make the current project a complete playable chess computer.
+
 ## Current status
 - [x] 100-byte playable-game target and evidence/measurement assumptions documented.
 - [x] ChesSkelet Tiny 233-byte occupied-size report and 256/257-byte two-ply source reports documented with evidence limits; no unlicensed source copied.
 - [x] External MIT-licensed AttoChess 272-byte reduced-rules DOS COM source preserved; exact assembly and binary fingerprints passed in Actions run [#52048266143](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048266143).
-- [ ] AttoChess Unicorn differential runtime regression (latest hosted run queued).
+- [ ] AttoChess Unicorn differential runtime regression (hosted queue pending).
 - [x] 57-byte preinitialized-board editor and 133-byte self-initializing-board editor added; local instruction-level tests passed 4,096/4,096 pairs for each.
 - [ ] Z80Ex CI verification of board-editor images (hosted queue pending).
-- [x] Independent knight, slider-ray, pawn, and shared knight/king leaper generators added; all local exhaustive test suites passed.
-- [x] 119-byte 0x88 board scanner/dispatcher integrates pawn/slider/leaper modules; local emulator passed 258/258 board/side scans.
+- [x] Independent knight, slider-ray, pawn, and shared knight/king leaper generators added; local exhaustive instruction-level suites passed.
+- [x] 119-byte 0x88 board scanner/dispatcher integrates the generators; local emulator passed 258/258 board/side scans.
 - [x] 45-byte king-square pseudo-attack detector; local emulator passed 4,224/4,224 board/square/attacker-side queries.
-- [x] 20-byte make/unmake primitives; local emulator passed 4,096/4,096 source/target pairs and verified exact board and stack restoration.
-- [ ] Z80Ex CI verification for generators, scanner, attack detector and make/unmake (latest hosted run queued).
-- [ ] Find-king scan and integrated legal-move filter using make/unmake + attack detector.
-- [ ] Complete pawn special moves, check/checkmate, turn management and move input.
-- [ ] Computer move selection and a repeatable interactive game transcript.
+- [x] 20-byte make/unmake primitives; local emulator passed 4,096/4,096 source/target pairs with exact board restoration.
+- [x] 41-byte king locator; local emulator passed 260/260 location cases.
+- [x] 122-byte legal-move filter and 142-case integrated Z80Ex test harness added; hosted CI is queued, so no integrated pass is claimed yet.
+- [ ] Confirm integrated legal filter under Z80Ex and real Spectrum/ROM execution.
+- [ ] Add pawn double-push, promotion, en passant and castling handling.
+- [ ] Add human input, turn loop and a computer move selector.
+- [ ] Produce a repeatable interactive game transcript and remeasure the complete runnable image.
 - [ ] 100-byte playable chess program.
 - [ ] Guinness title-specific byte-counting guidelines received.
 ## Engineering note
