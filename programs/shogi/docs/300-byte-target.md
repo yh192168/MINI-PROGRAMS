@@ -31,7 +31,10 @@ internal board. It also tests Ctrl-C termination.
 
 The earlier 299-byte `shogi_tiny_game.asm`, 295-byte
 `shogi_tiny_game_v2.asm`, and 293-byte `shogi_tiny_game_v3.asm` are retained
-as historical baselines.
+as historical baselines. A separate **292-byte v5** variant rejects an empty
+source square before proceeding; it still trusts all non-empty human moves
+and is not a legal-move validator. CI run [52041374858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041374858)
+passed its empty-source and two-turn board-state tests.
 
 This candidate is **not standard Shogi**. It trusts the human's entered moves;
 does not implement promotions, drops, hands, captured-piece demotion, sliding
