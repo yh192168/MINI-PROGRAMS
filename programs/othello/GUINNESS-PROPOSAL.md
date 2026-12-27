@@ -10,7 +10,7 @@ Research date: 2026-12-27.
 
 Japanese description: 人間とコンピュータが標準ルールで最後まで対局できる、最小サイズのオセロ（リバーシ）プログラム。
 
-The single measurement would be the complete executable file size in bytes. Interface style, graphics quality, source-code line count, CPU strength, and runtime speed are not record measurements.
+The single measurement would be the complete executable file size in bytes. Interface style, graphics quality, source-code line count, CPU strength, and runtime speed are not record measurements. The current candidate uses a single-byte square code (`'0'` through `'o'`) rather than two-coordinate text input, and displays the board using direct DOS CP437-compatible output bytes; these are part of its exact proposed interaction contract and must be disclosed to Guinness.
 
 ## Minimum functional scope proposed for a fair comparison
 
