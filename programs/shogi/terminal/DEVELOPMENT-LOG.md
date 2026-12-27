@@ -189,3 +189,90 @@ GitHub Actions [run 52063672076](https://github.com/yh192168/MINI-PROGRAMS/actio
 - The exact stripped measured executable passed the extended interaction test; the full reference tests and the broad repository tests are run separately in C11/root workflows.
 
 This is a size-optimization profile with an explicit precondition: only generated moves can reach the trusted apply path. Human board input is checked against the generator, and drops retain the full validation path. It is not claimed to implement repetition or all tournament end adjudication.
+
+
+### Follow-up size-matrix alternatives (run 52064027628)
+
+- `gcc-one-load-trust-generated-inplace`: 4,560 bytes, SHA-256 `7808d52088405b25ced4366dd63f98bed8a19cc6a60b86a877daf830af34ef3c`. Passed the same post-strip interaction test, but is 64 bytes larger than the selected profile.
+- `gcc-one-load-trust-generated-batched-board`: 4,512 bytes, SHA-256 `3e42180ea35215eacb498eacbbe20992d2affb4e10e81a24a1cf05977b1e4517`. Passed the same test, but is 16 bytes larger.
+- The selected `gcc-one-load-trust-generated` candidate remains 4,496 bytes with SHA-256 `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`.
+- GitHub Actions [run 52064027628](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52064027628) passed both terminal and size-matrix jobs. The exact measured build and every alternative in the matrix were stripped and tested before measurement.
+
+
+## 2026-12-27 — Shared legal-action search: 4,208 bytes (verified)
+
+Design hypothesis: the previous terminal build used one loop to check whether the human side had any legal action, and a second very similar loop to choose the CPU's first legal action. The shared helper now searches through a Position pointer. The terminal pre-turn check searches on a temporary copy; after a human move, the same helper applies the first legal reply to the live game. This lets the linker discard the separate position_has_legal_move implementation and shares promotion/drop legality traversal.
+
+Implementation on branch size/shogi-shared-legal-search-20261227:
+- Refactored reply to accept Position *p and output text. It can either mutate the live game or operate on a local Position copy for an existence check.
+- Enabled MINI_SHOGI_SHARE_MOVE_SEARCH only in the compact terminal build. Standard C11/reference builds retain the reference path.
+- Kept MINI_SHOGI_TRUST_GENERATED_MOVES terminal-only; human board moves are still explicitly checked against pseudo-legal source/destination candidates. CPU candidates are generator-produced. Drop legality and king-safety remain active.
+- Existing extended interaction tests reject pseudo-illegal 7g7e, illegal promotion 7g7f+ outside the promotion zone, and unavailable drop P*7f; then they accept 7g7f, verify CPU's first legal response, board/hands output and clean exit.
+
+GitHub Actions run 52064466075 passed terminal and size-matrix jobs.
+- Unstripped executable: 5,880 bytes.
+- Stripped ELF before non-loadable section metadata removal: 4,488 bytes.
+- Final stripped one-load ELF after section metadata removal: 4,208 bytes.
+- SHA-256: 6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889.
+- Matrix minimum: gcc-one-load-shared-move-search, 4,208 bytes with the same hash. The exact final executable passed the interaction test after stripping.
+- The earlier generic trusted-generated path was 4,496 bytes. The shared-search design saves another 288 bytes (6.41%). Compared with the original 4,816-byte release, the current file saves 608 bytes (12.62%).
+- Other measured variants remain larger: in-place rollback 4,560 B; batched board output 4,512 B. The shared search is the selected minimum.
+
+No repetition/perpetual-check history or complete tournament-end adjudication is added by this size optimization. Those limitations remain disclosed in the terminal README and record proposal.
+
+
+## 2026-12-27 — Default GCC pass profile: 4,176 bytes (verified)
+
+The size matrix was extended with three combinations of compiler pass flags and one in-place alternative. The smallest result used the regular GCC 15.2.0 pass settings (no explicit `-fno-tree-dominator-opts` and no `-fno-tree-tail-merge`). This is now also the normal `TERMINAL_FLAGS` in `programs/shogi/Makefile`.
+
+- Release: **4,176 bytes**, stripped one-load Linux x86-64 ELF with non-loadable section metadata removed.
+- SHA-256: `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0`.
+- Compiler: GCC 15.2.0, Ubuntu 26.04.
+- Terminal run: [52065245299](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52065245299), terminal and size-matrix jobs successful.
+- Exact release build: unstripped 5,848 bytes; final ELF before section metadata removal 4,456 bytes; final file 4,176 bytes. The exact stripped file passed the interactive test.
+- Matrix results (all candidates passed the same post-strip interaction test):
+  - `gcc-one-load-shared-search-default`: **4,176 B**, SHA-256 `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0` (selected).
+  - `gcc-one-load-shared-search-no-dom`: 4,192 B, SHA-256 `5b10a342435fea248399eed80f69627fe51d6c5fa2c407b12342b1d761f05950`.
+  - `gcc-one-load-shared-search-no-tail`: 4,192 B, SHA-256 `0f323f953825b88f014d0b90c63fd71ad1de833fee1f02b434463140e53b5414`.
+  - `gcc-one-load-shared-search-inplace`: 4,272 B, SHA-256 `d4c437d6e587746dacc0b547e1432fe70c29f3c33e697da2b019a5b45b3e73f4`.
+- Compared with the previous 4,208-byte shared-search build, this saves another **32 bytes (0.76%)**. Compared with the 4,816-byte original compact release, it saves **640 bytes (13.29%)**.
+- The matrix's best candidate and the normal Makefile release are byte-identical by SHA-256.
+
+This is still a standard-start-only game profile. Repetition/perpetual-check history and complete tournament adjudication remain excluded and disclosed.
+
+
+## 2026-12-27 — Proven move-generator capacity experiment (pending)
+
+The terminal's move-generation calls always receive a valid live/copy position, a non-null stack output array, and capacity `SHOGI_MAX_MOVES=523`. The terminal starts from `position_start()`, and only commits valid generated/legal moves, so side_to_move remains 0 or 1. Under those preconditions, generator return values cannot be negative.
+
+The 523-element capacity also exceeds a conservative physical-piece upper bound for board pseudo-legal moves (at most 308 candidate destinations when every physical Shogi piece is counted and each is assigned its maximum movement envelope) and the exact upper bound for pseudo-legal drop candidates:
+- Pawn: at most 72 squares (last rank excluded).
+- Lance: at most 72 squares (last rank excluded).
+- Knight: at most 63 squares (last two ranks excluded).
+- Silver, gold, bishop, rook: at most 79 each (one king-occupied square assumed; the loose 80-empty-square bound is also below 523).
+- Sum: 72 + 72 + 63 + 4×79 = 523.
+
+The experiment adds `MINI_SHOGI_ASSUME_MOVE_CAPACITY` only to the terminal build candidate and omits the three repeated `count < 0 || count > SHOGI_MAX_MOVES` checks in the human move, board-reply and drop-reply paths. Generic reference functions and the normal public generator API retain their defensive behavior.
+
+This remains pending until the exact stripped executable and reference rule tests pass. The candidate is selected only if it is smaller than 4,176 bytes. The capacity argument and terminal state preconditions must remain documented if adopted.
+
+
+## 2026-12-27 — Proven 523-slot generator capacity: 4,144 bytes (verified)
+
+The terminal always calls the pseudo-legal board/drop generators with a valid game Position, side_to_move 0 or 1, a non-null stack array, and capacity `SHOGI_MAX_MOVES=523`. The position is initialized by `position_start()` and changes only after validated moves. Therefore the generator's negative return (reserved for invalid position/side or invalid output arguments) is unreachable in this terminal path.
+
+The 523 capacity is also a provable upper bound:
+- Board pseudo-legal moves: count every physical piece in a Shogi set, even though only the moving side's pieces are generated. A conservative max is 18 pawns×6 + 4 lances×8 + 4 knights×6 + 4 silvers×6 + 4 golds×6 + 2 bishops×20 + 2 rooks×20 + 2 kings×8 = **308** destinations. A promoted pawn/lance/knight/silver moves as a gold (six); an unpromoted lance has at most eight forward squares; a horse or dragon has at most 16 sliding destinations plus four one-step destinations.
+- Drop candidates: at most 72 pawn squares + 72 lance squares + 63 knight squares + 79 each for silver, gold, bishop and rook = **523**. The 79-square allowance assumes at least the kings occupy two squares; this deliberately uses a loose, safe bound for the four unrestricted kinds. Each kind is enumerated at most once regardless of how many pieces of that kind are in hand.
+- Existing rule test `tests/rules_test.c` constructs the maximum drop scenario and asserts `count == 523` and `count <= SHOGI_MAX_MOVES`.
+
+The terminal-only macro `MINI_SHOGI_ASSUME_MOVE_CAPACITY` removes the three duplicate negative/overflow result checks from human board input, CPU board replies, and CPU drop replies. The standard/public generator API, generic reference engine and non-terminal builds still retain defensive validation. The macro is applied only to `TERMINAL_FLAGS` in the normal Makefile.
+
+GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778) passed the terminal and matrix jobs; [reference-and-size run 52066917782](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917782) also passed.
+- Unstripped terminal executable: **5,816 bytes**.
+- Final stripped one-load ELF after section-metadata removal: **4,144 bytes**.
+- SHA-256: `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
+- Matrix minimum: `gcc-shared-search-proven-capacity`, **4,144 bytes**, identical SHA-256. The exact stripped artifact passed the expanded interaction test.
+- Reduction from the 4,176-byte release: **32 bytes (0.77%)**. Reduction from the original 4,816-byte release: **672 bytes (13.95%)**.
+
+This change relies on the declared standard-start-only terminal state and fixed capacity. It does not add SFEN support, repetition/perpetual-check history or complete tournament-ending adjudication.
