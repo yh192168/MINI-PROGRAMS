@@ -57,15 +57,14 @@ start:
     lodsb
     mov [inputpos],si
 %endif
-    sub bl,'a'
-    cmp bl,7
-    ja .turn
-    sub al,'1'
-    cmp al,7
-    ja .turn
-    mov cx,0x010A
-    mul cl
-    add al,bl
+    xchg al,bl
+    sub al,'a'
+    sub bl,'1'
+    xchg ah,bl
+    test ax,0xF8F8
+    jnz .turn
+    aad
+    inc ch
     mov di,board+11
     add di,ax
     call try
