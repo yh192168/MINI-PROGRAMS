@@ -116,7 +116,10 @@ static int apply_human(const char *s)
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
     {
         Move m;
-        if (!square(s[0], s[1], &m.from) || !square(s[2], s[3], &m.to)) return 0;
+        uint8_t from, to;
+        if (!square(s[0], s[1], &from) || !square(s[2], s[3], &to)) return 0;
+        m.from = from;
+        m.to = to;
         m.promote = (uint8_t)(n == 5);
         return position_apply_legal_move(&game, m);
     }
@@ -191,7 +194,12 @@ int tiny_terminal_main(void)
         }
         puts1("Your move (7g7f, P*7f, q): ");
         n = line(input, sizeof(input));
-        if (n <= 0 || input[0] == 'q') break;
+        if (!n) break;
+        if (n < 0 || input[0] == 'q') {
+            if (n < 0) puts1("Illegal move.\n");
+            else break;
+            continue;
+        }
         if (!apply_human(input)) {
             puts1("Illegal move.\n");
             continue;
