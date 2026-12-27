@@ -88,6 +88,39 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
 }
 
 #endif
+#ifdef MINI_SHOGI_MAILBOX_TABLE_SIGNED
+#ifdef MINI_SHOGI_MAILBOX10
+static const uint8_t mailbox_direction_table_signed[] = {
+    0x76,0,
+    0xf6,0,
+    0x6b,0x6d,0,
+    0x75,0x76,0x77,0x09,0x0b,0,
+    0x75,0x76,0x77,0x7f,0x01,0x0a,0,
+    0xf5,0xf7,0x89,0x8b,0,
+    0xf6,0x8a,0xff,0x81,0,
+    0x75,0x76,0x77,0x7f,0x01,0x09,0x0a,0x0b,0,
+    0xf5,0xf7,0x89,0x8b,0x76,0x0a,0xff,0x81,0,
+    0xf6,0x8a,0xff,0x81,0x75,0x77,0x09,0x0b,0
+};
+#else
+static const uint8_t mailbox_direction_table_signed[] = {
+    0x75,0,
+    0xf5,0,
+    0x69,0x6b,0,
+    0x74,0x75,0x76,0x0a,0x0c,0,
+    0x74,0x75,0x76,0x7f,0x01,0x0b,0,
+    0xf4,0xf6,0x8a,0x8c,0,
+    0xf5,0x8b,0xff,0x81,0,
+    0x74,0x75,0x76,0x7f,0x01,0x0a,0x0b,0x0c,0,
+    0xf4,0xf6,0x8a,0x8c,0x75,0x0b,0xff,0x81,0,
+    0xf5,0x8b,0xff,0x81,0x74,0x76,0x0a,0x0c,0
+};
+#endif
+static const uint8_t mailbox_piece_offsets_signed[15] = {
+    0, 0, 2, 4, 7, 13, 20, 25, 30, 13, 13, 13, 13, 39, 48
+};
+#endif
+
 #ifdef MINI_SHOGI_MAILBOX_TABLE_ALL
 #ifdef MINI_SHOGI_MAILBOX10
 static const uint8_t mailbox_direction_table_all[] = {
@@ -221,7 +254,42 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         source = (from / 9 + 2) * MAILBOX_WIDTH + (from % 9 + 1);
 #endif
 
-#ifdef MINI_SHOGI_MAILBOX_TABLE_ALL
+#ifdef MINI_SHOGI_MAILBOX_TABLE_SIGNED
+        if (kind < PAWN || kind > DRAGON)
+            continue;
+        {
+            const uint8_t *directions =
+                mailbox_direction_table_signed + mailbox_piece_offsets_signed[kind];
+            for (;;) {
+                unsigned encoded = *directions++;
+                int direction, target, next;
+                int sliding;
+                if (!encoded) break;
+                direction = (int)(encoded & 0x7f);
+                if (direction & 0x40) direction -= 0x80;
+                sliding = encoded & 0x80;
+                if (side) {
+#ifdef MINI_SHOGI_MAILBOX_NEGATE_DIRS
+                    direction = -direction;
+#else
+                    if (direction < -1)
+                        direction += MAILBOX_MIRROR_DELTA;
+                    else if (direction > 1)
+                        direction -= MAILBOX_MIRROR_DELTA;
+#endif
+                }
+                target = source + direction;
+                for (;;) {
+                    next = mailbox_add(board, out, capacity, count,
+                                       from, target, side);
+                    if (next < 0) break;
+                    count = next;
+                    if (!sliding || board[target] != EMPTY) break;
+                    target += direction;
+                }
+            }
+        }
+#elif defined(MINI_SHOGI_MAILBOX_TABLE_ALL)
         if (kind < PAWN || kind > DRAGON)
             continue;
         {
