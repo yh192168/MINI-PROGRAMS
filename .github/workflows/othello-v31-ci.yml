@@ -1,5 +1,13 @@
 name: Othello complete DOS 8086 game v31
 on:
+  push:
+    branches: [experiment/othello-v29-shogi-i386]
+    paths:
+      - "programs/othello/dos8086/othello_game_v31.asm"
+      - "programs/othello/dos8086/build-game-v31.sh"
+      - "programs/othello/dos8086/build-game-v31-test.sh"
+      - "programs/othello/tests/othello_game_v31_oracle.py"
+      - ".github/workflows/othello-v31-ci.yml"
   pull_request:
     paths:
       - "programs/othello/dos8086/othello_game_v31.asm"
