@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and test move-generation representations
         env:
-          OUT_DIR: \${{ runner.temp }}/shogi-movegen-matrix
+          OUT_DIR: ${{ runner.temp }}/shogi-movegen-matrix
         run: bash programs/shogi/terminal/size-matrix-movegen.sh
       - name: Upload tested candidates
         uses: actions/upload-artifact@v4
