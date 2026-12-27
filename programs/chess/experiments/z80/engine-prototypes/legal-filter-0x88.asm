@@ -9,10 +9,10 @@
 legal_filter:
         ld a,ixh
         ld ($bffe),a
-        ld hl,$a800
-        ld (hl),$ff
         ld de,$a000
         call $7530
+        ld a,$ff
+        ld (de),a
         ld hl,$a000
         ld iy,$b000
 next_piece:
