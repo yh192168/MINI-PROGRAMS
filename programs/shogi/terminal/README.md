@@ -15,8 +15,15 @@ or drops such as \`P*7f\`. Add \`+\` to choose promotion. Enter \`q\` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The board and hands are plain ASCII.
 
-The executable is freestanding and uses Linux x86-64 read/write/exit syscalls.
+The executable is freestanding and uses Linux x86-64 read/write/exit syscalls. The CI-measured stripped ELF is 5,232 bytes (GCC 15.2.0, Ubuntu 26.04, x86-64); SHA-256: `82444d1cd678222ec3410d2d30562689232d2bde95975326bc23dba9059dfbb7`.
 The rules implementation is shared with the C reference engine. This compact
 profile starts only from the standard position and does not track repetition
 or tournament draw adjudication. It is a playable minimal opponent, not a
 strong engine or a complete tournament arbiter.
+
+## Size target
+
+The active stretch target is 300 bytes for a single runnable, human-playable
+Shogi executable. This Linux ELF is the verified playable baseline, not the
+300-byte result. The DOS COM move generators in `../dos8086/` are smaller
+components and are not complete games. See `../docs/300-byte-target.md`.
