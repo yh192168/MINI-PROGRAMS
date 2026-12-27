@@ -179,29 +179,29 @@ int tiny_terminal_main(void)
 {
     char input[8], move[8];
     position_start(&game);
-    puts1("MINI-SHOGI / Black: you, White: computer\n");
+    puts1("SHOGI\n");
     board();
     hand(0); hand(1);
     for (;;) {
         int n;
         if (!position_has_legal_move(&game)) {
-            puts1("You are checkmated.\n");
+            puts1("Mate\n");
             break;
         }
         puts1("> ");
         n = line(input, sizeof(input));
         if (!n) break;
         if (n < 0 || input[0] == 'q') {
-            if (n < 0) puts1("Illegal move.\n");
+            if (n < 0) puts1("!\n");
             else break;
             continue;
         }
         if (!apply_human(input)) {
-            puts1("Illegal move.\n");
+            puts1("!\n");
             continue;
         }
         if (!reply(move)) {
-            puts1("You win.\n");
+            puts1("Win\n");
             board(); hand(0); hand(1);
             break;
         }
