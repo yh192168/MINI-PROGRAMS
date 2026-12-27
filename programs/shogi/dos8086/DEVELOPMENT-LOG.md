@@ -190,3 +190,29 @@ v8 is the smallest with empty-source rejection; v11 is the smallest with both
 empty-source and opponent-side-source rejection. v13 has the broadest of
 these small input checks but remains 7 bytes over the 300-byte target and is
 not standard Shogi.
+
+
+## 2026-12-27 — Return to the 100-byte component target
+
+The active objective has been changed back to **100 bytes**. To make that target measurable without hiding the size of a full game, the new experiment is explicitly a caller-board move-selector component, not a human-playable Shogi program.
+
+### First compact selector attempt
+
+- Source: `programs/shogi/dos8086/shogi_first_move_100.asm`
+- Build: `nasm -f bin programs/shogi/dos8086/shogi_first_move_100.asm -o build/shogi-first-move-100.com`
+- Assembler: NASM 3.01
+- Measured size: **95 bytes** (ordinary and `-Ox` output are identical).
+- SHA-256 from CI run 52046826101: `8966f563c9ae7fb962378cbf38cdd5754677d4292e050af5787046087b791234`
+- Behavior contract: caller-provided 10×13 mailbox, Black side only, one-step movement vectors for unpromoted pieces, one candidate returned in AX. No initialization, text input/output, sliding rays, promotion, drops or king safety.
+
+The 95-byte image assembled, but it is **not accepted**. An independent deterministic-random test found a returned move `(27,47)` that was absent from the reference pseudo-legal move set. That failure means a sub-100-byte image alone is insufficient. A leading mailbox guard was added and the candidate fell from 96 to 95 bytes, but the same random-board mismatch remained. A temporary instruction trace was then added to record BP/BX/SI/AX/CX and the source/destination bytes around the failing square.
+
+One diagnostic run initially stopped because the Unicorn code-hook callback had the wrong Python argument count; the hook signature was corrected. That was a test-harness defect, not evidence about the machine-code candidate. The next run is intended to expose the register trace. It is pending/queued as of this log entry.
+
+### Register-return optimization candidate
+
+A second file, `shogi_first_move_90.asm`, removes the packed AX return sequence. On success it returns the source address in BP, target address in BX and CF=0; if no move exists it returns CF=1. This is an API-level optimization and currently remains **unverified** until its normal and `-Ox` builds pass the same independent 70-case oracle suite.
+
+### Boundary of the 100-byte claim
+
+The component depends on the caller to create and populate the mailbox and to interpret the return ABI. It is not a standalone executable game and must not be described as one. The 288-byte DOS COM interaction prototype and the 4,816-byte Linux terminal game remain separately measured artifacts with different behavior contracts. The new 100-byte target and these playable profiles are not interchangeable.

@@ -67,10 +67,30 @@ restrictions, king safety, check evasion, uchifuzume, checkmate or repetition.
 The computer returns a deterministic one-step pseudo-legal reply; it does not
 search for a winning move. Captures are discarded.
 
-Therefore, neither the 288-byte minimum nor the 289/299-byte input-checked
-variants meet the project objective of a standard-Shogi game at 300 bytes.
-The 307-byte v13 is the most complete of the tiny interaction experiments so
-far, but it is still missing nearly all standard legality rules.
+These interaction prototypes are retained as a separate playable-loop
+benchmark. They are not the active 100-byte track. The active target is a
+caller-board move-selector component described in
+[docs/100-byte-target.md](../docs/100-byte-target.md); it is not a complete
+game. The historical 300-byte human-playable target is preserved in
+[docs/300-byte-target.md](../docs/300-byte-target.md).
+
+## Active 100-byte component track
+
+The new files `shogi_first_move_100.asm` and `shogi_first_move_90.asm` explore
+a component that receives a caller-supplied 10×13 mailbox and returns one
+Black-side one-step move candidate. It omits board initialization, input/output,
+sliding rays, promotion, drops, king safety and game management.
+
+| Candidate | NASM size | Current status |
+|---|---:|---|
+| `shogi_first_move_100.asm` | 95 B | Assembles; an earlier GitHub Actions oracle run reported a randomized-board mismatch. The candidate is not accepted yet. |
+| `shogi_first_move_90.asm` | Awaiting CI | Register-return variant (BP/BX/CF); same oracle suite added. |
+| `shogi_ram_movegen.asm` | 145 B | Previous verified generalized-input move-list component. |
+
+The 95-byte result is only a size measurement, not a verified result. The
+current 100-byte target is not achieved until the machine code passes the
+independent move oracle. Exact input layout, guard bytes and return ABI are
+specified in [docs/100-byte-target.md](../docs/100-byte-target.md).
 
 ## Other component and prototype sizes
 
