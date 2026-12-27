@@ -567,3 +567,12 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Optimization: share the no-legal-square return path in `find` with the failed-move handler in `try`. The scanner's `.none` label falls through to the non-local `bad_common` label, which increments DI, sets carry and returns. The two validation branches in `try` target this global label explicitly so NASM's local-label scoping does not resolve them to a missing `.bad` under `try`.
 - Incrementing DI after the scanner reaches the end of its 80-square range is harmless: the caller does not use DI on a no-move return. For a failed candidate, DI advances exactly one square so `find` can resume. For illegal human input, DI is discarded on the next turn.
 - The duplicate `STC / RET` no-move handler is removed. Expected saving: 2 bytes; expected release size **199 bytes**, pending NASM measurement and complete DOSBox verification.
+
+
+## 2026-12-27 — complete DOS game v42 (verification pending)
+
+- Parent: v41 (expected 199 bytes).
+- Calling convention change: `find` now keeps DI one byte past each candidate, and `try` decrements DI once at entry. The human-input coordinate base changes from `board+11` to `board+12`, so both callers supply the same one-past pointer.
+- Scanner progression is moved to the beginning of `.scan` (`INC DI`); the pre-call `DEC DI` is removed. The shared no-move / invalid-move return is reduced to `STC / RET`, because the next scan iteration advances DI itself. An end-of-scan return does not use DI.
+- Expected saving: 1 byte; expected release size **198 bytes**, pending NASM measurement and full DOSBox verification.
+- The one-byte input oracle now explicitly checks the one-past mailbox pointer interval 12–89 for all 64 valid squares. Complete-game final boards and pass counts remain compared against the independent rules oracle.
