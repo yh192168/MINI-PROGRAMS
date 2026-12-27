@@ -259,21 +259,11 @@ directions:
     db 0xf6,0xff,0x81,0x8a,0
 
 columns:
-    db '  9 8 7 6 5 4 3 2 1',13,10,'
-input_buf:
-    db 5,0,0,0,0,0,0
-output_buf:
-    times 7 db 0
-
+    db '  9 8 7 6 5 4 3 2 1',13,10,'$'
 piece_names:
     db '.PLNSGBRK++++HD'
 prompt:
-    db 'move (7g7f/q): 
-input_buf:
-    db 5,0,0,0,0,0,0
-output_buf:
-    times 7 db 0
-
+    db 'move (7g7f/q): $'
 input_buf:
     db 5,0,0,0,0,0,0
 output_buf:
