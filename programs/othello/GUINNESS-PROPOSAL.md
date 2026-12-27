@@ -1,6 +1,6 @@
 # Guinness World Records proposal research
 
-Status: **proposal research only**. No title has been approved, and no record is claimed.
+Status: **proposal research only**. No title has been approved, and no record is claimed. The current reproducible candidate is the 229-byte v29 complete-game DOS COM; all GWR wording and measurement assumptions below remain provisional.
 
 Research date: 2026-12-27.
 
@@ -161,3 +161,31 @@ v22 saves one byte by removing entry `CLD`; its contract assumes DOS enters the 
 The current verified complete-game DOS COM is **242 bytes**, v23. SHA-256: `23ab1d0c95b4a4d06afc82602a6e19a294219ead4bca97644d3cc322b8c7ef9d`. GitHub Actions [52042203359](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52042203359) passed a complete DOSBox match with 11 forced passes, a 2–51 final score, and exact independent-board comparison.
 
 v23 uses a relative ray offset and relies on the DOS COM DS=SS segment relationship. The 100-byte internal target remains unachieved. Guinness has not approved the proposed title and no official record is claimed.
+
+
+## Current verified candidate — 229 bytes (v29, 2026-12-27)
+
+The complete human-vs-CPU release is now **229 bytes**, flat DOS COM for Intel 8086. SHA-256: `677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c`. GitHub Actions [run 52063045015](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015) passed the NASM build and the full DOSBox verification suite. The test image with file-based input/state-export instrumentation is 464 bytes and is not the candidate being measured.
+
+The verified run covers four independent full-game fixtures:
+- CPU win with 11 forced passes (seed 0, 2–51);
+- human win (seed 11, 51–13);
+- human win with a forced pass (seed 13, 52–12);
+- draw (seed 25, 32–32).
+
+The oracle checks exact final boards and pass counts, and the release rejects an initially illegal move. v29 removes one redundant two-byte unconditional jump to the immediately following instruction from v28; all game-state transitions remain unchanged. v28 at 231 bytes is preserved as the previous release.
+
+### Exact candidate boundary and runtime assumptions
+
+The measured artifact is the 229-byte `.COM` release file, including all its executable instructions and embedded direction data. It relies on a DOS COM execution environment and DOS services for character input/output; the project test harness uses DOSBox but the emulator and test oracle are not included in the measured file. The repository must disclose those operating-system/runtime dependencies. Guinness may decide that a different platform or artifact boundary is required; do not claim that the DOS image is independent of DOS.
+
+### Revised evidence inventory
+
+- Exact 229-byte release artifact and SHA-256 above.
+- Source: `programs/othello/dos8086/othello_game_v29.asm`; reproducible builder: `programs/othello/dos8086/build-game-v29.sh`.
+- Toolchain: NASM 3.01, `bits 16`, `cpu 8086`, flat DOS COM output.
+- Reproduction workflow: [52063045015](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015); test oracle: `programs/othello/tests/othello_game_v29_oracle.py`.
+- Previous candidate retained: v28, 231 bytes and SHA-256 `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
+- Independent witness, video format, and any additional evidence will follow the official GWR evidence checklist only after title acceptance.
+
+The historical 100-byte target remains an internal engineering goal; the current verified result is 229 bytes. Do not describe the proposal as submitted, approved, or certified unless that status is actually granted by Guinness World Records.
