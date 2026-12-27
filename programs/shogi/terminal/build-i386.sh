@@ -8,7 +8,7 @@ mkdir -p "$(dirname -- "$OUT")"
 cd "$ROOT"
 
 "$CC" -m32 -Isrc -std=c11 -Oz -flto -fjump-tables -march=i386 \
-  -fno-tree-dominator-opts -fno-tree-tail-merge -fomit-frame-pointer \
+  -fomit-frame-pointer \
   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic \
   -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
   -fno-unwind-tables -fno-asynchronous-unwind-tables \
