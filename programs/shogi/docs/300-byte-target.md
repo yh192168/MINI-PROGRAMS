@@ -93,7 +93,7 @@ A flat binary that assumes a preloaded board, hidden helper code, or a caller-ma
 
 ## Feasibility and Guinness status
 
-A 300-byte standard-Shogi game is an extremely aggressive target. The 295-byte DOS COM v2 prototype demonstrates that a very small human-input/computer-response loop is possible, but it omits substantial standard rules and is not eligible as a standard-Shogi result. The earlier 299-byte v1 is retained as a historical baseline. The 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; the 209-byte standard-start generator initializes the board but still does not play a game. The verified human-playable standard-rule-oriented baseline is 4,816 bytes.
+A 300-byte standard-Shogi game is an extremely aggressive target. The 293-byte DOS COM v3 prototype demonstrates that a very small human-input/computer-response loop is possible, but it omits substantial standard rules and is not eligible as a standard-Shogi result. The earlier 295-byte v2 and 299-byte v1 are retained as historical baselines. The 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; the 209-byte standard-start generator initializes the board but still does not play a game. The verified human-playable standard-rule-oriented baseline is 4,816 bytes.
 
 Therefore, 300 bytes is an optimization challenge, not a size estimate or a promise that full standard Shogi will fit. Any reduction of supported rules must be stated, and no reduced-rule result may be presented as a record for standard Shogi.
 
