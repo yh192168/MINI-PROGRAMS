@@ -346,7 +346,7 @@ static int run_filter(Z80EX_CONTEXT *cpu, Machine *m,
         if((z80ex_get_reg(cpu,regAF)&0x40u)!=0 ||
            z80ex_get_reg(cpu,regB)!=expected[0] ||
            z80ex_get_reg(cpu,regC)!=expected[1] ||
-           z80ex_get_reg(cpu,regHL)!=LEGAL_BUFFER+2) {
+           z80ex_get_reg(cpu,regHL)!=LEGAL_BUFFER+1) {
             fprintf(stderr,"first legal move selection mismatch: position=%u side=%u\n",
                     position_id,side);
             return 0;
