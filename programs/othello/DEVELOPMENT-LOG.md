@@ -527,3 +527,15 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - Expected reduction: 5 bytes; expected release size **212 bytes**, pending NASM measurement.
 - The test oracle now checks AAM/AAD semantics for all 256 possible input bytes, alongside the full DOSBox game matrix and independent board/pass-count checks.
 - No size or correctness claim is accepted until v33 CI passes.
+
+
+## 2026-12-27 — complete DOS game v34 (verification pending)
+
+- Branch: `othello-complete-v30`; candidate source: `dos8086/othello_game_v34.asm`.
+- Parent: v33 (expected 212 bytes).
+- Optimization: swap which ASCII disc marker represents the human and CPU sides. The CPU marker is now `>` (bit 1 set) and the human marker is `<` (bit 1 clear). Human manual placement sets CH=2; move-generation sets CH=0.
+- At a successful ray, `OR CH,DH / TEST CH,2 / JZ .valid` replaces the separate CPU-side comparison and CH-zero check. It saves 1 byte in the shared flip/validation routine.
+- The human/CPU mapping in the independent oracle is inverted accordingly; the final result marker still identifies the side with more discs.
+- Expected release size: **211 bytes**, pending NASM measurement.
+- Safety of the CH reuse depends on `find` returning immediately as soon as `try` finds a legal ray; CH is modified only on that successful path. If the scan continues, it remains unchanged.
+- Full DOSBox oracle required before promotion. This is an experimental candidate, not an accepted size.
