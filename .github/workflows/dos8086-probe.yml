@@ -51,7 +51,7 @@ jobs:
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
-          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-hex-game.com build/shogi-hex-game.com
+          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-hex-game.com
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
@@ -63,7 +63,7 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_test.py build/shogi-tiny-game.com
           build/venv/bin/python programs/shogi/tests/shogi_hex_game_test.py build/shogi-hex-game.com
-          sha256sum build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com build/shogi-minimal-game.com build/shogi-tiny-game.com
+          sha256sum build/shogi-movegen.com build/shogi-ram.com build/shogi-movegen-opt.com build/shogi-ram-opt.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-hex-game.com
       - name: Upload measured binaries
         uses: actions/upload-artifact@v4
         with:
