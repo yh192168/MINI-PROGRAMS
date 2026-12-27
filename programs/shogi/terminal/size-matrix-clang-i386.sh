@@ -60,6 +60,8 @@ build clang-i386-direct-reply-union -march=i386 -fjump-tables -DMINI_SHOGI_DIREC
 build clang-i386-dry-run -march=i386 -fjump-tables -DMINI_SHOGI_REPLY_DRY_RUN
 build clang-i386-dry-run-union -march=i386 -fjump-tables -DMINI_SHOGI_REPLY_DRY_RUN -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
 build clang-i386-rep-string -march=i386 -fjump-tables -DMINI_SHOGI_REP_STRING_ROUTINES
+build clang-i386-direct-attack -march=i386 -fjump-tables -DMINI_SHOGI_DIRECT_ATTACK
+build clang-i386-direct-attack-fast-glyph -march=i386 -fjump-tables -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_FAST_GLYPH
 if [ -z "$BEST_FILE" ]; then echo "No passing candidate" >&2; exit 1; fi
 cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-clang-i386-best"
 printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
