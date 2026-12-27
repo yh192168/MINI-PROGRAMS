@@ -12,8 +12,10 @@ COMMON=(
   -ffunction-sections -fdata-sections
   -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS
   -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE
+  -DMINI_SHOGI_STATIC_ZERO_POSITION
   -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
-  -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_I386
+  -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_TRUST_GENERATED_DROPS
+  -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_I386
   -DSHOGI_MAX_MOVES=523
 )
 LINK=(-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections
@@ -53,6 +55,11 @@ build clang-i386-march386 -march=i386
 build clang-i386-march386-jump -march=i386 -fjump-tables
 build clang-i386-regparm3 -mregparm=3
 build clang-i386-no-inline -fno-inline-functions
+build clang-i386-direct-reply -march=i386 -fjump-tables -DMINI_SHOGI_DIRECT_REPLY_APPLY
+build clang-i386-direct-reply-union -march=i386 -fjump-tables -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build clang-i386-dry-run -march=i386 -fjump-tables -DMINI_SHOGI_REPLY_DRY_RUN
+build clang-i386-dry-run-union -march=i386 -fjump-tables -DMINI_SHOGI_REPLY_DRY_RUN -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build clang-i386-rep-string -march=i386 -fjump-tables -DMINI_SHOGI_REP_STRING_ROUTINES
 if [ -z "$BEST_FILE" ]; then echo "No passing candidate" >&2; exit 1; fi
 cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-clang-i386-best"
 printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
