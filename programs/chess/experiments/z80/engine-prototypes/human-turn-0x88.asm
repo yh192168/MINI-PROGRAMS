@@ -7,7 +7,7 @@
 human_turn:
         db $dd,$26,$00
         call $7b00
-        ld a,(iy+0)
+        ld a,($b000)
         cp $ff
         ret z
         call $7c40
