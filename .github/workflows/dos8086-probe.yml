@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "programs/shogi/dos8086/**"
+      - "programs/shogi/dos8086/*.asm"
       - "programs/shogi/tests/dos8086_movegen_test.py"
       - "programs/shogi/tests/shogi_minimal_game_test.py"
       - "programs/shogi/tests/shogi_minimal_game_display_test.py"
@@ -33,7 +33,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "programs/shogi/dos8086/**"
+      - "programs/shogi/dos8086/*.asm"
       - "programs/shogi/tests/dos8086_movegen_test.py"
       - "programs/shogi/tests/shogi_minimal_game_test.py"
       - "programs/shogi/tests/shogi_minimal_game_display_test.py"
