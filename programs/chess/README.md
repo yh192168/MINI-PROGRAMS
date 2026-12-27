@@ -1,39 +1,34 @@
 # Chess
 
-Status: readable 0x88 reference engine plus a verified **3,536-byte freestanding Linux x86-64 executable candidate**.
+Status: readable 0x88 reference engine; verified 3,536-byte freestanding Linux x86-64 candidate; primary size-minimization direction: **16-bit DOS COM / 8086 assembly**.
 
-The reference engine implements orthodox movement, captures, check detection, legal-move filtering, castling, en passant, all four promotion choices, checkmate, stalemate, FEN input, and UCI coordinate output. The opponent selects the first legal move in deterministic generation order. Repetition and complete draw adjudication remain out of scope.
+The reference engine implements orthodox movement, captures, check detection, legal-move filtering, castling, en passant, all four promotion choices, checkmate, stalemate, FEN input, and UCI coordinate output. The deterministic opponent selects the first legal move in generation order.
 
-## Current minimum candidate
+## Primary size target
 
-| Candidate | Complete ELF bytes | Compiler flags | SHA-256 |
-|---|---:|---|---|
-| **Freestanding FEN → UCI, stripped ELF** | **3,536** | GCC 15.2.0, `-Oz -flto -fno-ipa-cp`, `CHESS_TINY_PROFILE` | `b1a87bbf33280fe47460f03a42aca4f5d8ad915349a68647da3f016524da291c` |
-| `-Oz -flto -fno-inline-small-functions` | 3,776 | GCC 15.2.0 | `28a36c35c6ffca2d50c5a786097e8a6eea9dc9659a7e7c43e045910ba3e34aaa` |
-| `-Oz -flto` | 3,792 | GCC 15.2.0 | `63c9d742c0ed3d267ab82a967c5cb976348d80ac35c062b0d067be6d534a1660` |
-| `-Os -flto` | 3,872 | GCC 15.2.0 | `2f21d98c40c765413db28e06e7b321b27655e6aa8ef9f076237e1ceba6f87f54` |
-| `-Oz -flto -fno-tree-switch-conversion` | 3,808 | GCC 15.2.0 | `875a1f94bae6ac4be9aa31aada66405240900f78f179d80305647d2e857c293c` |
-| `-Oz -flto -fno-ipa-cp` is smallest across the 18 tested compiler variants. | | | |
+The Linux ELF is retained as a correctness and measurement baseline, but it is no longer the primary minimum-size target. The active target is a flat DOS COM executable written in 8086 assembly with NASM. The COM image avoids ELF/PE/MZ headers, C runtime startup, a dynamic loader, and linker metadata.
 
-All values count the **complete loadable ELF image**, including its ELF header and program header. The post-link minimizer removes the unused ELF section-header table while retaining the single `PT_LOAD` segment required by the Linux loader. It does not remove program code or data.
+See the [DOS 8086 development plan](dos8086/README.md) and [behavior contract](dos8086/SPEC.md).
 
-The selected 3,536-byte image is 176 bytes (4.66%) smaller than the previous 3,776-byte candidate, and 520 bytes (12.62%) smaller than the earlier 4,120-byte `-Oz` ELF before section-header removal.
+The 100-byte aspiration is tracked separately from a complete playable game. A component, caller-prepared fragment, or move generator that omits chess rules must not be described as a complete game. The complete-game binary must start independently under its declared DOS runtime, accept human moves, generate computer replies, and pass its declared rule tests.
 
-## Runtime and implementation
+Published prior-art comparison points include a 352-byte DOS COM implementation with restricted rules, 455 bytes for a simplified DOS version, 583 bytes for a full-FIDE-rules DOS version, and a separate 779-byte full-movement implementation. These figures are external references, not measurements or Guinness certifications for this repository. Exact scope differences matter.
 
-The executable uses only Linux x86-64 `read`, `write`, and `exit` syscalls. It is statically linked with no C library, dynamic loader, or undefined external symbols. Its input FEN is read into a bounded 256-byte buffer and parsed in place by the compact CLI profile. The readable reference API keeps the const-input, atomic-parse behavior and its external-argument guards; the tiny profile omits checks that are unreachable through its fixed CLI call path.
+## Existing Linux reference candidate
 
-The optimized build is not a separate chess implementation: it shares the reference move-generation code. The deterministic opponent returns the first legal UCI move. It does not search for a strategically strong move.
+| Candidate | Complete ELF bytes | Compiler flags |
+|---|---:|---|
+| Freestanding FEN → legal UCI | 3,536 | GCC 15.2.0, -Oz -flto -fno-ipa-cp, CHESS_TINY_PROFILE |
 
-## Verification
+The complete loadable ELF image is counted, including its ELF header and program header. The executable uses only Linux x86-64 read/write/exit syscalls, with no C library, dynamic loader, or undefined external symbols. It returns the first legal move; it does not search for a strategically strong move.
 
-GitHub Actions run [#51913886395](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913886395) passed the reference engine tests and all 22 size variants, including four combined IPA/tree-optimization profiles. The tiny executable was compared with the reference over **8 valid FEN positions**, including en passant, and both programs rejected **7 invalid FEN inputs**. Each compact variant passed the protocol comparison and had no undefined external symbols.
+## Existing correctness reference
 
-The reference suite includes:
-- initial-position perft depth 4: 197,281 nodes;
-- Kiwipete perft depth 3: 97,862 nodes;
-- castling, en passant, all four promotions, checkmate and stalemate;
-- atomic rejection of malformed FEN and invalid/overflowing move applications.
+The readable C reference implements orthodox movement, captures, check detection, legal move filtering, castling, en passant, all four promotion choices, checkmate, and stalemate. The reference tests include initial-position perft depth 4 (197,281 nodes), Kiwipete perft depth 3 (97,862 nodes), and special-rule checks.
+
+## Measurement policy
+
+Every candidate records the exact platform, executable format, complete byte count, assembler/compiler version, build flags, SHA-256, runtime dependencies, input/output contract, and tested feature set. A source fragment is not measured as a standalone executable. A successful build is not proof of correctness. Guinness application, title approval, evidence review, and certification are distinct stages.
 
 ## Build and test
 
@@ -43,10 +38,7 @@ From the repository root:
 make -C programs chess-build
 make -C programs test
 make -C programs size
+make -C programs/chess/terminal size
 ```
 
-The shared size script emits the selected compact executable to `programs/build/size/chess-linux-x86_64` and records its exact byte count and SHA-256. The Chess-specific workflow measures multiple compiler configurations and uploads the executable candidates. The shared size benchmark now uses the 3,536-byte `-fno-ipa-cp` configuration.
-
-## Scope limits
-
-The engine does not implement repetition history, threefold/fivefold repetition, 50-move claims, 75-move automatic draws, or insufficient-material adjudication. It is not a complete FIDE tournament arbiter. The 3,536-byte figure is a reproducible engineering candidate, not an official record.
+The Linux terminal profile is a text-only fallback/reference build. The active work for minimum executable size is documented under dos8086/.
