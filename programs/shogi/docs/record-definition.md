@@ -4,7 +4,7 @@
 
 ## 1. Proposed record title
 
-"Smallest executable computer program that can play standard Japanese Shogi"
+"Smallest executable computer program that plays Japanese Shogi from the standard initial position"
 
 The title wording is provisional. Guinness World Records must review and approve the title, eligibility criteria, evidence requirements, and measurement method before any attempt can be represented as an official record attempt.
 
@@ -136,3 +136,10 @@ An optional compile-time profile, `MINI_SHOGI_STARTPOS_ONLY`, disables arbitrary
 ## 8. Impasse boundary scope
 
 The implementation detects the mechanical 500-move boundary only when at least one king is in the opponent's three-rank camp and the side to move is no longer in check. The Japanese Shogi Association's Article 9 also requires the practical condition that neither side has a mating prospect. This cannot be established by the current deterministic legal-move engine, so the debug output is an `impasse-candidate`, not an independently adjudicated official result. See the official rules: https://www.shogi.or.jp/match/taikyoku_rules/.
+
+
+## 10. Latest measurement and submission status
+
+The current measured profile is 4,656 bytes, SHA-256 `4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf`. Its result is recorded in `programs/shogi/terminal/README.md` and `programs/shogi/terminal/DEVELOPMENT-LOG.md`. The 100-byte pseudo-legal generator target and other component sizes are not complete-game results.
+
+The proposal has not been submitted or approved. The next formal step is to search Guinness's logged-in database and, if no matching title exists, submit a new-title proposal. Only after acceptance should the exact official rules and evidence checklist govern the final candidate and record attempt.
