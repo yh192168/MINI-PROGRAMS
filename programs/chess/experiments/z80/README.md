@@ -43,3 +43,17 @@ build/chess-z80/test-uci-input build/chess-z80/uci-input.bin
 ```
 
 For the original 12-byte echo loop, load at address 30000 and execute `RANDOMIZE USR 30000`. This probe reads a single key, prints it, and repeats.
+
+
+## Compact terminal board editors
+
+| Image | Bytes | Input / runtime contract | Scope |
+|---|---:|---|---|
+| `text-loop-40.asm` | **40 B** | Two ASCII square-symbol keys; requires L/C mode, Caps Lock off, Spectrum IM1 keyboard interrupts | Displays and edits a preloaded 72-byte board |
+| `text-loop-48.asm` | **48 B** | Same two-key protocol; explicitly clears K-mode and Caps Lock flags through IY-relative ROM system-variable addresses | Safer launch profile; still only displays and edits a preloaded board |
+
+The square symbol is ASCII 33 + (9 × rank + file); e2e4 is entered as `.@`. Three of the 64 square symbols ([, backslash and ]) require Spectrum Extended mode. The complete character/keyboard mapping and runtime assumptions are documented in [SQUARE-SYMBOL.md](SQUARE-SYMBOL.md).
+
+The 40 B and 48 B images are **not chess games**. They do not initialize a starting position, validate legal moves, track turns, implement special moves, or play a computer reply. Their 72-byte board is preloaded by the test harness. The 48 B image additionally assumes IY=0x5C3A and maskable interrupts enabled.
+
+The active GitHub Actions workflow now focuses on the 40 B and 48 B variants plus the earlier 12/16/43/10/57/84 B baselines. It verifies exact binary bytes and executes both square-symbol candidates under Z80Ex with delayed LAST_K test input.
