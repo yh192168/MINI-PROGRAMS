@@ -374,3 +374,14 @@ v23 tracks each ray as a BP offset from the candidate and uses DS=SS segment sem
 - v41 and v42 both measured 197 bytes; v42 is a tested alternative, not a size reduction.
 - Experimental v43 assembled to 195 bytes but its full-game test did not run in that failed workflow. v43–v47 remain candidates until the corrected current CI chain passes.
 - No Guinness title has been approved and no official record is claimed.
+
+
+## Current complete-game minimum — 190 bytes (DOS 8086 COM v46)
+
+- Source: `dos8086/othello_game_v46.asm`.
+- Release image: **190 bytes**; SHA-256: `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`.
+- Test image: 440 bytes; test-only instrumentation is excluded from the release size.
+- GitHub Actions [52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467) assembled candidates v28–v47 and passed each full DOSBox oracle.
+- v46 and v47 both passed complete games. v47 is 191 bytes; v46 remains the smallest at 190 bytes.
+- The oracle checks CPU wins, human wins, draws, forced passes, illegal input, exact final boards, pass counts and the v46 terminal BX score seed.
+- No Guinness title has been approved and no official record is claimed.
