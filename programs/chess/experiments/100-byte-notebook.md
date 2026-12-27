@@ -343,6 +343,16 @@ A separate local instruction-level emulator passed all **4,224/4,224** cases. Du
 
 **Scope:** this detects whether a queried square is reached by an opponent's pseudo-legal piece movement, including pawn diagonals and king adjacency. It is not a complete legal-move filter: it does not account for the candidate move exposing the moving side's king, pinned-piece move legality, castling, en passant, promotion or turn/state transitions. It is a building block for king-safety analysis, not a finished chess engine.
 
+### 20-byte 0x88 make/unmake primitives (CI pending)
+
+The `engine-prototypes/make-unmake-0x88.asm` image is **20 bytes** total: a 12-byte `apply_move` entry at offset 0 and an 8-byte `undo_move` entry at offset 12. SHA-256: `a267669ce4179aae2e8b3c05972be64f871963ac9c881bef780983ff5f7303b6`.
+
+Both entries use the board page `$7F00`, with source square in `B` and destination in `C`. `apply_move` returns the captured destination byte in `A`, writes the source piece to the destination, and clears the source. `undo_move` accepts that captured byte in `A`, restores it at the destination, and moves the current destination piece back to the source. It intentionally performs no move validation; callers must supply valid square indices and preserve the captured byte.
+
+`test_make_unmake_0x88.c` checks all **4,096 source/target pairs** on a distinct 0x88 test board. It verifies the returned captured byte, the exact board after apply, complete 256-byte board restoration after undo, and stack balance. A separate local instruction-level emulator passed all **4,096/4,096** pairs. GitHub Actions assembles the exact 20-byte image and runs the Z80Ex harness; hosted CI is pending.
+
+**Scope:** this is the board-state mutation primitive needed by a make/test/unmake legal-move filter. It does not choose moves, validate geometry, enforce turns, or check king safety on its own.
+
 ## Current status
 - [x] 100-byte playable-game target and evidence/measurement assumptions documented.
 - [x] ChesSkelet Tiny 233-byte occupied-size report and 256/257-byte two-ply source reports documented with evidence limits; no unlicensed source copied.
@@ -350,11 +360,12 @@ A separate local instruction-level emulator passed all **4,224/4,224** cases. Du
 - [ ] AttoChess Unicorn differential runtime regression (latest hosted run queued).
 - [x] 57-byte preinitialized-board editor and 133-byte self-initializing-board editor added; local instruction-level tests passed 4,096/4,096 pairs for each.
 - [ ] Z80Ex CI verification of board-editor images (hosted queue pending).
-- [x] Independent 42-byte knight, 59-byte slider-ray, 77-byte pawn, and 48-byte shared knight/king leaper generators added and locally verified.
-- [x] 119-byte 0x88 board scanner/dispatcher integrates pawn/slider/leaper modules; local emulator passed 258/258 board/side scans against an independent move-list oracle.
-- [x] 45-byte king-square pseudo-attack detector calls the scanner and searches for a queried square; local emulator passed 4,224/4,224 board/square/attacker-side queries against an independent attack oracle.
-- [ ] Z80Ex CI verification for generators, scanner and attack detector (latest hosted run queued).
-- [ ] Make/unmake board state and filter a candidate move by king safety.
+- [x] Independent knight, slider-ray, pawn, and shared knight/king leaper generators added; all local exhaustive test suites passed.
+- [x] 119-byte 0x88 board scanner/dispatcher integrates pawn/slider/leaper modules; local emulator passed 258/258 board/side scans.
+- [x] 45-byte king-square pseudo-attack detector; local emulator passed 4,224/4,224 board/square/attacker-side queries.
+- [x] 20-byte make/unmake primitives; local emulator passed 4,096/4,096 source/target pairs and verified exact board and stack restoration.
+- [ ] Z80Ex CI verification for generators, scanner, attack detector and make/unmake (latest hosted run queued).
+- [ ] Find-king scan and integrated legal-move filter using make/unmake + attack detector.
 - [ ] Complete pawn special moves, check/checkmate, turn management and move input.
 - [ ] Computer move selection and a repeatable interactive game transcript.
 - [ ] 100-byte playable chess program.
