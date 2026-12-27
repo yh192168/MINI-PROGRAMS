@@ -62,14 +62,14 @@ The target is an Intel 8086 DOS COM file assembled directly by NASM. The full `.
 Build and test:
 
 ```sh
-sh programs/othello/dos8086/build-game-v28.sh /tmp/othello-v28.com
-sh programs/othello/dos8086/build-game-v28-test.sh /tmp/othello-v28-test.com
-python3 programs/othello/tests/othello_game_v28_oracle.py /tmp/othello-v28.com /tmp/othello-v28-test.com
+sh programs/othello/dos8086/build-game-v29.sh /tmp/othello-v29.com
+sh programs/othello/dos8086/build-game-v29-test.sh /tmp/othello-v29-test.com
+python3 programs/othello/tests/othello_game_v29_oracle.py /tmp/othello-v29.com /tmp/othello-v29-test.com
 ```
 
 The test runs the assembled COM in DOSBox and compares a complete human-vs-CPU match against an independent Python rules oracle, including the final board, passes, and winner. NASM, DOSBox, and Xvfb are needed for this test target; they are not part of the distributed COM file.
 
-**The verified complete-game size is 231 bytes (v28).** The 30-byte v37 fragment is not eligible for this proposed record because it is only a conditional move-search fragment, not a playable game.
+**The verified complete-game size is 229 bytes (v29)**; v28 (231 bytes) is preserved as the previous release. The 30-byte v37 fragment is not eligible for this proposed record because it is only a conditional move-search fragment, not a playable game.
 
 See [the Guinness proposal research](GUINNESS-PROPOSAL.md) for the proposed title, measurement boundary, published precedent, and evidence plan. Guinness must approve the title and issue its rules before any attempt can be called official.
 
