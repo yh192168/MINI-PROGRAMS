@@ -348,9 +348,10 @@ the default without evidence.
 
 The 10-column sentinel map now places nine playable files in columns 1–9
 and uses column 0 as the single sentinel shared by adjacent row boundaries.
-The top guard row already supplies index 0, so the top-left knight probe is
-safe without allocating an extra byte. The complete 13×10 mailbox is 130
-bytes, versus 143 bytes for the 11×13 reference mailbox.
+The top guard row supplies index 0 for the top-left knight probe, and one
+extra trailing guard byte protects the symmetric bottom-right probe. The
+complete compact allocation is 131 bytes (13×10 plus one trailing guard),
+versus 143 bytes for the 11×13 reference mailbox.
 
 
 An optional `MINI_SHOGI_MAILBOX_BULK_INIT` implementation uses explicit
