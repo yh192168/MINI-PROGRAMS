@@ -7,8 +7,9 @@ This test directory holds a reproducible runtime-validation harness for the 272-
 From this directory:
 
 ```sh
-nasm -f bin -w+error -o ATTOCHES.COM AttoChess.asm
-nasm -f bin -w+error -o legacy/ATTOCHES-272-zero-floor.COM legacy/AttoChess-272-zero-floor.asm
+mkdir -p build/attochess
+nasm -f bin -w+error -o build/attochess/ATTOCHES.COM AttoChess.asm
+nasm -f bin -w+error -o build/attochess/ATTOCHES-272-zero-floor.COM legacy/AttoChess-272-zero-floor.asm
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install unicorn==2.1.4
