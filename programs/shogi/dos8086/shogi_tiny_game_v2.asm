@@ -50,7 +50,7 @@ start:
     mov cl,9
     rep stosb
 
-game_loop:
+.loop:
     mov dx,input_buf
     mov ah,0x0a
     int 0x21
@@ -75,7 +75,7 @@ game_loop:
     mov dx,input_buf+2
     mov ah,9
     int 0x21
-    jmp game_loop
+    jmp short .loop
 .quit:
     ret
 
