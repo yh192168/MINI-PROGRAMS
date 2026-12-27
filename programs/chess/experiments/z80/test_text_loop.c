@@ -43,7 +43,7 @@ int main(int argc,char **argv){
     static const char white_pawns[]="PPPPPPPP";
     static const char black_pawns[]="pppppppp";
     const char keys[]="e2e4";
-    unsigned i,n=0,steps;
+    unsigned n=0,steps;
 
     if(argc!=2){fprintf(stderr,"usage: %s text-loop.bin\n",argv[0]);return 2;}
     {
