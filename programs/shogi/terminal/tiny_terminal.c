@@ -174,35 +174,16 @@ static void format_drop(Drop d, char *s)
 
 static int reply(char *text)
 {
-    Move m[SHOGI_MAX_MOVES];
-    Drop d[SHOGI_MAX_MOVES];
-    int n = generate_pseudo_legal(&game, m, SHOGI_MAX_MOVES);
-    if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
-    for (int i = 0; i < n; ++i) {
-        Position p = game;
-        m[i].promote = 0;
-        if (position_apply_legal_move(&p, m[i])) {
-            game = p;
-            format_move(m[i], text);
-            return 1;
-        }
-        p = game;
-        m[i].promote = 1;
-        if (position_apply_legal_move(&p, m[i])) {
-            game = p;
-            format_move(m[i], text);
-            return 1;
-        }
+    Move move;
+    Drop drop;
+    int kind = position_first_legal_action(&game, &move, &drop);
+    if (kind == 1) {
+        format_move(move, text);
+        return 1;
     }
-    n = generate_pseudo_legal_drops(&game, d, SHOGI_MAX_MOVES);
-    if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
-    for (int i = 0; i < n; ++i) {
-        Position p = game;
-        if (position_apply_drop_if_king_safe(&p, d[i])) {
-            game = p;
-            format_drop(d[i], text);
-            return 1;
-        }
+    if (kind == 2) {
+        format_drop(drop, text);
+        return 1;
     }
     return 0;
 }
