@@ -75,6 +75,24 @@ The normal C build needs a C11 compiler. The DOS COM experiment additionally use
 
 All Shogi implementation files are inside `programs/shogi/`. The project-wide website and shared Guinness strategy remain at repository level.
 
+## DOS COM reduced-rule interaction result
+
+The current minimum-size DOS profile is the **406-byte 8086 COM v22**. It was
+built with NASM 3.01, and both default and `-Ox` builds are identical and pass
+the DOS interaction suite in [CI run 52094921752](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52094921752).
+Its SHA-256 is
+`51a05d303106326cd8cbb58db00692d8351ae7973b8f7964a8469567e175e43e`.
+
+This is a reduced-rule human-input / deterministic-CPU-reply prototype. It
+checks piece movement geometry and sliding rays, but discards captures and
+does not implement promotion, hands/drops, nifu, dead-rank restrictions, king
+safety/check evasion, pawn-drop mate, checkmate adjudication, or repetition.
+It is not equivalent to the 4,144-byte Linux terminal profile, which has a
+much broader standard-rule implementation.
+
+The chronological per-version changes and byte counts are recorded in the
+[DOS COM development log](dos8086/DEVELOPMENT-LOG.md).
+
 ## Minimum-size executable platform
 
 The current size-optimization priority is flat DOS COM, starting with strict 8086 assembly and NASM. The platform choice and measurement rules are documented in [executable platform selection](docs/executable-platform.md). Linux ELF remains a separate portability/playability profile; it is not the primary target for the current minimum-byte experiments.
