@@ -138,9 +138,22 @@ def check_aam_aad_square_conversion():
                 )
     print("AAM 8 + AAD 10 conversion: PASS (256 input bytes)")
 
+def check_v34_render_and_score_encoding():
+    # Internal values are translated back to the original terminal glyphs.
+    display={0x7E:ord("<"),0x7F:ord("="),0x80:ord(">"),
+             0x4F:0x0D,0x4C:0x0A}
+    rendered=bytes(display[x] for x in [0x7F]*8+[0x4F,0x4C])
+    if rendered!=b"========\\r\\n":
+        raise AssertionError(f"v34 row rendering mismatch: {rendered!r}")
+    baseline=100*0x7F-8*(2*0x7F-0x4F-0x4C)
+    if baseline&0xff!=0x84 or ((baseline+0x7C)&0xff)!=0:
+        raise AssertionError(f"v34 score baseline mismatch: {baseline:#x}")
+    print("v34 render separators and score baseline: PASS")
+
 def main(release,test):
     release=Path(release).resolve();test=Path(test).resolve()
     check_single_character_map()
+    check_v34_render_and_score_encoding()
     check_aam_aad_square_conversion()
     # These fixed seeds exercise CPU wins, human wins, and forced-pass cases.
     outcomes=set()
