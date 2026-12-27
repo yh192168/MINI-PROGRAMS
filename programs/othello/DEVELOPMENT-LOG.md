@@ -497,45 +497,16 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - No size/correctness claim will be made until the v30 DOSBox workflow passes. v28 remains the last verified release (231 bytes); v29 remains an unverified 225-byte candidate.
 
 
-## 2026-12-27 — complete DOS game v31 (verification pending)
+## 2026-12-27 — Othello v31–v34 display-safe corrections (verification pending)
 
-- Branch: `othello-complete-v30`; candidate source: `dos8086/othello_game_v31.asm`.
-- Parent experiment: one-character-input v30.
-- Optimization A: replace the eight-row CR/LF marker initialisation value `mov ax,0A0Dh` with `xor ax,ax`. The 16 mailbox border bytes remain non-empty markers because the move search only looks for '='. This changes the fixed board sum by `-8*(13+10)=-184`; the low-byte score correction changes from `44h` to `FCh`.
-- Optimization B: replace `mov di,board+11 / add di,ax` (5 bytes) with `add ax,board+11 / xchg ax,di` (4 bytes). This computes the same absolute square pointer while saving one byte.
-- Expected reduction versus v30: 2 bytes. Expected release size: **219 bytes**, subject to NASM measurement.
-- The same one-character move encoding and independent DOSBox full-game oracle are retained. The tests compare complete final boards, pass counts, both winners, and a draw.
-- No size or correctness claim is accepted until the v31 CI run passes. v28 remains the last verified release until v29/v30/v31 are measured and tested.
+A rendering review found that the first v31–v33 drafts changed the mailbox row separators to zero bytes but left the renderer outputting raw board bytes. That removed CR/LF from the displayed board and made the text interface unsuitable for normal play. Those zero-separator drafts are superseded and must not be counted as playable candidates.
 
+Corrected candidates preserve the 8-row display:
 
-## 2026-12-27 — complete DOS game v32 (verification pending)
+- **v31:** restore CR/LF border bytes (`0A0Dh`) and the original score base (`44h`). Keep the one-byte pointer calculation improvement. Expected **220 bytes**.
+- **v32:** same CR/LF-safe board as v31; use direct-console INT 29h final result output. Expected **218 bytes**.
+- **v33:** same display-safe v32; use `AAM 8` + `AAD 10` instead of the longer `MOV AH,0 / MOV BL,8 / DIV BL / XCHG AL,AH`. Expected **213 bytes**.
+- **v34:** use internal cell tags `7Eh` (human), `80h` (CPU), and `7Fh` (empty), plus separator tags `4Fh,4Ch`. The renderer subtracts `42h` before INT 29h, so those bytes display as `<`, `>`, `=`, CR, LF. The score base becomes `7Ch`. CPU's sign bit and the manual-flip flag in CH are combined by `OR CH,DH / JS`, removing the separate side comparison and test. Expected **211 bytes**.
+- v34's oracle decodes the shifted internal tags as X=7Eh, O=80h, empty=7Fh and reverses winner-marker interpretation so it still reports the human and CPU sides correctly.
 
-- Branch: `othello-complete-v30`; candidate source: `dos8086/othello_game_v32.asm`.
-- Parent: v31 (expected 219 bytes), including zero-valued row separators and compact absolute-square address formation.
-- Optimization: replace the final DOS standard-output sequence `MOV AH,2 / INT 21h` with direct-console `INT 29h`. The outcome marker is selected in AL, so no register-transfer instruction is needed. The normal release saves 2 bytes. The TEST_FILE_INPUT image retains redirected stdout output for automated capture.
-- Compatibility note: INT 29h is direct console output and bypasses file-handle redirection; this is appropriate for a text-mode interactive program, but it is not equivalent to redirected STDOUT.
-- Expected release size: **217 bytes**, pending NASM measurement.
-- The oracle now obtains the final marker from the instrumented test build's redirected STDOUT and independently checks the final board and pass count.
-- No size/correctness claim is accepted until DOSBox CI passes.
-
-
-## 2026-12-27 — complete DOS game v33 (verification pending)
-
-- Branch: `othello-complete-v30`; candidate source: `dos8086/othello_game_v33.asm`.
-- Parent: v32 (expected 217 bytes).
-- Optimization: replace `MOV AH,0 / MOV BL,8 / DIV BL / XCHG AL,AH` with 8086 `AAM 8`. AAM directly returns quotient (row) in AH and remainder (column) in AL. The existing `AAD` then computes `row*10+column`, so the full mailbox conversion is unchanged.
-- Expected reduction: 5 bytes; expected release size **212 bytes**, pending NASM measurement.
-- The test oracle now checks AAM/AAD semantics for all 256 possible input bytes, alongside the full DOSBox game matrix and independent board/pass-count checks.
-- No size or correctness claim is accepted until v33 CI passes.
-
-
-## 2026-12-27 — complete DOS game v34 (verification pending)
-
-- Branch: `othello-complete-v30`; candidate source: `dos8086/othello_game_v34.asm`.
-- Parent: v33 (expected 212 bytes).
-- Optimization: swap which ASCII disc marker represents the human and CPU sides. The CPU marker is now `>` (bit 1 set) and the human marker is `<` (bit 1 clear). Human manual placement sets CH=2; move-generation sets CH=0.
-- At a successful ray, `OR CH,DH / TEST CH,2 / JZ .valid` replaces the separate CPU-side comparison and CH-zero check. It saves 1 byte in the shared flip/validation routine.
-- The human/CPU mapping in the independent oracle is inverted accordingly; the final result marker still identifies the side with more discs.
-- Expected release size: **211 bytes**, pending NASM measurement.
-- Safety of the CH reuse depends on `find` returning immediately as soon as `try` finds a legal ray; CH is modified only on that successful path. If the scan continues, it remains unchanged.
-- Full DOSBox oracle required before promotion. This is an experimental candidate, not an accepted size.
+All figures remain predictions until NASM assembles the release COM and the DOSBox complete-game oracle passes. The last verified baseline is v28 at 231 bytes.
