@@ -4,6 +4,7 @@
 #include <z80ex/z80ex.h>
 
 #define LOAD_ADDRESS 32128
+#define RST16 0x0010
 #define RETURN_ADDRESS 0x6000
 #define BOARD_PAGE 0x7f00
 #define BOARD_BYTES 256
