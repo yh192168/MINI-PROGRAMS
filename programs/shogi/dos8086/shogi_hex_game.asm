@@ -127,6 +127,7 @@ generate:
     cbw
     xchg ax,si
     lea si,[bx+si]
+    mov bx,bp
 .direction:
     lodsb
     test al,al
