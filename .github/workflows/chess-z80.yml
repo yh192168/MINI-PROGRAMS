@@ -44,6 +44,7 @@ jobs:
           z80asm -o build/chess-z80/text-loop-66.bin programs/chess/experiments/z80/text-loop-66.asm
           z80asm -o build/chess-z80/text-loop-62.bin programs/chess/experiments/z80/text-loop-62.asm
           z80asm -o build/chess-z80/text-loop-60.bin programs/chess/experiments/z80/text-loop-60.asm
+          z80asm -o build/chess-z80/text-loop-58.bin programs/chess/experiments/z80/text-loop-58.asm
       - name: Verify exact payloads
         run: |
           python3 - <<'PY'
@@ -59,10 +60,11 @@ jobs:
               "text-loop-79.bin": "cd 6c 75 21 08 5c cd 59 75 d6 61 57 cd 59 75 d6 31 07 07 07 82 57 cd 59 75 d6 61 5f cd 59 75 d6 31 07 07 07 83 5f c3 60 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 21 00 90 06 40 7e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9",
               "text-loop-72.bin": "21 00 90 06 40 7e d7 23 7d e6 07 20 03 3e 0d d7 10 f3 21 08 5c cd 71 75 d6 61 57 cd 71 75 d6 31 07 07 07 82 57 cd 71 75 d6 61 5f cd 71 75 d6 31 07 07 07 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
               "text-loop-68.bin": "21 00 90 06 48 7e d7 23 10 fb 21 08 5c cd 6d 75 d6 61 57 cd 6d 75 d6 31 4f 07 07 07 81 82 57 cd 6d 75 d6 61 5f cd 6d 75 d6 31 4f 07 07 07 81 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
-              "text-loop-67.bin": "11 00 90 01 49 00 cd 3c 20 21 08 5c cd 6c 75 d6 61 57 cd 6c 75 d6 31 4f 07 07 07 81 82 57 cd 6c 75 d6 61 5f cd 6c 75 d6 31 4f 07 07 07 81 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
-              "text-loop-66.bin": "11 00 90 01 49 00 cd 3c 20 21 08 5c cd 6c 75 d6 61 57 cd 6c 75 d6 31 4f 07 07 07 81 82 57 cd 6c 75 d6 61 5f cd 6c 75 d6 31 4f 07 07 07 81 83 5f 21 00 90 6a 7e 36 2e 6b 77 18 c5 36 00 7e b7 28 fc c9",
-              "text-loop-62.bin": "11 00 90 01 49 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 f1 d6 31 4f 07 07 07 81 57 f1 d6 61 82 5f f1 d6 31 4f 07 07 07 81 57 f1 d6 61 82 57 21 00 90 6a 7e 36 2e 6b 77 18 c2",
-              "text-loop-60.bin": "11 00 90 01 81 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 f1 d6 31 07 07 07 07 57 f1 d6 61 82 5f f1 d6 31 07 07 07 07 57 f1 d6 61 82 57 21 00 90 6a 7e 36 2e 6b 77 18 c4",
+              "text-loop-67.bin": "11 00 90 01 48 00 cd 3c 20 21 08 5c cd 6c 75 d6 61 57 cd 6c 75 d6 31 4f 07 07 07 81 82 57 cd 6c 75 d6 61 5f cd 6c 75 d6 31 4f 07 07 07 81 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
+              "text-loop-66.bin": "11 00 90 01 48 00 cd 3c 20 21 08 5c cd 6c 75 d6 61 57 cd 6c 75 d6 31 4f 07 07 07 81 82 57 cd 6c 75 d6 61 5f cd 6c 75 d6 31 4f 07 07 07 81 83 5f 21 00 90 6a 7e 36 2e 6b 77 18 c5 36 00 7e b7 28 fc c9",
+              "text-loop-62.bin": "11 00 90 01 48 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 f1 d6 31 4f 07 07 07 81 57 f1 d6 61 82 5f f1 d6 31 4f 07 07 07 81 57 f1 d6 61 82 57 21 00 90 6a 7e 36 2e 6b 77 18 c2",
+              "text-loop-60.bin": "11 00 90 01 80 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 f1 d6 31 07 07 07 07 57 f1 d6 61 82 5f f1 d6 31 07 07 07 07 57 f1 d6 61 82 57 21 00 90 6a 7e 36 2e 6b 77 18 c4",
+              "text-loop-58.bin": "11 00 90 01 80 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 62 f1 d6 31 07 07 07 07 6f f1 d6 61 85 6f f1 d6 31 07 07 07 07 5f f1 d6 61 83 5f eb 7e 36 2e eb 77 18 c6",
           }
           for name, hex_bytes in expected.items():
               p = Path("build/chess-z80") / name
@@ -82,6 +84,7 @@ jobs:
           assert (Path("build/chess-z80/text-loop-66.bin").stat().st_size) == 66
           assert (Path("build/chess-z80/text-loop-62.bin").stat().st_size) == 62
           assert (Path("build/chess-z80/text-loop-60.bin").stat().st_size) == 60
+          assert (Path("build/chess-z80/text-loop-58.bin").stat().st_size) == 58
           PY
       - name: Execute coordinate parser in Z80 emulator
         run: |
@@ -106,6 +109,8 @@ jobs:
           build/chess-z80/test-text-loop-67 build/chess-z80/text-loop-62.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_60.c -lz80ex -o build/chess-z80/test-text-loop-60
           build/chess-z80/test-text-loop-60 build/chess-z80/text-loop-60.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_58.c -lz80ex -o build/chess-z80/test-text-loop-58
+          build/chess-z80/test-text-loop-58 build/chess-z80/text-loop-58.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_62.c -lz80ex -o build/chess-z80/test-text-loop-62
           build/chess-z80/test-text-loop-62 build/chess-z80/text-loop-62.bin
       - name: Upload Z80 binary probes
