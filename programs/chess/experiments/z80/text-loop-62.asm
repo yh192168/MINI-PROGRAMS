@@ -1,7 +1,7 @@
 ; 62-byte terminal board editor using ZX Spectrum ROM PR-STRING.
 ; Board: 8 rows x 9 bytes (8 ASCII squares + CR) at $9000.
 ; Four keyboard bytes are temporarily stacked, then mapped to 9-stride squares.
-; PR-STRING at $203C prints 72 bytes when BC=73 (the ROM decrements first).
+; PR-STRING at $203C prints exactly BC bytes; this 72-byte buffer uses BC=72.
 ; Byte mover only: no legality, turn, initialization, or computer reply.
         org 30000
 start:
