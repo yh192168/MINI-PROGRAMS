@@ -559,3 +559,11 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Optimization: use the arithmetic flags already set by the final `ADD BL,AL` in the score-accumulation loop. The following `LOOP` instruction does not modify flags, and `MOV AL,imm8` also preserves them.
 - Remove `TEST BL,BL` (two bytes) before `JS` and `JZ`. SF and ZF still describe the final score accumulator, so winner/draw selection is unchanged.
 - Expected release size: **201 bytes**, pending NASM measurement and DOSBox full-game verification.
+
+
+## 2026-12-27 — complete DOS game v41 (verification pending)
+
+- Parent: v40 (expected 201 bytes).
+- Optimization: share the no-legal-square return path in `find` with the failed-move handler in `try`. The `.none` label now falls through to the shared `.bad` block, which increments DI, sets carry and returns.
+- Incrementing DI after the scanner reaches the end of its 80-square range is harmless: the caller does not use DI on a no-move return. For a failed candidate, DI must advance by one so `find` can continue scanning; for an illegal human input, DI is discarded when control returns to the next turn.
+- The duplicate `STC / RET` no-move handler is removed. Expected saving: 2 bytes; expected release size **199 bytes**, pending NASM measurement and complete DOSBox verification.
