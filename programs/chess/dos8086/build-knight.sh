@@ -31,6 +31,7 @@ build_one knight_moves.asm "$OUT" 35 standard
 build_one knight_moves_preloaded.asm "$OUT.preloaded" 27 preloaded
 build_one knight_moves_border.asm "$OUT.border" 31 border
 build_one knight_moves_border_preloaded.asm "$OUT.border-preloaded" 23 border-preloaded
+build_one knight_moves_border_fallthrough.asm "$OUT.fallthrough" 22 fallthrough
 
 if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$OUT" "$OUT.preloaded" "$OUT.border" "$OUT.border-preloaded"

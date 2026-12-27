@@ -17,7 +17,7 @@ OUT = 0x2000
 RETURN = 0x3000
 MEMORY = 0x10000
 DELTAS = (-33, -31, -18, -14, 14, 18, 31, 33)
-SIZES = {"standard": 35, "preloaded": 27, "border": 31, "border-preloaded": 23}
+SIZES = {"standard": 35, "preloaded": 27, "border": 31, "border-preloaded": 23, "fallthrough": 22}
 
 
 def oracle(board: bytes, source: int) -> list[int]:
@@ -56,21 +56,26 @@ def emulate(code: bytes, board: bytes, source: int, mode: str) -> list[int]:
     uc.reg_write(UC_X86_REG_SP, 0xFEFE)
     uc.reg_write(UC_X86_REG_EFLAGS, 0)
 
-    if mode in ("preloaded", "border-preloaded"):
+    if mode in ("preloaded", "border-preloaded", "fallthrough"):
         uc.reg_write(UC_X86_REG_BX, BOARD)
-        uc.reg_write(UC_X86_REG_SI, LOAD + len(code) - 8)
+        uc.reg_write(UC_X86_REG_SI, LOAD if mode == "fallthrough" else LOAD + len(code) - 8)
         uc.reg_write(UC_X86_REG_CX, 8)
     else:
         uc.reg_write(UC_X86_REG_BX, 0xA55A)
         uc.reg_write(UC_X86_REG_SI, 0x4321)
         uc.reg_write(UC_X86_REG_CX, 0xBEEF)
 
-    uc.mem_write(0xFEFE, RETURN.to_bytes(2, "little"))
-    uc.reg_write(UC_X86_REG_IP, LOAD)
+    if mode == "fallthrough":
+        uc.reg_write(UC_X86_REG_IP, LOAD + 8)
+        stop_address = LOAD + len(code)
+    else:
+        uc.mem_write(0xFEFE, RETURN.to_bytes(2, "little"))
+        uc.reg_write(UC_X86_REG_IP, LOAD)
+        stop_address = RETURN
     reached_return = []
 
     def on_code(machine, address, size, _data):
-        if address == RETURN:
+        if address == stop_address:
             reached_return.append(True)
             machine.emu_stop()
 
@@ -96,10 +101,11 @@ def main() -> None:
     expected_size = SIZES[mode]
     if len(code) != expected_size:
         raise AssertionError(f"expected {expected_size}-byte candidate, got {len(code)}")
-    if code[-8:] != bytes((223, 225, 238, 242, 14, 18, 31, 33)):
+    table = code[:8] if mode == "fallthrough" else code[-8:]
+    if table != bytes((223, 225, 238, 242, 14, 18, 31, 33)):
         raise AssertionError("unexpected knight displacement table")
 
-    padded = mode.startswith("border")
+    padded = mode.startswith("border") or mode == "fallthrough"
     rng = random.Random(0x192)
     cases = 0
     valid_squares = [s for s in range(128) if not (s & 0x88)]
