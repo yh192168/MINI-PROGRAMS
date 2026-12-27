@@ -1,6 +1,8 @@
 #include "shogi.h"
 
+#ifndef MINI_SHOGI_DOSMC
 #include <stddef.h>
+#endif
 
 void position_start(Position *p)
 {

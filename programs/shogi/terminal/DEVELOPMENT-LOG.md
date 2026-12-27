@@ -554,3 +554,10 @@ the board setup then writes only the initial non-empty squares. The normal
 library/reference implementation keeps its full clearing behavior. This
 profile is enabled only for freestanding terminal builds and is measured as
 part of both x86-64 and i386 executable matrices.
+
+
+The DOSMC target now obtains `size_t` and fixed-width integer types from
+its own `dosmc.h` compatibility header. The shared engine's redundant
+`stddef.h` includes are suppressed only for `MINI_SHOGI_DOSMC`, preventing
+duplicate typedefs in the 16-bit compiler while leaving native builds
+unchanged.
