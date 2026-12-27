@@ -20,20 +20,22 @@ The proposed record measures the size, in bytes, of one executable file that pla
 
 ### Reproduced candidate
 
-- Release: **228 bytes**, flat Intel 8086 DOS COM, v30.
-- SHA-256: `d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd`.
-- Source: `programs/othello/dos8086/othello_game_v30.asm`.
-- Build: `programs/othello/dos8086/build-game-v30.sh`; NASM 3.01.
-- Independent full-game verification: [GitHub Actions run 52064255351](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015).
+- Release: **224 bytes**, flat Intel 8086 DOS COM, v32.
+- SHA-256: `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`.
+- Source: `programs/othello/dos8086/othello_game_v32.asm`.
+- Build: `programs/othello/dos8086/build-game-v32.sh`; NASM 3.01.
+- Independent full-game verification: [GitHub Actions run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015).
 - Tests: four DOSBox complete-game fixtures; CPU win, human wins, draw, forced passes, exact final-board and pass-count comparison, and illegal-opening-move rejection.
 
-The 463-byte test-only image includes file-input/state-export instrumentation. It is not the 228-byte release and is not part of the size claim.
+The 459-byte test-only image includes file-input/state-export instrumentation. It is not the 224-byte release and is not part of the size claim.
 
 ### Runtime and boundary disclosure
 
-The measured file is the 228-byte COM image, including its executable instructions and embedded direction data. Its one-byte RET exit depends on the standard DOS COM startup stack returning to the PSP's offset-zero INT 20h termination stub. It runs under a DOS COM environment and uses DOS services for character input/output. DOSBox is used for automated verification, but is not included in the measured file. The executable is not a bare-metal program and must not be described as independent of DOS. Guinness must decide whether this operating-system/runtime profile and its file boundary are eligible.
+The measured file is the 224-byte COM image, including its executable instructions and embedded direction data. Its one-byte RET exit depends on the standard DOS COM startup stack returning to the PSP's offset-zero INT 20h termination stub. It runs under a DOS COM environment and uses DOS services for character input/output. DOSBox is used for automated verification, but is not included in the measured file. The executable is not a bare-metal program and must not be described as independent of DOS. Guinness must decide whether this operating-system/runtime profile and its file boundary are eligible.
 
 The 47-byte and smaller Othello move selectors, and the 30-byte inline fragment, are not complete playable games and are excluded.
+
+The Othello candidate was reduced from 228 bytes to 224 bytes by folding scan-pointer movement and sharing failure-return code (v31/v32). Current SHA-256: `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`; four full DOSBox games passed the independent oracle in [run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163896).
 
 ## Proposal B — Japanese Shogi
 
