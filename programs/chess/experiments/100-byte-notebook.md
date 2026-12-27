@@ -227,7 +227,7 @@ The `text-loop-57.asm` candidate is an expected **57-byte** ZX Spectrum 48K boar
 
 The previous 58-byte version built the destination pointer in `HL` and source in `DE`, then used `EX DE,HL` before reading the source. This version reverses that assignment: it builds the source pointer in `HL` and destination in `DE`, allowing `LD A,(HL)` and source clear to happen before the single register exchange. That removes one byte without changing the 4-key stack input or 16-byte row layout.
 
-The dedicated Z80Ex harness checks all **4,096 source/target coordinate pairs independently**, comparing both full 128-byte display streams and final RAM. The expected binary is 57 bytes, SHA-256 as above; GitHub Actions has been updated to assemble it, compare the entire byte sequence, assert its size, and run the exhaustive test. Results are pending.
+The dedicated Z80Ex harness checks all **4,096 source/target coordinate pairs independently**, comparing both full 128-byte display streams and final RAM. The expected binary is 57 bytes, SHA-256 as above; GitHub Actions has been updated to assemble it, compare the entire byte sequence, assert its size, and run the exhaustive test. A separate local instruction-level emulator, with the correct `PR-STRING` count and unchanged flags across `DEC BC`, also passed all **4,096/4,096** coordinate pairs (6.0 s), checking both 128-byte display streams and final RAM. This is supplementary to the Z80Ex CI, which is still pending.
 
 **Scope:** still only a board editor. It has no chess move rules, legality checks, turns, initial-position setup, or computer reply.
 
