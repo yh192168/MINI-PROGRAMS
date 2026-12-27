@@ -310,3 +310,10 @@ The ten-column index mapping is:
 A size-matrix candidate and a two-platform reference-rule test job were added.
 The 11-column representation remains the default until the 10-column variant
 passes full differential/rule tests and produces a smaller final executable.
+
+
+The 10-column mailbox candidate is compiled with the same
+`MINI_SHOGI_FIRST_LEGAL_ACTION` compact-build configuration as the other ELF
+size candidates. The size-matrix compilation helpers carry this feature
+define once, so terminal replies and the game-over availability check use
+the same shared legality path for every candidate.
