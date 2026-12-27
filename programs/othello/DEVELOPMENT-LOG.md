@@ -502,3 +502,22 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - DOSBox + independent oracle passed the same four complete games: seed 0 CPU win with 11 passes; seed 11 human win; seed 13 human win with one pass; seed 25 draw. Exact final boards and pass counts matched, and an initially illegal move was rejected.
 - The RET exit is valid specifically under the DOS COM PSP/stack contract; it is not a generic flat-binary termination method. The measured COM depends on DOS services for I/O.
 - v29 (229 B) and v28 (231 B) remain reproducible historical candidates. No Guinness application has been submitted and no record has been certified.
+
+
+## 2026-12-27 — Complete game v31: 226 bytes (verified)
+
+- Source: `dos8086/othello_game_v31.asm`; builder: `dos8086/build-game-v31.sh`.
+- Change: move `inc di` from the scan retry block into the shared invalid-candidate `.bad` path, allowing `jc .scan` and eliminating the separate retry jump.
+- Exact release: 226 bytes; test-only instrumented image 461 bytes.
+- GitHub Actions run [52065915432](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52065915432) passed all four full games against the independent oracle: CPU win (seed 0, 11 passes), human wins (seeds 11 and 13; seed 13 includes a forced pass), draw (seed 25). Final boards and pass counts matched; illegal opening move rejected.
+
+## 2026-12-27 — Complete game v32: 224 bytes (verified)
+
+- Source: `dos8086/othello_game_v32.asm`; builder: `dos8086/build-game-v32.sh`.
+- Change: share the two-byte `stc; ret` path for both scan exhaustion and invalid candidates. The invalid path alone increments DI before falling through; scan exhaustion jumps directly to the shared carry-return label.
+- Exact release: **224 bytes**; test-only instrumented image 459 bytes.
+- SHA-256: `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`.
+- GitHub Actions run [52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163896) passed; profile comparison run [52066163677](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163677) passed.
+- Full DOSBox/oracle fixtures: seed 0 CPU win (2–51, 11 passes); seed 11 human win (51–13, 0 passes); seed 13 human win (52–12, 1 pass); seed 25 draw (32–32, 0 passes). Exact final boards and pass counts matched; invalid opening move rejected.
+- Total reduction from v30: 4 bytes (1.75%); v32 is 7 bytes (3.04%) below v28.
+- The test-only image includes file input and result-export instrumentation and is not the measured 224-byte release.
