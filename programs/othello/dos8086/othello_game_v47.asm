@@ -123,6 +123,7 @@ try:
     lodsb
     cbw
     xchg ax,bp
+    test bp,bp
     jz .done
     mov bx,bp
     cmp [di+bp],dl
