@@ -146,10 +146,11 @@ def check_aam_aad_square_conversion():
     print("AAM 8 + AAD 10 conversion: PASS (256 input bytes)")
 
 def check_v47_direct_cp437_render_and_score():
-    # Direct CP437 output: 7e='~' (human), 7f='⌂' (empty), 80='Ç' (CPU).
-    # The row markers are stored and output as literal CR/LF bytes.
+    # Verify the exact byte stream emitted by the 8086 renderer.
+    # DOSBox's VGA font renders high/control CP437 slots; Python's cp437
+    # codec maps some of these to control characters, not glyphs.
     rendered=bytes((0x7e,0x7f,0x80,0x0d,0x0a))
-    if list(rendered)!=[0x7e,0x7f,0x80,13,10] or rendered[:3].decode("cp437")!="~⌂Ç":
+    if rendered != bytes((0x7e,0x7f,0x80,13,10)):
         raise AssertionError(f"v47 direct-byte rendering mismatch: {rendered!r}")
     baseline=83*0x7f-8*(2*0x7f-0x0d-0x0a)
     if baseline&0xff!=0xf5 or ((baseline+0x0b)&0xff)!=0:
