@@ -14,9 +14,9 @@ The single measurement would be the complete executable file size in bytes. Inte
 
 ## Current verified complete game — 2026-12-27
 
-The current verified complete-game release is DOS 8086 COM v28 at **231 bytes**. SHA-256: `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`. GitHub Actions run [52047045231](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52047045231) passed four full DOSBox games against the independent Python oracle, covering both winners, a draw, forced passes, illegal-move rejection, exact final boards, and pass counts.
+The latest verified complete-game candidate is DOS 8086 COM v42 at **197 bytes**. SHA-256: `911815eb2b30264b2d6c74e976fc0e98e4275c1bbe51c64934f339b3796ccb84`. In GitHub Actions run [52054741960](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52054741960), the v42 assembly and full-game oracle steps both succeeded. The oracle covered a CPU win, human wins, a draw, forced passes, illegal-move rejection, exact final-board equality, and pass-count equality. The overall serial workflow subsequently stopped at the v43 render-oracle check; that does not invalidate the earlier v42 step. v41 also measured 197 bytes, so v42 ties it rather than reducing it.
 
-This is the smallest complete-game build verified in this project so far. It is **not** a Guinness record claim. The proposed title remains unapproved and the official measurement/evidence rules have not been issued. The internal 100-byte goal remains a development target only.
+This is the smallest complete-game size verified in this project so far (tied with v41). It is **not** a Guinness record claim. The proposed title remains unapproved and the official measurement/evidence rules have not been issued. The internal 100-byte goal remains a development target only.
 
 The v29 coordinate-parser optimization is a separate unverified experiment and must not replace v28 until its complete-game tests pass.
 
@@ -169,3 +169,12 @@ v22 saves one byte by removing entry `CLD`; its contract assumes DOS enters the 
 The current verified complete-game DOS COM is **242 bytes**, v23. SHA-256: `23ab1d0c95b4a4d06afc82602a6e19a294219ead4bca97644d3cc322b8c7ef9d`. GitHub Actions [52042203359](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52042203359) passed a complete DOSBox match with 11 forced passes, a 2–51 final score, and exact independent-board comparison.
 
 v23 uses a relative ray offset and relies on the DOS COM DS=SS segment relationship. The 100-byte internal target remains unachieved. Guinness has not approved the proposed title and no official record is claimed.
+
+
+## Later experimental reductions — 2026-12-27
+
+The branch now includes v43–v47 experiments. v43 assembled to 195 bytes, but its first oracle attempt stopped on an incorrect Python CP437 Unicode-decoding assertion before the DOSBox match tests ran. The static check has been corrected to compare the emitted byte stream directly. Since CP437 control/font glyph display is not captured by that oracle, its visual appearance remains a target-DOSBox assumption.
+
+Current estimates (not verified releases): v44 193 bytes, v45 192 bytes, v46 190 bytes, v47 191 bytes. v46 uses the final direction delta held in BX as a score seed; v47's corrected zero-sentinel detection makes it one byte larger than v46. The latest CI must assemble and pass the full DOSBox oracle for each before any is counted as a new minimum.
+
+The current Guinness proposal remains research only. The 197-byte v42 candidate is project-verified, not Guinness-certified; no official record claim is made.
