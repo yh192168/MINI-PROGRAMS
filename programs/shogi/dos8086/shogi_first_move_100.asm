@@ -4,11 +4,12 @@ org 0x100
 
 ; 100-byte track: return one Black pseudo-legal adjacent move.
 ; Caller supplies a 10x13 mailbox at 1000h:
+;   1000h = leading guard; 1001h..1082h = 10x13 mailbox.
 ;   00 = sentinel, 80h = empty, 01..08 = Black, 81h..88h = White.
 ; Only the first step of sliders is considered. No promotions or hands.
 ; Returns AX = (destination << 8) | source; AX=0 means no move.
 
-board equ 0x1000
+board equ 0x1001
 
 start:
     mov bp,board
@@ -26,9 +27,8 @@ start:
     lodsb
     or al,al
     jz .next
-    cbw
     mov bx,bp
-    add bx,ax
+    add bl,al
     mov al,[bx]
     or al,al
     js .emit
