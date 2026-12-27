@@ -26,7 +26,14 @@ A qualifying executable must be self-contained and start as a game, not merely a
 
 A text-only interface is sufficient. A strong computer strategy is not required; a deterministic legal-move policy is acceptable. The entire executable file, including embedded strings and tables, must be counted. It must not depend on separately downloaded game data, external code, or a hidden helper program.
 
+## Engineering target
+
+**Development target: 100 bytes for the complete, independently verified game executable.** This is an aggressive internal target, not a Guinness requirement or an achieved result. Any reduction must retain the complete-game functional checklist above. A selector, shared fragment, preloaded routine, or executable that relies on missing caller code cannot count toward the 100-byte target.
+
+Current first playable DOS COM candidate: 511 bytes in the NASM build at commit `b3d3c72` (its runtime differential test failed because the test harness still decoded the previous binary cell encoding; that candidate is not marked verified). Earlier fully tested candidate: 577-byte DOS COM at workflow run `52036224371`, which passed a complete match test but did not yet cover the forced-pass fixture. The 100-byte goal is therefore still unachieved.
+
 ## Proposed implementation profile
+
 
 The current engineering target is a single-file Intel 8086 DOS COM executable assembled with NASM. This is a candidate platform, not a Guinness-approved measurement rule. The exact supported DOS/emulator environment and what is included in the byte count must be confirmed in the official Record Guidelines before an attempt.
 
