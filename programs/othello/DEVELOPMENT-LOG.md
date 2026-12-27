@@ -239,3 +239,38 @@ These candidates use an output contract that trades result information for fewer
 - SHA-256: `9c8964c25dae4f1b5be4f42f92376132db0dfdf5b1d48aaa30e5180e2733691d`.
 - GitHub Actions run `52038036898` passed: complete human-vs-CPU match, 11 forced passes, final score 2–51, and exact final-board comparison against the independent oracle.
 - The instrumented test COM is larger because it adds file-input and final-state export code; only the release COM's 347-byte size is counted.
+
+
+## 2026-12-27 — complete-game reductions v5–v8
+
+### v5 — 311 bytes (verified)
+- Source: `dos8086/othello_game_v5.asm`.
+- Kept side-to-move in DH/DL rather than a memory variable; changed turns with `XCHG DH,DL`.
+- Initial four centre discs are written with two word stores.
+- Size: **311 bytes**; SHA-256: `ed3a6089e96348fbd6ea9a701100142af315aa9c460d3f3328652cfa9cd5ba4c`.
+- GitHub Actions run `52038424442`: complete match, final score 2–51, 11 forced passes, independent board oracle passed.
+
+### v6 — 305 bytes (verified)
+- Source: `dos8086/othello_game_v6.asm`.
+- Removed the input prompt; the two coordinate characters are entered directly and echoed by DOS.
+- Size: **305 bytes**; SHA-256: `9ae6e30037718b1f3e8130b83a7c729ff9ae6a2a2d411045bf9f5aba286894b6`.
+- GitHub Actions run `52038608813`: complete match, 2–51, 11 forced passes, independent oracle passed.
+
+### v7 — 303 bytes (verified)
+- Source: `dos8086/othello_game_v7.asm`.
+- Removed the push/pop save and restore of DX around DOS keyboard input after verifying that the tested DOS INT 21h AH=01h input path preserved the live side registers.
+- Size: **303 bytes**; SHA-256: `b29c2966c26f7a0e42c4d908355f602dece6958c0b339195c707208068ea159d`.
+- GitHub Actions run `52038685106`: complete match, 2–51, 11 forced passes, independent oracle passed.
+
+### v8 — 291 bytes (verified; current minimum)
+- Source: `dos8086/othello_game_v8.asm`.
+- Changes: use a compact BL-counted row initialization loop; initialize side registers as a single immediate word; compact score classification using `SUB AL,'O'` with sign/zero flags; terminate the DOS COM with `INT 20h`.
+- Size: **291 bytes**, 12 bytes below v7.
+- SHA-256: `1d6828eb4a7473b1135fc6a90e2f38b9aaeb5548ed24a669faabec9c7f0a3ee1`.
+- GitHub Actions run `52038938181`: full DOSBox match against independent oracle, final score 2–51, 11 forced passes, exact final board comparison passed.
+- The instrumented test image adds file-based input and result export only for CI; those bytes are excluded from the 291-byte release COM.
+
+### 100-byte complete-game target
+- Current verified release game: **291 bytes**.
+- Target: **100 bytes** for the entire runnable Othello game. Remaining reduction: **191 bytes**.
+- The 30-byte v37 inline fragment and other selector fragments remain outside the complete-game measurement.
