@@ -5,13 +5,13 @@ C runtime, dynamic library, or external engine is used.
 
 Build on Linux x86-64 with GCC or Clang:
 
-\`\`\`sh
+```sh
 make terminal-build
 ./mini-shogi-terminal
-\`\`\`
+```
 
-You play Black. Enter moves in USI square notation, for example \`7g7f\`,
-or drops such as \`P*7f\`. Add \`+\` to choose promotion. Enter \`q\` to quit.
+You play Black. Enter moves in USI square notation, for example `7g7f`,
+or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The board and hands are plain ASCII.
 
