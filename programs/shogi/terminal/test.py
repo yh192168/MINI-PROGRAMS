@@ -16,7 +16,7 @@ s = run("7g7f\nq\n")
 assert "SHOGI\n" in s
 assert "> " in s
 assert re.search(r"(?m)^[a-i].{9}$", s), s
-assert re.search(r"(?m)^=[1-9][a-i][1-9][a-i]\+?$", s), s
+assert re.search(r"> =[1-9][a-i][1-9][a-i]\+?", s), s
 assert "B:" in s and "W:" in s
 
 s = run("7g7e\nq\n")
