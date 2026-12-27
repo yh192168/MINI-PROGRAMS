@@ -123,25 +123,44 @@ in `programs/shogi/terminal/README.md`.
 
 | Source | Size | Change |
 |---|---:|---|
-| `shogi_minimal_game_v3.asm` | 475 B | Compact coordinate conversion |
-| `shogi_minimal_game_v4.asm` | 469 B | One packed 16-bit source/destination comparison |
-| `shogi_minimal_game_v5.asm` | 465 B | One word write for the CPU move |
-| `shogi_minimal_game_v6.asm` | **458 B** | Removes the output buffer; writes move characters directly |
-| `shogi_minimal_game_sfx_loader.asm` + generated data | 484 B | Self-extracting BPE experiment; verified but 26 B larger |
+| `shogi_minimal_game_v13.asm` | 439 B | 8-bit mailbox direction stepping |
+| `shogi_minimal_game_v14.asm` | 436 B | One XCHG reads and clears the source square |
+| `shogi_minimal_game_v15.asm` | 435 B | Sequential input-coordinate stores |
+| `shogi_minimal_game_v16.asm` | 429 B | Shared coordinate formatter emits both characters |
+| `shogi_minimal_game_v17.asm` | 429 B | Byte row counter; no net size change |
+| `shogi_minimal_game_v18.asm` | 425 B | Coordinate base-offset arithmetic folded into AAD/AAM |
+| `shogi_minimal_game_v19.asm` | 415 B | One-character prompt, no prompt string |
+| `shogi_minimal_game_v20.asm` | 411 B | Direct DS:BX mailbox addressing |
+| `shogi_minimal_game_v21.asm` | 411 B | LEA-to-ADD experiment; no net size change |
+| `shogi_minimal_game_v22.asm` | **406 B** | DI register replaces the CPU-mode memory sentinel |
 
-v4–v6 default and `-Ox` builds pass the same interaction test. The v6 hash,
-build details and results are in the [development log](DEVELOPMENT-LOG.md).
+v13–v22 were built with NASM 3.01 using the default settings and `-Ox`.
+Both output variants were equal in size and passed the same DOS interaction
+suite in [CI run 52094921752](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52094921752).
+The v13+ test path also checks mailbox bounds and edge-file moves.
 
-### Self-extracting experiment: measured, not selected
+The selected minimum is v22 at **406 B**, SHA-256
+`51a05d303106326cd8cbb58db00692d8351ae7973b8f7964a8469567e175e43e`.
+The 406-byte file is the complete measured COM image; no self-extractor,
+compressed payload, extra executable header, GUI, or external game engine is
+included. It still uses DOS console/keyboard services at runtime.
 
-The self-extracting package uses a six-entry one-level byte-pair dictionary.
-The stream is 425 B and the dictionary is 12 B; the 8086 loader and expander
-bring the complete COM image to 484 B. The loader expands the payload at
-offset 2000h, then transfers control to it. CI checks that the expanded image
-matches the 458-byte v6 payload exactly and then runs the game interaction
-test. The 484-byte result is 26 B larger than running v6 directly, so it is
-kept only as an experiment.
+### Self-extracting experiment: measured and rejected
 
-The smallest accepted DOS COM interaction candidate is v6 at **458 B**.
-It remains a reduced-rule Shogi-like prototype, not a complete standard-Shogi
-implementation.
+The six-entry byte-pair self-extractor remains in the repository as a
+measurement experiment. Its full COM image was 484 B, 26 B larger than the
+458-byte v6 direct executable. It is not used in v13–v22 and is not part of the
+current optimization path.
+
+### Rule limitations
+
+All 288–583-byte and 406-byte DOS COM interaction candidates in this folder
+are reduced-rule prototypes, not complete standard Shogi. They discard
+captured pieces and do not implement promotion, hands/drops, nifu, dead-rank
+restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication,
+or repetition. The 406-byte v22 validates movement geometry and sliding rays,
+but it must not be presented as a standard-rule Shogi game.
+
+The separate 4,144-byte freestanding Linux x86-64 terminal executable remains
+the more complete standard-start human-vs-computer profile; its rule coverage
+is not equivalent to the DOS COM prototype.
