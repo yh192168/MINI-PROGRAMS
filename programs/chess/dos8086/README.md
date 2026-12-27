@@ -1,6 +1,6 @@
 # Chess — DOS 8086 COM size-minimization track
 
-Status: active DOS COM / 8086 assembly research. The smallest current component candidate is a 22-byte inline fall-through knight generator; verification is pending. Earlier 35-byte and 27-byte callable profiles passed independent 8086 emulation tests. No complete DOS human-vs-computer chess game has been built in this directory.
+Status: active DOS COM / 8086 assembly research. Verified knight pseudo-legal generators currently measure 35 B (standard), 27 B (register-preloaded), 31 B (sentinel-border), and 23 B (preloaded sentinel-border), each passing 1,064 independent 8086-emulator cases. A 22 B inline fall-through variant and a shared knight/king kernel are in current CI. No complete DOS human-vs-computer chess game has been built in this directory.
 
 ## Primary binary target
 
@@ -30,13 +30,14 @@ The 100-byte aspiration is currently tracked as a component target. Every routin
 
 | Candidate | Bytes | Contract | Status |
 |---|---:|---|---|
-| Knight generator, explicit 0x88 check | 35 B | BP source, 128-byte board, standard register initialization | Previous word-output image passed 1,064 tests; byte-output revision pending |
-| Knight generator, preloaded registers | 27 B | Preloaded BP/BX/SI/CX, 128-byte board | Previous word-output image passed 1,064 tests; byte-output revision pending |
-| Knight generator, sentinel border | 31 B | BP source, 256-byte board with invalid cells filled as friendly blockers | CI pending |
-| Knight generator, preloaded sentinel border | 23 B | Preloaded BP/BX/SI/CX, 256-byte sentinel board | CI pending |
-| Knight generator, inline fall-through | 22 B | Direction table precedes entry; no RET; caller owns continuation | CI pending |
+| Knight generator, explicit 0x88 check | 35 B | BP source, 128-byte board, standard register initialization | Verified; 1,064 cases; SHA-256 `760009b7cca7badbbb7ca58fbd6a3965c0ac98b59854f086286e52b545a3b033` |
+| Knight generator, preloaded registers | 27 B | Preloaded BP/BX/SI/CX, 128-byte board | Verified; 1,064 cases; SHA-256 `9af0308ca9a1c76f36d66a82cf4ea46f0e41b22e2b60414745ba312bfeb840f1` |
+| Knight generator, sentinel border | 31 B | BP source, 256-byte board with invalid cells filled as friendly blockers | Verified; 1,064 cases; SHA-256 `f4701a8a0d5f83f02eec58a557f93f120badc28104a9b1b045af5ece88bba3e8` |
+| Knight generator, preloaded sentinel border | 23 B | Preloaded BP/BX/SI/CX, 256-byte sentinel board | Verified; 1,064 cases; SHA-256 `118e2c982a93e46878ac98c0d627bb9ad13e9879f3b818cb62fcd929b3d48c94` |
+| Knight generator, inline fall-through | 22 B | Direction table precedes entry; no RET; caller owns continuation | CI pending; not callable or standalone |
+| Shared knight/king leaper kernel | 35 B | 19 B code + two 8 B tables; preloaded registers; explicit 0x88 check | CI pending; tests both offset sets |
 
-The 35-byte and 27-byte previous images passed NASM default and -Ox equality checks and were tested over all 64 valid source squares plus 1,000 deterministic random boards, 1,064 cases total. Their SHA-256 values are recorded in the optimization log. Current revisions use byte-sized destination output to reduce the output buffer footprint; new border-sentinel and fall-through profiles are under independent CI verification.
+The four verified images passed NASM default and -Ox byte-for-byte equality and were tested over all 64 valid source squares plus 1,000 deterministic random boards, 1,064 cases per image. The destination output is one-byte 0x88 square indices, so the output buffer is at most eight bytes. The 22-byte fall-through variant is a fragment with an external continuation; the shared knight/king kernel is a combined move-generation component, not a playable game. Both await their latest CI runs.
 
 ## Board representations
 
@@ -50,6 +51,7 @@ All routines require DS=ES and DF=0, use BP for the source square, and write des
 
 ```sh
 sh programs/chess/dos8086/build-knight.sh
+sh programs/chess/dos8086/build-leaper.sh
 ```
 
 The build script assembles NASM default and -Ox variants, requires byte-identical output, checks each full code-plus-table byte count, compares generated moves against an independent oracle, and tests the exact image using Unicorn in 16-bit x86 mode.
