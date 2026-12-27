@@ -47,6 +47,7 @@ jobs:
           xxd -l 64 "${RUNNER_TEMP}/CSMOKE.COM"
           python3 programs/shogi/terminal/test-dos16-c-smoke.py "${RUNNER_TEMP}/CSMOKE.COM"
       - name: Build and run IA-16 move-generator/legal-move smoke test
+        working-directory: programs/shogi
         run: |
           ia16-elf-gcc -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny -mmsdos \
             -fno-builtin -fno-pic -fno-pie -ffreestanding \
@@ -57,12 +58,12 @@ jobs:
             -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_ASSUME_MOVE_CAPACITY \
             -DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523 -DSHOGI_MAX_MOVES=523 \
             -nostdlib -static -Wl,-e,_start -Wl,--gc-sections \
-            programs/shogi/terminal/dos16-engine-smoke.c \
-            programs/shogi/terminal/start-dos16-engine-smoke.S \
-            programs/shogi/src/position.c programs/shogi/src/movegen.c \
+            terminal/dos16-engine-smoke.c \
+            terminal/start-dos16-engine-smoke.S \
+            src/position.c src/movegen.c \
             -o "${RUNNER_TEMP}/ENGINE.COM"
           file "${RUNNER_TEMP}/ENGINE.COM"
-          python3 programs/shogi/terminal/test-dos16-engine-smoke.py "${RUNNER_TEMP}/ENGINE.COM"
+          python3 terminal/test-dos16-engine-smoke.py "${RUNNER_TEMP}/ENGINE.COM"
       - name: Build native host reference
         working-directory: programs/shogi
         run: |
