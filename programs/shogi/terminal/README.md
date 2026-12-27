@@ -28,8 +28,9 @@ GitHub Actions run [52080093811](https://github.com/yh192168/MINI-PROGRAMS/actio
 built that exact release and passed the same interaction tests. It uses GCC
 15.2.0, `-march=i386`, direct transactional reply application, a shared
 move/drop candidate buffer, and the fast glyph mapping enabled by the
-valid-piece-code invariant. The i386 file is 480 bytes smaller than the
-x86-64 file; the formats and CPU targets are reported separately.
+valid-piece-code invariant. The i386 file is 484 bytes smaller than the
+x86-64 file. Its freestanding internal ABI uses a 4-byte stack boundary; all
+translation units and the assembly-to-C entry are built and tested together.
 
 The terminal uses one first-legal-action search routine for two purposes:
 it checks for a human-side legal action on a temporary position copy and
@@ -57,7 +58,7 @@ kernel; it is not a bare-metal executable.
 
 | Target/profile | Bytes | SHA-256 | Status |
 |---|---:|---|---|
-| Linux i386, GCC 15.2, direct apply + union buffer + fast glyph | **3,440** | `35953e569350523fcecde7494c3008b49c9a2512d413060bda990ec092c1fabd` | exact release passed |
+| Linux i386, GCC 15.2, direct apply + union buffer + fast glyph + 4-byte stack boundary | **3,436** | `35953e569350523fcecde7494c3008b49c9a2512d413060bda990ec092c1fabd` | exact release passed |
 | Linux x86-64, GCC 15.2, direct apply + union buffer | **3,920** | `d6b4b9ccbb7a936ecc87ad7dcb46eb82710b761b780b5f867f49ea64d109d130` | exact release passed |
 | x86-64 matrix, direct apply + union buffer + fast glyph | 3,936 | `135b149c7aba23f7abcace47dbd54d55bd474ae412abb9f78bc42925e7887cf0` | passed; larger than release |
 | x86-64 matrix, static shared scratch | 3,984 | `57ac11f954db1ec54caadf85fd5cb0f0a736e0f74d284cd984f07e566c473b31` | passed; rejected |
@@ -75,3 +76,23 @@ generator; that is not a complete playable Shogi game. The 3,920-byte x86-64 Lin
 verified playable builds. DOS generators are smaller components,
 not complete games. See `../docs/100-byte-target.md` and
 `../docs/record-definition.md`.
+
+## DOS 8086 COM build
+
+The same text-only game also builds as a raw DOS tiny-model COM image using
+IA-16 GCC 6.3.0. The uncompressed COM is **4,685 bytes**, SHA-256
+`561a8c18d6a7c1505e0936c751b9b10b4a5b1ee0ca8dcf6c35abaf9bd0daad8e`.
+GitHub Actions [run 52081971937](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971937)
+passed three DOSBox-versus-Linux output-parity cases.
+
+UPX 3.96 with its 8086-compatible stub produced a **3,642-byte** self-extracting
+COM, SHA-256
+`7678c9f346803d85535b2441581e3353172652e7c138ec497a44cbc4abe7c6c1`.
+The packed executable passed the UPX integrity test and the same three
+behavior-parity cases in [run 52081971914](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971914).
+The packed DOS COM is still larger than the 3,436-byte Linux i386 ELF.
+
+Linux UPX 4.2.4 declines the minimal ELF files with
+`CantPackException: file is too small`; the workflow records this as a
+non-packable result while preserving the raw ELF artifacts. DOS COM compression
+is therefore a separate successful result, not evidence that Linux ELF packing works.

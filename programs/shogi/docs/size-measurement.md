@@ -405,3 +405,14 @@ initialization, move generation and legal move application from terminal I/O.
 |---|---|---:|---|---|
 | Linux i386 ELF | GCC 15.2, `-march=i386`, direct transactional reply, union candidate buffer, fast glyph, preferred/incoming stack boundary 4 bytes | **3,436** | `35953e569350523fcecde7494c3008b49c9a2512d413060bda990ec092c1fabd` | exact matrix artifact passed terminal interaction suite; release-script verification pending |
 
+
+## DOS 8086 complete playable COM and UPX result (2026-12-27)
+
+| Artifact | Compiler/packer | Bytes | SHA-256 | Verification |
+|---|---|---:|---|---|
+| Raw DOS COM | IA-16 GCC 6.3.0, tiny model | **4,685** | `561a8c18d6a7c1505e0936c751b9b10b4a5b1ee0ca8dcf6c35abaf9bd0daad8e` | three DOSBox/Linux parity cases pass |
+| UPX DOS COM | UPX 3.96, `--best --8086` | **3,642** | `7678c9f346803d85535b2441581e3353172652e7c138ec497a44cbc4abe7c6c1` | UPX integrity and three parity cases pass |
+
+GitHub Actions [DOS parity run 52081971937](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971937) tested the raw release. The DOS COM UPX comparison in [run 52081971914](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971914) packed the raw file from 4,685 to 3,642 bytes (77.74%) and then executed the packed file against the same host oracle.
+
+The raw file and the self-extracting file are both complete executable artifacts. The 3,642-byte packed COM is still larger than the 3,436-byte Linux i386 ELF, so it does not change the overall smallest-file result.

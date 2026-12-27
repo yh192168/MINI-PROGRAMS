@@ -297,7 +297,7 @@ A second experiment compares the 11×13 mailbox generator with separate directio
 
 A UPX self-extractor CI job now measures packed Linux ELF32/ELF64 and DOS COM images. Packed artifacts are accepted only if the packer integrity test passes and the packed executable itself runs through the same interaction/behavior oracle. Compression archive sizes are not used.
 
-Current status: **3,904-byte GCC i386 ELF is the smallest verified complete executable in this study**. DOS COM and self-extracting candidates remain experimental until the latest CI tests complete. No Guinness record claim is made.
+Current status (supersedes the earlier baseline bullets in this entry): **3,436-byte GCC i386 ELF** is the smallest verified complete executable; Linux x86-64 is 3,920 bytes. The 4,685-byte DOS COM and 3,642-byte 8086-UPX COM both pass DOSBox output-parity tests. Linux UPX 4.2.4 declines the small ELF files as below its packing threshold. No Guinness record claim is made.
 
 
 ## 2026-12-27 — Cross-architecture, self-extractor and duplicate-work experiments (ongoing)
@@ -309,7 +309,7 @@ This work is limited to the complete standard-start terminal Shogi game. The exe
 - Linux x86-64, GCC 15.2, one-PT_LOAD freestanding ELF: **4,144 bytes**, SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`. This is the last verified x86-64 release baseline before the latest startup/banner/buffer/transaction experiments.
 - Linux i386, GCC 15.2, one-PT_LOAD ELF32: **3,692 bytes**, SHA-256 `520f586b06ef92c0aa4194dad0411791602e63869722225f20eb72aba1961a60`. The exact build profile uses `-march=i386 -fjump-tables`, the 523-slot capacity proof, trusted generated drops and terminal-input prevalidation. The same terminal interaction test passed. This was 212 bytes smaller than the 3,904-byte i386 profile and 452 bytes smaller than the 4,144-byte x86-64 baseline at that point.
 - Clang i386 best measured profile: **4,275 bytes**, passed the same test, and was not selected.
-- IA-16 GCC DOS COM: **5,012 bytes generated**, but the DOSBox game test did not produce output. This is not a verified playable executable and is not a record candidate yet.
+- IA-16 GCC DOS COM: the 5,012-byte first-stage build was not yet verified at the time of this entry. This was superseded by the later 4,685-byte DOS COM build, which passed full DOSBox output parity.
 
 ### New code-size hypotheses added for measurement
 
@@ -398,3 +398,22 @@ The GCC i386 size matrix tested the already-selected direct-reply/shared-buffer/
 - Code alignment and GNU ld relax / `-O1` did not reduce the file. Disabling top-level reorder or switch conversion increased size.
 - This profile is an internal freestanding executable ABI; all C translation units are built with the same stack-boundary flags, and the assembly entry calls the C entry with a kernel-provided stack that satisfies 4-byte alignment. The exact release executable must pass the full test again before the updated size becomes final.
 
+
+## 2026-12-27 — Final verified cross-format sizes and DOSBox parity
+
+### Smallest accepted playable artifacts in this engineering study
+
+| Target | Executable | Bytes | SHA-256 | CI evidence |
+|---|---|---:|---|---|
+| Linux i386 | stripped freestanding ELF | **3,436** | `35953e569350523fcecde7494c3008b49c9a2512d413060bda990ec092c1fabd` | [run 52082279268](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52082279268), exact release build/test passed |
+| Linux x86-64 | stripped freestanding ELF | **3,920** | `d6b4b9ccbb7a936ecc87ad7dcb46eb82710b761b780b5f867f49ea64d109d130` | [run 52081971902](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971902), terminal and size matrix passed |
+| DOS 8086 | raw tiny-model COM | **4,685** | `561a8c18d6a7c1505e0936c751b9b10b4a5b1ee0ca8dcf6c35abaf9bd0daad8e` | [run 52081971937](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971937), three DOSBox parity cases passed |
+| DOS 8086 | UPX 3.96 self-extracting COM | **3,642** | `7678c9f346803d85535b2441581e3353172652e7c138ec497a44cbc4abe7c6c1` | [run 52081971914](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971914), UPX integrity and three DOSBox parity cases passed |
+
+The i386 release uses `-mpreferred-stack-boundary=2 -mincoming-stack-boundary=2` (4-byte stack alignment) in this freestanding internal ABI. The exact i386 release script reproduced the 3,436-byte image, passed `nm -u`, and passed the full terminal test. The i386 size matrix independently selected the same hash. `-mregparm=3` added no further reduction; the stack-boundary change was the four-byte saving.
+
+The DOS test harness compares complete output against the native host executable for malformed and legal input cases, a CPU reply, and immediate quit. The raw and UPX-packed COM variants both produced exact parity. The UPX-packed DOS file is a real runnable self-extracting COM, not an archive size.
+
+UPX 4.2.4 refuses the small Linux ELF images with `CantPackException: file is too small`. The Linux comparison workflow now records that result without failing the raw executable build and test. This does not affect the successful DOS UPX result.
+
+No official Guinness title or measurement rules have been approved. These are reproducible engineering measurements, not a claim that any record has been broken.
