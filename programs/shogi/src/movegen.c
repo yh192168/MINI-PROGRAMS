@@ -48,7 +48,7 @@ static int mailbox_add_for_side(const uint8_t *board, Move *out, int capacity,
     return mailbox_add(board, out, capacity, count, from, target);
 }
 
-#ifndef MINI_SHOGI_MAILBOX_TABLE
+#if !defined(MINI_SHOGI_MAILBOX_TABLE) && !defined(MINI_SHOGI_MAILBOX_TABLE_ALL)
 static int mailbox_step(const uint8_t *board, Move *out, int capacity,
                         int count, int from, int source,
                         const int8_t *directions, int direction_count, int side)
@@ -99,6 +99,39 @@ static int mailbox_slide(const uint8_t *board, Move *out, int capacity,
 }
 
 #endif
+#ifdef MINI_SHOGI_MAILBOX_TABLE_ALL
+#ifdef MINI_SHOGI_MAILBOX10
+static const uint8_t mailbox_direction_table_all[] = {
+    0x40,0,
+    0xc0,0,
+    0x41,0x42,0,
+    0x35,0x36,0x37,0x09,0x0b,0,
+    0x35,0x36,0x37,0x3f,0x01,0x0a,0,
+    0xb5,0xb7,0x89,0x8b,0,
+    0xb6,0x8a,0xbf,0x81,0,
+    0x35,0x36,0x37,0x3f,0x01,0x09,0x0a,0x0b,0,
+    0xb5,0xb7,0x89,0x8b,0x36,0x0a,0x3f,0x01,0,
+    0xb6,0x8a,0xbf,0x81,0x35,0x37,0x09,0x0b,0
+};
+#else
+static const uint8_t mailbox_direction_table_all[] = {
+    0x40,0,
+    0xc0,0,
+    0x41,0x42,0,
+    0x34,0x35,0x36,0x0a,0x0c,0,
+    0x34,0x35,0x36,0x3f,0x01,0x0b,0,
+    0xb4,0xb6,0x8a,0x8c,0,
+    0xb5,0x8b,0xbf,0x81,0,
+    0x34,0x35,0x36,0x3f,0x01,0x0a,0x0b,0x0c,0,
+    0xb4,0xb6,0x8a,0x8c,0x35,0x0b,0x3f,0x01,0,
+    0xb5,0x8b,0xbf,0x81,0x34,0x36,0x0a,0x0c,0
+};
+#endif
+static const uint8_t mailbox_piece_offsets_all[15] = {
+    0, 0, 2, 4, 7, 13, 20, 25, 30, 13, 13, 13, 13, 39, 48
+};
+#endif
+
 #ifdef MINI_SHOGI_MAILBOX_TABLE
 #ifdef MINI_SHOGI_MAILBOX10
 static const uint8_t mailbox_direction_table[] = {
@@ -128,7 +161,7 @@ static const uint8_t mailbox_piece_offsets[15] = {
 
 int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 {
-#ifndef MINI_SHOGI_MAILBOX_TABLE
+#if !defined(MINI_SHOGI_MAILBOX_TABLE) && !defined(MINI_SHOGI_MAILBOX_TABLE_ALL)
 #ifdef MINI_SHOGI_MAILBOX10
 #ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
     static const int8_t silver_dirs[5] = {-11, -10, -9, 9, 11};
@@ -199,7 +232,49 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         source = (from / 9 + 2) * MAILBOX_WIDTH + (from % 9 + 1);
 #endif
 
-#ifdef MINI_SHOGI_MAILBOX_TABLE
+#ifdef MINI_SHOGI_MAILBOX_TABLE_ALL
+        {
+            const uint8_t *directions =
+                mailbox_direction_table_all + mailbox_piece_offsets_all[kind];
+            for (;;) {
+                unsigned encoded = *directions++;
+                int direction;
+                int sliding;
+                int target;
+                if (!encoded) break;
+                sliding = encoded & 0x80;
+                if (encoded & 0x40) {
+                    switch (encoded & 0x3f) {
+                    case 0: direction = forward; break;
+                    case 1: direction = 2 * forward - 1; break;
+                    default: direction = 2 * forward + 1; break;
+                    }
+                } else {
+                    direction = (int)(encoded & 0x3f);
+                    if (direction & 0x20) direction -= 0x40;
+                    if (side) {
+#ifdef MINI_SHOGI_MAILBOX_NEGATE_DIRS
+                        direction = -direction;
+#else
+                        if (direction < -1)
+                            direction += MAILBOX_MIRROR_DELTA;
+                        else if (direction > 1)
+                            direction -= MAILBOX_MIRROR_DELTA;
+#endif
+                    }
+                }
+                target = source + direction;
+                for (;;) {
+                    next = mailbox_add_for_side(board, out, capacity, count,
+                                                from, target, side);
+                    if (next < 0) break;
+                    count = next;
+                    if (!sliding || board[target] != EMPTY) break;
+                    target += direction;
+                }
+            }
+        }
+#elif defined(MINI_SHOGI_MAILBOX_TABLE)
         if (kind == PAWN) {
             next = mailbox_add_for_side(board, out, capacity, count,
                                         from, source + forward, side);
