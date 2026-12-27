@@ -19,7 +19,7 @@ start:
     stosw
     add di,8
     loop .init
-    mov dx,0x823C
+    mov dx,0x807E
     mov [di-55],dx
     xchg dh,dl
     mov [di-45],dx
@@ -68,6 +68,7 @@ start:
 
 
 .over:
+    mov bl,0x8B
 %ifdef TEST_FILE_INPUT
     push bx
     call saveresult
