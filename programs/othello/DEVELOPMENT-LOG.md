@@ -476,8 +476,9 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 
 - Branch: `othello-complete-v29`; source: `dos8086/othello_game_v29.asm`.
 - Baseline: verified v28, 231-byte complete DOS COM, SHA-256 `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
-- Experiment: remove the second `MOV AH,01h` between two consecutive DOS `INT 21h` function-01 character reads. Function 01 returns the character in AL; the DOSBox implementation used by the workflow leaves AH (the function selector) unchanged, so the second call can reuse it.
-- The v28 coordinate parser and its independent range checks are retained unchanged. The release image is therefore expected to be 2 bytes smaller than v28, **229 bytes**, pending NASM measurement.
+- Experiment A: remove the second `MOV AH,01h` between two consecutive DOS `INT 21h` function-01 reads. Function 01 returns the character in AL; the target DOSBox implementation leaves AH (the function selector) unchanged, allowing the second read to reuse it. This saves 2 bytes.
+- Experiment B: replace `INT 20h` with a one-byte `RET`. The DOS COM entry contract initializes the stack with a zero return address and places `INT 20h` at PSP:0000, so a balanced return terminates the COM program. This saves 1 byte.
+- The v28 coordinate parser and independent range checks remain unchanged. Expected release size: **228 bytes** (231 → 228), pending NASM measurement.
 - The release game is tested with redirected input, including malformed coordinate pairs and an illegal in-range opening move before a complete oracle-generated match. The instrumented image is separately compared against the independent Python board and pass-count oracle.
-- This size reduction depends on the DOS INT 21h function-01 register behavior in the target runtime. Keep the assumption explicit; test other DOS implementations before broadening the compatibility claim.
+- Compatibility assumptions to record: DOS INT 21h function 01h leaves AH=01h in the target DOS implementation; the COM loader provides the standard PSP return sentinel and balanced initial stack. Test other DOS implementations before broadening compatibility claims.
 - No size or correctness claim is accepted until the DOSBox v29 CI run passes.
