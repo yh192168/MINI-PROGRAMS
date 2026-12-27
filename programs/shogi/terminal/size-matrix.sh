@@ -201,6 +201,9 @@ build_elf_min gcc-shared-search-direct-union-no-top-reorder "${COMMON[@]}" -fno-
 build_elf_min gcc-shared-search-direct-union-link-relax "${COMMON[@]}" -Wl,--relax -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
 build_elf_min gcc-shared-search-direct-union-link-opt1 "${COMMON[@]}" -Wl,-O1 -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
 build_elf_min gcc-shared-search-direct-union-link-relax-opt1 "${COMMON[@]}" -Wl,--relax -Wl,-O1 -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build_elf_min gcc-shared-search-direct-union-no-switch-convert "${COMMON[@]}" -fno-tree-switch-conversion -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build_elf_min gcc-shared-search-direct-union-no-jump-tables "${COMMON[@]}" -fno-jump-tables -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build_elf_min gcc-shared-search-direct-union-no-switch-no-jumps "${COMMON[@]}" -fno-tree-switch-conversion -fno-jump-tables -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
 if [ -n "$BEST_FILE" ]; then
     cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-best"
     printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
