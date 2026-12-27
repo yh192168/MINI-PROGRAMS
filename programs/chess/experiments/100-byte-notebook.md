@@ -365,6 +365,16 @@ The GitHub Actions workflow assembles and byte-compares the 122-byte image, runs
 
 **Rule boundary:** the current pawn generator only supports one-square forward moves and diagonal captures. Castling, en passant, promotion, two-square pawn pushes, repetition, draw rules, and a human/computer game loop are still absent. This filter enforces king safety for the generated candidate set; it does not make the current project a complete playable chess computer.
 
+### 8-byte deterministic first-legal-move selector (CI pending)
+
+The `engine-prototypes/select-first-legal-0x88.asm` image is **8 bytes** at `$7C00`. Entry: `HL` points to a flat `[source,destination]` pair list terminated by `$FF`. If non-empty, it returns the first pair in `B` and `C`, with `Z=0`; if empty, it returns immediately with `Z=1`. It does not modify the board or score moves. This is a deliberately minimal deterministic computer policy: select the first move from the legal list.
+
+`test_select_first_legal_0x88.c` checks **4,097 cases**: all 64×64 source/target square pairs and the empty-list case. It verifies `B/C`, the Z flag, the resulting `HL` position, and stack balance. GitHub Actions assembles and byte-compares the exact 8-byte image and runs the Z80Ex test.
+
+The integrated `test_legal_filter_0x88.c` now loads the selector after the legal filter and verifies that every one of the **142** standard/random/curated board-side cases both produces the reference legal list and selects the first pair from it (or reports no move when the list is empty). This checks the whole flow from scanning and make/unmake through king-safety filtering to computer move selection.
+
+The complete code module group with first-move selection is **539 bytes** (the prior 531-byte legal filter group plus the 8-byte selector). It still expects a preinitialized board, and no user-input/turn/game loop is present.
+
 ## Current status
 - [x] 100-byte playable-game target and evidence/measurement assumptions documented.
 - [x] ChesSkelet Tiny 233-byte occupied-size report and 256/257-byte two-ply source reports documented with evidence limits; no unlicensed source copied.
@@ -377,10 +387,12 @@ The GitHub Actions workflow assembles and byte-compares the 122-byte image, runs
 - [x] 45-byte king-square pseudo-attack detector; local emulator passed 4,224/4,224 board/square/attacker-side queries.
 - [x] 20-byte make/unmake primitives; local emulator passed 4,096/4,096 source/target pairs with exact board restoration.
 - [x] 41-byte king locator; local emulator passed 260/260 location cases.
-- [x] 122-byte legal-move filter and 142-case integrated Z80Ex test harness added; hosted CI is queued, so no integrated pass is claimed yet.
-- [ ] Confirm integrated legal filter under Z80Ex and real Spectrum/ROM execution.
+- [x] 122-byte legal-move filter with 142 curated/random/start position-side integration cases added; hosted Z80Ex CI is queued, not yet passed.
+- [x] 8-byte first-legal-move selector and 4,097-case standalone Z80Ex harness added.
+- [x] Integrated filter harness now checks the selected first move / empty-list flag for all 142 position-side cases.
+- [ ] Confirm the integrated legal filter and selector under Z80Ex and real Spectrum/ROM execution.
 - [ ] Add pawn double-push, promotion, en passant and castling handling.
-- [ ] Add human input, turn loop and a computer move selector.
+- [ ] Add human input, turn loop and a computer move application/reply loop.
 - [ ] Produce a repeatable interactive game transcript and remeasure the complete runnable image.
 - [ ] 100-byte playable chess program.
 - [ ] Guinness title-specific byte-counting guidelines received.
