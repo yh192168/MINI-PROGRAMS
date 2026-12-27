@@ -25,7 +25,6 @@ start:
     mov [dst],al
 
     call apply
-    mov byte [state+14],0x80
     call generate
     mov ax,[moves]
     test ax,ax
@@ -84,7 +83,7 @@ format_square:
 init:
     mov bp,board
     mov di,bp
-    mov al,0x0f
+    mov al,0x8f
     mov cx,130
     rep stosb
     xor ax,ax
@@ -129,7 +128,7 @@ generate:
 .scan:
     mov si,bp
     lodsb
-    xor al,[state+14]
+    xor al,0x80
     js .scan_next
     cmp al,15
     je .scan_next
@@ -140,21 +139,13 @@ generate:
     lea si,[bx+si]
 .direction:
     lodsb
-    shl al,1
+    test al,al
     jz .finished
-    sar al,1
     cbw
-    mov bx,bp
-    test byte [bx],0x80
-    jz .oriented
-    neg ax
-.oriented:
     xchg ax,dx
     add bx,dx
 .ray:
     mov al,[bx]
-    cmp al,0x0f
-    je .next_direction
     test al,al
     jz .emit
     xor al,[bp]
@@ -179,14 +170,14 @@ back:
 piece_offsets:
     db 0,9,11,13,16,24,31,36,22
 directions:
-    db 0x76,0
-    db 0xf6,0
-    db 0x6b,0x6d,0
-    db 0x75,0x76,0x77,0x09,0x0b,0
+    db 0x0a,0
+    db 0x0a,0
+    db 0x13,0x15,0
+    db 0x0b,0x0a,0x09,0xf7,0xf5,0
     db 0x09,0x0b
-    db 0x75,0x76,0x77,0x7f,0x01,0x0a,0
-    db 0xf5,0xf7,0x89,0x8b,0
-    db 0xf6,0xff,0x81,0x8a,0
+    db 0x0b,0x0a,0x09,0x01,0xff,0xf6,0
+    db 0xf5,0xf7,0x09,0x0b,0
+    db 0xf6,0xff,0x01,0x0a,0
 
 input_buf:
     db 5,0,0,0,0,0,0,0,0
