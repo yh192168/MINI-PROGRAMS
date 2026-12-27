@@ -10,7 +10,9 @@ No current candidate meets this target. Do not label a move selector, a fixed ou
 | Candidate | Bytes | Platform | Evidence / scope |
 |---|---:|---|---|
 | Current MINI-PROGRAMS reference candidate | 3,536 | Linux x86-64 ELF64 | Reproducibly built freestanding FEN-to-legal-UCI program; not interactive |
-| ChesSkelet later public claim | 269 (also reported as 268) | Z80 / Sinclair ZX Spectrum | Author-attributed public claim; 2024 TalkChess post; not the current number on the public Guinness page |
+| **ChesSkelet Tiny selected source** | **233 B reported occupied size** | Z80 / Sinclair ZX Spectrum | Public recovery repository records 189 B code + 44 B initialized data; source is preserved, but no fresh assembly or emulator run was performed in that recovery; repository assigns no new licence. This is a source-size report, not a verified contiguous binary. |
+| ChesSkelet two-ply variants | 256 B / 257 B reported occupied size | Z80 / Sinclair ZX Spectrum | Public recovery repository contains source for an optimized 256 B candidate and 257 B reference; historical 1,500-position results are reported, not freshly reproduced in this project. |
+| ChesSkelet later public claim | 269 (also reported as 268) | Z80 / Sinclair ZX Spectrum | Older author-attributed public claim; superseded as the smallest published size by the later 233 B selected source report, but not itself a current reproducible binary. |
 | ChesSkelet early public release | 352 | Z80 / Sinclair ZX Spectrum | 2015 Code Golf Stack Exchange answer describes code + data; older version |
 | LeanChess Barebone | 288 | 8086 / DOS COM | Full playable interaction and weak NegaMax opponent, but omits input validation, pawn double-step, promotion, en passant, castling, mate/stalemate, repetition, and 50-move rules |
 | Guinness public listing | 354 | not specified on the public page | Current published entry names Alejandro García and achievement date 23 September 2022; page warns records may not be immediately updated |
@@ -52,7 +54,39 @@ A more recent and better-documented prior-art candidate was found after the init
 | LeanChess Barebone | 288 B | 8086 DOS COM | Interactive human-vs-computer, weak NegaMax; reduced rules. | Published source and build instructions. |
 | Guinness public entry | 354 B | Public page does not specify a reproducible byte-level package | Officially displayed title and holder; not proof of later unsubmitted hobby projects. | Guinness public listing; page says records may not be updated immediately. |
 
-### AttoChess is the strongest reproducible baseline so far
+### ChesSkelet Tiny is the smallest published size lead; AttoChess remains the reproducible binary baseline
+
+The current [ChesSkelet recovery repository](https://github.com/reeagbo/Chesskelet) reports its selected Tiny edition as **233 occupied bytes: 189 bytes of code plus 44 bytes of initialized data**. The repository also preserves a 256-byte optimized two-ply source and a 257-byte reference source. Its README explicitly describes the repository as a source-recovery snapshot, not a new official release; its testing notes say no fresh assembly or emulator run was performed for the recovery milestone, and no new licence is assigned.
+
+Useful primary files:
+- [Tiny 233-byte source](https://github.com/reeagbo/Chesskelet/blob/master/tiny/chesskelet-233.asm)
+- [Recovery status and reported occupied sizes](https://github.com/reeagbo/Chesskelet/blob/master/WHERE_WE_ARE.md)
+- [Architecture and explicit legality boundaries](https://github.com/reeagbo/Chesskelet/blob/master/docs/ARCHITECTURE.md)
+- [Optimization notes](https://github.com/reeagbo/Chesskelet/blob/master/docs/OPTIMIZATION.md)
+- [Testing caveats and historical evidence](https://github.com/reeagbo/Chesskelet/blob/master/docs/TESTING.md)
+
+Therefore distinguish three measurement classes:
+1. **233 B**: upstream-reported occupied code + initialized data, not a freshly rebuilt contiguous binary in this repository.
+2. **272 B AttoChess**: a contiguous DOS COM image that this repository has assembled and fingerprint-verified; its later Unicorn runtime regression is a separate CI job and is not yet confirmed.
+3. **354 B Guinness listing**: the public official entry, achieved 23 September 2022. It is not updated automatically for every later hobby project.
+
+The Tiny source is not licence-cleared for copying into MINI-PROGRAMS. We will reference the source and its documented architecture only; no assembly text is imported. It is a valuable design study, not a licence to redistribute the implementation.
+
+### ChesSkelet Tiny techniques worth independently testing
+
+The upstream 233-byte design is not a generic full-rules chess arbiter. Its documented design uses a **0x88 board** (128-byte address space with invalid squares detected by `square & $88`), byte-encoded pieces whose bits simultaneously encode occupancy, colour, pawn/ray behavior, value and king identity, and page-aligned lookup/vector data. It stores piece movement as signed deltas and shares vector lists between piece types. Its human-vs-computer interface uses Spectrum ROM keyboard and character-output routines; the source comments identify `KEY_INPUT` at `$10A8`, and the assembly uses `RST 16` for character output.
+
+The Tiny edition is **single-ply**: it generates black candidate moves, scores captures and a small destination-file preference, with a white attack map used for a compact risk heuristic. The project documentation explicitly cautions that the source does not establish complete FIDE legality, checkmate adjudication, or full input validation. The 256/257-byte two-ply variants use make/unmake and a shallow reply evaluation, but their 1,500-position comparison is historical upstream evidence rather than a fresh test here.
+
+Independent ideas to prototype without copying the upstream assembly:
+- 0x88 board indexing, with a separate test proving every edge/offboard delta is rejected.
+- Piece encodings whose bits replace separate type/colour/ray tables.
+- A single signed-delta table shared by sliders, leapers, and pawns where orientation permits.
+- Page-aligned data and implicit zero-filled memory gaps, while counting occupied bytes separately from the load image.
+- ROM `KEY_INPUT` (`$10A8`) and `RST 16`, with explicit register/flag contracts and pending-key tests.
+- Stack-based move lists and make/unmake to share the same generator between candidate and reply plies.
+
+These are design leads, not a claim that our current 57-byte editor or 133-byte initializer contains chess logic. The **133-byte self-initializing editor is still 100 bytes above target size-wise and has no move generator or opponent**, so it must not be compared as a 133-byte chess engine. The 100-byte target is 133 bytes below the published 233-byte Tiny source size report, before accounting for any differences in game requirements or official measurement rules.
 
 AttoChess current README records:
 - source hash: `f35cd48d7621ff73ec1013d17e9b216bf5564e47efd43691cc6a35dd1c15e5bc`;
