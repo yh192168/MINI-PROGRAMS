@@ -56,6 +56,7 @@ jobs:
           z80asm -o build/chess-z80/king-attacked-0x88.bin programs/chess/experiments/z80/engine-prototypes/king-attacked-0x88.asm
           z80asm -o build/chess-z80/make-unmake-0x88.bin programs/chess/experiments/z80/engine-prototypes/make-unmake-0x88.asm
           z80asm -o build/chess-z80/find-king-0x88.bin programs/chess/experiments/z80/engine-prototypes/find-king-0x88.asm
+          z80asm -o build/chess-z80/legal-filter-0x88.bin programs/chess/experiments/z80/engine-prototypes/legal-filter-0x88.asm
           z80asm -o build/chess-z80/find-king-0x88.bin programs/chess/experiments/z80/engine-prototypes/find-king-0x88.asm
       - name: Verify exact payloads
         run: |
@@ -88,6 +89,7 @@ jobs:
               "king-attacked-0x88.bin": "32 ff bf 11 00 9a cd 30 75 42 4b 21 00 9a 3a ff bf dd 6f 7c b8 20 04 7d b9 28 10 23 7e 23 dd bd 28 06 fe 88 20 f6 18 eb 3e 01 c9 af c9",
               "make-unmake-0x88.bin": "26 7f 69 5e 68 7e 36 00 69 77 7b c9 26 7f 69 5e 77 68 73 c9",
               "find-king-0x88.bin": "06 00 78 e6 88 20 17 26 7f 68 7e cb 77 28 08 e6 02 dd bc 20 02 78 c9 04 cb 58 20 02 18 e4 78 e6 f0 c6 10 47 cb 78 c0 18 d9",
+              "legal-filter-0x88.bin": "dd 7c 32 fe bf 11 00 a0 cd 30 75 3e ff 12 21 00 a0 fd 21 00 b0 7e fe ff 28 5b 47 23 7e 23 fe 88 28 f3 4f e5 26 7f 69 7e cb 77 28 46 c5 cd 00 7a f5 cd 20 7a fe 80 28 32 32 fd bf 3a fe bf ee 02 dd 67 3a fd bf cd 18 79 32 fc bf 3a fe bf dd 67 3a fc bf b7 20 14 f1 c1 cd 0c 7a e1 78 fd 77 00 fd 23 79 fd 77 00 fd 23 18 b2 f1 c1 cd 0c 7a e1 18 aa e1 18 a7 fd 36 00 ff c9",
               "find-king-0x88.bin": "06 00 78 e6 88 20 17 26 7f 68 7e cb 77 28 08 e6 02 dd bc 20 02 78 c9 04 cb 58 20 02 18 e4 78 e6 f0 c6 10 47 cb 78 c0 18 d9",
           }
           for name, hex_bytes in expected.items():
@@ -120,6 +122,7 @@ jobs:
           assert (Path("build/chess-z80/king-attacked-0x88.bin").stat().st_size) == 45
           assert (Path("build/chess-z80/make-unmake-0x88.bin").stat().st_size) == 20
           assert (Path("build/chess-z80/find-king-0x88.bin").stat().st_size) == 41
+          assert (Path("build/chess-z80/legal-filter-0x88.bin").stat().st_size) == 122
           assert (Path("build/chess-z80/find-king-0x88.bin").stat().st_size) == 41
           PY
       - name: Execute coordinate parser in Z80 emulator
@@ -169,6 +172,8 @@ jobs:
           build/chess-z80/test-make-unmake-0x88 build/chess-z80/make-unmake-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_find_king_0x88.c -lz80ex -o build/chess-z80/test-find-king-0x88
           build/chess-z80/test-find-king-0x88 build/chess-z80/find-king-0x88.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_legal_filter_0x88.c -lz80ex -o build/chess-z80/test-legal-filter-0x88
+          build/chess-z80/test-legal-filter-0x88 build/chess-z80/legal-filter-0x88.bin build/chess-z80/scan-dispatch-0x88.bin build/chess-z80/pawn-moves-0x88.bin build/chess-z80/slider-rays-0x88.bin build/chess-z80/leaper-0x88.bin build/chess-z80/king-attacked-0x88.bin build/chess-z80/make-unmake-0x88.bin build/chess-z80/find-king-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_find_king_0x88.c -lz80ex -o build/chess-z80/test-find-king-0x88
           build/chess-z80/test-find-king-0x88 build/chess-z80/find-king-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_62.c -lz80ex -o build/chess-z80/test-text-loop-62
