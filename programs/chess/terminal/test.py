@@ -8,12 +8,14 @@ if len(sys.argv) != 2:
 
 exe = sys.argv[1]
 
+
 def play(data: bytes) -> str:
     result = subprocess.run(
         [exe], input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         timeout=5, check=True,
     )
     return result.stdout.decode("ascii")
+
 
 out = play(b"e2e4\nq\n")
 assert "CHESS / human: White / computer: Black" in out
@@ -25,7 +27,7 @@ assert "Quit." in out
 
 out = play(b"e2e5\nq\n")
 assert "Illegal move." in out
-assert "computer:" not in out
+assert not any(line.startswith("computer: ") for line in out.splitlines())
 assert "Quit." in out
 
 out = play(b"q\n")
