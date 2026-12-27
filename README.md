@@ -14,7 +14,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 
 | Project | Work directory | Current verified direction |
 |---|---|---|
-| Shogi | [programs/shogi](programs/shogi/README.md) | 145 B DOS COM pseudo-legal move generator; 100 B target; 5,264 B freestanding Linux x86-64 standard-start USI profile |
+| Shogi | [programs/shogi](programs/shogi/README.md) | 145 B DOS COM pseudo-legal move generator; 5,264 B freestanding Linux x86-64 USI profile; text-only human-vs-computer terminal executable under measurement |
 | Othello | [programs/othello](programs/othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **47 B** DOS 8086 COM v30 selector (NO_MOVE supported); **45 B** v32 fast path when a legal move is guaranteed; **42 B** v33 when the first empty square is legal; **39 B** v35 SI-preloaded payload and **31 B** v36 register-preloaded payload (not standalone); 115 B explicit PASS/END DOS profile |
 | Chess | [programs/chess](programs/chess/README.md) | **3,536 B** stripped freestanding Linux x86-64 FEN-to-legal-UCI ELF; 8 valid / 7 invalid FEN tests |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,124 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
@@ -57,6 +57,9 @@ From the repository root:
 make programs-build
 make programs-test
 make programs-size
+make shogi-terminal
+make shogi-terminal-test
+make shogi-terminal-size
 make -C programs tetris-size
 make standalone-build
 make standalone-test
@@ -64,6 +67,6 @@ make standalone-size
 make packages
 ```
 
-The full program build includes Shogi, Othello, Chess, Pong, Tetris, Calculator, Tic-Tac-Toe, Nim, Connect Four, Conway's Game of Life, the 8×8 maze generator, the fixed-phrase typing test, the Sudoku solver, the password generator, the compact RLE file compressor, and the one-request loopback HTTP server. The test target also runs the reference, compact-protocol, and integration checks. Size comparisons remain profile-specific.
+The full program build includes Shogi, Othello, Chess, Pong, Tetris, Calculator, Tic-Tac-Toe, Nim, Connect Four, Conway's Game of Life, the 8×8 maze generator, the fixed-phrase typing test, the Sudoku solver, the password generator, the compact RLE file compressor, and the one-request loopback HTTP server. The test target also runs the reference, compact-protocol, and integration checks. The separate Shogi terminal target builds a freestanding Linux x86-64 text-only human-vs-computer game. Size comparisons remain profile-specific.
 
 See [the record strategy](docs/record-strategy.md), [measurement policy](docs/measurement-policy.md), and [project registry](programs/registry.json).
