@@ -153,23 +153,23 @@ static int apply_human(const char *s, unsigned n)
     }
 }
 
-static void format_move(Move m, char *s)
+static int format_move(Move m, char *s)
 {
     s[0] = (char)('9' - m.from % 9);
     s[1] = (char)('a' + m.from / 9);
     s[2] = (char)('9' - m.to % 9);
     s[3] = (char)('a' + m.to / 9);
-    if (m.promote) { s[4] = '+'; s[5] = 0; }
-    else s[4] = 0;
+    if (m.promote) { s[4] = '+'; return 5; }
+    return 4;
 }
 
-static void format_drop(Drop d, char *s)
+static int format_drop(Drop d, char *s)
 {
     s[0] = names[d.kind];
     s[1] = '*';
     s[2] = (char)('9' - d.to % 9);
     s[3] = (char)('a' + d.to / 9);
-    s[4] = 0;
+    return 4;
 }
 
 static int reply(char *text)
@@ -178,12 +178,10 @@ static int reply(char *text)
     Drop drop;
     int kind = position_first_legal_action(&game, &move, &drop);
     if (kind == 1) {
-        format_move(move, text);
-        return move.promote ? 5 : 4;
+        return format_move(move, text);
     }
     if (kind == 2) {
-        format_drop(drop, text);
-        return 4;
+        return format_drop(drop, text);
     }
     return 0;
 }
