@@ -52,7 +52,7 @@ jobs:
               "text-loop-79.bin": "cd 6c 75 21 08 5c cd 59 75 d6 61 57 cd 59 75 d6 31 07 07 07 82 57 cd 59 75 d6 61 5f cd 59 75 d6 31 07 07 07 83 5f c3 60 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 21 00 90 06 40 7e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9",
               "text-loop-72.bin": "21 00 90 06 40 7e d7 23 7d e6 07 20 03 3e 0d d7 10 f3 21 08 5c cd 71 75 d6 61 57 cd 71 75 d6 31 07 07 07 82 57 cd 71 75 d6 61 5f cd 71 75 d6 31 07 07 07 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
               "text-loop-68.bin": "21 00 90 06 48 7e d7 23 10 fb 21 08 5c cd 6d 75 d6 61 57 cd 6d 75 d6 31 4f 07 07 07 81 82 57 cd 6d 75 d6 61 5f cd 6d 75 d6 31 4f 07 07 07 81 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
-              "text-loop-67.bin": "11 00 90 01 48 00 cd 3c 20 21 08 5c cd 6c 75 d6 61 57 cd 6c 75 d6 31 4f 07 07 07 81 82 57 cd 6c 75 d6 61 5f cd 6c 75 d6 31 4f 07 07 07 81 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
+              "text-loop-67.bin": "11 00 90 01 49 00 cd 3c 20 21 08 5c cd 6c 75 d6 61 57 cd 6c 75 d6 31 4f 07 07 07 81 82 57 cd 6c 75 d6 61 5f cd 6c 75 d6 31 4f 07 07 07 81 83 5f 21 00 90 6a 7e 36 2e 6b 77 c3 30 75 36 00 7e b7 28 fc c9",
           }
           for name, hex_bytes in expected.items():
               p = Path("build/chess-z80") / name
