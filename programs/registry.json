@@ -84,7 +84,7 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "verified-complete-game-229B-v29; separate-47B-move-selector-and-30B-inline-fragment",
+      "status": "verified-complete-game-228B-v30; separate-47B-move-selector-and-30B-inline-fragment",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
@@ -251,7 +251,19 @@
       ],
       "playable_profiles": [
         {
-          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v29",
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v30",
+          "bytes": 228,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd",
+          "toolchain": "NASM 3.01",
+          "scope": "Human coordinate input vs deterministic first-legal-move computer; standard 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only. DOS I/O calls. Exit uses RET to the DOS COM PSP termination stub, relying on the DOS COM startup stack.",
+          "verification": "GitHub Actions run 52064255351; NASM build produced 228-byte release, 463-byte instrumented test image; DOSBox and independent Othello oracle passed four complete games (seed 0 CPU win/11 passes; seed 11 human win; seed 13 human win/1 pass; seed 25 draw), exact board and pass-count checks and illegal opening-move rejection.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v29 (previous release)",
           "bytes": 229,
           "platform": "Intel 8086 real mode / DOS",
           "format": "flat DOS COM",
@@ -260,7 +272,8 @@
           "scope": "Human coordinate input vs deterministic first-legal-move computer; standard 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only. DOS COM relies on DOS services.",
           "verification": "GitHub Actions run 52063045015; DOSBox full-game tests over seeds 0, 11, 13, and 25; independent oracle confirms final boards, pass counts, both winners, draw, and illegal opening move rejection.",
           "readme": "programs/othello/README.md",
-          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md",
+          "previous_release": true
         },
         {
           "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v28 (previous release)",
