@@ -373,14 +373,12 @@ explicitly prioritizes the smaller output path and the partial-write behavior
 is accepted.
 
 
-A second direction-mirroring strategy is now measurable. For each shared
-direction table, all horizontal components occur in symmetric pairs, so
-negating every signed mailbox delta for White produces the same move set as
-the prior per-direction add/subtract of two mailbox widths. The optional
-`MINI_SHOGI_MAILBOX_NEGATE_DIRS` path is tested against the independent move
-oracle and measured separately for 11-column and 10-column mailboxes. It may
-change candidate enumeration order, so it remains an optional engine profile
-until the exact output behavior and size are checked.
+A second direction-mirroring strategy was explored, but a later review found
+that negating an entire signed mailbox delta is incorrect: it reverses both
+rank and file, while White's movement is the vertical mirror only. The
+experimental whole-delta-negation mode was removed and replaced with the
+original correct row-only mirror (adjust the delta by two mailbox widths for
+non-horizontal directions).
 
 
 A fully table-driven move-generation variant is now available behind
@@ -389,8 +387,8 @@ direction table; each encoded byte stores a signed seven-bit mailbox delta,
 with the high bit indicating a sliding ray. Pawn, lance and knight retain
 their small specialized paths, while Silver, Gold, Bishop, Rook, King, Horse,
 Dragon and promoted minors share a single direction-walk loop. The table mode
-is being tested with the 10-column mailbox, bulk initialization, and negated
-direction mirroring against the independent coordinate/rank oracle. It is
+is being tested with the 10-column mailbox and bulk initialization against
+the independent coordinate/rank oracle. It is
 also added to the full C rule-test matrix on Ubuntu and macOS. The original
 switch-based generator remains the default until the table version passes
 and produces a smaller measured executable.
@@ -410,15 +408,14 @@ implementations against the same reference: the switch-based generator, the
 first table-driven version, and the all-piece table-driven version. Full C
 rule-test CI also builds the all-piece table implementation on both Ubuntu
 and macOS. Separate one-load ELF size-matrix entries compare the all-piece
-table on 11-column and 10-column mailboxes, including the bulk-init/negated
-direction combination. No variant replaces the default until both the oracle
+table on 11-column and 10-column mailboxes, including bulk initialization. No variant replaces the default until both the oracle
 and full rule suite pass and its stripped executable is smaller.
 
 
 The mailbox differential runner has been generalized to compare three
 independent builds against the coordinate/rank reference: switch-based,
 partially table-driven, and all-piece table-driven. Each build uses the same
-10-column mailbox, bulk initialization, and negated direction mode. The
+10-column mailbox and bulk initialization. The
 reference rule engine still selects moves for the random legal-game sequence,
 so each implementation is compared on identical reachable positions.
 
