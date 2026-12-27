@@ -247,7 +247,11 @@ static void format_drop(Drop d, char *s)
     s[4] = 0;
 }
 
-static int reply(Position *p, char *text)
+static int reply(Position *p, char *text
+#ifdef MINI_SHOGI_REPLY_DRY_RUN
+                 , int commit
+#endif
+)
 {
 #ifdef MINI_SHOGI_REUSE_MOVE_DROP_BUFFER
     union {
@@ -267,7 +271,7 @@ static int reply(Position *p, char *text)
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
-#ifdef MINI_SHOGI_DIRECT_REPLY_APPLY
+#if defined(MINI_SHOGI_DIRECT_REPLY_APPLY) && !defined(MINI_SHOGI_REPLY_DRY_RUN)
         MOVE_CANDIDATES[i].promote = 0;
         if (position_apply_legal_move(p, MOVE_CANDIDATES[i])) {
             format_move(MOVE_CANDIDATES[i], text);
@@ -282,15 +286,29 @@ static int reply(Position *p, char *text)
         Position next = *p;
         MOVE_CANDIDATES[i].promote = 0;
         if (position_apply_legal_move(&next, MOVE_CANDIDATES[i])) {
+#ifdef MINI_SHOGI_REPLY_DRY_RUN
+            if (commit) {
+                *p = next;
+                format_move(MOVE_CANDIDATES[i], text);
+            }
+#else
             *p = next;
             format_move(MOVE_CANDIDATES[i], text);
+#endif
             return 1;
         }
         next = *p;
         MOVE_CANDIDATES[i].promote = 1;
         if (position_apply_legal_move(&next, MOVE_CANDIDATES[i])) {
+#ifdef MINI_SHOGI_REPLY_DRY_RUN
+            if (commit) {
+                *p = next;
+                format_move(MOVE_CANDIDATES[i], text);
+            }
+#else
             *p = next;
             format_move(MOVE_CANDIDATES[i], text);
+#endif
             return 1;
         }
 #endif
@@ -300,7 +318,7 @@ static int reply(Position *p, char *text)
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
-#ifdef MINI_SHOGI_DIRECT_REPLY_APPLY
+#if defined(MINI_SHOGI_DIRECT_REPLY_APPLY) && !defined(MINI_SHOGI_REPLY_DRY_RUN)
         if (position_apply_drop_if_king_safe(p, DROP_CANDIDATES[i])) {
             format_drop(DROP_CANDIDATES[i], text);
             return 1;
@@ -308,8 +326,15 @@ static int reply(Position *p, char *text)
 #else
         Position next = *p;
         if (position_apply_drop_if_king_safe(&next, DROP_CANDIDATES[i])) {
+#ifdef MINI_SHOGI_REPLY_DRY_RUN
+            if (commit) {
+                *p = next;
+                format_drop(DROP_CANDIDATES[i], text);
+            }
+#else
             *p = next;
             format_drop(DROP_CANDIDATES[i], text);
+#endif
             return 1;
         }
 #endif
@@ -327,7 +352,12 @@ int tiny_terminal_main(void)
     hand(0); hand(1);
     for (;;) {
         int n;
-#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
+#ifdef MINI_SHOGI_REPLY_DRY_RUN
+        if (!reply(&game, move, 0)) {
+            puts1("Mate\n");
+            break;
+        }
+#elif defined(MINI_SHOGI_SHARE_MOVE_SEARCH)
         {
             Position probe = game;
             if (!reply(&probe, move)) {
@@ -353,8 +383,8 @@ int tiny_terminal_main(void)
             puts1("!\n");
             continue;
         }
-#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
-        if (!reply(&game, move)) {
+#ifdef MINI_SHOGI_REPLY_DRY_RUN
+        if (!reply(&game, move, 1)) {
 #else
         if (!reply(&game, move)) {
 #endif
