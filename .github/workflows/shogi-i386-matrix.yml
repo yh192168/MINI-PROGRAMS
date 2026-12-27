@@ -1,0 +1,29 @@
+name: MINI-SHOGI Linux i386 compiler and ABI size matrix
+on:
+  pull_request:
+    paths:
+      - "programs/shogi/terminal/**"
+      - "programs/shogi/src/**"
+      - ".github/workflows/shogi-i386-matrix.yml"
+permissions:
+  contents: read
+jobs:
+  i386-size-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install multilib support
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib binutils
+      - name: Build, measure, and test ABI/compiler variants
+        env:
+          OUT_DIR: ${{ runner.temp }}/shogi-i386-matrix
+        run: bash programs/shogi/terminal/size-matrix-i386.sh
+      - name: Upload all tested i386 candidates and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-i386-size-matrix
+          path: ${{ runner.temp }}/shogi-i386-matrix
+          if-no-files-found: error
+          retention-days: 30
