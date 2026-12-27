@@ -51,6 +51,7 @@ jobs:
           z80asm -o build/chess-z80/knight-0x88.bin programs/chess/experiments/z80/engine-prototypes/knight-0x88.asm
           z80asm -o build/chess-z80/slider-rays-0x88.bin programs/chess/experiments/z80/engine-prototypes/slider-rays-0x88.asm
           z80asm -o build/chess-z80/pawn-moves-0x88.bin programs/chess/experiments/z80/engine-prototypes/pawn-moves-0x88.asm
+          z80asm -o build/chess-z80/leaper-0x88.bin programs/chess/experiments/z80/engine-prototypes/leaper-0x88.asm
       - name: Verify exact payloads
         run: |
           python3 - <<'PY'
@@ -77,6 +78,7 @@ jobs:
               "knight-0x88.bin": "21 51 75 7e 23 b7 c8 80 4f e6 88 20 f6 e5 26 7f 69 7e b7 28 06 e6 02 dd bc 28 03 79 12 13 e1 18 e2 df e1 ee f2 0e 12 1f 21 00",
               "slider-rays-0x88.bin": "7e 23 b7 c8 dd 6f 48 79 dd 85 4f e6 88 20 f1 e5 26 7f 69 7e b7 28 06 e6 02 dd bc 28 08 79 12 13 e1 28 e4 18 db e1 18 d8 01 ff 10 f0 00 0f f1 11 ef 00 01 ff 10 f0 0f f1 11 ef 00",
               "pawn-moves-0x88.bin": "dd 2e 10 18 03 dd 2e f0 78 dd 85 4f e6 88 20 0a 26 7f 69 7e b7 20 03 79 12 13 78 dd 85 3d 4f e6 88 20 10 26 7f 69 7e b7 28 09 e6 02 dd bc 28 03 79 12 13 78 dd 85 3c 4f e6 88 20 10 26 7f 69 7e b7 28 09 e6 02 dd bc 28 03 79 12 13 c9",
+              "leaper-0x88.bin": "7e 23 b7 c8 80 4f e6 88 20 f6 e5 26 7f 69 7e b7 28 06 e6 02 dd bc 28 03 79 12 13 e1 18 e2 df e1 ee f2 0e 12 1f 21 00 ef f0 f1 ff 01 0f 10 11 00",
           }
           for name, hex_bytes in expected.items():
               p = Path("build/chess-z80") / name
@@ -103,6 +105,7 @@ jobs:
           assert (Path("build/chess-z80/knight-0x88.bin").stat().st_size) == 42
           assert (Path("build/chess-z80/slider-rays-0x88.bin").stat().st_size) == 59
           assert (Path("build/chess-z80/pawn-moves-0x88.bin").stat().st_size) == 77
+          assert (Path("build/chess-z80/leaper-0x88.bin").stat().st_size) == 48
           PY
       - name: Execute coordinate parser in Z80 emulator
         run: |
@@ -141,6 +144,8 @@ jobs:
           build/chess-z80/test-slider-rays-0x88 build/chess-z80/slider-rays-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_pawn_moves_0x88.c -lz80ex -o build/chess-z80/test-pawn-moves-0x88
           build/chess-z80/test-pawn-moves-0x88 build/chess-z80/pawn-moves-0x88.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_leaper_0x88.c -lz80ex -o build/chess-z80/test-leaper-0x88
+          build/chess-z80/test-leaper-0x88 build/chess-z80/leaper-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_62.c -lz80ex -o build/chess-z80/test-text-loop-62
           build/chess-z80/test-text-loop-62 build/chess-z80/text-loop-62.bin
       - name: Upload Z80 binary probes
