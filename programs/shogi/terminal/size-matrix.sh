@@ -159,13 +159,23 @@ build_elf_min gcc-one-load-no-tail-no-ipa-clone "${COMMON[@]}" -fno-tree-dominat
 if command -v clang >/dev/null 2>&1; then
     CLANG_COMMON=(-std=c11 -Oz -fno-jump-tables -fomit-frame-pointer \
                   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
-    # Clang is measured without LTO as its linker plugin availability varies.
     SAVED_CC=$CC
     CC=clang
     build clang-oz "${CLANG_COMMON[@]}"
     build clang-oz-direct "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK
     build clang-oz-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
     build clang-oz-direct-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+
+    # These variants use the same source, ABI, one-PT_LOAD layout, ELF
+    # trimming, and post-link game test as GCC candidates above. Only the
+    # compiler/linker optimization strategy changes.
+    if command -v ld.lld >/dev/null 2>&1; then
+        build_elf_min clang-lld-oz "${CLANG_COMMON[@]}" -fuse-ld=lld
+        build_elf_min clang-lto-lld-oz "${CLANG_COMMON[@]}" -flto -fuse-ld=lld
+        build_elf_min clang-lto-lld-icf "${CLANG_COMMON[@]}" -flto -fuse-ld=lld -Wl,--icf=all
+        build_elf_min clang-lto-lld-outline "${CLANG_COMMON[@]}" -flto -fuse-ld=lld -mllvm -enable-machine-outliner=always
+        build_elf_min clang-lto-lld-icf-outline "${CLANG_COMMON[@]}" -flto -fuse-ld=lld -Wl,--icf=all -mllvm -enable-machine-outliner=always
+    fi
     CC=$SAVED_CC
 fi
 
