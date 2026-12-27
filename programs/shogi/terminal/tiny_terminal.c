@@ -131,7 +131,9 @@ static int apply_human(const char *s)
         m.to = to;
         m.promote = (uint8_t)(n == 5);
         count = generate_pseudo_legal(&game, candidates, SHOGI_MAX_MOVES);
+        #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
         if (count < 0 || count > SHOGI_MAX_MOVES) return 0;
+#endif
         for (i = 0; i < count; ++i)
             if (candidates[i].from == from && candidates[i].to == to)
                 return position_apply_legal_move(&game, m);
@@ -163,7 +165,9 @@ static int reply(Position *p, char *text)
     Move m[SHOGI_MAX_MOVES];
     Drop d[SHOGI_MAX_MOVES];
     int n = generate_pseudo_legal(p, m, SHOGI_MAX_MOVES);
+    #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
+#endif
     for (int i = 0; i < n; ++i) {
         Position next = *p;
         m[i].promote = 0;
@@ -181,7 +185,9 @@ static int reply(Position *p, char *text)
         }
     }
     n = generate_pseudo_legal_drops(p, d, SHOGI_MAX_MOVES);
+    #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
+#endif
     for (int i = 0; i < n; ++i) {
         Position next = *p;
         if (position_apply_drop_if_king_safe(&next, d[i])) {
