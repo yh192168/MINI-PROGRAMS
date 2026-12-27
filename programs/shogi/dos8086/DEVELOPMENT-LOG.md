@@ -2,10 +2,10 @@
 
 ## 2026-12-27 — 299-byte trusted-input interaction prototype
 
-The DOS COM candidate \`shogi_tiny_game.asm\` now assembles to **299 bytes** with
+The DOS COM candidate `shogi_tiny_game.asm` now assembles to **299 bytes** with
 NASM 3.01 for 8086. SHA-256:
 
-\`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31\`
+`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31`
 
 GitHub Actions [run 52039732595](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52039732595)
 passed. The workflow assembled the binary, ran it under Unicorn, checked two
@@ -14,7 +14,7 @@ internal board state. The test also exercises Ctrl-C termination.
 
 ### Size reductions
 
-- Replaced decimal digit multiplication with 8086 \`AAD\` after parsing two
+- Replaced decimal digit multiplication with 8086 `AAD` after parsing two
   ASCII digits.
 - Reused the input buffer's CR/LF and static DOS string terminator for the
   computer's move output.
@@ -34,4 +34,4 @@ standard-Shogi game and not a Guinness record claim.
 
 The separate standard-Shogi terminal executable remains 5,232 bytes and is the
 smallest verified human-playable standard-rule-oriented profile in this
-repository. See \`../terminal/README.md\` and \`../docs/300-byte-target.md\`.
+repository. See `../terminal/README.md` and `../docs/300-byte-target.md`.
