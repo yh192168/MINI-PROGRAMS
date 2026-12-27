@@ -519,3 +519,12 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Change B: select the human input branch using `OR DH,DH / JS .play` rather than `CMP DH,7Eh / JNE .play`. Because CPU's tag is 80h and human's is 7Eh, sign distinguishes the side. Expected saving 1 byte.
 - Full game rules, AAM/AAD mapping, visible row separators, and result-score bias are unchanged.
 - Expected release size: **208 bytes**, pending NASM assembly and DOSBox oracle verification.
+
+
+## 2026-12-27 — complete DOS game v36 (verification pending)
+
+- Parent: corrected display-safe v35. Its flip-mode condition is `OR CH,DH / JNS .valid`: the human scan checks legality without changing the board, while CPU turns and human-entered moves apply flips.
+- Change A: the eight-row initialization loop leaves DI at `board+99`. The two centre-pair stores now use `[DI-55]` and `[DI-45]`, each using a signed 8-bit displacement instead of a 16-bit absolute address. Expected saving: 2 bytes.
+- Change B: simplify the three-way winner marker selection. Initialize AL to '<', branch on sign for a negative score, otherwise set '=', branch on the original zero flag, and increment to '>' for a positive score. MOV does not alter flags, so the ZF from TEST survives. Expected saving: 1 byte.
+- Expected release size: **205 bytes**, pending NASM measurement and complete DOSBox oracle verification.
+- The complete-game oracle still compares the final internal board and pass count with the independent Python rules engine for CPU wins, human wins, draws, and forced passes.
