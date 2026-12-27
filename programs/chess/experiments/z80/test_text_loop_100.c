@@ -64,12 +64,12 @@ static int load_binary(Machine *m, const char *path) {
 }
 
 static void expected_initial_board(uint8_t board[BOARD_BYTES]) {
-    static const uint8_t white_start[16] = "RNBQKBNRPPPPPPPP";
+    static const char white_start[] = "RNBQKBNRPPPPPPPP";
     unsigned i;
     memset(board, '.', BOARD_BYTES);
     memcpy(board, white_start, 16);
     for (i = 0; i < 16; ++i)
-        board[48 + i] = (uint8_t)(white_start[i] ^ 0x20);
+        board[48 + i] = (uint8_t)((uint8_t)white_start[i] ^ 0x20);
 }
 
 static void render_expected(const uint8_t board[BOARD_BYTES],
