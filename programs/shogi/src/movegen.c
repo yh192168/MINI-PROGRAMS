@@ -8,11 +8,13 @@
    edge of the next rank and the right edge of the current rank. */
 #ifdef MINI_SHOGI_MAILBOX10
 #define MAILBOX_WIDTH 10
+#define MAILBOX_BIAS 1
+#define MAILBOX_SIZE (MAILBOX_WIDTH * 13 + MAILBOX_BIAS)
 #else
 #define MAILBOX_WIDTH 11
+#define MAILBOX_BIAS 1
+#define MAILBOX_SIZE (MAILBOX_WIDTH * 13)
 #endif
-#define MAILBOX_ROWS 13
-#define MAILBOX_SIZE (MAILBOX_WIDTH * MAILBOX_ROWS)
 #define MAILBOX_OFFBOARD UINT8_MAX
 #define MAILBOX_MIRROR_DELTA (2 * MAILBOX_WIDTH)
 
@@ -25,7 +27,7 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
     if (count < capacity) {
         out[count].from = (uint8_t)from;
 #ifdef MINI_SHOGI_MAILBOX10
-        out[count].to = (uint8_t)(target - target / MAILBOX_WIDTH - 18);
+        out[count].to = (uint8_t)(target - target / MAILBOX_WIDTH - 18 - MAILBOX_BIAS);
 #else
         out[count].to = (uint8_t)(target - 2 * (target / MAILBOX_WIDTH) - 19);
 #endif
@@ -133,13 +135,8 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
         board[i] = MAILBOX_OFFBOARD;
     for (int row = 0; row < 9; ++row)
         for (int file = 0; file < 9; ++file) {
-#ifdef MINI_SHOGI_MAILBOX10
-            board[(row + 2) * MAILBOX_WIDTH + file] =
+            board[(row + 2) * MAILBOX_WIDTH + file + MAILBOX_BIAS] =
                 p->board[row * 9 + file];
-#else
-            board[(row + 2) * MAILBOX_WIDTH + file + 1] =
-                p->board[row * 9 + file];
-#endif
         }
 
     side = p->side_to_move;
@@ -155,7 +152,7 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
             continue;
         kind = PIECE_KIND(piece);
 #ifdef MINI_SHOGI_MAILBOX10
-        source = from + from / 9 + 20;
+        source = from + from / 9 + 20 + MAILBOX_BIAS;
 #else
         source = (from / 9 + 2) * MAILBOX_WIDTH + (from % 9 + 1);
 #endif
