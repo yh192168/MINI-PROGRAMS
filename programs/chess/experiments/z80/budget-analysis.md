@@ -11,7 +11,7 @@ This is only a one-character echo loop. It does not read four move coordinates, 
 
 ## Measured coordinate input component
 
-The 43-byte `uci-input.asm` routine reads four coordinate characters from LAST_K and converts them to two 0–63 square indices. Its binary hash is `6c654d1b33b070cd1b03ca405f577c20b23e409c7fe2191c6cab508fdf519105`. It consumes **43% of the entire 100-byte budget** before any board display, state storage, legality checking, move application, or computer reply. It is not yet executed against a Z80 emulator; exact bytes are verified by the assembler CI. The emulator test harness has been added and its 4,096-case run is pending.
+The 43-byte `uci-input.asm` routine reads four coordinate characters from LAST_K and converts them to two 0–63 square indices. Its binary hash is `6c654d1b33b070cd1b03ca405f577c20b23e409c7fe2191c6cab508fdf519105`. It consumes **43% of the entire 100-byte budget** before any board display, state storage, legality checking, move application, or computer reply. The assembled parser was executed in the Z80Ex emulator and passed all 4,096 source/target square pairs in [GitHub Actions run #52045770978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52045770978). The harness supplies test key bytes through a LAST_K mock; it does not emulate the Spectrum ROM keyboard scanner.
 
 This makes a 100-byte *interactive human-vs-computer game* an extreme stretch target. It is not a proof of impossibility: a different input representation, platform service, or record-approved game contract could change the budget. No runtime service is treated as free; Spectrum ROM dependence remains disclosed.
 
