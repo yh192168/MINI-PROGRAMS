@@ -30,7 +30,7 @@ apply_move:
 getkey:
         xor a
         ld (hl),a
-        or (hl)
 waitkey:
+        or (hl)
         jr z,waitkey
         ret
