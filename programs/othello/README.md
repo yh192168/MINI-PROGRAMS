@@ -250,3 +250,17 @@ The current verified minimum is **257 bytes** for the complete runnable human-vs
 - Verification: full DOSBox match, 11 forced passes, 2–51 final result, final board compared with the independent oracle.
 
 v15 uses the same complete-game scope as v12: standard initial board, human coordinate input, deterministic legal CPU move, all eight-direction flips, pass handling, and terminal winner output. The 100-byte target remains in progress; 157 bytes remain to be removed.
+
+
+### v15 complete-game profile — 257 bytes
+
+The current main-branch minimum is **257 bytes**, with the v15 source.
+
+- Source: [`dos8086/othello_game_v15.asm`](dos8086/othello_game_v15.asm)
+- Build: `sh programs/othello/dos8086/build-game-v15.sh`
+- Size: **257 bytes**
+- SHA-256: `68f82dfc88d11cebf7d01a69d9c9fa5c5a501271cab33799f2d181747a325e47`
+- CI: [complete-game DOSBox verification](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040715797)
+- Result: full match, final score 2–51, 11 forced passes, final board matched to the independent oracle.
+
+A previous v14a build also measured 257 bytes and passed independently; a later v14 rebuild measured 259 bytes. v15 is the current reproducible source. The 100-byte complete-game target remains **157 bytes away**.
