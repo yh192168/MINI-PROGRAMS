@@ -4,7 +4,7 @@
 ; Returns A=1 if target occurs as a generated destination, else A=0.
 ; Uses move-list buffer $9A00 and scratch byte $BFFF.
 ; This detects pseudo-legal attacks, not pins or legal king safety.
-        org 30000
+        org 31000
 entry:
         ld ($bfff),a
         ld de,$9a00
