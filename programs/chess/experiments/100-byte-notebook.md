@@ -157,13 +157,14 @@ The `text-loop.asm` image assembles to **84 bytes**, SHA-256 `b56ab580656260dd77
 
 This is the smallest terminal-facing integration currently measured in this branch, but **not a playable chess game**: the starting position is preloaded by the harness, and the program has no legality, turn, special-rule or computer-opponent logic. It uses 84% of the 100-byte target before any of those features.
 
-### 76-byte terminal board editor (corrected; CI pending)
+### 72-byte terminal board editor (CI pending)
 
-The new `text-loop-76.asm` candidate is a compact terminal-facing board editor. Its expected raw image is **76 bytes**, SHA-256 `593e1a40acc233d7e480007d35d5631a043bce632c6cf18ef7a3a56d7427a800`. It reuses ZX Spectrum ROM output (`RST 16`) and keyboard state (`LAST_K`), accepts four lowercase coordinate characters, prints the supplied 64-byte ASCII board, moves one byte, and prints the result.
+The `text-loop-72.asm` candidate is an expected **72-byte** ZX Spectrum 48K board editor. SHA-256: `f7dc4ad47b1a7c99335a2038154fa18b57735aaaac1e1a5521b2f2cc994bfd80`. It displays the supplied 64-byte ASCII board, reads a lowercase coordinate move through `LAST_K`, moves one byte in RAM, and redraws the board through `RST 16`.
 
-This is an 8-byte reduction from the earlier 84-byte display/input/editor loop. Reordering the routines lets the fourth coordinate read fall directly into the move routine, removing an unconditional jump. Empty squares are represented by `.` so the display loop does not need a zero-to-dot conversion.
+It saves four bytes over the corrected 76-byte layout by placing the display loop first and falling directly into the coordinate-input routine. This removes the `CALL display_board` and its matching `RET`; the move loop jumps back to the start so every position is still displayed.
 
-**Correctness boundary:** this remains a board editor, not a playable chess program. It assumes a preinitialized board at `0x9000`, does not validate coordinates or chess legality, does not enforce turns, and has no computer opponent. The first 74-byte draft was discarded during review because `DEC A` did not convert ASCII rank characters; the corrected version uses `SUB '1'` and is 76 bytes. GitHub Actions is configured to verify the exact assembled bytes, asserted image size, and an `e2e4` board-update integration test; the latest run is queued, so the byte count is not yet CI-confirmed.
+**Correctness boundary:** this is a board editor, not a playable chess program. It assumes a preinitialized board at `0x9000`, does not validate coordinates or chess legality, enforce turns, or generate a computer reply. An earlier 74-byte draft was rejected because `DEC A` did not convert ASCII rank characters; this version retains the correct `SUB '1'` conversion. GitHub Actions is configured to assemble and compare the entire expected byte sequence, assert 72 bytes, and run the `e2e4` board-update integration test. The latest candidate is queued for CI; its assembled byte count is not yet independently confirmed.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
