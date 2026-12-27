@@ -166,6 +166,14 @@ A **48 B safe-mode variant** prepends RES 3,(IY+1) and RES 3,(IY+48) to clear th
 
 The active Z80 CI matrix now focuses on the 12/16/43/10/57/84 B component baselines and the 40 B / 48 B direct-symbol variants. The 48 B test starts with K mode and Caps Lock bits set, and checks that they are cleared before key input. Its Z80Ex run is pending.
 
+### 100-byte self-initializing board editor prototype
+
+A new 100-byte Z80 image, `text-loop-100.asm`, now includes more than the earlier board-editor components: it initializes all 64 squares, embeds the 16-byte white starting-piece pattern, generates the black pieces by toggling the ASCII case bit, displays eight rows of eight characters, accepts two direct square-symbol keys, transfers the source byte to the destination, and redraws.
+
+Expected full-image SHA-256: `e0eeb99ff376e315d4992ef4ab4d4081d100a3f032f36cd354fdcf37133839bd`. The expected hex payload has been independently simulated over all 4,096 source/destination pairs: **5,169,152 Z80-subset instructions** executed; both board displays and final RAM matched; 589,824 output bytes checked. The C/Z80Ex harness additionally poisons the board before each run to verify that the binary creates the starting position itself. The independent script is `verify_self_init.py`.
+
+This is a major 100-byte size milestone but **not a playable chess game**. It allows any source/destination square transfer. It contains no legality, piece ownership, turn, special-move, king-safety, checkmate, draw, or computer-opponent logic. It requires Spectrum ROM keyboard and PRINT-A services, a working LAST_K scan, and a compatible keyboard mode. The external ROM and hardware are not part of the flat payload. The expected byte sequence is 100 bytes; the exact source-to-binary match and exhaustive Z80Ex run are now in the active GitHub Actions workflow but are still pending.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
@@ -173,9 +181,9 @@ The active Z80 CI matrix now focuses on the 12/16/43/10/57/84 B component baseli
 - [x] Public prior-art sources collected.
 - [x] Z80 assembler and Z80Ex emulator installed and invoked in CI.
 - [ ] Reproducible ChesSkelet baseline rebuilt from a distributable assembly source.
-- [ ] First MINI-PROGRAMS Z80 candidate.
+- [x] 100-byte self-initializing board-editor prototype written; not a chess game.
 - [x] Z80Ex coordinate-parser harness (4,096 / 4,096 index-pair tests); interactive-game harness still not implemented.
-- [ ] 100-byte executable candidate.
+- [ ] successful pinned-assembler rebuild and exhaustive Z80Ex/independent checks for the 100-byte image.
 - [ ] Guinness title definition and byte-counting rules received.
 
 ## Engineering note
