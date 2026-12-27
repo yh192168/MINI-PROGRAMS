@@ -117,3 +117,31 @@ the same rule omissions.
 The smallest verified human-playable standard-rule-oriented terminal baseline
 remains the separate 4,144-byte freestanding Linux x86-64 executable described
 in `programs/shogi/terminal/README.md`.
+
+
+## Smallest current interaction executable
+
+| Source | Size | Change |
+|---|---:|---|
+| `shogi_minimal_game_v3.asm` | 475 B | Compact coordinate conversion |
+| `shogi_minimal_game_v4.asm` | 469 B | One packed 16-bit source/destination comparison |
+| `shogi_minimal_game_v5.asm` | 465 B | One word write for the CPU move |
+| `shogi_minimal_game_v6.asm` | **458 B** | Removes the output buffer; writes move characters directly |
+| `shogi_minimal_game_sfx_loader.asm` + generated data | 484 B | Self-extracting BPE experiment; verified but 26 B larger |
+
+v4–v6 default and `-Ox` builds pass the same interaction test. The v6 hash,
+build details and results are in the [development log](DEVELOPMENT-LOG.md).
+
+### Self-extracting experiment: measured, not selected
+
+The self-extracting package uses a six-entry one-level byte-pair dictionary.
+The stream is 425 B and the dictionary is 12 B; the 8086 loader and expander
+bring the complete COM image to 484 B. The loader expands the payload at
+offset 2000h, then transfers control to it. CI checks that the expanded image
+matches the 458-byte v6 payload exactly and then runs the game interaction
+test. The 484-byte result is 26 B larger than running v6 directly, so it is
+kept only as an experiment.
+
+The smallest accepted DOS COM interaction candidate is v6 at **458 B**.
+It remains a reduced-rule Shogi-like prototype, not a complete standard-Shogi
+implementation.
