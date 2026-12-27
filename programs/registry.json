@@ -11,7 +11,7 @@
       "id": "shogi",
       "name": "Japanese Shogi",
       "category": "board-game",
-      "status": "active-100-byte-target",
+      "status": "verified-text-game-4656B; separate-100-byte-move-selector-component-target",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/shogi/README.md",
       "path": "programs/shogi",
@@ -52,6 +52,18 @@
           "verification": "Freestanding release protocol test passed before and after stripping; no undefined symbols; selected smallest of extended compiler profiles; GitHub Actions run 51913014049",
           "readme": "programs/shogi/README.md",
           "measurement": "programs/shogi/docs/size-measurement.md"
+        },
+        {
+          "name": "Freestanding Linux x86-64 compact text-only human-vs-computer Shogi",
+          "bytes": 4656,
+          "platform": "Linux x86-64",
+          "format": "stripped one-load static ELF with non-loadable section metadata removed",
+          "sha256": "4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -fno-tree-tail-merge -fomit-frame-pointer; freestanding direct syscalls; custom one-load linker script",
+          "scope": "Human vs deterministic first-legal-action CPU. Standard initial position, ASCII board and hands, USI board moves and drops, promotion, standard legal move filtering. Repetition and complete tournament draw adjudication are not tracked in this compact profile.",
+          "verification": "GitHub Actions run 52062239445 passed terminal tests before and after stripping and the compiler/legality-path size matrix; 4,656-byte result and SHA-256 reproduced by normal Makefile build.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md"
         }
       ]
     },
@@ -59,7 +71,7 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "tiny-inline-fragment-30B-v37-verified; standalone-com-47B-v30",
+      "status": "verified-complete-game-231B-v28; separate-47B-move-selector-and-30B-inline-fragment",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
@@ -222,6 +234,20 @@
           "sha256": "2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770",
           "toolchain": "NASM 3.01; default and -Ox outputs byte-identical",
           "verification": "146 seeded game positions satisfying first-empty-is-legal precondition and 19 directional/ray-length cases passed; GitHub Actions run 51950870001; same 42-byte size as v33"
+        }
+      ],
+      "playable_profiles": [
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v28",
+          "bytes": 231,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89",
+          "toolchain": "NASM 3.01",
+          "scope": "Human coordinate input vs deterministic first-legal-move computer; 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only.",
+          "verification": "GitHub Actions run 52047045231; DOSBox test over seeds 0, 11, 13, and 25; independent oracle confirms final boards, pass counts, winners/draws, and illegal opening move rejection.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
         }
       ]
     },
