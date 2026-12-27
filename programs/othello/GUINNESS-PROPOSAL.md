@@ -1,0 +1,72 @@
+# Guinness World Records proposal research
+
+Status: **proposal research only**. No title has been approved, and no record is claimed.
+
+Research date: 2026-12-27.
+
+## Proposed title
+
+**Smallest fully playable Othello (Reversi) computer game program**
+
+Japanese description: 人間とコンピュータが標準ルールで最後まで対局できる、最小サイズのオセロ（リバーシ）プログラム。
+
+The single measurement would be the complete executable file size in bytes. Interface style, graphics quality, source-code line count, CPU strength, and runtime speed are not record measurements.
+
+## Minimum functional scope proposed for a fair comparison
+
+A qualifying executable must be self-contained and start as a game, not merely accept a pre-arranged board and return one move. It must:
+
+- Start from the standard 8×8 initial position.
+- Accept human moves and reject illegal moves.
+- Make legal computer moves.
+- Apply every required disc flip in all eight directions.
+- Handle a forced pass.
+- End only when neither side has a legal move.
+- Report the winner or a draw using the final disc count.
+
+A text-only interface is sufficient. A strong computer strategy is not required; a deterministic legal-move policy is acceptable. The entire executable file, including embedded strings and tables, must be counted. It must not depend on separately downloaded game data, external code, or a hidden helper program.
+
+## Proposed implementation profile
+
+The current engineering target is a single-file Intel 8086 DOS COM executable assembled with NASM. This is a candidate platform, not a Guinness-approved measurement rule. The exact supported DOS/emulator environment and what is included in the byte count must be confirmed in the official Record Guidelines before an attempt.
+
+The 30-byte v37 move-generation fragment and other move selectors do **not** qualify: they do not constitute a playable game. Only the complete game executable will be submitted for this proposed title.
+
+## Public Guinness precedent found
+
+The public Guinness page for **Smallest chess computer program** lists 354 bytes, achieved by Alejandro García on 23 September 2022. This demonstrates that Guinness has published a computer-program-size title, but it is not a directly comparable Reversi baseline: the game, required functionality, executable format, and measurement rules may differ.
+
+The same public page explicitly warns that records change daily and are not immediately published online, and directs applicants to the logged-in Record Application Search for the full title database. Therefore, 354 bytes must not be described as the current target to beat, and this public search cannot prove that a Reversi/Othello title does not already exist.
+
+## Why a new title may be considered
+
+Guinness states that a record title must be measurable, breakable, standardisable, verifiable, based on one variable, and substantially different from existing titles. The proposed byte count is objective; a fixed rule set and platform would make attempts repeatable; a released binary, reproducible build, independent rules oracle, and recorded complete games can support verification.
+
+Guinness decides whether the suggested title is sufficiently distinct from any existing computer-game or board-game program title. Acceptance is not guaranteed.
+
+## Application path
+
+1. A parent or guardian should help with the application and account process.
+2. Search the logged-in Guinness record database for existing titles such as smallest computer program, smallest chess computer program, and any Reversi/Othello software title.
+3. If no matching title is available, submit the proposed new title through Guinness's official application flow.
+4. Do not make a record attempt or describe any build as a world record until Guinness has accepted the title and supplied its Record Guidelines.
+5. Follow those guidelines exactly. They control the final functional scope, executable measurement, witnesses, video, and other evidence.
+
+Official links:
+- Record title criteria: https://www.guinnessworldrecords.com/records/what-makes-a-guinness-world-records-record-title
+- Existing small chess program entry: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+- How to apply: https://www.guinnessworldrecords.com/contact/application-enquiry
+- FAQs: https://www.guinnessworldrecords.com/records/faqs
+- GWR Kids / parent or guardian application information: https://kids.guinnessworldrecords.com/parents
+
+## Evidence package to prepare after the title is approved
+
+- Exact final COM file, byte count, and SHA-256.
+- Complete source code and the exact NASM version and build command.
+- A clean rebuild showing identical bytes and hash.
+- Independent implementation of Othello rules.
+- Differential tests over many reachable positions, including all eight directions, multi-disc flips, pass, and terminal positions.
+- Full, unedited recordings of complete games showing the executable being launched and used.
+- Independent witnesses and any additional evidence requested in the official guidelines.
+
+The repository's GitHub Actions results and build artifacts are supplementary reproducibility records; they do not replace evidence required by Guinness.
