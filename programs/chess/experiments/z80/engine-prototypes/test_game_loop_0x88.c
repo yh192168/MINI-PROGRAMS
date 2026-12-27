@@ -168,7 +168,7 @@ int main(int argc,char **argv) {
     uint8_t input[INPUT_BYTES],matcher[MATCHER_BYTES];
     Z80EX_CONTEXT *cpu;
 
-    if(argc!=16) {
+    if(argc!=15) {
         fprintf(stderr,
           "usage: %s game human display filter scanner pawn slider leaper attack move king black-reply input matcher\n",
           argv[0]);
