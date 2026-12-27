@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CC=${CC:-cc}
+OUT_DIR=${OUT_DIR:-build/i386-matrix}
+mkdir -p "$OUT_DIR"
+rm -f "$OUT_DIR"/*
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT"
+
+COMMON=(
+  -m32 -Isrc -std=c11 -Oz -flto -fno-jump-tables
+  -fomit-frame-pointer -fno-ident -fvisibility=hidden
+  -Wall -Wextra -Wpedantic -ffreestanding -fno-builtin
+  -fno-pie -fno-stack-protector -fno-unwind-tables
+  -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections
+  -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS
+  -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE
+  -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
+  -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_I386
+  -DSHOGI_MAX_MOVES=523
+)
+LINK=(-nostdlib -static -no-pie -Wl,-e,_start -Wl,--gc-sections
+      -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld)
+BEST=99999999
+BEST_NAME=
+BEST_FILE=
+
+build() {
+  local name=$1; shift
+  local raw="$OUT_DIR/$name.raw" bin="$OUT_DIR/$name" log="$OUT_DIR/$name.log"
+  if ! "$CC" "${COMMON[@]}" "$@" "${LINK[@]}" \
+      terminal/tiny_terminal.c terminal/start-i386.S \
+      src/position.c src/movegen.c -o "$raw" >"$log" 2>&1; then
+    printf 'BUILD_FAILED %-32s\n' "$name"; cat "$log"; return 0
+  fi
+  if [ -n "$(nm -u "$raw" 2>/dev/null)" ]; then
+    printf 'UNDEFINED_SYMBOLS %-24s\n' "$name"; return 0
+  fi
+  cp "$raw" "$bin"; strip --strip-all "$bin"
+  if ! python3 terminal/minimize-elf32.py "$bin" >>"$log" 2>&1; then
+    printf 'TRIM_FAILED %-34s\n' "$name"; cat "$log"; return 0
+  fi
+  if ! python3 terminal/test.py "$bin" >>"$log" 2>&1; then
+    printf 'TEST_FAILED %-33s\n' "$name"; cat "$log"; return 0
+  fi
+  local bytes hash loads
+  bytes=$(wc -c < "$bin" | tr -d ' ')
+  hash=$(sha256sum "$bin" | awk '{print $1}')
+  loads=$(readelf -l "$bin" | grep -E '^[[:space:]]*LOAD' | wc -l)
+  [ "$loads" -eq 1 ] || { printf 'BAD_LOADS %s %s\n' "$name" "$loads"; return 0; }
+  printf '%-32s %6s bytes  %s\n' "$name" "$bytes" "$hash"
+  if [ "$bytes" -lt "$BEST" ]; then BEST=$bytes; BEST_NAME=$name; BEST_FILE=$bin; fi
+}
+
+printf 'Compiler: %s\n' "$("$CC" --version | head -n 1)"
+printf 'Target: Linux i386 ELF32; same terminal source, macros and interaction tests.\n'
+printf 'All candidates are stripped, section-trimmed, symbol-checked and executed.\n\n'
+
+build gcc-i386-default
+build gcc-i386-jump -fjump-tables
+build gcc-i386-march386 -march=i386 -fjump-tables
+build gcc-i386-march486 -march=i486 -fjump-tables
+build gcc-i386-Os -Os
+build gcc-i386-no-lto -fno-lto
+build gcc-i386-regparm3 -mregparm=3 -fjump-tables
+build gcc-i386-stack4 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fjump-tables
+build gcc-i386-no-inline -fno-inline-small-functions
+build gcc-i386-no-dominator -fno-tree-dominator-opts
+build gcc-i386-no-tail -fno-tree-tail-merge
+build gcc-i386-no-ipa-cp -fno-ipa-cp
+build gcc-i386-lto-one -flto-partition=one
+build gcc-i386-march386-no-dom -march=i386 -fjump-tables -fno-tree-dominator-opts
+build gcc-i386-march386-no-tail -march=i386 -fjump-tables -fno-tree-tail-merge
+build gcc-i386-march386-stack4 -march=i386 -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2
+build gcc-i386-march386-regparm -march=i386 -fjump-tables -mregparm=3
+
+if [ -z "$BEST_FILE" ]; then echo "No passing candidate" >&2; exit 1; fi
+cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-i386-best"
+printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
+sha256sum "$OUT_DIR/mini-shogi-terminal-i386-best"
