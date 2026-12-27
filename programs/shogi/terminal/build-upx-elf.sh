@@ -39,7 +39,8 @@ build_one SHOGI-X64 \
   -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
   -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
   -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
-  -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
+  -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_STATIC_ZERO_POSITION \
+  -DSHOGI_MAX_MOVES=523 \
   -nostdlib -static -no-pie -Wl,-e,_start \
   -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64-upx.ld \
   terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c
@@ -55,7 +56,8 @@ build_one SHOGI-X64-TRUSTED \
   -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
   -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
   -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_TRUST_GENERATED_DROPS \
-  -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DSHOGI_MAX_MOVES=523 \
+  -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_STATIC_ZERO_POSITION \
+  -DSHOGI_MAX_MOVES=523 \
   -nostdlib -static -no-pie -Wl,-e,_start \
   -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64-upx.ld \
   terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c
