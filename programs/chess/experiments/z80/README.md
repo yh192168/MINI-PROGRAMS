@@ -57,3 +57,10 @@ The square symbol is ASCII 33 + (9 × rank + file); e2e4 is entered as `.@`. Thr
 The 40 B and 48 B images are **not chess games**. They do not initialize a starting position, validate legal moves, track turns, implement special moves, or play a computer reply. Their 72-byte board is preloaded by the test harness. The 48 B image additionally assumes IY=0x5C3A and maskable interrupts enabled.
 
 The active GitHub Actions workflow now focuses on the 40 B and 48 B variants plus the earlier 12/16/43/10/57/84 B baselines. It verifies exact binary bytes and executes both square-symbol candidates under Z80Ex with delayed LAST_K test input.
+
+
+## Independent interpreter check
+
+`verify_square_symbol.py` is a small, separate Python interpreter for just the Z80 instructions used by the 40 B and 48 B candidates. It models Spectrum RST 16 as a PRINT-A operation followed by RET and provides delayed ASCII bytes through a LAST_K test double. It runs all 4,096 source/destination pairs, compares both 72-byte board renderings, checks final RAM contents, and verifies K-mode/Caps Lock flag clearing for the 48 B image.
+
+This is not a full Z80, Spectrum ROM, keyboard-matrix or display emulator. It is an independent cross-check alongside the Z80Ex-based C tests. GitHub Actions runs both implementations over the assembled candidate binaries.
