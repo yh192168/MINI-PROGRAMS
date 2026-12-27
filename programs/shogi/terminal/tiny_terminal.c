@@ -194,8 +194,15 @@ static void hand(int side)
 
 static int square(char f, char r, uint8_t *s)
 {
+#ifdef MINI_SHOGI_FAST_SQUARE
+    unsigned file = (unsigned)(f - '1');
+    unsigned rank = (unsigned)(r - 'a');
+    if (file > 8 || rank > 8) return 0;
+    *s = (uint8_t)(rank * 9 + 8 - file);
+#else
     if (f < '1' || f > '9' || r < 'a' || r > 'i') return 0;
     *s = (uint8_t)((r - 'a') * 9 + '9' - f);
+#endif
     return 1;
 }
 
