@@ -15,6 +15,7 @@ command -v "$CC" >/dev/null 2>&1 || {
 # It places code and data in one 64 KiB segment; no MZ/ELF header is needed.
 "$CC" -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny -mmsdos \
   -fno-jump-tables -fno-inline-small-functions -fomit-frame-pointer \
+  -mregparmcall \
   -fno-ident -fno-stack-protector -fno-pic -fno-pie \
   -ffreestanding -fno-builtin -ffunction-sections -fdata-sections \
   -DMINI_SHOGI_DOS16 -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
