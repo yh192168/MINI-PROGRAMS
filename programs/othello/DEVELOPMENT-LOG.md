@@ -510,3 +510,12 @@ Corrected candidates preserve the 8-row display:
 - v34's oracle decodes the shifted internal tags as X=7Eh, O=80h, empty=7Fh and reverses winner-marker interpretation so it still reports the human and CPU sides correctly.
 
 All figures remain predictions until NASM assembles the release COM and the DOSBox complete-game oracle passes. The last verified baseline is v28 at 231 bytes.
+
+
+## 2026-12-27 — complete DOS game v35 (verification pending)
+
+- Parent: display-safe v34 (expected 211 bytes).
+- Change A: initialize the two center rows using DX directly: `MOV DX,807Eh / MOV [board+44],DX / XCHG DH,DL / MOV [board+54],DX`. This removes the final `MOV DX,AX` and avoids switching the data flow back from AX; expected saving 2 bytes.
+- Change B: select the human input branch using `OR DH,DH / JS .play` rather than `CMP DH,7Eh / JNE .play`. Because CPU's tag is 80h and human's is 7Eh, sign distinguishes the side. Expected saving 1 byte.
+- Full game rules, AAM/AAD mapping, visible row separators, and result-score bias are unchanged.
+- Expected release size: **208 bytes**, pending NASM assembly and DOSBox oracle verification.
