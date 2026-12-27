@@ -1,5 +1,11 @@
 name: MINI-SHOGI Linux i386 compiler and ABI size matrix
 on:
+  push:
+    branches: [experiment/othello-v29-shogi-i386]
+    paths:
+      - "programs/shogi/terminal/**"
+      - "programs/shogi/src/**"
+      - ".github/workflows/shogi-i386-matrix.yml"
   pull_request:
     paths:
       - "programs/shogi/terminal/**"
