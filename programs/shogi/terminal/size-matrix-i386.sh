@@ -80,9 +80,9 @@ printf 'Every candidate is stripped, section-header-trimmed, symbol-checked, and
 build gcc-i386-baseline
 build gcc-i386-Os -Os
 build gcc-i386-no-lto -fno-lto
-build gcc-i386-no-nojt -fno-jump-tables
-build gcc-i386-no-no-dom -fno-tree-dominator-opts
-build gcc-i386-no-no-tail -fno-tree-tail-merge
+build gcc-i386-jump-tables -fjump-tables
+build gcc-i386-tree-dominator -ftree-dominator-opts
+build gcc-i386-tree-tail-merge -ftree-tail-merge
 build gcc-i386-no-inline-small -fno-inline-small-functions
 build gcc-i386-no-ipa-cp -fno-ipa-cp
 build gcc-i386-lto-one -flto-partition=one
