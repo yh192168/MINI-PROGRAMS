@@ -72,13 +72,17 @@ Benchmark only if it offers smaller system calls or more favorable memory mappin
 - Record byte count, SHA-256, disassembly, tool versions, exact build command, runtime memory, platform calls, and a reproducible test transcript.
 
 
-### First Z80 build result
+### Z80 build results
 
-The ROM keyboard/text echo probe assembled successfully in GitHub Actions run [#52045366247](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52045366247) using Debian z80asm 1.8-2build1. The exact output is **12 bytes**, matching the expected byte sequence; SHA-256:
+The Z80 probes assembled successfully using Debian z80asm 1.8-2build1:
 
-`aa3a855d31796a2eaf09952478c38c24e1874878c62b871cc00ecf6ce2335827`.
+| Probe | Size | SHA-256 | What it actually demonstrates |
+|---|---:|---|---|
+| ROM key echo | **12 B** | `aa3a855d31796a2eaf09952478c38c24e1874878c62b871cc00ecf6ce2335827` | One key read and echo loop |
+| Four-key echo | **16 B** | `81ddec00c614600908694dd71a9e325b5fa6536d223382fe7fbb22ecc8d0cff5` | Reads and echoes four characters |
+| UCI square-index parser | **43 B** | `6c654d1b33b070cd1b03ca405f577c20b23e409c7fe2191c6cab508fdf519105` | Converts four lowercase coordinate characters to two 0–63 square indices |
 
-This validates the assembler and the ROM I/O size probe only. It is not a playable chess candidate.
+The 43-byte parser accounts for 43% of the target budget and does not yet echo, validate, render, maintain the board, check legality, or choose a computer move. The assembler CI verifies its exact byte sequence. A Z80Ex CPU-emulator harness has now been added to test all 4,096 source/target square pairs; its CI run is pending. These are component measurements, not a playable chess candidate.
 
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
