@@ -665,7 +665,7 @@ No Guinness record is claimed. Guinness has not approved the proposed title or i
 ## 2026-12-27 — complete DOS game v49 (verification pending)
 
 - Parent: fully verified v46, 190 bytes.
-- Internal tags change to human `3Eh` ('>'), CPU `80h` ('Ç'), and empty `FFh` (CP437 non-breaking space). Both occupied tags are numerically below the empty marker.
+- Internal tags change to human `3Ch` ('<'), CPU `82h` (CP437 é), and empty `FFh` (CP437 non-breaking space). Both occupied tags are numerically below the empty marker.
 - The shared invalid-move path now preserves carry from the comparisons instead of executing `STC`: `CMP byte [DI],FFh` yields CF=1 for either occupied tag; `CMP DH,[DI]` yields CF=1 when a candidate remains empty after all directions; and the exhausted mailbox scan's final comparison is LF (0Ah) minus FFh, also CF=1. `.none` and `bad_common` therefore share a one-byte `RET` with no explicit `STC`, saving one byte.
-- The score remains unbiased with the inherited BX=000Bh seed: the all-empty board baseline is `83*FFh - 8*(2*FFh-0Dh-0Ah)`; the two starting human/CPU pairs add `2*3Eh + 2*80h - 4*FFh = 80h` modulo 256, resulting in low-byte baseline F5h. Adding seed 0Bh returns zero on a draw.
-- Expected release size: **189 bytes**, pending NASM assembly and complete DOSBox oracle validation. This candidate trades the familiar `~ / ⌂ / Ç` glyph set for `> / NBSP / Ç`; actual font rendering is a DOSBox/VGA assumption, while the oracle checks exact output bytes.
+- The score remains unbiased with the inherited BX=000Bh seed: the all-empty board baseline is `83*FFh - 8*(2*FFh-0Dh-0Ah)`; the two starting human/CPU pairs add `2*3Ch + 2*82h - 4*FFh = 80h` modulo 256 to produce low byte F5h. Adding seed 0Bh returns zero on a draw.
+- Expected release size: **189 bytes**, pending NASM assembly and complete DOSBox oracle validation. The board emits '<' for human, 'é' for CPU, and non-breaking spaces for empty squares; visual rendering depends on DOSBox's CP437 font, while the oracle checks exact bytes.
