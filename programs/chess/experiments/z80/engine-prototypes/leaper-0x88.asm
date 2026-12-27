@@ -20,7 +20,7 @@ next_vector:
         or a
         jr z,emit
         and 2
-        cp ixh
+        db $dd,$bc
         jr z,skip
 emit:
         ld a,c
