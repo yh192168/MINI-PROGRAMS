@@ -488,3 +488,17 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
   - Seed 25: X 32–32 O; draw.
 - Final boards and pass counts matched the independent oracle in all four cases, and an initially illegal move was rejected.
 - This is an engineering measurement reproduced by CI, not a Guinness-certified record. Official title acceptance, platform rules, and measurement boundary remain undecided by Guinness.
+
+
+## 2026-12-27 — Complete game v30: 228 bytes (verified)
+
+- Source: programs/othello/dos8086/othello_game_v30.asm; builder: programs/othello/dos8086/build-game-v30.sh.
+- Baseline: v29, a verified 229-byte DOS 8086 COM full game.
+- Change: replace the two-byte INT 20h termination instruction with one-byte RET. In a DOS COM process, the startup stack return address is offset 0000h and the PSP begins with the DOS terminate stub (INT 20h); the RET therefore exits through the declared COM startup contract.
+- Release image: 228 bytes, one byte (0.44%) smaller than v29.
+- SHA-256: d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd.
+- Test-only instrumented image: 463 bytes; not included in the release measurement.
+- GitHub Actions run 52064255351, job 160984114978, succeeded.
+- DOSBox + independent oracle passed the same four complete games: seed 0 CPU win with 11 passes; seed 11 human win; seed 13 human win with one pass; seed 25 draw. Exact final boards and pass counts matched, and an initially illegal move was rejected.
+- The RET exit is valid specifically under the DOS COM PSP/stack contract; it is not a generic flat-binary termination method. The measured COM depends on DOS services for I/O.
+- v29 (229 B) and v28 (231 B) remain reproducible historical candidates. No Guinness application has been submitted and no record has been certified.
