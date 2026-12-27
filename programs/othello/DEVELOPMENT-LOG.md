@@ -655,3 +655,12 @@ The run was stopped at the v43 oracle's static CP437 Unicode-decoding assertion.
 The v41→v42 pointer-convention change did not reduce the measured image: both assembled to 197 bytes. Keep v42 as a tested alternative, not as a smaller revision.
 
 Latest candidate estimates after this measurement correction: v44 193 B, v45 192 B, v46 190 B, v47 191 B. These are not accepted until their release COM measurements and complete-game oracle steps pass.
+
+
+## 2026-12-27 — complete DOS game v48 (verification pending)
+
+- Parent: v46 (expected 191 bytes).
+- Optimization: replace `MOV CH,DL` with the one-byte `DEC CH` after a human-entered coordinate. The complete turn begins with `MOV CX,80`, which resets CH to zero. During human move search CH remains zero; after input, `DEC CH` changes it to FFh, setting the manual-apply sign bit. At the next turn, `MOV CX,80` clears it again.
+- In the shared ray routine, `OR CH,DH / JNS .valid` therefore preserves all three modes: human move search (7Eh OR 00h = 7Eh, check-only), CPU move application (80h OR 00h = 80h, apply), and manually entered human move application (7Eh OR FFh = FFh, apply).
+- Expected saving: 1 byte; expected release size **190 bytes**, pending NASM measurement and full DOSBox oracle verification.
+- A direct test checks the CH mode invariant; all independent full-game fixtures continue to verify exact boards, pass counts and outcomes.
