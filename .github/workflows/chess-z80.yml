@@ -42,6 +42,7 @@ jobs:
           z80asm -o build/chess-z80/text-loop.bin programs/chess/experiments/z80/text-loop.asm
           z80asm -o build/chess-z80/text-loop-40.bin programs/chess/experiments/z80/text-loop-40.asm
           z80asm -o build/chess-z80/text-loop-48.bin programs/chess/experiments/z80/text-loop-48.asm
+          z80asm -o build/chess-z80/text-loop-100.bin programs/chess/experiments/z80/text-loop-100.asm
 
       - name: Verify exact binaries and SHA-256
         run: |
@@ -57,6 +58,7 @@ jobs:
               "text-loop.bin": "cd 6c 75 21 08 5c cd 59 75 d6 61 57 cd 59 75 d6 31 07 07 07 82 57 cd 59 75 d6 61 5f cd 59 75 d6 31 07 07 07 83 5f c3 60 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75 21 00 90 06 40 7e b7 20 02 3e 2e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9",
               "text-loop-40.bin": "21 08 5c 11 00 90 01 df 48 1a d7 13 10 fb cd 52 75 81 57 cd 52 75 81 5f 26 90 6a 7e 36 2e 6b 77 18 de af 77 b6 28 fd c9",
               "text-loop-48.bin": "dd cb 01 9e dd cb 30 9e 21 08 5c 11 00 90 01 df 48 1a d7 13 10 fb cd 5a 75 81 57 cd 5a 75 81 5f 26 90 6a 7e 36 2e 6b 77 18 de af 77 b6 28 fd c9",
+              "text-loop-100.bin": "21 00 90 06 40 36 2e 23 10 fb 21 84 75 e5 11 00 90 01 10 00 ed b0 e1 11 30 90 06 10 7e ee 20 12 23 13 10 f8 21 08 5c 11 00 90 01 df 40 1a d7 13 7b e6 07 20 03 3e 0d d7 10 f3 cd 7e 75 81 57 cd 7e 75 81 5f 26 90 6a 7e 36 2e 6b 77 18 d6 af 77 b6 28 fd c9 52 4e 42 51 4b 42 4e 52 50 50 50 50 50 50 50 50",
           }
           for name, hex_bytes in expected.items():
               path = Path("build/chess-z80") / name
@@ -90,6 +92,8 @@ jobs:
           build/chess-z80/test-text-loop-40 build/chess-z80/text-loop-40.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_48.c -lz80ex -o build/chess-z80/test-text-loop-48
           build/chess-z80/test-text-loop-48 build/chess-z80/text-loop-48.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_100.c -lz80ex -o build/chess-z80/test-text-loop-100
+          build/chess-z80/test-text-loop-100 build/chess-z80/text-loop-100.bin
 
       - name: Cross-check both images with independent subset interpreter
         run: |
