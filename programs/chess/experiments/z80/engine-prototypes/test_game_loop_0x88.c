@@ -86,8 +86,7 @@ static void make_expected_board(uint8_t board[256]) {
     board[0x61]=0x39; /* Qb7# */
 }
 
-static int run_startup(Z80EX_CONTEXT *cpu,Machine *m,
-                       const uint8_t init_board[INIT_BYTES]) {
+static int run_startup(Z80EX_CONTEXT *cpu,Machine *m) {
     static const uint8_t expected_output[72]={
         'r','n','b','q','k','b','n','r',13,
         'p','p','p','p','p','p','p','p',13,
@@ -275,7 +274,7 @@ int main(int argc,char **argv) {
     cpu=z80ex_create(mem_read,&machine,mem_write,&machine,
                      NULL,NULL,NULL,NULL,NULL,NULL);
     if(!cpu){fprintf(stderr,"Z80Ex initialization failed\n");return 2;}
-    if(!run_startup(cpu,&machine,init)) {
+    if(!run_startup(cpu,&machine)) {
         z80ex_destroy(cpu);return 1;
     }
     if(!run_mate_sequence(cpu,&machine)) {
