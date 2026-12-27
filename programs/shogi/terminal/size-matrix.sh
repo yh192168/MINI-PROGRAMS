@@ -127,6 +127,8 @@ build gcc-lto-one "${COMMON[@]}" -flto-partition=one
 build_elf_min gcc-one-load "${COMMON[@]}" -fno-tree-dominator-opts
 build_elf_min gcc-one-load-trusted "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES
 build_elf_min gcc-one-load-mailbox10 "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10
+build_elf_min gcc-one-load-mailbox10-inplace "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_MAILBOX10
+build_elf_min gcc-one-load-mailbox10-noalign "${COMMON[@]}" -fno-tree-dominator-opts -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10
 build_elf_min gcc-one-load-shared-syscall "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_SHARED_SYSCALL
 build_elf_min gcc-one-load-trusted-no-tail "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -DMINI_SHOGI_TRUST_GENERATED_MOVES
 build_elf_min gcc-one-load-trusted-no-align "${COMMON[@]}" -fno-tree-dominator-opts -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_MOVES

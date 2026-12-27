@@ -336,3 +336,11 @@ a random legal move or drop using the reference rules implementation. This
 covers real captures, promotion availability, check evasion, hand changes
 and drop legality in reachable game states, in addition to arbitrary
 deterministic boards and all piece/source-square combinations.
+
+
+The maximum-drop differential case now places both kings on the moving side's
+dead rank for both Black and White and asserts the reference generator emits
+exactly 523 drop candidates. The size matrix also measures the ten-column
+mailbox with in-place legal-move rollback and with function/jump/loop alignment
+disabled, keeping both as separately tested variants rather than changing
+the default without evidence.

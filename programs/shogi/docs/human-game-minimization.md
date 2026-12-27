@@ -26,7 +26,7 @@ The size-matrix candidate at the same size has SHA-256:
 
 The measured reduction from 4,816 to 4,624 bytes is 192 bytes, or 3.99%. Run 52047429711 built, tested, stripped, tested again, and measured the terminal executable. The size-matrix job also tested every measured candidate after stripping. The terminal tests at that revision verified a legal human opening move, a computer reply, and rejection of illegal movement geometry, opponent-side source squares, and same-square moves.
 
-These are the last fully verified file-size measurements. Later changes on the draft optimization branch—shared first-legal-action search, smaller text buffers and prompt strings, compact board/hand notation, direct-length output, single-write output, 32-bit ELF support, and additional compiler variants—are experiments until their own CI runs finish successfully.
+These are the last fully verified file-size measurements. Later changes on the draft optimization branch—shared first-legal-action search, smaller text buffers and prompt strings, compact board/hand notation, direct-length output, single-write output, a 10-column one-sentinel mailbox, 32-bit ELF support, and additional compiler variants—are experiments until their own CI runs finish successfully.
 
 ## Rule and interface contract
 
