@@ -527,3 +527,11 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Change B: simplify the three-way winner marker selection. Initialize AL to '<', branch on sign for a negative score, otherwise set '=', branch on the original zero flag, and increment AX (AL cannot overflow here) to '>' for a positive score. MOV does not alter flags, so the ZF from TEST survives; INC AX is one byte on 8086. Expected saving: 1 byte.
 - Expected release size: **207 bytes**, pending NASM measurement and complete DOSBox oracle verification.
 - The complete-game oracle still compares the final internal board and pass count with the independent Python rules engine for CPU wins, human wins, draws, and forced passes.
+
+
+## 2026-12-27 — complete DOS game v37 (verification pending)
+
+- Parent: v36 (expected 207 bytes).
+- Optimization: remove the unconditional `JMP .movehuman` after the optional pass-counter increment. In both release and instrumented builds, control naturally falls through into `.movehuman`; after the test-only counter increment, the next instruction is already the same label.
+- Expected saving: 2 bytes; expected release size **205 bytes**, pending NASM measurement.
+- The complete-game behavior, human/CPU move selection, board display, scoring and result output are unchanged. The same independent DOSBox oracle covers both winners, a draw, forced passes, illegal input, final board and pass count.
