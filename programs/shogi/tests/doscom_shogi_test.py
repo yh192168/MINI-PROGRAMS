@@ -93,31 +93,32 @@ def run(path: str, data: bytes):
 
 
 def main(path: str):
-    output, exits = run(path, b"7g7f\n2g2f\nq\n")
-    text = output.decode("ascii", errors="replace").replace("\r", "")
-    if "SHOGI (B:YOU W:CPU)" not in text:
-        raise AssertionError(f"missing game banner: {text!r}")
-    if text.count("CPU: ") != 2:
-        raise AssertionError(f"expected two computer replies: {text!r}")
-    if "> " not in text or "B:" not in text or "W:" not in text:
-        raise AssertionError(f"missing terminal state: {text!r}")
+    # DOS console submits CR; redirected text commonly uses CRLF.
+    for newline in (b"\r", b"\r\n", b"\n"):
+        output, _ = run(path, b"7g7f" + newline + b"2g2f" + newline + b"q" + newline)
+        text = output.decode("ascii", errors="replace").replace("\r", "")
+        if "SHOGI (B:YOU W:CPU)" not in text:
+            raise AssertionError(f"missing game banner: {text!r}")
+        if text.count("CPU: ") != 2:
+            raise AssertionError(f"expected two computer replies for {newline!r}: {text!r}")
+        if "> " not in text or "B:" not in text or "W:" not in text:
+            raise AssertionError(f"missing terminal state: {text!r}")
 
-    invalid, _ = run(path, b"7g7e\n7g7f\nq\n")
+    invalid, _ = run(path, b"7g7e\r\n7g7f\r\nq\r\n")
     invalid_text = invalid.decode("ascii", errors="replace")
     if "ILLEGAL" not in invalid_text or "CPU: " not in invalid_text:
         raise AssertionError(f"illegal human move was not rejected: {invalid_text!r}")
 
-    malformed, _ = run(path, b"qbad\nq\n")
+    malformed, _ = run(path, b"qbad\r\nq\r\n")
     if "ILLEGAL" not in malformed.decode("ascii", errors="replace"):
         raise AssertionError("qbad was accepted as a quit command")
 
-    missing_drop, _ = run(path, b"P*5e\nq\n")
+    missing_drop, _ = run(path, b"P*5e\r\nq\r\n")
     if "ILLEGAL" not in missing_drop.decode("ascii", errors="replace"):
         raise AssertionError("drop without a pawn in hand was accepted")
 
     print(f"DOS COM Shogi tests passed: {Path(path).stat().st_size} bytes")
-    print("Tested legal moves, CPU replies, invalid geometry, malformed quit, and illegal drop.")
-
+    print("Tested CR, CRLF and LF input, legal moves, CPU replies, invalid geometry, malformed quit, and illegal drop.")
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:

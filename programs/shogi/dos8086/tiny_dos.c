@@ -2,6 +2,7 @@
 #include "shogi.h"
 
 static Position game;
+static int pending_lf;
 static const char names[] = ".PLNSGBRKTMCVHD";
 
 static int read_line(char *s, int cap);
@@ -64,16 +65,27 @@ static int read_line(char *s, int cap)
 {
     int n = 0;
     int bad = 0;
+    int first = 1;
     int c;
 
     for (;;) {
         c = getchar();
+        if (first && pending_lf) {
+            pending_lf = 0;
+            if (c == '\n') {
+                first = 0;
+                continue;
+            }
+        }
+        first = 0;
         if (c < 0)
             return n ? n : 0;
+        if (c == '\r') {
+            pending_lf = 1;
+            break;
+        }
         if (c == '\n')
             break;
-        if (c == '\r')
-            continue;
         if (n + 1 < cap)
             s[n++] = (char)c;
         else
