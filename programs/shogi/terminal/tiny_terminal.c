@@ -45,12 +45,7 @@ static void out(const char *s, unsigned n)
     (void)wr(s, n);
 }
 
-static void puts1(const char *s)
-{
-    unsigned n = 0;
-    while (s[n]) ++n;
-    out(s, n);
-}
+#define puts1(s) out((s), sizeof(s) - 1)
 
 static int line(char *s, int cap)
 {
@@ -99,7 +94,6 @@ static void hand(int side)
     for (int k = 0; k < SHOGI_HAND_TYPES; ++k) {
         unsigned c = game.hand[side][k];
         if (!c) continue;
-        b[n++] = ' ';
         b[n++] = names[k + 1];
         if (c >= 10) b[n++] = (char)('0' + c / 10);
         b[n++] = (char)('0' + c % 10);
@@ -185,11 +179,11 @@ static int reply(char *text)
     int kind = position_first_legal_action(&game, &move, &drop);
     if (kind == 1) {
         format_move(move, text);
-        return 1;
+        return move.promote ? 5 : 4;
     }
     if (kind == 2) {
         format_drop(drop, text);
-        return 1;
+        return 4;
     }
     return 0;
 }
@@ -219,13 +213,14 @@ int tiny_terminal_main(void)
             puts1("Illegal move.\n");
             continue;
         }
-        if (!reply(move)) {
+        n = reply(move);
+        if (!n) {
             puts1("Win.\n");
             board(); hand(0); hand(1);
             break;
         }
         puts1("CPU: ");
-        puts1(move);
+        out(move, (unsigned)n);
         puts1("\n");
         board();
         hand(0); hand(1);
