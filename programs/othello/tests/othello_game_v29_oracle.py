@@ -96,8 +96,30 @@ def check_one(release,test,seed):
         x,o=want.count("X"),want.count("O")
         print(f"seed {seed}: PASS ({x}-{o}, {passes} passes, winner {expected})")
 
+def check_aad_coordinate_conversion():
+    # The machine code swaps input into AX, subtracts the ASCII origins, tests
+    # both bytes with F8F8h, then uses AAD (base 10) for row*10+column.
+    for column_char in range(256):
+        for row_char in range(256):
+            column = (column_char - ord("a")) & 0xff
+            row = (row_char - ord("1")) & 0xff
+            ax = (row << 8) | column
+            actual = (ax & 0xF8F8) == 0
+            expected = (ord("a") <= column_char <= ord("h") and
+                        ord("1") <= row_char <= ord("8"))
+            if actual != expected:
+                raise AssertionError(
+                    f"AAD coordinate mask mismatch: col={column_char:02x} row={row_char:02x}"
+                )
+            if actual and (row * 10 + column) != (
+                (row_char - ord("1")) * 10 + column_char - ord("a")
+            ):
+                raise AssertionError("AAD mailbox offset mismatch")
+    print("AAD coordinate conversion: PASS (65,536 byte pairs)")
+
 def main(release,test):
     release=Path(release).resolve();test=Path(test).resolve()
+    check_aad_coordinate_conversion()
     # These fixed seeds exercise CPU wins, human wins, and forced-pass cases.
     outcomes=set()
     for seed in (0,11,13,25):
