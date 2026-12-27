@@ -37,7 +37,7 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
     return count + 1;
 }
 
-#if !defined(MINI_SHOGI_MAILBOX_TABLE) && !defined(MINI_SHOGI_MAILBOX_TABLE_ALL)
+#if !defined(MINI_SHOGI_MAILBOX_TABLE) && !defined(MINI_SHOGI_MAILBOX_TABLE_ALL) && !defined(MINI_SHOGI_MAILBOX_TABLE_SIGNED)
 static int mailbox_step(const uint8_t *board, Move *out, int capacity,
                         int count, int from, int source,
                         const int8_t *directions, int direction_count, int side)
@@ -183,7 +183,7 @@ static const uint8_t mailbox_piece_offsets[15] = {
 
 int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 {
-#if !defined(MINI_SHOGI_MAILBOX_TABLE) && !defined(MINI_SHOGI_MAILBOX_TABLE_ALL)
+#if !defined(MINI_SHOGI_MAILBOX_TABLE) && !defined(MINI_SHOGI_MAILBOX_TABLE_ALL) && !defined(MINI_SHOGI_MAILBOX_TABLE_SIGNED)
 #ifdef MINI_SHOGI_MAILBOX10
 #ifdef MINI_SHOGI_MAILBOX_SHARED_DIRS
     static const int8_t silver_dirs[5] = {-11, -10, -9, 9, 11};

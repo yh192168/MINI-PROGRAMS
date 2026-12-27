@@ -447,3 +447,10 @@ same descriptor interpreter as every other piece, with no dynamic-forward
 decode switch. The differential oracle and full rule suite compare both
 mailbox widths, and the size matrix measures the signed table separately from
 the dynamic table and the original switch generator.
+
+
+The table-signed profile now excludes the switch-only local direction arrays
+and helper functions at preprocessing time. This avoids unused static data
+and keeps the three alternative generator bodies mutually exclusive:
+switch-based, partially table-driven, and fully table-driven (dynamic-relative
+or fixed signed-delta encoding).
