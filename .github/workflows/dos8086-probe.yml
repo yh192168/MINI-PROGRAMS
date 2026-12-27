@@ -94,7 +94,7 @@ jobs:
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v2.asm -o build/shogi-minimal-game-v2.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v2.asm -o build/shogi-minimal-game-v2-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v3.asm -o build/shogi-minimal-game-v3.com
-          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v3.asm -o build/shogi-minimal-game-v3-opt.com build/shogi-minimal-game-v4.com build/shogi-minimal-game-v4-opt.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v3.asm -o build/shogi-minimal-game-v3-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v4.asm -o build/shogi-minimal-game-v4.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v4.asm -o build/shogi-minimal-game-v4-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_display.asm -o build/shogi-minimal-game-display.com
