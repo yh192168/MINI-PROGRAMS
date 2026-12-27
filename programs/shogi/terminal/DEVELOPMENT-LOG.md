@@ -45,14 +45,14 @@ GitHub Actions run [52036540169](https://github.com/yh192168/MINI-PROGRAMS/actio
 
 Measured with Ubuntu 26.04 x86-64, GCC 15.2.0, NASM not used:
 - unstripped Linux ELF: 6,896 bytes;
-- \`strip --strip-all\`: **5,232 bytes**;
-- SHA-256: \`82444d1cd678222ec3410d2d30562689232d2bde95975326bc23dba9059dfbb7\`.
+- `strip --strip-all`: **5,232 bytes**;
+- SHA-256: `82444d1cd678222ec3410d2d30562689232d2bde95975326bc23dba9059dfbb7`.
 
 Verification ran the same interaction test against both the unstripped and stripped executables:
-- accepted human move \`7g7f\`;
+- accepted human move `7g7f`;
 - produced a computer reply;
 - rendered the board and both hands;
-- rejected illegal move \`7g7e\`;
+- rejected illegal move `7g7e`;
 - quit cleanly;
 - confirmed there are no undefined external symbols.
 
@@ -62,8 +62,8 @@ The first attempt to remove ELF section metadata using the shared Othello ELF tr
 
 ## 2026-12-27 — Target revised to 300 bytes
 
-The user revised the stretch target from 100 bytes to **300 bytes**, with the requirement that the measured artifact be one runnable executable that lets a human play against the computer. The active definition is in \`docs/300-byte-target.md\`; the earlier 100-byte move-generator target is preserved as historical research.
+The user revised the stretch target from 100 bytes to **300 bytes**, with the requirement that the measured artifact be one runnable executable that lets a human play against the computer. The active definition is in `docs/300-byte-target.md`; the earlier 100-byte move-generator target is preserved as historical research.
 
-A compiler/rule-path matrix script was added at \`terminal/size-matrix.sh\` to compare GCC optimization variants and alternate legal-move paths. These experiments must all run the terminal interaction tests after stripping. The 145-byte and 209-byte DOS COM move generators remain component-only baselines and are not counted as playable games.
+A compiler/rule-path matrix script was added at `terminal/size-matrix.sh` to compare GCC optimization variants and alternate legal-move paths. These experiments must all run the terminal interaction tests after stripping. The 145-byte and 209-byte DOS COM move generators remain component-only baselines and are not counted as playable games.
 
 No 300-byte human-playable candidate has been built or measured yet. Standard Shogi features must not be silently removed to meet the byte target.
