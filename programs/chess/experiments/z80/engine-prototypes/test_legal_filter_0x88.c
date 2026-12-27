@@ -25,7 +25,8 @@
 #define ATTACK_BYTES 45
 #define MOVE_BYTES 20
 #define KING_BYTES 41
-#define POSITION_COUNT 65
+#define CURATED_POSITION_COUNT 6
+#define POSITION_COUNT (1u + 64u + CURATED_POSITION_COUNT)
 #define CASE_COUNT (POSITION_COUNT * 2u)
 #define MOVE_LIST_CAPACITY 4096
 #define MAX_INSTRUCTIONS 10000000u
@@ -114,6 +115,37 @@ static void random_position(uint8_t board[BOARD_BYTES], uint32_t *seed) {
     }
 }
 
+static void curated_position(uint8_t board[BOARD_BYTES], unsigned which) {
+    empty_board(board);
+    switch (which) {
+    case 0: /* White rook pinned on e-file by black rook. */
+        board[0x04] = 0x41; board[0x70] = 0x43;
+        board[0x74] = 0x2b; board[0x14] = 0x29;
+        break;
+    case 1: /* White king e1 may not step onto d1/d2 attacked by rook d8. */
+        board[0x04] = 0x41; board[0x70] = 0x43;
+        board[0x73] = 0x2b;
+        break;
+    case 2: /* White king may not capture d1 pawn protected by rook d8. */
+        board[0x04] = 0x41; board[0x70] = 0x43;
+        board[0x73] = 0x2b; board[0x03] = 0x07;
+        break;
+    case 3: /* Black rook pinned on e-file by white rook. */
+        board[0x00] = 0x41; board[0x74] = 0x43;
+        board[0x04] = 0x29; board[0x64] = 0x2b;
+        break;
+    case 4: /* Black king may not step onto d8 attacked by rook d1. */
+        board[0x00] = 0x41; board[0x74] = 0x43;
+        board[0x03] = 0x29;
+        break;
+    case 5: /* Black king in bishop check; only safe destinations survive. */
+        board[0x04] = 0x41; board[0x74] = 0x43;
+        board[0x31] = 0x19;
+        break;
+    default:
+        break;
+    }
+}
 static void append_destination(uint8_t *list, size_t *length,
                                uint8_t square) {
     list[(*length)++] = square;
@@ -328,7 +360,8 @@ int main(int argc,char **argv) {
 
     for(position=0;position<POSITION_COUNT;++position) {
         if(position==0) start_position(board);
-        else random_position(board,&seed);
+        else if(position<=64) random_position(board,&seed);
+        else curated_position(board,position-65);
         for(side=0;side<=2;side+=2) {
             size_t expected_bytes=build_legal(board,(uint8_t)side,expected);
             if(!run_filter(cpu,&machine,board,(uint8_t)side,
