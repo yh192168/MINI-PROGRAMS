@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CC=\${CC:-cc}
-OUT_DIR=\${OUT_DIR:-build/movegen-matrix}
+CC=${CC:-cc}
+OUT_DIR=${OUT_DIR:-build/movegen-matrix}
 mkdir -p "$OUT_DIR"
 rm -f "$OUT_DIR"/*
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -33,7 +33,7 @@ build() {
   local raw="$OUT_DIR/$name.raw"
   local bin="$OUT_DIR/$name"
   local log="$OUT_DIR/$name.log"
-  if ! "$CC" "\${BASE[@]}" "$@" "\${LINK[@]}" \
+  if ! "$CC" "${BASE[@]}" "$@" "${LINK[@]}" \
       terminal/tiny_terminal.c terminal/start.S \
       src/position.c src/movegen.c -o "$raw" >"$log" 2>&1; then
     printf 'BUILD_FAILED %-25s\n' "$name"
