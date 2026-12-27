@@ -394,3 +394,22 @@ direction mirroring against the independent coordinate/rank oracle. It is
 also added to the full C rule-test matrix on Ubuntu and macOS. The original
 switch-based generator remains the default until the table version passes
 and produces a smaller measured executable.
+
+
+The table-driven generator now has a second, more aggressive encoding:
+`MINI_SHOGI_MAILBOX_TABLE_ALL`. The direction byte's bit 7 marks a sliding
+ray; bit 6 selects a dynamic forward-relative vector. That lets pawn, lance,
+and knight directions share the same per-piece descriptor table and the same
+walk loop as Silver, Gold, Bishop, Rook, King, Horse, Dragon and promoted
+minors. The compact descriptors use a signed six-bit mailbox delta for fixed
+directions, plus three dynamic codes for forward, forward-left knight, and
+forward-right knight.
+
+The independent mailbox differential runner now compiles and tests three
+implementations against the same reference: the switch-based generator, the
+first table-driven version, and the all-piece table-driven version. Full C
+rule-test CI also builds the all-piece table implementation on both Ubuntu
+and macOS. Separate one-load ELF size-matrix entries compare the all-piece
+table on 11-column and 10-column mailboxes, including the bulk-init/negated
+direction combination. No variant replaces the default until both the oracle
+and full rule suite pass and its stripped executable is smaller.
