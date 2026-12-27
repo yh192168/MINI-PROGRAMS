@@ -2,10 +2,10 @@
 
 ## 2026-12-27 — 299-byte trusted-input interaction prototype
 
-The DOS COM candidate \`shogi_tiny_game.asm\` assembled to **299 bytes** with
+The DOS COM candidate `shogi_tiny_game.asm` assembled to **299 bytes** with
 NASM 3.01 for 8086. SHA-256:
 
-\`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31\`
+`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31`
 
 GitHub Actions [run 52039732595](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52039732595)
 passed. The workflow assembled the binary, ran it under Unicorn, checked two
@@ -14,7 +14,7 @@ internal board state. The test also exercises Ctrl-C termination.
 
 ### Size reductions
 
-- Replaced decimal digit multiplication with 8086 \`AAD\` after parsing two
+- Replaced decimal digit multiplication with 8086 `AAD` after parsing two
   ASCII digits.
 - Reused the input buffer's CR/LF and static DOS string terminator for the
   computer's move output.
@@ -34,20 +34,20 @@ standard-Shogi game and not a Guinness record claim.
 
 ## 2026-12-27 — 295-byte fall-through initialization variant
 
-Added \`shogi_tiny_game_v2.asm\`. The initialization code was moved directly
-after the DOS COM entry point. Removing the separate \`call init\` and the
-matching \`ret\` removes four bytes. The game loop and behavior remain
+Added `shogi_tiny_game_v2.asm`. The initialization code was moved directly
+after the DOS COM entry point. Removing the separate `call init` and the
+matching `ret` removes four bytes. The game loop and behavior remain
 unchanged.
 
 GitHub Actions [run 52040337880](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040337880)
-passed for both the original and v2 candidate, including NASM \`-Ox\` builds.
+passed for both the original and v2 candidate, including NASM `-Ox` builds.
 
 | Candidate | NASM flags | Size | SHA-256 |
 |---|---|---:|---|
-| \`shogi_tiny_game.asm\` | \`-f bin\` | 299 B | \`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31\` |
-| \`shogi_tiny_game.asm\` | \`-Ox -f bin\` | 299 B | same |
-| \`shogi_tiny_game_v2.asm\` | \`-f bin\` | **295 B** | \`29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f\` |
-| \`shogi_tiny_game_v2.asm\` | \`-Ox -f bin\` | **295 B** | same |
+| `shogi_tiny_game.asm` | `-f bin` | 299 B | `514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31` |
+| `shogi_tiny_game.asm` | `-Ox -f bin` | 299 B | same |
+| `shogi_tiny_game_v2.asm` | `-f bin` | **295 B** | `29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f` |
+| `shogi_tiny_game_v2.asm` | `-Ox -f bin` | **295 B** | same |
 
 Both v2 binaries passed the same two-turn interaction and internal-board checks.
 This is still the reduced-rule prototype described above; standard Shogi
@@ -56,22 +56,22 @@ remains far beyond this 295-byte implementation.
 
 ## 2026-12-27 — 293-byte LEA-based variant
 
-Added \`shogi_tiny_game_v3.asm\` on top of the 295-byte fall-through
+Added `shogi_tiny_game_v3.asm` on top of the 295-byte fall-through
 initialization version. The move generator now transfers the signed direction
-offset into DI and calculates the candidate square with \`lea bx,[bp+di]\`.
+offset into DI and calculates the candidate square with `lea bx,[bp+di]`.
 This replaces the previous three-instruction address calculation and saves
 two bytes.
 
-GitHub Actions [run 52040665812](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040665812)
-passed both the regular and \`-Ox\` builds and ran the exact binaries through
+GitHub Actions [run 52040681934](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040681934)
+passed both the regular and `-Ox` builds and ran the exact binaries through
 the two-turn interaction and internal-board tests.
 
-| Candidate | NASM flags | Size |
-|---|---|---:|
-| \`shogi_tiny_game_v2.asm\` | \`-f bin\` | 295 B |
-| \`shogi_tiny_game_v2.asm\` | \`-Ox -f bin\` | 295 B |
-| \`shogi_tiny_game_v3.asm\` | \`-f bin\` | **293 B** |
-| \`shogi_tiny_game_v3.asm\` | \`-Ox -f bin\` | **293 B** |
+| Candidate | NASM flags | Size | SHA-256 |
+|---|---|---:|---|
+| `shogi_tiny_game_v2.asm` | `-f bin` | 295 B | `29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f` |
+| `shogi_tiny_game_v2.asm` | `-Ox -f bin` | 295 B | same |
+| `shogi_tiny_game_v3.asm` | `-f bin` | **293 B** | `5adba2145fcdd55dde2d336fa2759daef8a40e06b57d815f6c42ca027e25d88f` |
+| `shogi_tiny_game_v3.asm` | `-Ox -f bin` | **293 B** | same |
 
 The move output and internal board state matched the expected reduced-rule
 test. This remains a deliberately reduced Shogi-like prototype, not a
