@@ -13,7 +13,8 @@
 - 37 B revision: removed the DX output counter and final CX copy. Caller derives output count from the DI pointer difference. NASM default and -Ox builds matched; 1,064 independent board cases passed. SHA-256: 1866839ea400548fd9754357b19594858371592f5a244ebd6eed0a3dba94548d.
 - 35 B revision: source square moved to caller-preloaded BP, removing MOV BP,SI. NASM default and -Ox builds matched; 1,064 independent board cases passed. SHA-256: 2ff98d6571ee01853ca2c1ac6b234d32946d2d4c55fa541bf6f0986dff48a924.
 - 27 B register-preloaded revision: caller provides BP, BX, SI, CX; embedded eight-byte direction table remains included in the count. NASM default and -Ox builds matched; 1,064 independent board cases passed. SHA-256: b9df521b2245cde43de5c673b342490949c1e821d3a4aa78ec1c7293e685d791.
-- New output representation: destination squares are emitted as one-byte 0x88 indices using STOSB instead of 16-bit words. The binary size is unchanged, while the output buffer requirement is halved. The byte-output revisions are being re-tested.
+- Output representation: destination squares are emitted as one-byte 0x88 indices using STOSB rather than 16-bit words. The output buffer requirement is eight bytes instead of sixteen.
+- NASM/Unicorn CI run 52041134734 passed the current 35 B, 27 B, 31 B, and 23 B byte-output files. Each passed NASM default vs -Ox byte comparison and 1,064 independent board cases. SHA-256 values: 35 B `760009b7cca7badbbb7ca58fbd6a3965c0ac98b59854f086286e52b545a3b033`; 27 B `9af0308ca9a1c76f36d6a82cf4ea46f0e41b22e2b60414745ba312bfeb840f1`; 31 B `f4701a8a0d5f83f02eec58a557f93f120badc28104a9b1b045af5ece88bba3e8`; 23 B `118e2c982a93e46878ac98c0d627bb9ad13e9879f3b818cb62fcd929b3d48c94`.
 
 ## 2026-12-27 — Sentinel-border optimization
 
@@ -21,7 +22,8 @@
 - A 31 B standard-register version and a 23 B register-preloaded version were added. Both include their full eight-byte direction table.
 - This moves boundary validation from instructions into caller-provided board data. The additional 128 board bytes are an external memory precondition, not hidden executable code.
 - A 22 B inline fall-through variant removes RET and places the direction table before the entry point. It requires caller-preloaded registers and a defined continuation immediately after the fragment. It is not a callable routine or standalone COM game.
-- The 31 B, 23 B, and 22 B byte-output candidates await their current CI runs.
+- The 22 B inline fall-through candidate has its direction table before its entry and has no RET. It requires caller-preloaded registers and an immediate continuation after the fragment; it is not a callable routine or standalone executable. Current CI verification is pending.
+- A generic 35 B knight/king leaper image was added: 19 B shared code plus 8 B knight offsets and 8 B king offsets. The caller selects the table through SI and supplies CX=8. This consolidates two leaper move classes in one image but does not test whether a king destination is attacked. Current CI verification is pending.
 
 ## Scope
 
