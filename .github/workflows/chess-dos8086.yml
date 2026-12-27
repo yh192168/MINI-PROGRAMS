@@ -31,6 +31,7 @@ jobs:
           export PATH="$RUNNER_TEMP/chess-venv/bin:$PATH"
           sh programs/chess/dos8086/build-knight.sh "$RUNNER_TEMP/knight-moves.bin"
           sh programs/chess/dos8086/build-leaper.sh "$RUNNER_TEMP/leaper-moves.bin"
+          sh programs/chess/dos8086/build-ray.sh "$RUNNER_TEMP/ray-moves.bin"
           wc -c "$RUNNER_TEMP"/knight-moves.bin*
           sha256sum "$RUNNER_TEMP"/knight-moves.bin*
           wc -c "$RUNNER_TEMP/leaper-moves.bin"
@@ -47,5 +48,6 @@ jobs:
             ${{ runner.temp }}/knight-moves.bin.fallthrough
             ${{ runner.temp }}/leaper-moves.bin
             ${{ runner.temp }}/leaper-moves.bin.border
+            ${{ runner.temp }}/ray-moves.bin
           if-no-files-found: error
           retention-days: 30
