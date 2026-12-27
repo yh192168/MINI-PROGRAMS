@@ -186,6 +186,26 @@ static void test_promoted_major_piece_is_five_points(void)
 
 /* Both kings on Black's dead-rank row maximize empty squares available
    for pawn/lance/knight drops: 72 + 72 + 63 + 4 * 79 = 523. */
+static void test_rejected_drop_is_atomic(void)
+{
+    Position p = {0};
+    Position before;
+    Drop drop;
+
+    p.board[0] = MAKE_PIECE(1, KING);
+    p.board[4] = MAKE_PIECE(1, ROOK);
+    p.board[76] = MAKE_PIECE(0, KING);
+    p.hand[0][PAWN - PAWN] = 1;
+    p.side_to_move = 0;
+    p.move_number = 17;
+    before = p;
+
+    drop.to = 10;
+    drop.kind = PAWN;
+    assert(position_apply_drop_if_king_safe(&p, drop) == 0);
+    assert(positions_equal(&p, &before));
+}
+
 static void test_maximal_hand_drop_candidate_count_fits_523(void)
 {
     Position p = {0};
@@ -288,6 +308,7 @@ int main(void)
     test_entering_king_declaration_conditions();
     test_white_entering_king_orientation();
     test_promoted_major_piece_is_five_points();
+    test_rejected_drop_is_atomic();
     test_maximal_hand_drop_candidate_count_fits_523();
     test_500_move_impasse_waits_for_check_to_end();
     puts("Rule tests passed.");
