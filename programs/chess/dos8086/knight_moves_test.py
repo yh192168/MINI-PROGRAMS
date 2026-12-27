@@ -7,7 +7,8 @@ from pathlib import Path
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
 from unicorn.x86_const import (
     UC_X86_REG_BP, UC_X86_REG_CX, UC_X86_REG_DI, UC_X86_REG_DS,
-    UC_X86_REG_ES, UC_X86_REG_IP, UC_X86_REG_SI, UC_X86_REG_SP,
+    UC_X86_REG_EFLAGS, UC_X86_REG_ES, UC_X86_REG_IP, UC_X86_REG_SI,
+    UC_X86_REG_SP,
 )
 
 LOAD = 0x100
@@ -39,15 +40,15 @@ def emulate(code: bytes, board: bytes, source: int) -> list[int]:
     uc.mem_map(0, MEMORY)
     uc.mem_write(LOAD, code)
     uc.mem_write(BOARD, board)
-    uc.mem_write(RETURN, b"\xf4")
-    uc.reg_write(UC_X86_REG_CS, 0)
+    uc.mem_write(RETURN, b"\\xf4")
     uc.reg_write(UC_X86_REG_DS, 0)
     uc.reg_write(UC_X86_REG_ES, 0)
     uc.reg_write(UC_X86_REG_SI, source)
     uc.reg_write(UC_X86_REG_DI, OUT)
     uc.reg_write(UC_X86_REG_CX, 0xBEEF)
     uc.reg_write(UC_X86_REG_BP, 0x5678)
-    uc.reg_write(UC_X86_REG_SP, 0xFF00)
+    uc.reg_write(UC_X86_REG_SP, 0xFEFE)
+    uc.reg_write(UC_X86_REG_EFLAGS, 0)
     uc.mem_write(0xFEFE, RETURN.to_bytes(2, "little"))
     uc.reg_write(UC_X86_REG_IP, LOAD)
 

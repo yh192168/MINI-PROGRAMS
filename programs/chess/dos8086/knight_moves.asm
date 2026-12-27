@@ -6,8 +6,9 @@ org 100h
 ;
 ; Input:
 ;   SI = source square in 0x88 mailbox format (valid board square)
-;   DI = destination word-buffer offset
+;   DI = destination word-buffer offset (capacity: 8 words)
 ;   DS = ES
+;   DF = 0
 ;   DS:1000h = 128-byte board; 0=empty, 1=friendly, 2=enemy
 ;
 ; Output:
