@@ -124,6 +124,21 @@ jobs:
           make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
 
+  inplace-legal-drop-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Verify transactional drop rollback and legal drop behavior
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_DROP -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_DROP -DSHOGI_MAX_MOVES=523"
+
   direct-attack-test:
     strategy:
       fail-fast: false

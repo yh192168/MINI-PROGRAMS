@@ -523,3 +523,21 @@ signed table with bulk initialization, GCC's three-register argument calling
 convention, and a 4-byte stack alignment profile. These are separate candidates;
 each must pass the full interactive test on the exact stripped ELF before its
 size is considered.
+
+
+## 2026-12-27 — In-place legal-drop rollback experiment (pending CI)
+
+An optional `MINI_SHOGI_INPLACE_LEGAL_DROP` path applies a candidate drop
+directly to the supplied position, checks the moving side's king safety and
+the pawn-drop-mate rule, then rolls back exactly the changed state on any
+rejection: the hand count, destination square, side-to-move and (when present)
+move number. A valid drop is committed in place. The default transactional
+copy path remains unchanged.
+
+The full reference test suite already checks rollback after an illegal drop,
+a drop that leaves the king in check, and an uchifuzume pawn-drop mate; it also
+checks successful hand consumption, check evasion by drop, and legal checking
+pawn drops. A dedicated Ubuntu/macOS CI job runs the entire suite with this
+in-place profile. The ELF size matrix separately measures drop-only in-place,
+move-and-drop in-place, and the signed-table/compact-mailbox combination.
+No candidate is selected without the same post-strip terminal interaction test.
