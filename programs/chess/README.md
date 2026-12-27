@@ -52,3 +52,17 @@ The shared size script emits the selected compact executable to `programs/build/
 ## Scope limits
 
 The engine does not implement repetition history, threefold/fivefold repetition, 50-move claims, 75-move automatic draws, or insufficient-material adjudication. It is not a complete FIDE tournament arbiter. The 3,536-byte figure is a reproducible engineering candidate, not an official record.
+
+
+## 100-byte Z80 experiments
+
+The active experimental branch contains two small Sinclair ZX Spectrum / Z80 terminal board editors:
+
+| Image | Bytes | Scope |
+|---|---:|---|
+| `text-loop-40.asm` | **40 B** | Reads two compact square symbols, moves one board byte and displays the 72-byte board |
+| `text-loop-48.asm` | **48 B** | Same board editor, but clears the Spectrum K-mode and Caps Lock flags before input |
+
+These images require a preloaded 72-byte board at RAM address `0x9000`, Spectrum ROM keyboard scanning through LAST_K, and ROM character output through RST 16. The 48-byte image also assumes the standard Spectrum IY base at `0x5C3A` and normal maskable interrupts. Three of the compact input symbols use Spectrum Extended mode. See [the input mapping and runtime assumptions](experiments/z80/SQUARE-SYMBOL.md).
+
+**Neither image is a chess game.** They do not initialize the starting position, check legal moves, enforce turns, implement chess rules, determine game endings, or play a computer reply. The exact assembly and Z80Ex tests are maintained on the `chess-100b` experimental branch; the current workflow has not yet completed. The 100-byte target remains an experimental goal, not an achieved or Guinness-certified record.
