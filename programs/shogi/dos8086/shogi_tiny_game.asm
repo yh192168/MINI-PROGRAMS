@@ -128,13 +128,13 @@ generate:
     cbw
     xchg ax,si
     lea si,[bx+si]
-    mov bx,bp
 .direction:
     lodsb
     test al,al
     jz .finished
     cbw
     xchg ax,dx
+    mov bx,bp
     add bx,dx
 .ray:
     mov al,[bx]
