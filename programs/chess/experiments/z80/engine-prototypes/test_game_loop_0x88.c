@@ -7,6 +7,7 @@
 #define GAME_TURN (GAME_LOAD+6)
 #define HUMAN_LOAD 0x7cc0
 #define DISPLAY_LOAD 0x7d80
+#define INIT_LOAD 0x7d00
 #define FILTER_LOAD 0x7b00
 #define SCAN_LOAD 0x7530
 #define PAWN_BASE 0x7600
@@ -26,6 +27,7 @@
 #define RETURN_ADDRESS 0x6000
 
 #define GAME_BYTES 34
+#define INIT_BYTES 75
 #define HUMAN_BYTES 30
 #define DISPLAY_BYTES 81
 #define FILTER_BYTES 122
@@ -82,6 +84,69 @@ static void make_expected_board(uint8_t board[256]) {
     make_mate_in_one(board);
     board[0x51]=0;
     board[0x61]=0x39; /* Qb7# */
+}
+
+static int run_startup(Z80EX_CONTEXT *cpu,Machine *m,
+                       const uint8_t init_board[INIT_BYTES]) {
+    static const uint8_t expected_output[72]={
+        'r','n','b','q','k','b','n','r',13,
+        'p','p','p','p','p','p','p','p',13,
+        '.','.','.','.','.','.','.','.',13,
+        '.','.','.','.','.','.','.','.',13,
+        '.','.','.','.','.','.','.','.',13,
+        '.','.','.','.','.','.','.','.',13,
+        'P','P','P','P','P','P','P','P',13,
+        'R','N','B','Q','K','B','N','R',13
+    };
+    uint8_t expected_board[256]={0};
+    unsigned steps,file;
+    static const uint8_t white_back[8]=
+        {0x29,0x11,0x19,0x39,0x41,0x19,0x11,0x29};
+    static const uint8_t black_back[8]=
+        {0x2b,0x13,0x1b,0x3b,0x43,0x1b,0x13,0x2b};
+
+    for(file=0;file<8;++file) {
+        expected_board[file]=white_back[file];
+        expected_board[0x10u+file]=0x05;
+        expected_board[0x60u+file]=0x07;
+        expected_board[0x70u+file]=black_back[file];
+    }
+
+    memset(m->mem+BOARD_PAGE,0xa5,256);
+    m->mem[RST16]=0xc9;
+    m->mem[0xfffc]=(uint8_t)(RETURN_ADDRESS&0xffu);
+    m->mem[0xfffd]=(uint8_t)(RETURN_ADDRESS>>8);
+    m->output_count=0;
+    z80ex_reset(cpu);
+    z80ex_set_reg(cpu,regSP,0xfffc);
+    z80ex_set_reg(cpu,regPC,GAME_LOAD);
+
+    for(steps=0;steps<1000000u;++steps) {
+        Z80EX_WORD pc=z80ex_get_reg(cpu,regPC);
+        if(pc==GAME_TURN) break;
+        if(pc==RST16) {
+            if(m->output_count>=sizeof(m->output)) {
+                fprintf(stderr,"startup display overflow\\n");
+                return 0;
+            }
+            m->output[m->output_count++]=
+                (uint8_t)(z80ex_get_reg(cpu,regAF)>>8);
+        }
+        z80ex_step(cpu);
+    }
+    if(steps==1000000u) {
+        fprintf(stderr,"game startup timed out\\n");
+        return 0;
+    }
+    if(m->output_count!=sizeof(expected_output) ||
+       memcmp(m->output,expected_output,sizeof(expected_output))!=0 ||
+       memcmp(m->mem+BOARD_PAGE,expected_board,256)!=0 ||
+       z80ex_get_reg(cpu,regSP)!=0xfffc) {
+        fprintf(stderr,"game startup board/display/stack mismatch: output=%u SP=%04x\\n",
+                m->output_count,z80ex_get_reg(cpu,regSP));
+        return 0;
+    }
+    return 1;
 }
 
 static int run_mate_sequence(Z80EX_CONTEXT *cpu,Machine *m) {
@@ -161,36 +226,38 @@ static int run_mate_sequence(Z80EX_CONTEXT *cpu,Machine *m) {
 
 int main(int argc,char **argv) {
     static Machine machine;
-    uint8_t game[GAME_BYTES],human[HUMAN_BYTES],display[DISPLAY_BYTES];
+    uint8_t game[GAME_BYTES],init[INIT_BYTES],human[HUMAN_BYTES],display[DISPLAY_BYTES];
     uint8_t filter[FILTER_BYTES],scanner[SCAN_BYTES],pawn[PAWN_BYTES];
     uint8_t slider[SLIDER_BYTES],leaper[LEAPER_BYTES],attack[ATTACK_BYTES];
     uint8_t move[MOVE_BYTES],king[KING_BYTES],black_reply[BLACK_REPLY_BYTES];
     uint8_t input[INPUT_BYTES],matcher[MATCHER_BYTES];
     Z80EX_CONTEXT *cpu;
 
-    if(argc!=15) {
+    if(argc!=16) {
         fprintf(stderr,
           "usage: %s game human display filter scanner pawn slider leaper attack move king black-reply input matcher\n",
           argv[0]);
         return 2;
     }
     if(!load_exact(argv[1],game,sizeof(game)) ||
-       !load_exact(argv[2],human,sizeof(human)) ||
-       !load_exact(argv[3],display,sizeof(display)) ||
-       !load_exact(argv[4],filter,sizeof(filter)) ||
-       !load_exact(argv[5],scanner,sizeof(scanner)) ||
-       !load_exact(argv[6],pawn,sizeof(pawn)) ||
-       !load_exact(argv[7],slider,sizeof(slider)) ||
-       !load_exact(argv[8],leaper,sizeof(leaper)) ||
-       !load_exact(argv[9],attack,sizeof(attack)) ||
-       !load_exact(argv[10],move,sizeof(move)) ||
-       !load_exact(argv[11],king,sizeof(king)) ||
-       !load_exact(argv[12],black_reply,sizeof(black_reply)) ||
-       !load_exact(argv[13],input,sizeof(input)) ||
-       !load_exact(argv[14],matcher,sizeof(matcher)))
+       !load_exact(argv[2],init,sizeof(init)) ||
+       !load_exact(argv[3],human,sizeof(human)) ||
+       !load_exact(argv[4],display,sizeof(display)) ||
+       !load_exact(argv[5],filter,sizeof(filter)) ||
+       !load_exact(argv[6],scanner,sizeof(scanner)) ||
+       !load_exact(argv[7],pawn,sizeof(pawn)) ||
+       !load_exact(argv[8],slider,sizeof(slider)) ||
+       !load_exact(argv[9],leaper,sizeof(leaper)) ||
+       !load_exact(argv[10],attack,sizeof(attack)) ||
+       !load_exact(argv[11],move,sizeof(move)) ||
+       !load_exact(argv[12],king,sizeof(king)) ||
+       !load_exact(argv[13],black_reply,sizeof(black_reply)) ||
+       !load_exact(argv[14],input,sizeof(input)) ||
+       !load_exact(argv[15],matcher,sizeof(matcher)))
         return 2;
 
     memcpy(machine.mem+GAME_LOAD,game,sizeof(game));
+    memcpy(machine.mem+INIT_LOAD,init,sizeof(init));
     memcpy(machine.mem+HUMAN_LOAD,human,sizeof(human));
     memcpy(machine.mem+DISPLAY_LOAD,display,sizeof(display));
     memcpy(machine.mem+FILTER_LOAD,filter,sizeof(filter));
@@ -208,6 +275,9 @@ int main(int argc,char **argv) {
     cpu=z80ex_create(mem_read,&machine,mem_write,&machine,
                      NULL,NULL,NULL,NULL,NULL,NULL);
     if(!cpu){fprintf(stderr,"Z80Ex initialization failed\n");return 2;}
+    if(!run_startup(cpu,&machine,init)) {
+        z80ex_destroy(cpu);return 1;
+    }
     if(!run_mate_sequence(cpu,&machine)) {
         z80ex_destroy(cpu);return 1;
     }
