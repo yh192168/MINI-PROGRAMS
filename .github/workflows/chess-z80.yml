@@ -52,6 +52,7 @@ jobs:
           z80asm -o build/chess-z80/slider-rays-0x88.bin programs/chess/experiments/z80/engine-prototypes/slider-rays-0x88.asm
           z80asm -o build/chess-z80/pawn-moves-0x88.bin programs/chess/experiments/z80/engine-prototypes/pawn-moves-0x88.asm
           z80asm -o build/chess-z80/leaper-0x88.bin programs/chess/experiments/z80/engine-prototypes/leaper-0x88.asm
+          z80asm -o build/chess-z80/scan-dispatch-0x88.bin programs/chess/experiments/z80/engine-prototypes/scan-dispatch-0x88.asm
       - name: Verify exact payloads
         run: |
           python3 - <<'PY'
@@ -106,6 +107,7 @@ jobs:
           assert (Path("build/chess-z80/slider-rays-0x88.bin").stat().st_size) == 59
           assert (Path("build/chess-z80/pawn-moves-0x88.bin").stat().st_size) == 77
           assert (Path("build/chess-z80/leaper-0x88.bin").stat().st_size) == 48
+          assert 0 < Path("build/chess-z80/scan-dispatch-0x88.bin").stat().st_size < 208
           PY
       - name: Execute coordinate parser in Z80 emulator
         run: |
@@ -146,6 +148,8 @@ jobs:
           build/chess-z80/test-pawn-moves-0x88 build/chess-z80/pawn-moves-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_leaper_0x88.c -lz80ex -o build/chess-z80/test-leaper-0x88
           build/chess-z80/test-leaper-0x88 build/chess-z80/leaper-0x88.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_scan_dispatch_0x88.c -lz80ex -o build/chess-z80/test-scan-dispatch-0x88
+          build/chess-z80/test-scan-dispatch-0x88 build/chess-z80/scan-dispatch-0x88.bin build/chess-z80/pawn-moves-0x88.bin build/chess-z80/slider-rays-0x88.bin build/chess-z80/leaper-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_62.c -lz80ex -o build/chess-z80/test-text-loop-62
           build/chess-z80/test-text-loop-62 build/chess-z80/text-loop-62.bin
       - name: Upload Z80 binary probes
