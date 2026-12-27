@@ -44,6 +44,8 @@ The 424-byte Linux ELF and DOS COM candidates use different architectures, execu
 
 ## Smallest complete-game target — DOS 8086 COM
 
+**Target: 100 bytes total for the complete game executable.** This is an engineering goal, not a current size or a Guinness rule. The code must remain one runnable game with human input, CPU replies, flips, pass handling, and end-game result; move-selection fragments do not qualify.
+
 A separate assembly target is being developed for the actual record attempt: `dos8086/othello_game_v1.asm`. Unlike the byte-count selector fragments above, this is intended to be one complete executable that starts a match, accepts human moves, plays the CPU side, flips discs, handles passes, and reports the result. The interface is text-only.
 
 The target is an Intel 8086 DOS COM file assembled directly by NASM. The full `.COM` file is the measurement unit; code, messages, and embedded tables are included. Runtime board memory is not stored as a separate data file. The CPU strategy is deliberately basic: it chooses the first legal move in row-major order.
