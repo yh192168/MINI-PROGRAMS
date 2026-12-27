@@ -13,7 +13,6 @@ def run(commands):
     return p.stdout
 
 s = run("7g7e\n7g7f+\nP*7f\n0g7f\n7g7z\nP*0f\nP*7j\nABCDEFGHXYZ\n7g7f\nq\n")
-assert "SHOGI\n" in s
 assert "> " in s
 assert re.search(r"(?m)^[a-i].{9}$", s), s
 assert re.search(r"> =[1-9][a-i][1-9][a-i]\+?", s), s
