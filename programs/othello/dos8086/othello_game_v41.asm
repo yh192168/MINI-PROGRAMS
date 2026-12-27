@@ -108,7 +108,7 @@ find:
     jc .scan
     ret
 .none:
-.bad:
+bad_common:
     inc di
     stc
     ret
@@ -116,7 +116,7 @@ find:
 ; DI = candidate square. Apply all flips if legal; CF reports invalid.
 try:
     cmp byte [di],0x7F
-    jne .bad
+    jne bad_common
     mov si,directions
 .ray:
     lodsb
@@ -146,7 +146,7 @@ try:
     ret
 .done:
     cmp [di],dh
-    jne .bad
+    jne bad_common
     ret
 
 
