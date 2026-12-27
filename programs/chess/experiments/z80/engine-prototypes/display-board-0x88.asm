@@ -55,7 +55,7 @@ print:
         ld a,13
         rst 16
         ld a,e
-        sub 8
+        sub $18
         ld e,a
         djnz row
         ret
