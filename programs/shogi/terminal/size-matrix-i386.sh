@@ -101,6 +101,10 @@ build gcc-i386-march386-no-tail -march=i386 -fjump-tables -fno-tree-tail-merge
 build gcc-i386-march386-stack4 -march=i386 -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2
 build gcc-i386-march386-regparm -march=i386 -fjump-tables -mregparm=3
 
+build gcc-i386-direct-union-fast-glyph-no-align -march=i386 -fjump-tables -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER -DMINI_SHOGI_FAST_GLYPH
+build gcc-i386-direct-union-fast-glyph-align1 -march=i386 -fjump-tables -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER -DMINI_SHOGI_FAST_GLYPH
+build gcc-i386-direct-union-fast-glyph-no-functions-align -march=i386 -fjump-tables -fno-align-functions -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER -DMINI_SHOGI_FAST_GLYPH
+build gcc-i386-direct-union-fast-glyph-no-top-reorder -march=i386 -fjump-tables -fno-toplevel-reorder -DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER -DMINI_SHOGI_FAST_GLYPH
 if [ -z "$BEST_FILE" ]; then echo "No passing candidate" >&2; exit 1; fi
 cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-i386-best"
 printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
