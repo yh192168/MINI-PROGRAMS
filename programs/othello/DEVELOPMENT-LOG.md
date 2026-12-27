@@ -535,3 +535,12 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Optimization: remove the unconditional `JMP .movehuman` after the optional pass-counter increment. In both release and instrumented builds, control naturally falls through into `.movehuman`; after the test-only counter increment, the next instruction is already the same label.
 - Expected saving: 2 bytes; expected release size **205 bytes**, pending NASM measurement.
 - The complete-game behavior, human/CPU move selection, board display, scoring and result output are unchanged. The same independent DOSBox oracle covers both winners, a draw, forced passes, illegal input, final board and pass count.
+
+
+## 2026-12-27 — complete DOS game v38 (verification pending)
+
+- Parent: v37 (expected 205 bytes).
+- Optimization: merge the failed-candidate scan advance into the move-validation failure handler. Previously `find` had `JC .retry / INC DI / JMP .scan`, while `try` ended failed validation at `STC / RET`. v38 changes the caller to `JC .scan` and makes `.bad` execute `INC DI / STC / RET`.
+- The DI advance is still exactly once for an invalid candidate found by the scanner. For a manually entered occupied/illegal square, DI is no longer relevant after the caller returns to the turn loop.
+- Expected saving: 2 bytes; expected release size **203 bytes**, pending NASM size measurement and complete DOSBox oracle.
+- All normal match fixtures and one-byte input exhaustive checks are unchanged.
