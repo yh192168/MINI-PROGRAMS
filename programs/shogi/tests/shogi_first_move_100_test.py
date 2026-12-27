@@ -4,10 +4,11 @@ from pathlib import Path
 import random
 import sys
 
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR, UC_HOOK_CODE
 from unicorn.x86_const import (
     UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS,
     UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_EFLAGS, UC_X86_REG_AX,
+    UC_X86_REG_BP, UC_X86_REG_BX, UC_X86_REG_SI, UC_X86_REG_CX,
 )
 
 from dos8086_movegen_test import BACK, expected_moves
@@ -66,6 +67,19 @@ def run(image: bytes, board: bytearray) -> int:
     emu.reg_write(UC_X86_REG_EFLAGS, 0x400)
     emu.reg_write(UC_X86_REG_IP, LOAD)
     exits = []
+    trace = []
+
+    def trace_code(machine, address, _size):
+        bp = machine.reg_read(UC_X86_REG_BP)
+        if bp == 0x101c and len(trace) < 80:
+            bx = machine.reg_read(UC_X86_REG_BX)
+            si = machine.reg_read(UC_X86_REG_SI)
+            ax = machine.reg_read(UC_X86_REG_AX)
+            cx = machine.reg_read(UC_X86_REG_CX)
+            src = bytes(machine.mem_read(bp, 1))[0]
+            direction = bytes(machine.mem_read(si, 1))[0]
+            target = bytes(machine.mem_read(bx, 1))[0]
+            trace.append((hex(address), hex(ax), hex(bx), hex(si), hex(cx), src, direction, target))
 
     def interrupt(machine, number, _data):
         if number == 0x20:
@@ -74,15 +88,16 @@ def run(image: bytes, board: bytearray) -> int:
         else:
             raise AssertionError(f"unexpected interrupt {number:#x}")
 
+    emu.hook_add(UC_HOOK_CODE, trace_code)
     emu.hook_add(UC_HOOK_INTR, interrupt)
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=2_000_000, count=500_000)
     if exits != [0x20]:
         raise AssertionError(f"COM did not return to DOS: {exits!r}")
-    return emu.reg_read(UC_X86_REG_AX)
+    return emu.reg_read(UC_X86_REG_AX), trace
 
 
 def check(image: bytes, board: bytearray, label: str):
-    result = run(image, board)
+    result, trace = run(image, board)
     expected = expected_moves(oracle_board(board), 0)
     if not expected:
         if result != 0:
@@ -90,7 +105,7 @@ def check(image: bytes, board: bytearray, label: str):
         return
     move = ((result & 0xff) - 1, ((result >> 8) & 0xff) - 1)
     if move not in expected:
-        raise AssertionError(f"{label}: returned {move}, not in {expected[:8]}")
+        raise AssertionError(f"{label}: returned {move}, not in {expected[:8]}; trace={trace}")
     src, dst = move
     if board[src] not in range(1, 9):
         raise AssertionError(f"{label}: returned non-Black source {src}")
