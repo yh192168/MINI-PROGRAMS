@@ -83,7 +83,7 @@ def main(path: str):
     out, replies, board = run(path, b"7g7f\r2g2f\rq\r")
     if len(replies) != 2:
         raise AssertionError(f"expected two computer replies, got {replies!r}; output={out!r}")
-    if board[82] != 0 or board[83] != 1:
+    if board[82] != 0 or board[72] != 1 or board[87] != 0 or board[77] != 1:
         # The test does not assume the computer's chosen reply, but both human
         # pawn moves must have changed the human's original squares.
         raise AssertionError("human pawn moves were not applied to the internal board")
