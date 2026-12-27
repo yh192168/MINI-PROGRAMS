@@ -13,6 +13,7 @@ command -v "$CC" >/dev/null 2>&1 || {
 }
 "$CC" -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny -mmsdos \
   -fno-jump-tables -fno-inline-small-functions -fomit-frame-pointer \
+  -mregparmcall \
   -fno-ident -fno-stack-protector -fno-pic -fno-pie \
   -ffreestanding -fno-builtin -ffunction-sections -fdata-sections \
   -DMINI_SHOGI_DOS16 -DMINI_SHOGI_DOS_TEST_IO \
