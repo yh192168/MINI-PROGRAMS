@@ -428,3 +428,13 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - SHA-256: `1acb5e9728c5dd610745f26e81e3947ca466f1eee89ff072e3c99f483c64f44e`.
 - GitHub Actions run `52041727499` passed: full DOSBox match, final score 2–51, 11 forced passes, exact final board/pass-count comparison.
 - Remaining to the 100-byte complete-game target: **144 bytes**.
+
+
+### v22 — 243 bytes (verified; current minimum)
+- Source: `dos8086/othello_game_v22.asm`.
+- Removed the explicit `CLD` at the COM entry point, relying on the DOS COM entry condition DF=0. This is now an explicit runtime precondition; the candidate was exercised in DOSBox with that entry state.
+- Release size: **243 bytes**, 1 byte below v21.
+- SHA-256: `4c49cd4291569d76f489f3f7c57272132ac3daab3df001da6ab34c5088e66c5c`.
+- GitHub Actions run `52042026765` passed: complete DOSBox match, 2–51 final score, 11 forced passes, independent final-board/pass-count comparison.
+- Compatibility caveat: the no-CLD build assumes the DOS loader enters the COM program with DF clear. A caller or nonstandard loader that violates this precondition is outside this candidate's tested contract.
+- Remaining to the 100-byte complete-game target: **143 bytes**.
