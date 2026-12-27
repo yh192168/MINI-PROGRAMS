@@ -274,3 +274,18 @@ matching the nine contiguous piece glyphs. The command parser now treats
 only the exact one-character command `q` as quit; inputs such as `qbad`
 are rejected as malformed moves rather than silently terminating the game.
 The interaction test covers this edge case.
+
+
+## 2026-12-27 — Direct-length string output and compact hand notation
+
+Literal terminal messages now use compile-time string lengths rather than
+runtime NUL scans. Computer move formatting returns its explicit output length
+(4 for a normal move/drop, 5 for a promoted move), so the move text is written
+without appending or scanning a NUL terminator. The hand display drops
+inter-item spaces while retaining side, piece letters, counts and the empty
+hand marker. This keeps all game information while reducing fixed output
+bytes and the formatter's runtime code.
+
+The quit command now matches only the exact single-character `q`. The
+optional shared-syscall version remains a size-matrix candidate, not the
+default production path.
