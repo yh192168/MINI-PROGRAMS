@@ -12,9 +12,6 @@ start:
     cld
     call init
 .loop:
-    mov dx,prompt
-    mov ah,9
-    int 0x21
     mov dx,input_buf
     mov ah,0x0a
     int 0x21
