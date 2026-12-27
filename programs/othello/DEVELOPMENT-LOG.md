@@ -506,7 +506,7 @@ Corrected candidates preserve the 8-row display:
 - **v31:** restore CR/LF border bytes (`0A0Dh`) and the original score base (`44h`). Keep the one-byte pointer calculation improvement. Expected **220 bytes**.
 - **v32:** same CR/LF-safe board as v31; use direct-console INT 29h final result output. Expected **218 bytes**.
 - **v33:** same display-safe v32; use `AAM 8` + `AAD 10` instead of the longer `MOV AH,0 / MOV BL,8 / DIV BL / XCHG AL,AH`. Expected **213 bytes**.
-- **v34:** use internal cell tags `7Eh` (human), `80h` (CPU), and `7Fh` (empty), plus separator tags `4Fh,4Ch`. The renderer subtracts `42h` before INT 29h, so those bytes display as `<`, `>`, `=`, CR, LF. The score base becomes `7Ch`. CPU's sign bit and the manual-flip flag in CH are combined by `OR CH,DH / JS`, removing the separate side comparison and test. Expected **211 bytes**.
+- **v34:** use internal cell tags `7Eh` (human), `80h` (CPU), and `7Fh` (empty), plus separator tags `4Fh,4Ch`. The renderer subtracts `42h` before INT 29h, so those bytes display as `<`, `>`, `=`, CR, LF. The score base becomes `7Ch`. CPU's sign bit and the manual-flip flag in CH are combined by `OR CH,DH / JNS .valid`, removing the separate side comparison and test. Expected **211 bytes**.
 - v34's oracle decodes the shifted internal tags as X=7Eh, O=80h, empty=7Fh and reverses winner-marker interpretation so it still reports the human and CPU sides correctly.
 
 All figures remain predictions until NASM assembles the release COM and the DOSBox complete-game oracle passes. The last verified baseline is v28 at 231 bytes.
@@ -514,10 +514,9 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 
 ## 2026-12-27 — complete DOS game v35 (verification pending)
 
-- Parent: display-safe v34 (expected 211 bytes).
-- Change A: initialize the two center rows using DX directly: `MOV DX,807Eh / MOV [board+44],DX / XCHG DH,DL / MOV [board+54],DX`. This removes the final `MOV DX,AX` and avoids switching the data flow back from AX; expected saving 2 bytes.
-- Change B: select the human input branch using `OR DH,DH / JS .play` rather than `CMP DH,7Eh / JNE .play`. Because CPU's tag is 80h and human's is 7Eh, sign distinguishes the side. Expected saving 1 byte.
-- Full game rules, AAM/AAD mapping, visible row separators, and result-score bias are unchanged.
+- Parent: display-safe v34 (expected 211 bytes). The shared flip routine uses `OR CH,DH / JNS .valid`: the human legal-move scan is check-only, while a CPU turn or manually entered human move applies flips.
+- Change A: initialize the two center rows using DX directly: `MOV DX,807Eh / MOV [board+44],DX / XCHG DH,DL / MOV [board+54],DX`. This removes the final `MOV DX,AX`; expected saving 2 bytes.
+- Change B: select the human input branch using `OR DH,DH / JS .play` rather than `CMP DH,7Eh / JNE .play`. CPU's tag is 80h and human's is 7Eh, so the sign bit distinguishes the side. Expected saving 1 byte.
 - Expected release size: **208 bytes**, pending NASM assembly and DOSBox oracle verification.
 
 
