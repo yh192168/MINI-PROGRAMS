@@ -24,7 +24,7 @@ The proposed record measures the size, in bytes, of one executable file that pla
 - SHA-256: `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`.
 - Source: `programs/othello/dos8086/othello_game_v32.asm`.
 - Build: `programs/othello/dos8086/build-game-v32.sh`; NASM 3.01.
-- Independent full-game verification: [GitHub Actions run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063045015).
+- Independent full-game verification: [GitHub Actions run 52066163896](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066163896).
 - Tests: four DOSBox complete-game fixtures; CPU win, human wins, draw, forced passes, exact final-board and pass-count comparison, and illegal-opening-move rejection.
 
 The 459-byte test-only image includes file-input/state-export instrumentation. It is not the 224-byte release and is not part of the size claim.
@@ -49,17 +49,17 @@ The proposed record measures the size, in bytes, of one runnable program that st
 
 ### Reproduced candidate
 
-- Release: **4,496 bytes**, stripped one-load Linux x86-64 ELF.
-- SHA-256: `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`.
+- Release: **4,144 bytes**, stripped one-load Linux x86-64 ELF.
+- SHA-256: `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
 - Source: `programs/shogi/terminal/tiny_terminal.c` with the shared rules engine.
 - Compiler/build: GCC 15.2.0; freestanding, no C library or dynamic loader; direct Linux x86-64 system calls.
-- Independent interaction and compiler-matrix verification: [GitHub Actions run 52063672076](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
+- Independent interaction and compiler-matrix verification: [GitHub Actions run 52064027628](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
 
 ### Known scope limitations
 
-This compact profile starts only from the standard initial position. It does not load arbitrary SFEN positions, track repetition/perpetual-check history, or fully adjudicate every tournament ending (including full impasse conditions). These omissions are explicit. The 145-byte and other tiny Shogi programs in the repository are move generators, not complete playable games, and are excluded.
+The 4,144-byte profile uses a terminal-only 523-slot move-generator bound: board pseudo-legal candidates are bounded at 308 and drop candidates at 523. The existing rules test constructs the maximum 523-drop case. The terminal preconditions guarantee valid game positions and non-null generator output arrays; the general-purpose reference generators retain their defensive count checks. This compact profile starts only from the standard initial position. It does not load arbitrary SFEN positions, track repetition/perpetual-check history, or fully adjudicate every tournament ending (including full impasse conditions). These omissions are explicit. The 145-byte and other tiny Shogi programs in the repository are move generators, not complete playable games, and are excluded.
 
-The 4,496-byte candidate supersedes a previously verified 4,656-byte compact-UI build. The measured file is an ELF executable whose Linux kernel interface is an operating-system dependency. It uses no C library, dynamic loader or undefined external symbol. Guinness must determine whether a Linux-kernel-dependent executable is eligible and how any runtime dependency is treated. Do not describe this as a bare-metal or dependency-free executable.
+The 4,144-byte candidate supersedes a previously verified 4,176-byte shared-search build, 4,208-byte shared-search build, 4,496-byte trusted-generated-move build and 4,656-byte compact-UI build. The measured file is an ELF executable whose Linux kernel interface is an operating-system dependency. It uses no C library, dynamic loader or undefined external symbol. Guinness must determine whether a Linux-kernel-dependent executable is eligible and how any runtime dependency is treated. Do not describe this as a bare-metal or dependency-free executable.
 
 Because tournament-ending adjudication is not complete in this compact profile, the title wording and rules scope are especially subject to Guinness review. If Guinness requires full tournament Shogi, this candidate must be expanded and remeasured before an attempt.
 
