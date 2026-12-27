@@ -40,6 +40,9 @@ def run(path: str, keys: bytes):
             exits.append("int20")
             machine.emu_stop()
             return
+        if number == 0x29:
+            output.append(machine.reg_read(UC_X86_REG_AX) & 0xFF)
+            return
         if number != 0x21:
             raise AssertionError(f"unexpected interrupt {number:#x}")
         ax = machine.reg_read(UC_X86_REG_EFLAGS)  # not the function number
