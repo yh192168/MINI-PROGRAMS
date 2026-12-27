@@ -1,0 +1,277 @@
+bits 16
+cpu 8086
+org 100h
+
+; Complete human-vs-CPU Othello game.
+; Target: single-file DOS COM, original Intel 8086 instruction set.
+; X is human, O is CPU. CPU selects the first legal square in row-major order.
+; Board: 10x10 mailbox at 2000h; X=00h, O=80h, empty='.', border=02h.
+; Input is a1..h8 (a1 bottom-left), one line per move; q quits.
+
+board equ 2000h
+
+start:
+    cld
+    mov di,board
+    mov cx,100
+    mov al,2
+    rep stosb
+    mov di,board+11
+    mov bp,8
+.initrow:
+    mov al,'.'
+    mov cx,8
+    rep stosb
+    add di,2
+    dec bp
+    jnz .initrow
+
+    mov byte [board+44],0
+    mov byte [board+55],0
+    mov byte [board+45],80h
+    mov byte [board+54],80h
+
+.turn:
+    call draw
+    mov dh,[side]
+    mov dl,dh
+    xor dl,80h
+    call find
+    jnc .hasmove
+
+    xor byte [side],80h
+    mov dh,[side]
+    mov dl,dh
+    xor dl,80h
+    call find
+    jc .gameover
+    mov dx,passmsg
+    mov ah,9
+    int 21h
+    jmp .turn
+
+.hasmove:
+    cmp byte [side],0
+    jne .cpu
+    mov dx,prompt
+    mov ah,9
+    int 21h
+    mov dx,inputbuf
+    mov ah,0Ah
+    int 21h
+    mov al,[inputbuf+2]
+    cmp al,'q'
+    je .exit
+    sub al,'a'
+    cmp al,7
+    ja .turn
+    mov bl,al
+    mov al,[inputbuf+3]
+    sub al,'1'
+    cmp al,7
+    ja .turn
+    mov ah,0
+    neg al
+    add al,8
+    mov cl,10
+    mul cl
+    xor bh,bh
+    add ax,bx
+    mov di,board+2
+    add di,ax
+    mov dh,[side]
+    mov dl,dh
+    xor dl,80h
+    call check
+    jc .illegal
+    jmp .move
+
+.cpu:
+    mov dx,cpumsg
+    mov ah,9
+    int 21h
+
+.move:
+    call apply
+    xor byte [side],80h
+    jmp .turn
+
+.illegal:
+    mov dx,illegalmsg
+    mov ah,9
+    int 21h
+    jmp .turn
+
+.gameover:
+    call score
+    cmp bl,bh
+    je .draw
+    jb .owins
+    mov dx,xwins
+    jmp .result
+.owins:
+    mov dx,owins
+    jmp .result
+.draw:
+    mov dx,drawmsg
+.result:
+    mov ah,9
+    int 21h
+.exit:
+    mov ax,4C00h
+    int 21h
+
+draw:
+    mov dx,header
+    mov ah,9
+    int 21h
+    mov si,board+11
+    mov bl,8
+.row:
+    mov dl,bl
+    add dl,'0'
+    mov ah,2
+    int 21h
+    mov dl,' '
+    int 21h
+    mov cx,8
+.cell:
+    mov dl,[si]
+    test dl,dl
+    jz .black
+    js .white
+    jmp .emit
+.black:
+    mov dl,'X'
+    jmp .emit
+.white:
+    mov dl,'O'
+.emit:
+    mov ah,2
+    int 21h
+    mov dl,' '
+    int 21h
+    inc si
+    loop .cell
+    add si,2
+    mov dl,13
+    int 21h
+    mov dl,10
+    int 21h
+    dec bl
+    jnz .row
+    ret
+
+; Find the first legal square. DI is returned one byte past the square.
+; DH=current side tag; DL=opponent tag. CF=1 means no legal move.
+find:
+    mov cx,100
+    mov di,board
+.scan:
+    mov al,'.'
+    repne scasb
+    jnz .none
+    call check
+    jc .scan
+    ret
+.none:
+    stc
+    ret
+
+; Check the candidate at DI-1. CF=0 legal, CF=1 illegal.
+check:
+    cmp byte [di-1],'.'
+    jne .bad
+    mov si,directions
+.ray:
+    lodsb
+    cbw
+    xchg ax,bp
+    lea bx,[di+bp]
+    inc bp
+    jz .bad
+    cmp [bx],dl
+    jne .ray
+.walk:
+    add bx,bp
+    cmp [bx],dh
+    je .good
+    cmp [bx],dl
+    je .walk
+    jmp .ray
+.good:
+    clc
+    ret
+.bad:
+    stc
+    ret
+
+; DI is one byte past the selected square; DH/DL are current/opponent tags.
+apply:
+    mov cx,di
+    dec cx
+    mov bx,cx
+    mov [bx],dh
+    mov si,directions
+.dir:
+    lodsb
+    cbw
+    xchg ax,bp
+    lea bx,[di+bp]
+    inc bp
+    jz .done
+    cmp [bx],dl
+    jne .dir
+.walk:
+    add bx,bp
+    cmp [bx],dh
+    je .flip
+    cmp [bx],dl
+    je .walk
+    jmp .dir
+.flip:
+    sub bx,bp
+    cmp bx,cx
+    je .dir
+    mov [bx],dh
+    jmp .flip
+.done:
+    ret
+
+; Count final X in BL and O in BH.
+score:
+    xor bx,bx
+    mov si,board+11
+    mov bp,8
+.row:
+    mov cx,8
+.cell:
+    mov al,[si]
+    test al,al
+    jz .black
+    js .white
+    jmp .next
+.black:
+    inc bl
+    jmp .next
+.white:
+    inc bh
+.next:
+    inc si
+    loop .cell
+    add si,2
+    dec bp
+    jnz .row
+    ret
+
+side db 0
+directions db -12,-11,-10,-2,8,9,10,0,-1
+header db "   a b c d e f g h",13,10,'$'
+prompt db 13,10,"X move (a1-h8, q quits): $"
+inputbuf db 3,0,3 dup(0)
+cpumsg db "O (CPU)",13,10,'$'
+passmsg db "PASS",13,10,'$'
+illegalmsg db "Illegal move",13,10,'$'
+xwins db 13,10,"X wins",13,10,'$'
+owins db 13,10,"O wins",13,10,'$'
+drawmsg db 13,10,"Draw",13,10,'$'
