@@ -2,8 +2,6 @@
 .globl _start
 .type _start,@function
 _start:
-    xorl %ebp, %ebp
-    andl $-16, %esp
     call tiny_terminal_main
     movl %eax, %ebx
     movl $1, %eax
