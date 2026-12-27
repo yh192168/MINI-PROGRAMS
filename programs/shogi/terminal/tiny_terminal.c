@@ -2,6 +2,14 @@
 
 static Position game;
 
+#ifdef MINI_SHOGI_DOS_TEST_IO
+static char dos_test_input[128];
+static char dos_test_output[4096];
+static unsigned int dos_test_input_len;
+static unsigned int dos_test_input_pos;
+static unsigned int dos_test_output_len;
+#endif
+
 #ifdef MINI_SHOGI_DOS16
 typedef unsigned int io_count_t;
 typedef int io_result_t;
@@ -34,12 +42,6 @@ static io_result_t rd(void *p, io_count_t n)
 }
 
 #ifdef MINI_SHOGI_DOS_TEST_IO
-static char dos_test_input[128];
-static char dos_test_output[4096];
-static unsigned int dos_test_input_len;
-static unsigned int dos_test_input_pos;
-static unsigned int dos_test_output_len;
-
 static unsigned int dos21(unsigned int ax, unsigned int bx,
                           unsigned int cx, void *dx)
 {
