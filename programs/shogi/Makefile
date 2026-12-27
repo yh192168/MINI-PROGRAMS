@@ -13,7 +13,7 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-N
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix
 
 all: mini-shogi
 
@@ -47,6 +47,9 @@ terminal-size: terminal-build
 	strip --strip-all mini-shogi-terminal-stripped
 	printf "stripped bytes:   "; wc -c < mini-shogi-terminal-stripped
 	sha256sum mini-shogi-terminal-stripped
+
+terminal-size-matrix:
+	bash terminal/size-matrix.sh
 
 size:
 	sh bench/measure-size.sh
