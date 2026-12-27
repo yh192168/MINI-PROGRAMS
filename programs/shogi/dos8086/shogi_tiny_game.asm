@@ -46,13 +46,12 @@ start:
     int 0x20
 
 parse_square:
-    mov bl,'9'
-    sub bl,[si]
-    mov al,[si+1]
-    sub al,'a'
+    mov al,[si]
+    sub al,'0'
     mov cl,10
     mul cl
-    add al,bl
+    add al,[si+1]
+    sub al,'0'
     add al,20
     ret
 
@@ -67,7 +66,7 @@ apply:
     ret
 
 print_move:
-    mov di,output_buf
+    mov di,input_buf+2
     mov al,[src]
     call format_square
     stosw
@@ -76,7 +75,7 @@ print_move:
     stosw
     mov word [di],0x0a0d
     mov byte [di+2],'$'
-    mov dx,output_buf
+    mov dx,input_buf+2
     mov ah,9
     int 0x21
     ret
@@ -84,12 +83,8 @@ print_move:
 format_square:
     sub al,20
     aam
+    add ax,0x3030
     xchg al,ah
-    add al,'a'
-    mov bl,'9'
-    sub bl,ah
-    mov ah,al
-    mov al,bl
     ret
 
 init:
@@ -145,7 +140,6 @@ generate:
     js .scan_next
     cmp al,15
     je .scan_next
-    push cx
     mov bx,piece_offsets
     xlat
     cbw
@@ -155,10 +149,6 @@ generate:
     lodsb
     shl al,1
     jz .finished
-    mov cl,1
-    jnc .step
-    mov cl,9
-.step:
     sar al,1
     cbw
     mov bx,bp
@@ -180,7 +170,6 @@ generate:
     mov ax,bp
     mov ah,bl
     stosw
-    pop cx
     ret
 .next_direction:
     jmp short .direction
@@ -210,6 +199,4 @@ directions:
 prompt:
     db 62,36
 input_buf:
-    db 5,0,0,0,0,0,0
-output_buf:
-    times 7 db 0
+    db 5,0,0,0,0,0,0,0,0
