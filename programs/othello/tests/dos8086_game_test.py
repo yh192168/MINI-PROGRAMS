@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the 8086 COM game under DOSBox; compare the final board with an independent oracle."""
+"""Run release and instrumented 8086 COM games in DOSBox against an independent oracle."""
 from __future__ import annotations
 import random
 import shutil
@@ -61,7 +61,7 @@ def make_game(seed):
         if not moves:
             other = "O" if side == "X" else "X"
             if not legal(board, other):
-                return "".join(human), board, forced_passes
+                return human, board, forced_passes
             side = other
             forced_passes += 1
             continue
@@ -74,7 +74,7 @@ def make_game(seed):
         side = "O" if side == "X" else "X"
     raise AssertionError("independent oracle did not terminate")
 
-def run_dosbox(folder: Path):
+def run_dosbox(folder: Path, command_line: str):
     if not shutil.which("dosbox") or not shutil.which("xvfb-run"):
         raise SystemExit("DOSBox and xvfb-run are required for this test")
     env = dict(__import__("os").environ)
@@ -83,7 +83,7 @@ def run_dosbox(folder: Path):
         "xvfb-run", "-a", "dosbox", "-noconsole",
         "-c", f"mount c {folder}",
         "-c", "c:",
-        "-c", "OTHELLO.COM",
+        "-c", command_line,
         "-c", "exit",
     ]
     try:
@@ -91,38 +91,58 @@ def run_dosbox(folder: Path):
                                 text=True, timeout=20)
     except subprocess.TimeoutExpired as exc:
         raise AssertionError(
-            "DOSBox did not return to its command shell after the test match; "
-            "the game may have stalled or failed to terminate."
+            f"DOSBox timed out executing {command_line}; "
+            "the COM program did not return to DOS."
         ) from exc
     if result.returncode:
         raise AssertionError(f"DOSBox failed: {result.stdout}\\n{result.stderr}")
 
-def main(exe):
-    source = Path(exe).resolve()
+def winner(board):
+    x, o = board.count("X"), board.count("O")
+    return "Draw" if x == o else "X wins" if x > o else "O wins"
+
+def main(release_exe, test_exe):
+    release = Path(release_exe).resolve()
+    instrumented = Path(test_exe).resolve()
     with tempfile.TemporaryDirectory(prefix="othello8086-") as temp:
         folder = Path(temp)
-        shutil.copyfile(source, folder / "OTHELLO.COM")
+        shutil.copyfile(release, folder / "OTHELLO.COM")
+        shutil.copyfile(instrumented, folder / "OTHTEST.COM")
         human, expected, passes = make_game(0)
         if not passes:
-            raise AssertionError('selected oracle game must exercise forced-pass handling')
+            raise AssertionError("oracle fixture must exercise forced-pass handling")
 
-        # a1 is illegal in the opening. It must be rejected without changing
-        # the board; the following oracle-generated moves must complete the game.
-        (folder / "MOVES.DAT").write_bytes(("a1" + human).encode("ascii"))
-        run_dosbox(folder)
+        # The actual release image receives ordinary DOS line input and must
+        # play the entire match, reject the first illegal move, and announce
+        # the oracle's final result.
+        release_input = "a1\r\n" + "".join(move + "\r\n" for move in human)
+        (folder / "PLAY.TXT").write_bytes(release_input.encode("ascii"))
+        run_dosbox(folder, "OTHELLO.COM < PLAY.TXT > PLAY.OUT")
+        release_output = (folder / "PLAY.OUT").read_bytes().decode("ascii", "replace")
+        expected_winner = winner(expected)
+        if "Illegal" not in release_output or expected_winner not in release_output:
+            raise AssertionError(
+                f"release COM output did not contain illegal-move rejection and {expected_winner}: "
+                f"{release_output[-1200:]}"
+            )
 
+        # Instrumented build uses only a deterministic file-input shim and a
+        # result dump; the Othello move/flip/pass/terminal code is identical.
+        (folder / "MOVES.DAT").write_bytes(("a1" + "".join(human)).encode("ascii"))
+        run_dosbox(folder, "OTHTEST.COM")
         result_path = folder / "RESULT.DAT"
         if not result_path.exists():
-            raise AssertionError("the COM did not write RESULT.DAT; match did not reach game over")
+            raise AssertionError("instrumented COM did not reach game over")
         raw = result_path.read_bytes()
         if len(raw) != 101:
             raise AssertionError(f"expected 101 result bytes, got {len(raw)}")
-
         actual = []
         for row in range(8):
             for col in range(8):
                 value = raw[(row + 1) * 10 + (col + 1)]
-                actual.append("X" if value == ord("X") else "O" if value == ord("O") else "." if value == ord(".") else f"?{value:02x}")
+                actual.append("X" if value == ord("X") else
+                              "O" if value == ord("O") else
+                              "." if value == ord(".") else f"?{value:02x}")
         if actual != expected:
             raise AssertionError(
                 "DOS game board differs from independent Othello oracle\\n"
@@ -131,9 +151,13 @@ def main(exe):
         if raw[100] != passes:
             raise AssertionError(f"pass count mismatch: expected {passes}, got {raw[100]}")
         x, o = expected.count("X"), expected.count("O")
-        print(f"DOS 8086 Othello full-game test: PASS ({source.stat().st_size} test-image bytes, {x}-{o}, {passes} forced passes; illegal a1 rejected)")
+        print(
+            f"DOS 8086 Othello release-game test: PASS "
+            f"({release.stat().st_size} bytes; full match {x}-{o}; "
+            f"{passes} forced passes; illegal a1 rejected)"
+        )
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: dos8086_game_test.py TEST-OTHELLO.COM")
-    main(sys.argv[1])
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: dos8086_game_test.py RELEASE.COM TEST.COM")
+    main(sys.argv[1], sys.argv[2])
