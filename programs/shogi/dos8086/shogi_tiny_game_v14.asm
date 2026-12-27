@@ -11,14 +11,13 @@ board equ 0x1000
 
 start:
     cld
-    mov bp,board+30
-    mov di,board-31
+    mov bp,board
+    mov di,board
     mov al,0x80
-    mov cx,197
+    mov cx,165
     rep stosb
     xor ax,ax
-    .zero_start:
-    mov di,board
+    mov di,board+30
     mov dx,9
 .zero:
     mov cl,9
@@ -27,7 +26,7 @@ start:
     dec dx
     jnz .zero
     mov si,back
-    mov di,board
+    mov di,board+30
     mov cl,9
 .top:
     lodsb
@@ -38,16 +37,16 @@ start:
     mov di,board+120
     mov cl,9
     rep movsb
-    mov byte [bp-14],135
-    mov byte [bp-8],134
-    mov byte [bp+76],6
-    mov byte [bp+82],7
+    mov byte [bp+46],135
+    mov byte [bp+52],134
+    mov byte [bp+136],6
+    mov byte [bp+142],7
     mov al,129
-    mov di,board+30
+    mov di,board+60
     mov cl,9
     rep stosb
     mov al,1
-    mov di,board+90
+    mov di,board+120
     mov cl,9
     rep stosb
 
@@ -85,6 +84,7 @@ start:
 parse_square:
     lodsw
     aad 15
+    add al,30
     ret
 
 apply:
@@ -112,13 +112,14 @@ apply:
     ret
 
 format_square:
+    sub al,30
     aam 15
     add ax,0x3030
     ret
 
 generate:
     mov bp,board
-    mov cx,135
+    mov cx,165
 .scan:
     mov al,[bp]
     xor al,0x80
