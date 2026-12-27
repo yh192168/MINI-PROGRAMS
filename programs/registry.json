@@ -11,7 +11,7 @@
       "id": "shogi",
       "name": "Japanese Shogi",
       "category": "board-game",
-      "status": "verified-text-game-4176B; standard-start-only; repetition/perpetual-check and full tournament adjudication excluded; separate-move-generator-components",
+      "status": "verified-text-game-4144B; standard-start-only; terminal-only proven 523-slot move bound; no repetition/perpetual-check or full tournament adjudication; separate-move-generator-components",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/shogi/README.md",
       "path": "programs/shogi",
@@ -42,7 +42,19 @@
       ],
       "playable_profiles": [
         {
-          "name": "Freestanding Linux x86-64 text-only human-vs-computer Shogi, shared legal-action search with default GCC flags",
+          "name": "Freestanding Linux x86-64 text-only human-vs-computer Shogi, shared search and proven 523-slot move capacity",
+          "bytes": 4144,
+          "platform": "Linux x86-64",
+          "format": "stripped one-load static ELF with non-loadable section metadata removed",
+          "sha256": "da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer; freestanding direct syscalls; custom one-load linker script; terminal-only MINI_SHOGI_TRUST_GENERATED_MOVES, MINI_SHOGI_SHARE_MOVE_SEARCH, MINI_SHOGI_ASSUME_MOVE_CAPACITY",
+          "scope": "Text-only human vs deterministic first-legal-action CPU from standard initial position. ASCII board/hands, USI move/drop input, promotion and legal-move filtering. Shared legal-action search for human-side no-move detection and CPU reply. Human board input is prechecked against generated candidates before trusted application. Terminal-only capacity assumption: board pseudo-legal moves bounded by 308 across all 40 physical pieces; drops bounded by 523 (72 pawn +72 lance +63 knight +4×79); rules test asserts the 523 maximum. Generic reference generator checks remain enabled. Does not track repetition/perpetual-check history or adjudicate all tournament endings.",
+          "verification": "GitHub Actions terminal run 52066917778 and reference/size run 52066917782 passed. Unstripped binary 5,816 B; stripped and metadata-trimmed ELF 4,144 B. SHA-256 da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2. Exact stripped file passed terminal interaction tests; matrix selected gcc-shared-search-proven-capacity with identical hash. Generic reference C11 path retains defensive checks.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "Freestanding Linux x86-64 Shogi shared legal-action search, default GCC (previous release)",
           "bytes": 4176,
           "platform": "Linux x86-64",
           "format": "stripped one-load static ELF with non-loadable section metadata removed",
@@ -51,7 +63,8 @@
           "scope": "Text-only human vs deterministic first-legal-action CPU from standard initial position. ASCII board/hands, USI move/drop input, promotion and legal move filtering. Shared legal-action search handles human-side no-move detection on a copy and CPU reply on live position. Human board input prechecked against generated pseudo-legal candidates before trusted application; drops retain full validation. No repetition/perpetual-check history or full tournament adjudication.",
           "verification": "GitHub Actions run 52065245299: terminal and size-matrix jobs succeeded. Unstripped 5,848 B; stripped and section-metadata-trimmed one-load ELF 4,176 B; exact stripped artifact passed interaction tests. Matrix minimum gcc-one-load-shared-search-default matched the release hash. Rejected 4,192 B no-dom/no-tail variants and 4,272 B in-place variant.",
           "readme": "programs/shogi/terminal/README.md",
-          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md"
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+          "previous_release": true
         },
         {
           "name": "Freestanding Linux x86-64 Shogi shared legal-action search profile (previous release)",
