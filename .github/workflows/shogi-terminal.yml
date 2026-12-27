@@ -1,0 +1,26 @@
+name: MINI-SHOGI terminal executable
+
+on:
+  push:
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-terminal.yml"
+  pull_request:
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-terminal.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  terminal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build text-only freestanding game
+        run: make -C programs/shogi terminal-build
+      - name: Test executable
+        run: make -C programs/shogi terminal-test
+      - name: Report executable size and hash
+        run: make -C programs/shogi terminal-size
