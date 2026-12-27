@@ -181,6 +181,14 @@ The RAM layout remains eight rows of nine bytes (eight piece characters plus CR)
 
 The Z80Ex test installs a small test double at `0x203C` that reproduces the ROM's actual `LD A,B / OR C / DEC BC / RET Z / LD A,(DE) / INC DE / RST 16 / JR` sequence, including its pre-decremented count. It then checks both complete 72-byte displays, the four input keys `e2e4`, and the board state change from offset 13 to 31. This validates the documented instruction sequence and call convention, not the original Spectrum ROM binary itself. The 67-byte image and test are pending GitHub Actions; do not call the result confirmed until CI passes.
 
+### 66-byte terminal board editor (CI pending)
+
+The `text-loop-66.asm` candidate is an expected **66-byte** variant of the 67-byte PR-STRING editor. SHA-256: `36e6060bc244a143cf3082542dce2ca0b28e547b87d3f678b79e0aab972fa5b8`. It changes the final absolute `JP start` into a relative `JR start`, saving one byte while keeping the same display, coordinate parsing, and RAM move.
+
+The existing PR-STRING emulator test is reused unchanged for this binary. It checks the same two 72-byte board displays, `e2e4` input, and memory update. CI is configured to verify the exact 66-byte payload and run this integration test in addition to the 67-, 68-, and 72-byte versions.
+
+**Scope remains unchanged:** the code assumes a preinitialized board, trusts the four coordinate keys, and has no chess legality, turn handling, or computer move. This is still only a terminal board editor.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
