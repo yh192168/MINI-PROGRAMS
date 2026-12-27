@@ -2,6 +2,8 @@
 
 Status: readable 0x88 reference engine plus a verified **3,536-byte freestanding Linux x86-64 executable candidate**.
 
+**Stretch target: a playable chess computer program in 100 bytes or fewer.** The current FEN-to-UCI ELF is retained as a rules/reference baseline. See [the 100-byte target and platform research](100-byte-target.md).
+
 The reference engine implements orthodox movement, captures, check detection, legal-move filtering, castling, en passant, all four promotion choices, checkmate, stalemate, FEN input, and UCI coordinate output. The opponent selects the first legal move in deterministic generation order. Repetition and complete draw adjudication remain out of scope.
 
 ## Current minimum candidate
