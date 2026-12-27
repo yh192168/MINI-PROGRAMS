@@ -196,3 +196,17 @@ The current target is **100 bytes for the entire playable game**. The verified 3
 The CI test-only image contains file-input and state-export instrumentation and is not the executable being measured. The uploaded release artifact is the 378-byte COM file. The earlier v1, 383-byte complete game remains in `dos8086/othello_game_v1.asm`.
 
 **The 100-byte target is not yet reached.** The 30-byte v37 fragment remains a move-search fragment and is not included in the complete-game record size.
+
+
+### v4 complete-game profile — 347 bytes
+
+The current verified complete-game minimum is now **347 bytes**, down from v1's 383 bytes. v4 uses a text-only DOS 8086 COM executable and writes the full board through one DOS standard-output write. The 8×8 board still shows all squares, and the program retains keyboard input, CPU replies, move validation, all flips, passes, and final winner output.
+
+- Source: [`dos8086/othello_game_v4.asm`](dos8086/othello_game_v4.asm)
+- Build: `sh programs/othello/dos8086/build-game-v4.sh`
+- Size: **347 bytes**
+- SHA-256: `9c8964c25dae4f1b5be4f42f92376132db0dfdf5b1d48aaa30e5180e2733691d`
+- CI: [complete-game DOSBox test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52038036898)
+- Verification: full match, 11 forced passes, final 2–51, independent board comparison.
+
+The 100-byte engineering target remains active and is not yet reached.
