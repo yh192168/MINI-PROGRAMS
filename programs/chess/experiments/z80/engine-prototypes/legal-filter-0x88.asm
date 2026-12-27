@@ -28,6 +28,11 @@ next_target:
         jr z,next_piece
         ld c,a
         push hl
+        ld h,$7f
+        ld l,c
+        ld a,(hl)
+        bit 6,a
+        jr nz,skip_king_capture
         push bc
         call $7a00
         push af
@@ -61,6 +66,9 @@ reject_move:
         pop af
         pop bc
         call $7a0c
+        pop hl
+        jr next_target
+skip_king_capture:
         pop hl
         jr next_target
 filter_done:
