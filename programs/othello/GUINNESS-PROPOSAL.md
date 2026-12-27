@@ -112,3 +112,10 @@ The internal goal is **100 bytes** for the complete playable program; 168 bytes 
 The current verified complete-game DOS COM is **257 bytes**, v15. SHA-256: `68f82dfc88d11cebf7d01a69d9c9fa5c5a501271cab33799f2d181747a325e47`. The DOSBox CI run [52040715797](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040715797) completed a human-vs-CPU match with 11 forced passes, a 2–51 final score, and an independent final-board comparison.
 
 The internal target remains 100 bytes for the entire playable game. The 257-byte prototype is still 157 bytes above that target. This is development progress only: Guinness has not approved the title and no official attempt or record is claimed.
+
+
+## Prototype progress — 257 bytes (2026-12-27)
+
+The current main-branch candidate is v15 at **257 bytes**, SHA-256 `68f82dfc88d11cebf7d01a69d9c9fa5c5a501271cab33799f2d181747a325e47`. GitHub Actions [52040715797](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040715797) passed a complete DOSBox match against an independent rules oracle (2–51, 11 forced passes, exact final-board comparison).
+
+A previous v14a image tied at 257 bytes and was independently verified; a later v14 variant was 259 bytes. The complete-game engineering target is 100 bytes; 157 bytes remain to remove. This is still prototype research: Guinness has not approved the title, and no official record is claimed.
