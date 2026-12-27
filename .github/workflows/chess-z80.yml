@@ -109,7 +109,7 @@ jobs:
               print(f"{name}: bytes={len(b)} sha256={hashlib.sha256(b).hexdigest()}")
           assert (Path("build/chess-z80/move-echo.bin").stat().st_size) == 16
           assert (Path("build/chess-z80/uci-input.bin").stat().st_size) == 43
-          assert (Path("build/chess-z80/uci-input-0x88.bin").stat().st_size) == 42
+          assert (Path("build/chess-z80/uci-input-0x88.bin").stat().st_size) == 44
           assert (Path("build/chess-z80/match-legal-pair-0x88.bin").stat().st_size) == 17
           assert (Path("build/chess-z80/human-turn-0x88.bin").stat().st_size) == 22
           assert (Path("build/chess-z80/apply-move.bin").stat().st_size) == 10
@@ -196,6 +196,10 @@ jobs:
           build/chess-z80/test-legal-filter-0x88 build/chess-z80/legal-filter-0x88.bin build/chess-z80/scan-dispatch-0x88.bin build/chess-z80/pawn-moves-0x88.bin build/chess-z80/slider-rays-0x88.bin build/chess-z80/leaper-0x88.bin build/chess-z80/king-attacked-0x88.bin build/chess-z80/make-unmake-0x88.bin build/chess-z80/find-king-0x88.bin build/chess-z80/select-first-legal-0x88.bin build/chess-z80/black-first-legal-reply-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_select_first_legal_0x88.c -lz80ex -o build/chess-z80/test-select-first-legal-0x88
           build/chess-z80/test-select-first-legal-0x88 build/chess-z80/select-first-legal-0x88.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_match_legal_pair_0x88.c -lz80ex -o build/chess-z80/test-match-legal-pair-0x88
+          build/chess-z80/test-match-legal-pair-0x88 build/chess-z80/match-legal-pair-0x88.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_human_turn_0x88.c -lz80ex -o build/chess-z80/test-human-turn-0x88
+          build/chess-z80/test-human-turn-0x88 build/chess-z80/human-turn-0x88.bin build/chess-z80/legal-filter-0x88.bin build/chess-z80/scan-dispatch-0x88.bin build/chess-z80/pawn-moves-0x88.bin build/chess-z80/slider-rays-0x88.bin build/chess-z80/leaper-0x88.bin build/chess-z80/king-attacked-0x88.bin build/chess-z80/make-unmake-0x88.bin build/chess-z80/find-king-0x88.bin build/chess-z80/uci-input-0x88.bin build/chess-z80/match-legal-pair-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_62.c -lz80ex -o build/chess-z80/test-text-loop-62
           build/chess-z80/test-text-loop-62 build/chess-z80/text-loop-62.bin
       - name: Upload Z80 binary probes
