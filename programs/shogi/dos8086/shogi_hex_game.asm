@@ -88,7 +88,7 @@ init:
     dec dx
     jnz .zero
     mov si,back
-    mov di,board+20
+    mov di,board+32
     mov cl,9
 .top:
     lodsb
