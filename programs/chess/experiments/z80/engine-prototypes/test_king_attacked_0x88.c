@@ -186,11 +186,17 @@ static int is_attacked_reference(const uint8_t board[BOARD_BYTES],
 static int run_case(Z80EX_CONTEXT *cpu, Machine *machine,
                     const uint8_t board[BOARD_BYTES], uint8_t target,
                     uint8_t attacker_side, unsigned position_id) {
-    unsigned i, steps;
-    int expected = is_attacked_reference(board, target, attacker_side);
+    unsigned steps;
+    uint8_t query_board[BOARD_BYTES];
+    int expected;
     Z80EX_WORD a;
 
-    memcpy(machine->mem + BOARD_PAGE, board, BOARD_BYTES);
+    memcpy(query_board, board, BOARD_BYTES);
+    /* Model the queried square as the enemy king, so pawn diagonals are
+       represented as captures just as they are in an actual check test. */
+    query_board[target] = attacker_side == 0 ? 0x43 : 0x41;
+    expected = is_attacked_reference(query_board, target, attacker_side);
+    memcpy(machine->mem + BOARD_PAGE, query_board, BOARD_BYTES);
     memset(machine->mem + MOVE_BUFFER, 0xcc, 2048);
     machine->mem[0xfffc] = (uint8_t)(RETURN_ADDRESS & 0xffu);
     machine->mem[0xfffd] = (uint8_t)(RETURN_ADDRESS >> 8);
@@ -220,8 +226,6 @@ static int run_case(Z80EX_CONTEXT *cpu, Machine *machine,
                 expected, steps);
         return 0;
     }
-    for (i = 0; i < 1; ++i)
-        (void)i;
     return 1;
 }
 
