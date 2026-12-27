@@ -18,3 +18,16 @@ test "$SIZE" = 35 || {
 printf 'Shared knight/king generator: %s bytes\n' "$SIZE"
 if command -v sha256sum >/dev/null 2>&1; then sha256sum "$OUT"; fi
 python3 "$HERE/leaper_moves_test.py" "$OUT"
+
+BORDER="$OUT.border"
+nasm -f bin -o "$BORDER" "$HERE/leaper_moves_border.asm"
+nasm -Ox -f bin -o "$BORDER.ox" "$HERE/leaper_moves_border.asm"
+cmp "$BORDER" "$BORDER.ox"
+BORDER_SIZE=$(wc -c < "$BORDER" | tr -d '[:space:]')
+test "$BORDER_SIZE" = 31 || {
+    echo "Unexpected border image size: $BORDER_SIZE (expected 31)" >&2
+    exit 1
+}
+printf 'Border-padded shared knight/king generator: %s bytes\n' "$BORDER_SIZE"
+if command -v sha256sum >/dev/null 2>&1; then sha256sum "$BORDER"; fi
+python3 "$HERE/leaper_moves_border_test.py" "$BORDER"
