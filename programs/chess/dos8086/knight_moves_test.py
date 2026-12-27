@@ -40,7 +40,6 @@ def emulate(code: bytes, board: bytes, source: int) -> list[int]:
     uc.mem_map(0, MEMORY)
     uc.mem_write(LOAD, code)
     uc.mem_write(BOARD, board)
-    uc.mem_write(RETURN, b"\\xf4")
     uc.reg_write(UC_X86_REG_DS, 0)
     uc.reg_write(UC_X86_REG_ES, 0)
     uc.reg_write(UC_X86_REG_SI, source)
@@ -64,10 +63,12 @@ def emulate(code: bytes, board: bytes, source: int) -> list[int]:
 
     if not reached_return:
         raise AssertionError("generator did not return to caller")
-    count = uc.reg_read(UC_X86_REG_CX)
+    count = (uc.reg_read(UC_X86_REG_DI) - OUT) // 2
     end = uc.reg_read(UC_X86_REG_DI)
     if count > 8 or end != OUT + 2 * count:
-        raise AssertionError(f"bad result registers: CX={count}, DI={end:#x}")
+        raise AssertionError(f"bad result pointer: DI={end:#x}")
+    if uc.reg_read(UC_X86_REG_CX) != 0:
+        raise AssertionError("loop counter was not exhausted")
     raw = bytes(uc.mem_read(OUT, 2 * count))
     return [int.from_bytes(raw[i:i + 2], "little") for i in range(0, len(raw), 2)]
 
@@ -86,8 +87,8 @@ def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("usage: knight_moves_test.py EXECUTABLE")
     code = Path(sys.argv[1]).read_bytes()
-    if len(code) != 44:
-        raise AssertionError(f"expected 44-byte candidate, got {len(code)}")
+    if len(code) != 37:
+        raise AssertionError(f"expected 37-byte candidate, got {len(code)}")
     if code[-8:] != bytes((223, 225, 238, 242, 14, 18, 31, 33)):
         raise AssertionError("unexpected knight displacement table")
 

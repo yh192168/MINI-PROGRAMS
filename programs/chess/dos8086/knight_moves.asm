@@ -2,7 +2,7 @@ bits 16
 cpu 8086
 org 100h
 
-; 44-byte 8086 knight pseudo-legal destination generator.
+; 37-byte 8086 knight pseudo-legal destination generator.
 ;
 ; Input:
 ;   SI = source square in 0x88 mailbox format (valid board square)
@@ -12,17 +12,17 @@ org 100h
 ;   DS:1000h = 128-byte board; 0=empty, 1=friendly, 2=enemy
 ;
 ; Output:
-;   ES:[DI-2*CX .. DI-1] = destination square words
-;   CX = number of destinations
+;   ES:[initial DI .. DI-1] = destination square words
+;   DI points one byte past the last result; each result is a word.
+;   CX = 0 when returned; result count = (DI - initial DI) / 2.
 ;
-; Clobbers AX, BX, DX, BP, SI, flags.
+; Clobbers AX, BX, BP, SI, CX, flags.
 ; Does not test check, pin legality, or source-piece identity.
 ; This is a callable component, not a complete standalone COM game.
 
 start:
     mov bp,si
     mov si,knight_dirs
-    xor dx,dx
     mov cx,8
 .loop:
     lodsb
@@ -30,15 +30,13 @@ start:
     add ax,bp
     test al,88h
     jnz .next
-    mov bx,ax
-    add bx,1000h
+    mov bl,al
+    mov bh,10h
     cmp byte [bx],1
     je .next
     stosw
-    inc dx
 .next:
     loop .loop
-    mov cx,dx
     ret
 
 knight_dirs:
