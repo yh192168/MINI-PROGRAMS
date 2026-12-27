@@ -294,7 +294,25 @@
         "profile": "interactive human-vs-computer playable chess game; code and embedded data counted; not yet implemented",
         "platform_research": "Z80 flat machine-code image with documented ZX Spectrum ROM I/O services; alternatives remain subject to reproducible size tests",
         "status": "experimental target only; no official Guinness approval or certification"
-      }
+      },
+      "experimental_profiles": [
+        {
+          "bytes": 40,
+          "platform": "ZX Spectrum 48K / Z80",
+          "format": "flat Z80 machine-code image",
+          "profile": "two direct square-symbol keys; displays and edits a preloaded 72-byte ASCII board; LAST_K and RST 16 ROM services",
+          "status": "experimental component only; not a chess game; current Z80Ex CI pending",
+          "limitations": "no board initialization, move legality, turns, chess rules, game adjudication, or computer opponent; assumes L/C keyboard mode and Caps Lock off; three square symbols require Extended mode"
+        },
+        {
+          "bytes": 48,
+          "platform": "ZX Spectrum 48K / Z80",
+          "format": "flat Z80 machine-code image",
+          "profile": "same direct square-symbol board editor; also clears K-mode and Caps Lock flags via standard IY system-variable base",
+          "status": "experimental component only; not a chess game; current Z80Ex CI pending",
+          "limitations": "no board initialization, move legality, turns, chess rules, game adjudication, or computer opponent; requires 72-byte board preloaded at 0x9000, IY=0x5C3A, and maskable interrupts enabled"
+        }
+      ]
     },
     {
       "id": "pong",
