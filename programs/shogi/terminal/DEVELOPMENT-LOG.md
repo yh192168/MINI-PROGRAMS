@@ -561,3 +561,13 @@ its own `dosmc.h` compatibility header. The shared engine's redundant
 `stddef.h` includes are suppressed only for `MINI_SHOGI_DOSMC`, preventing
 duplicate typedefs in the 16-bit compiler while leaving native builds
 unchanged.
+
+
+## 2026-12-27 — DOSMC C99 dialect flag correction
+
+The first DOSMC build prepared OpenWatcom and its minimal library successfully,
+but the C compilation failed because the WCC driver does not accept the
+OWCC-style `-zastd=c99` spelling. OpenWatcom WCC uses `-za99` for its
+partial C99 mode. The DOS COM build script now passes that WCC-specific
+switch so the shared engine's C99 block-scope declarations are parsed. No
+binary was produced by the failed run, so no DOS COM size is recorded yet.

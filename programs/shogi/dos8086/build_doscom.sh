@@ -18,7 +18,7 @@ fi
 (
     cd "$DOSMC_DIR"
     ./dosmc --prepare
-    ./dosmc -mt -os -zastd=c99 \
+    ./dosmc -mt -os -za99 \
       -i="$ROOT/programs/shogi/src" \
       -DMINI_SHOGI_DOSMC \
       -DMINI_SHOGI_NO_MOVE_NUMBER \
