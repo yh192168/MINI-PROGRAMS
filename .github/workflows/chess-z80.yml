@@ -101,6 +101,8 @@ jobs:
           build/chess-z80/test-text-loop-67 build/chess-z80/text-loop-67.bin
           build/chess-z80/test-text-loop-67 build/chess-z80/text-loop-66.bin
           build/chess-z80/test-text-loop-67 build/chess-z80/text-loop-62.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_text_loop_62.c -lz80ex -o build/chess-z80/test-text-loop-62
+          build/chess-z80/test-text-loop-62 build/chess-z80/text-loop-62.bin
       - name: Upload Z80 binary probes
         uses: actions/upload-artifact@v4
         with:
