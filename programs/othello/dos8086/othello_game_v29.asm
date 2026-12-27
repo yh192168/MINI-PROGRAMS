@@ -96,7 +96,7 @@ start:
     mov ah,2
     int 21h
 .exit:
-    int 20h
+    ret
 
 
 ; DH=current side, DL=opponent; DI points one past candidate.
