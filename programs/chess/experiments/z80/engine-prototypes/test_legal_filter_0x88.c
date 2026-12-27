@@ -368,7 +368,7 @@ static int run_filter(Z80EX_CONTEXT *cpu, Machine *m,
             z80ex_step(cpu);
         }
         if(steps==MAX_INSTRUCTIONS || z80ex_get_reg(cpu,regSP)!=0xfffe) {
-            fprintf(stderr,"black reply timeout/stack imbalance: position=%u\\n",
+            fprintf(stderr,"black reply timeout/stack imbalance: position=%u\n",
                     position_id);
             return 0;
         }
@@ -376,7 +376,7 @@ static int run_filter(Z80EX_CONTEXT *cpu, Machine *m,
         if(expected_bytes==0) {
             if((af&0x40u)==0 ||
                memcmp(m->mem+BOARD_PAGE,board,BOARD_BYTES)!=0) {
-                fprintf(stderr,"no-move reply changed board: position=%u\\n",
+                fprintf(stderr,"no-move reply changed board: position=%u\n",
                         position_id);
                 return 0;
             }
@@ -392,7 +392,7 @@ static int run_filter(Z80EX_CONTEXT *cpu, Machine *m,
                z80ex_get_reg(cpu,regB)!=source ||
                z80ex_get_reg(cpu,regC)!=target ||
                memcmp(m->mem+BOARD_PAGE,expected_board,BOARD_BYTES)!=0) {
-                fprintf(stderr,"black reply did not apply first legal move: position=%u\\n",
+                fprintf(stderr,"black reply did not apply first legal move: position=%u\n",
                         position_id);
                 return 0;
             }
@@ -414,7 +414,7 @@ int main(int argc,char **argv) {
     unsigned position,side,tested=0;
 
     if(argc!=11) {
-        fprintf(stderr,"usage: %s filter scanner pawn slider leaper attack move king selector\n",argv[0]);
+        fprintf(stderr,"usage: %s filter scanner pawn slider leaper attack move king selector black-reply\n",argv[0]);
         return 2;
     }
     if(!load_exact(argv[1],filter,sizeof(filter)) ||
