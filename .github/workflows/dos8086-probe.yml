@@ -14,6 +14,8 @@ on:
     paths:
       - "programs/shogi/dos8086/**"
       - "programs/shogi/tests/dos8086_movegen_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_test.py"
+      - "programs/shogi/tests/shogi_tiny_game_test.py"
       - ".github/workflows/dos8086-probe.yml"
 
 permissions:
