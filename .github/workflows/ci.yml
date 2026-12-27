@@ -2,10 +2,15 @@ name: Shogi C11 build and test
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -119,6 +124,21 @@ jobs:
           make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
 
+  inplace-legal-drop-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Verify transactional drop rollback and legal drop behavior
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_DROP -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_DROP -DSHOGI_MAX_MOVES=523"
+
   direct-attack-test:
     strategy:
       fail-fast: false
@@ -148,6 +168,74 @@ jobs:
           make clean
           make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_RELATIVE_DIRECTIONS -DSHOGI_MAX_MOVES=523"
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_RELATIVE_DIRECTIONS -DSHOGI_MAX_MOVES=523"
+
+  shared-first-legal-action-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Test shared legal-action path with compact board and move layouts
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+
+  mailbox10-board-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Test one-sentinel ten-column mailbox generator
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+      - name: Test table-driven compact mailbox move generation
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+      - name: Test all-piece table-driven mailbox
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_ALL -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_ALL -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+      - name: Test all-piece table with 11-column mailbox
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_TABLE_ALL -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_TABLE_ALL -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+      - name: Test signed-direction lookup table on 10-column mailbox
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_SIGNED -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_SIGNED -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+      - name: Test signed-direction lookup table on 11-column mailbox
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_TABLE_SIGNED -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_TABLE_SIGNED -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+      - name: Test all-piece table-driven mailbox
+        run: |
+          make clean
+          make test CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_ALL -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+          make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_ALL -DMINI_SHOGI_MAILBOX_BULK_INIT -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
+
+  mailbox10-differential-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Differential-test compact mailbox against reference generator
+        run: make mailbox10-differential-test
 
   binary-protocol-test:
     runs-on: ubuntu-latest

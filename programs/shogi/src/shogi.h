@@ -1,8 +1,21 @@
 #ifndef MINI_SHOGI_H
 #define MINI_SHOGI_H
 
+#ifdef MINI_SHOGI_DOSMC
+#include <dosmc.h>
+#else
 #include <stddef.h>
 #include <stdint.h>
+#endif
+
+#ifdef MINI_SHOGI_DOSMC
+#ifndef UINT8_MAX
+#define UINT8_MAX 255U
+#endif
+#ifndef UINT32_MAX
+#define UINT32_MAX 0xffffffffUL
+#endif
+#endif
 
 #define SHOGI_SQUARES 81
 #define SHOGI_HAND_TYPES 7
@@ -76,7 +89,11 @@ typedef struct {
     uint16_t to : 7;
     uint16_t promote : 2;
 } Move;
+#ifdef MINI_SHOGI_DOSMC
+typedef char mini_shogi_packed_move_must_be_2_bytes[(sizeof(Move) == 2) ? 1 : -1];
+#else
 _Static_assert(sizeof(Move) == 2, "packed Move must occupy exactly 2 bytes");
+#endif
 #else
 typedef struct {
     uint8_t from;
@@ -116,6 +133,11 @@ int generate_pseudo_legal_drops(const Position *p, Drop *out, int capacity);
 int position_apply_drop_if_king_safe(Position *p, Drop drop);
 
 /* Return 1 if side to move has at least one legal move, 0 if none, -1 invalid. */
+#ifdef MINI_SHOGI_FIRST_LEGAL_ACTION
+/* Find and apply the first legal action. Returns 1 for a board move,
+   2 for a drop, 0 when none exists, or -1 for an invalid position. */
+int position_first_legal_action(Position *p, Move *out_move, Drop *out_drop);
+#endif
 int position_has_legal_move(const Position *p);
 
 /* Return 1 for checkmate, 0 otherwise, or -1 for an invalid position. */

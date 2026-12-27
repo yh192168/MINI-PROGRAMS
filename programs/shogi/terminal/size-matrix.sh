@@ -22,6 +22,7 @@ build()
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_ZERO_INIT_POSITION \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
@@ -66,6 +67,7 @@ build_elf_min()
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_ZERO_INIT_POSITION \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none \
@@ -123,6 +125,38 @@ build gcc-no-ipa-clone "${COMMON[@]}" -fno-ipa-cp-clone -fno-partial-inlining
 build gcc-no-inline-functions "${COMMON[@]}" -fno-inline-functions
 build gcc-lto-one "${COMMON[@]}" -flto-partition=one
 build_elf_min gcc-one-load "${COMMON[@]}" -fno-tree-dominator-opts
+build_elf_min gcc-one-load-trusted "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_elf_min gcc-one-load-trusted-single-write "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SINGLE_WRITE
+build_elf_min gcc-one-load-bulk-init "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_BULK_INIT
+build_elf_min gcc-one-load-mailbox-table "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_TABLE
+build_elf_min gcc-one-load-mailbox10-table "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE
+build_elf_min gcc-one-load-mailbox-table-all "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_TABLE_ALL
+build_elf_min gcc-one-load-mailbox10-table-all "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_ALL
+build_elf_min gcc-one-load-mailbox10-table-all-fast "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_ALL -DMINI_SHOGI_MAILBOX_BULK_INIT
+build_elf_min gcc-one-load-mailbox-table-signed "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_TABLE_SIGNED
+build_elf_min gcc-one-load-mailbox-table-signed-bulk "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_TABLE_SIGNED -DMINI_SHOGI_MAILBOX_BULK_INIT
+build_elf_min gcc-one-load-mailbox10-table-signed "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_SIGNED
+build_elf_min gcc-one-load-mailbox10-table-signed-fast "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_SIGNED -DMINI_SHOGI_MAILBOX_BULK_INIT
+build_elf_min gcc-one-load-mailbox10-table-fast "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE -DMINI_SHOGI_MAILBOX_BULK_INIT
+build_elf_min gcc-one-load-mailbox-table-all "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX_TABLE_ALL
+build_elf_min gcc-one-load-mailbox10-table-all "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_ALL
+build_elf_min gcc-one-load-mailbox10-table-all-fast "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_ALL -DMINI_SHOGI_MAILBOX_BULK_INIT
+build_elf_min gcc-one-load-mailbox10 "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10
+build_elf_min gcc-one-load-mailbox10-bulk-init "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_BULK_INIT
+build_elf_min gcc-one-load-mailbox10-inplace "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_MAILBOX10
+build_elf_min gcc-one-load-mailbox10-noalign "${COMMON[@]}" -fno-tree-dominator-opts -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10
+build_elf_min gcc-one-load-shared-syscall "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_SHARED_SYSCALL
+build_elf_min gcc-one-load-trusted-no-tail "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_elf_min gcc-one-load-trusted-no-align "${COMMON[@]}" -fno-tree-dominator-opts -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_elf_min gcc-one-load-trusted-no-tail-no-align "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_elf_min gcc-one-load-trusted-nosse "${COMMON[@]}" -fno-tree-dominator-opts -mno-sse -mno-sse2 -mno-mmx -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_elf_min gcc-one-load-trusted-stack8 "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -mpreferred-stack-boundary=3 -mincoming-stack-boundary=3 -DMINI_SHOGI_TRUST_GENERATED_MOVES
+build_elf_min gcc-one-load-trusted-direct "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_DIRECT_ATTACK
+build_elf_min gcc-one-load-trusted-inplace "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+build_elf_min gcc-one-load-trusted-inplace-drop "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DMINI_SHOGI_INPLACE_LEGAL_DROP
+build_elf_min gcc-one-load-trusted-inplace-drop-only "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_INPLACE_LEGAL_DROP
+build_elf_min gcc-one-load-mailbox10-table-signed-inplace-drop "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_MAILBOX10 -DMINI_SHOGI_MAILBOX_TABLE_SIGNED -DMINI_SHOGI_INPLACE_LEGAL_DROP
+build_elf_min gcc-one-load-trusted-direct-inplace "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
 build_elf_min gcc-one-load-no-tail "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge
 build_elf_min gcc-one-load-no-inline-small "${COMMON[@]}" -fno-tree-dominator-opts -fno-inline-small-functions
 build_elf_min gcc-one-load-no-early-inline "${COMMON[@]}" -fno-tree-dominator-opts -fno-early-inlining

@@ -2,6 +2,7 @@ name: MINI-SHOGI terminal executable
 
 on:
   push:
+    branches: [main]
     paths:
       - "programs/shogi/**"
       - ".github/workflows/shogi-terminal.yml"
@@ -12,6 +13,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   terminal:
@@ -37,5 +42,21 @@ jobs:
         with:
           name: mini-shogi-terminal-size-matrix
           path: programs/shogi/build/terminal-matrix
+          if-no-files-found: error
+          retention-days: 30
+
+  i386:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test 32-bit Linux ELF
+        run: make -C programs/shogi terminal32-test
+      - name: Compare and test i386 compiler/rule-path variants
+        run: make -C programs/shogi terminal32-size-matrix
+      - name: Upload tested i386 candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-terminal32-size-matrix
+          path: programs/shogi/build/terminal32-matrix
           if-no-files-found: error
           retention-days: 30

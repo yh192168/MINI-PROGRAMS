@@ -10,7 +10,7 @@ The title wording is provisional. Guinness World Records must review and approve
 
 ### Existing related title and approval risk
 
-As checked on 2026-12-23, the Guinness World Records public page for **Smallest chess computer program** lists Alejandro García and a result of **354 bytes**, achieved on 23 September 2022: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme. The page also states that records can change daily and are not immediately published online, so 354 bytes must be described as the result currently displayed on that page, not guaranteed to be the live target.
+As checked on 2026-12-27, the Guinness World Records public page for **Smallest chess computer program** lists Alejandro García and a result of **354 bytes**, achieved on 23 September 2022: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme. The page also states that records can change daily and are not immediately published online, so 354 bytes must be described as the result currently displayed on that page, not guaranteed to be the live target.
 
 The public GWR page does not explain what exactly the 354-byte figure counts: for example, source text, assembled machine-code image, executable file, or code plus data. The current MINI-SHOGI benchmark counts the stripped executable file length for specific ELF and Mach-O builds. These are engineering measurements only and **must not be compared numerically with the published 354-byte figure as if they used the same measurement rule**. An official GWR guideline is needed to define the measured artifact, permitted platform, included data/runtime, and verification procedure.
 
@@ -34,6 +34,21 @@ The candidate must:
 6. play a complete game against a human or another program, rather than merely print a preselected move.
 
 The initial engine may use a simple deterministic move-selection policy. Strong play is not a requirement of this engineering definition; legal and complete play is. Whether this scope is sufficient for an official record must be confirmed with Guinness World Records.
+
+### Current engineering status (2026-12-27)
+
+The latest fully measured human-versus-computer terminal candidate at the time
+of this note is **4,624 bytes** (stripped, single-load Linux x86-64 ELF).
+It starts from the standard initial position, accepts human USI-style moves,
+and chooses the first legal computer move. Its compact profile does not load
+arbitrary SFEN positions and does not adjudicate repetition or the full
+tournament-ending rules. It is therefore an engineering size result, **not yet
+a verified implementation of every requirement in this provisional record
+definition**. A smaller architecture candidate is being tested separately;
+it will only replace this measurement after the same interaction suite passes.
+The 288–307-byte DOS COM artifacts are reduced-rule prototypes and are not
+complete standard-Shogi programs.
+
 
 ## 3. Proposed interaction protocol
 

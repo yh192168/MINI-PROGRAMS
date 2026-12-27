@@ -1,6 +1,8 @@
 #include "shogi.h"
 
+#ifndef MINI_SHOGI_DOSMC
 #include <stddef.h>
+#endif
 
 void position_start(Position *p)
 {
@@ -15,12 +17,14 @@ void position_start(Position *p)
         0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
     };
 
+#ifndef MINI_SHOGI_ZERO_INIT_POSITION
     for (int i = 0; i < SHOGI_SQUARES; ++i)
         p->board[i] = EMPTY;
 
     for (int side = 0; side < 2; ++side)
         for (int i = 0; i < SHOGI_HAND_TYPES; ++i)
             p->hand[side][i] = 0;
+#endif
 
     /* Board index = rank * 9 + file. Black starts at the bottom. */
     for (int file = 0; file < 9; ++file) {
@@ -488,7 +492,9 @@ static int side_has_legal_board_reply(const Position *p)
 
 int position_apply_drop_if_king_safe(Position *p, Drop drop)
 {
+#ifndef MINI_SHOGI_INPLACE_LEGAL_DROP
     Position next;
+#endif
     int side;
 
     if (p == NULL || p->side_to_move > 1)
@@ -503,6 +509,34 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
         !drop_is_pseudo_legal(p, side, drop.kind, drop.to))
         return 0;
 
+#ifdef MINI_SHOGI_INPLACE_LEGAL_DROP
+    --p->hand[side][drop.kind - PAWN];
+    p->board[drop.to] = MAKE_PIECE(side, drop.kind);
+    p->side_to_move = (uint8_t)(1 - side);
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+    ++p->move_number;
+#endif
+
+    if (position_in_check(p, side) != 0)
+        goto reject_drop;
+
+    if (drop.kind == PAWN) {
+        int defender_check = position_in_check(p, 1 - side);
+        if (defender_check < 0 ||
+            (defender_check == 1 && !side_has_legal_board_reply(p)))
+            goto reject_drop;
+    }
+    return 1;
+
+reject_drop:
+    ++p->hand[side][drop.kind - PAWN];
+    p->board[drop.to] = EMPTY;
+    p->side_to_move = (uint8_t)side;
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+    --p->move_number;
+#endif
+    return 0;
+#else
     next = *p;
     --next.hand[side][drop.kind - PAWN];
     next.board[drop.to] = MAKE_PIECE(side, drop.kind);
@@ -524,10 +558,70 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 
     *p = next;
     return 1;
+#endif
 }
+
+#ifdef MINI_SHOGI_FIRST_LEGAL_ACTION
+int position_first_legal_action(Position *p, Move *out_move, Drop *out_drop)
+{
+    union {
+        Move moves[SHOGI_MAX_MOVES];
+        Drop drops[SHOGI_MAX_MOVES];
+    } actions;
+    int count;
+
+    if (p == NULL || p->side_to_move > 1 ||
+        position_in_check(p, p->side_to_move) < 0)
+        return -1;
+
+    count = generate_pseudo_legal(p, actions.moves, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return -1;
+
+    for (int i = 0; i < count; ++i) {
+        Move candidate = actions.moves[i];
+
+        candidate.promote = 0;
+        if (position_apply_legal_move(p, candidate)) {
+            if (out_move) *out_move = candidate;
+            return 1;
+        }
+
+        candidate.promote = 1;
+        if (position_apply_legal_move(p, candidate)) {
+            if (out_move) *out_move = candidate;
+            return 1;
+        }
+    }
+
+    count = generate_pseudo_legal_drops(p, actions.drops, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return -1;
+
+    for (int i = 0; i < count; ++i) {
+        Drop candidate = actions.drops[i];
+        if (position_apply_drop_if_king_safe(p, candidate)) {
+            if (out_drop) *out_drop = candidate;
+            return 2;
+        }
+    }
+
+    return 0;
+}
+#endif
 
 int position_has_legal_move(const Position *p)
 {
+#ifdef MINI_SHOGI_FIRST_LEGAL_ACTION
+    Position next;
+    int result;
+    if (p == NULL)
+        return -1;
+    next = *p;
+    result = position_first_legal_action(&next, NULL, NULL);
+    return result < 0 ? -1 : result > 0;
+#else
+
     Move moves[SHOGI_MAX_MOVES];
     Drop drops[SHOGI_MAX_MOVES];
     int side;
@@ -568,6 +662,7 @@ int position_has_legal_move(const Position *p)
     }
 
     return 0;
+#endif
 }
 
 int position_is_checkmate(const Position *p)
