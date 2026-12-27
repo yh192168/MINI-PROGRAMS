@@ -373,3 +373,17 @@ The latest executable build and matrix were both tested against the expanded ter
 - UPX 4.2.4 rejects the approximately 3.8–4.0 kB minimal ELF images with `CantPackException: file is too small`. This is a measured negative result, not a successful compressed executable. The CI workflow now treats UPX declining to pack a file as a documented result rather than failing the unrelated ELF build tests.
 
 No new Guinness or record claim is made. Candidate sizes are accepted only for complete game files that pass execution tests.
+
+## 2026-12-27 — Exact release profiles confirmed at 3,920 / 3,440 bytes
+
+The follow-up release builds reproduced the tested matrix candidate on both Linux architectures.
+
+- Linux x86-64: **3,920 bytes**, SHA-256 `d6b4b9ccbb7a936ecc87ad7dcb46eb82710b761b780b5f867f49ea64d109d130`. The exact post-strip executable passed the expanded terminal interaction tests in job `161034531712` (run `52080093762`).
+- Linux i386: **3,440 bytes**, SHA-256 `c11ee38ed5b3c530904f160e692b416c34444f453d84f5a263d94583876edda5`. The exact build used the `gcc-i386-direct-union-fast-glyph` profile and passed the terminal test in job `161034531459` (run `52080093811`).
+- The i386 profile saves 480 bytes (12.24%) relative to the x86-64 file. These are separate architecture/ABI results, not interchangeable build artifacts.
+- In the same x86-64 matrix, fast-glyph plus direct-apply/union was 3,936 bytes, so it was rejected in favor of the actual 3,920-byte Makefile release. The static BSS scratch alternative was 3,984 bytes and was also rejected.
+- The IA-16 assembly-only COM smoke test and a standalone C-call/data-segment COM smoke test both passed. The full Shogi COM remains unverified: DOSBox reports `Illegal GRP4 Call 2` before the game can create its output transcript. A further engine-only COM smoke test now checks `position_start`, pseudo-legal generation and one legal move application.
+- DOSBox 0.74's error text maps to execution of the invalid 8086 `FE /2` group-4 encoding (the emulator only accepts group-4 `/0`, `/1` and its internal `/7` callback). This means the game is reaching an invalid opcode or executing misaligned/corrupted code; the engine-only test and saved COM artifacts are intended to localize where. The build is not labelled playable yet.
+- UPX 4.2.4 refused all four small Linux ELF candidates with `CantPackException: file is too small`. This is a negative result; no compressed result is counted.
+
+Release acceptance still requires a complete executable, a reproducible exact file size and hash, and the identical interaction test on its declared target.

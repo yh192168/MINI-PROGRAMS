@@ -15,14 +15,21 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The current verified one-load ELF is **4,144 bytes** after stripping and
-removing non-loadable section metadata. It uses GCC 15.2.0 on Ubuntu 26.04,
-Linux x86-64. The release SHA-256 is
-`da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
-GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778)
-passed the exact terminal interaction tests. The tested size matrix selected
-`gcc-shared-search-proven-capacity`, also 4,144 bytes with the same hash.
-The normal Makefile release target now enables the terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY` proof flag; it uses default GCC pass settings.
+The current verified Linux x86-64 one-load ELF is **3,920 bytes** after
+stripping and removing non-loadable section metadata. It uses GCC 15.2.0 on
+Ubuntu 26.04. SHA-256:
+`d6b4b9ccbb7a936ecc87ad7dcb46eb82710b761b780b5f867f49ea64d109d130`.
+GitHub Actions run [52080093762](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52080093762)
+passed the exact terminal interaction tests.
+
+The separate Linux i386 ELF is **3,440 bytes**, SHA-256:
+`c11ee38ed5b3c530904f160e692b416c34444f453d84f5a263d94583876edda5`.
+GitHub Actions run [52080093811](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52080093811)
+built that exact release and passed the same interaction tests. It uses GCC
+15.2.0, `-march=i386`, direct transactional reply application, a shared
+move/drop candidate buffer, and the fast glyph mapping enabled by the
+valid-piece-code invariant. The i386 file is 480 bytes smaller than the
+x86-64 file; the formats and CPU targets are reported separately.
 
 The terminal uses one first-legal-action search routine for two purposes:
 it checks for a human-side legal action on a temporary position copy and
@@ -48,24 +55,23 @@ kernel; it is not a bare-metal executable.
 
 ## Recent size comparison
 
-| Profile | Bytes | Result |
-|---|---:|---|
-| Shared-search, default GCC pass settings | **4,176** | selected |
-| Shared-search, no dominator opts | 4,192 | +16 B |
-| Shared-search, no tail merge | 4,192 | +16 B |
-| Shared-search, in-place move variant | 4,272 | +96 B |
-| Earlier shared-search profile | 4,208 | previous release |
-| Trusted generated-move profile | 4,496 | previous release |
-| Compact-UI profile | 4,656 | previous release |
-| Original compact ELF | 4,816 | previous release |
+| Target/profile | Bytes | SHA-256 | Status |
+|---|---:|---|---|
+| Linux i386, GCC 15.2, direct apply + union buffer + fast glyph | **3,440** | `c11ee38ed5b3c530904f160e692b416c34444f453d84f5a263d94583876edda5` | exact release passed |
+| Linux x86-64, GCC 15.2, direct apply + union buffer | **3,920** | `d6b4b9ccbb7a936ecc87ad7dcb46eb82710b761b780b5f867f49ea64d109d130` | exact release passed |
+| x86-64 matrix, direct apply + union buffer + fast glyph | 3,936 | `135b149c7aba23f7abcace47dbd54d55bd474ae412abb9f78bc42925e7887cf0` | passed; larger than release |
+| x86-64 matrix, static shared scratch | 3,984 | `57ac11f954db1ec54caadf85fd5cb0f0a736e0f74d284cd984f07e566c473b31` | passed; rejected |
+| Previous x86-64 release | 4,144 | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | historical |
 
-All matrix candidates were stripped and run through the same interaction test
-before being measured. The 4,176-byte normal release is tested again by CI.
+Every selected size is the complete executable file, stripped and with only
+non-loadable section metadata removed. The exact file passed the expanded
+terminal test (invalid move/drop, range checks, legal move, CPU reply and
+clean exit). Matrix-only alternatives are not substituted for release builds.
 
 ## Size target
 
 The active component target is 100 bytes for a caller-board DOS COM move
-generator; that is not a complete playable Shogi game. The 4,176-byte Linux
-ELF is the verified playable baseline. DOS generators are smaller components,
+generator; that is not a complete playable Shogi game. The 3,920-byte x86-64 Linux ELF and 3,440-byte i386 Linux ELF are the current
+verified playable builds. DOS generators are smaller components,
 not complete games. See `../docs/100-byte-target.md` and
 `../docs/record-definition.md`.

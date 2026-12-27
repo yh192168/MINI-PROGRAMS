@@ -374,3 +374,27 @@ GitHub Actions run #51913014049 completed successfully on 2026-12-26. This profi
 The profile uses the standard initial position and the USI-facing legal-move replay workflow. It omits arbitrary SFEN position loading, in-process repetition/perpetual-check history, and move-number tracking. These are explicit input/state-contract reductions; the result must not be described as a full-SFEN, tournament-adjudicating Shogi engine. Its purpose is to provide a compact freestanding executable for standard-start play. The build passed `tests/freestanding_test.sh` both before and after stripping, and `nm -u` found no undefined external symbols. The benchmark tested additional compiler profiles; `-fno-tree-dominator-opts` produced the smallest 5,264-byte candidate.
 
 The 5,264-byte result is 8 bytes below the earlier 5,272-byte freestanding candidate. It is not directly comparable to the 145-byte or 209-byte DOS COM move generators, which are pseudo-legal move-generation components rather than playable engines. It is an engineering measurement, not an official Guinness record.
+
+## Complete playable terminal executable — latest architecture comparison (2026-12-27)
+
+The primary metric is the byte length of the complete stripped executable, after
+removing only non-loadable ELF section metadata. Each selected artifact passed
+the same terminal interaction test on its target architecture.
+
+| Target | Compiler / flags | File bytes | SHA-256 | Evidence |
+|---|---|---:|---|---|
+| Linux x86-64 ELF | GCC 15.2.0; freestanding; `-Oz -flto`; shared transactional reply; union Move/Drop workspace | **3,920** | `d6b4b9ccbb7a936ecc87ad7dcb46eb82710b761b780b5f867f49ea64d109d130` | [Actions run 52080093762](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52080093762) |
+| Linux i386 ELF | GCC 15.2.0; `-march=i386`; direct transactional reply; union workspace; `MINI_SHOGI_FAST_GLYPH` | **3,440** | `c11ee38ed5b3c530904f160e692b416c34444f453d84f5a263d94583876edda5` | [Actions run 52080093811](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52080093811) |
+
+The i386 image is 480 bytes smaller than the x86-64 image. The two binaries
+target different ABIs and must be reported separately. UPX 4.2.4 was tested on
+four small ELF variants but declined all of them with `CantPackException: file
+is too small`; no compressed file is counted as a result.
+
+The IA-16 DOS tiny-model COM build currently generates a 4,685-byte file, but
+the complete game has not passed DOSBox execution. Assembly startup and a
+standalone C function/data-segment smoke test pass; the complete terminal game
+still exits with DOSBox's `Illegal GRP4 Call 2`. The COM file is therefore not
+a verified playable candidate and is excluded from the architecture ranking.
+A standalone IA-16 engine smoke test is in CI to isolate position
+initialization, move generation and legal move application from terminal I/O.
