@@ -4,7 +4,7 @@
 ; Piece bytes map through a compact 12-character table.
         org 32128
 display_board:
-        ld de,$7f00
+        ld de,$7f70
         ld b,8
 row:
         ld c,8
@@ -55,7 +55,7 @@ print:
         ld a,13
         rst 16
         ld a,e
-        add a,8
+        sub 8
         ld e,a
         djnz row
         ret
