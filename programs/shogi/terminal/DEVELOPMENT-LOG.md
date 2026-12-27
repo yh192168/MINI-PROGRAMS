@@ -359,3 +359,17 @@ The terminal previously allocated 523 entries for both `Move[]` and `Drop[]` buf
 Added `SHOGI_MAX_BOARD_MOVES` and `SHOGI_MAX_DROP_MOVES` so each buffer and generator call uses its own bound. Their defaults inherit `SHOGI_MAX_MOVES`, preserving the public/reference build's existing capacity. The compact terminal builds explicitly select 308/523. The 523-capacity rules test for drop generation remains unchanged; terminal interaction and full reference rule tests must pass before the smaller board buffer is considered verified.
 
 The terminal arrays change from 523 to 308 Move entries while Drop arrays remain 523 entries. With packed 2-byte Move values, this reduces the CPU reply candidate Move buffer by 430 bytes and the human-input Move buffer by another 430 bytes at runtime; the executable-file effect is to be measured rather than assumed.
+
+
+## 2026-12-27 — Verified 3,920-byte x86-64 and 3,440-byte i386 candidates
+
+The latest executable build and matrix were both tested against the expanded terminal interaction suite.
+
+- x86-64 normal release: **3,920 bytes**, SHA-256 `d6b4b9ccbb7a936ecc87ad7dcb46eb82710b761b780b5f867f49ea64d109d130`. Job `161032386172` passed both build and terminal tests.
+- i386 release before the glyph-only follow-up: **3,464 bytes**, SHA-256 `c3f5f28330e76fbc3eb3c8b00be383ea16ae5414f267005bd6add07372baf320`. Job `161032384548` passed the complete executable test.
+- i386 matrix best: **3,440 bytes**, SHA-256 `c11ee38ed5b3c530904f160e692b416c34444f453d84f5a263d94583876edda5`, profile `gcc-i386-direct-union-fast-glyph`. It combines transactional direct reply application, union reuse for move/drop arrays and the faster glyph conversion; the matrix ran terminal tests on this exact candidate. The release script is now being updated to reproduce this profile exactly.
+- x86-64 matrix best in the latest full comparison was **3,936 bytes**, profile `gcc-shared-search-direct-union-fast-glyph`; this is larger than the already-built 3,920-byte release and is not selected. A BSS-resident shared workspace was also larger (3,984 bytes) and is rejected.
+- The IA-16 COM smoke test is now passing (the assembly entry and DOS file API work), and the full COM game generates a 4,685-byte raw COM. However, the complete game still aborts in DOSBox with `Illegal GRP4 Call 2` before producing test output. The COM is therefore not a verified playable build. A new C-only COM smoke test is being added to isolate the IA-16 C function-call/data-segment convention from the game logic.
+- UPX 4.2.4 rejects the approximately 3.8–4.0 kB minimal ELF images with `CantPackException: file is too small`. This is a measured negative result, not a successful compressed executable. The CI workflow now treats UPX declining to pack a file as a documented result rather than failing the unrelated ELF build tests.
+
+No new Guinness or record claim is made. Candidate sizes are accepted only for complete game files that pass execution tests.

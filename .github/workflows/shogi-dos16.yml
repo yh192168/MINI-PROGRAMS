@@ -36,6 +36,16 @@ jobs:
           file "${RUNNER_TEMP}/SMOKE.COM"
           xxd -l 64 "${RUNNER_TEMP}/SMOKE.COM"
           python3 programs/shogi/terminal/test-dos16-smoke.py "${RUNNER_TEMP}/SMOKE.COM"
+      - name: Build and run IA-16 C-call-convention smoke test
+        run: |
+          ia16-elf-gcc -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny -mmsdos \
+            -fno-builtin -fno-pic -fno-pie -ffreestanding -nostdlib \
+            -Wl,-e,_start programs/shogi/terminal/dos16-c-smoke.c \
+            programs/shogi/terminal/start-dos16-c-smoke.S \
+            -o "${RUNNER_TEMP}/CSMOKE.COM"
+          file "${RUNNER_TEMP}/CSMOKE.COM"
+          xxd -l 64 "${RUNNER_TEMP}/CSMOKE.COM"
+          python3 programs/shogi/terminal/test-dos16-c-smoke.py "${RUNNER_TEMP}/CSMOKE.COM"
       - name: Build native host reference
         working-directory: programs/shogi
         run: |
