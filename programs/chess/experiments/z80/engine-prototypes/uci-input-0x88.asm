@@ -1,4 +1,4 @@
-; 42-byte ZX Spectrum UCI-style coordinate input for the 0x88 board.
+; 44-byte ZX Spectrum UCI-style coordinate input for the 0x88 board.
 ; Reads four lowercase characters via ROM KEY_INPUT ($10A8), echoes with RST 16.
 ; Returns D=source square, E=target square (rank*16 + file).
 ; Input: a1..h8 four-character coordinate move. No domain validation.
