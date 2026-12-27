@@ -152,3 +152,37 @@ The interaction test additionally rejects an opponent-side move and a
 same-square move. The size matrix compares the guarded profile with direct
 attack detection and in-place rollback variants. No smaller size is claimed
 until the final stripped executable has passed the same tests in CI.
+
+
+## 2026-12-27 — Guarded trusted-move size result
+
+GitHub Actions run [52047429711](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52047429711)
+completed both the terminal and size-matrix jobs successfully for the guarded
+trusted-move experiment.
+
+The normal Makefile terminal target produced:
+- Platform: Ubuntu 26.04 x86-64;
+- Compiler: GCC 15.2.0;
+- Build: freestanding one-load ELF, `-Oz -flto -fno-tree-dominator-opts
+  -fno-tree-tail-merge`, `MINI_SHOGI_TRUST_GENERATED_MOVES`;
+- Unstripped file: 6,464 bytes;
+- Stripped file before ELF metadata trimming: 4,904 bytes;
+- Final stripped one-load ELF: **4,624 bytes**;
+- SHA-256: `d4041d30a08caacce39191a25948c4f46cb677c5ed3dd081bae5ffc5663fba43`.
+
+The exact final executable passed the terminal interaction tests. The same
+tests passed both before and after ordinary symbol stripping. Regression
+cases rejected illegal geometry (`7g7e`), an opponent-side source
+(`7a7b`), and a same-square move (`7g7g`), while a legal `7g7f` still
+received a computer reply. No undefined external symbols remained.
+
+The size matrix independently produced a 4,624-byte trusted candidate
+(`gcc-one-load-trusted`, SHA-256
+`ff2fa517678571926529b98fffc47a9eeb133cb7e843c07f9ec254c4f7b1e686`).
+It also showed that the tested direct-attack variant was larger (5,248 B)
+and the in-place trusted variant was larger (4,688 B), so neither is selected.
+
+Compared with the previously published 4,816-byte terminal baseline, the
+new 4,624-byte build saves 192 bytes (3.99%). This result is an experiment
+on the `shogi-trusted-move-optimization` branch; it is not yet merged into
+`main`, and the latest post-sync CI runs are still pending.
