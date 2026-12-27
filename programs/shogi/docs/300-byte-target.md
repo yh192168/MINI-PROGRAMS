@@ -8,29 +8,34 @@ This is a target, not an achieved result and not a Guinness-approved record. The
 
 The DOS COM files measuring 209 bytes and 145 bytes are move-generator experiments only. They do not accept a human move, maintain an entire game, choose a computer reply, or implement all Shogi legality rules. They are not evidence that a 300-byte playable game has been reached.
 
-## Measured 299-byte prototype — reduced rules only
+## Measured 295-byte prototype — reduced rules only
 
-GitHub Actions [run 52039732595](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52039732595)
+GitHub Actions [run 52040337880](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040337880)
 successfully assembled and emulated the DOS COM candidate.
 
 | Metric | Result |
 |---|---|
-| Executable | `programs/shogi/dos8086/shogi_tiny_game.asm` |
+| Executable | `programs/shogi/dos8086/shogi_tiny_game_v2.asm` |
 | Format / CPU | DOS COM, 8086 |
 | Assembler | NASM 3.01 |
-| Build | `nasm -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o shogi-tiny-game.com` |
-| File size | **299 bytes** |
-| SHA-256 | `514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31` |
+| Build | `nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v2.asm -o shogi-tiny-game-v2.com` |
+| File size | **295 bytes** |
+| SHA-256 | `29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f` |
 
-The test enters two human moves, checks the two deterministic computer replies,
-and verifies that both sides' moves are reflected in the internal board. It
-also tests Ctrl-C termination.
+The v2 build removes the separate initialization call and return by placing the
+initial-position setup directly after the COM entry point. This saves four
+bytes without changing the interaction contract. NASM `-Ox` produces the same
+295-byte file. The test enters two human moves, checks the two deterministic
+computer replies, and verifies that both sides' moves are reflected in the
+internal board. It also tests Ctrl-C termination.
+
+The earlier 299-byte `shogi_tiny_game.asm` is retained as a historical baseline.
 
 This candidate is **not standard Shogi**. It trusts the human's entered moves;
 does not implement promotions, drops, hands, captured-piece demotion, sliding
 piece range, king-safety checks, checkmate, or repetition; and selects a
 one-step pseudo-legal computer move. Captured pieces are discarded. It is a
-299-byte runnable experiment for that reduced behavior contract, not a 299-byte
+295-byte runnable experiment for that reduced behavior contract, not a 295-byte
 standard-Shogi game. Its byte count must not be used as evidence that the
 standard-Shogi 300-byte target has been reached.
 
