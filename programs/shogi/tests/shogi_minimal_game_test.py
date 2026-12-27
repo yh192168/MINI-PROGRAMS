@@ -4,9 +4,9 @@ from pathlib import Path
 import re
 import sys
 
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR, UC_HOOK_CODE
 from unicorn.x86_const import (
-    UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_CS, UC_X86_REG_DS,
+    UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_DX, UC_X86_REG_CS, UC_X86_REG_DS,
     UC_X86_REG_ES, UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP,
     UC_X86_REG_EFLAGS,
 )
@@ -35,6 +35,15 @@ def run(path: str, keys: bytes):
     key_lines = iter(keys.splitlines(keepends=True))
     output = bytearray()
     exits = []
+
+    def on_code(machine, address, size, _data):
+        # The Shogi ray loop's unsegmented MOV AL,[BX] must always address the
+        # 10x13 mailbox, including its sentinel border. This catches 8-bit
+        # offset wraparound in the v13 low-byte stepping experiment.
+        if bytes(machine.mem_read(address, size)) == b"\\x8a\\x07":
+            bx = machine.reg_read(UC_X86_REG_BX)
+            if not BOARD <= bx < BOARD + 130:
+                raise AssertionError(f"ray escaped mailbox: BX={bx:#06x}, IP={address:#06x}")
 
     def on_interrupt(machine, number, _data):
         if number == 0x20:
@@ -71,6 +80,7 @@ def run(path: str, keys: bytes):
         else:
             raise AssertionError(f"unsupported DOS function AH={ah:02x}")
 
+    emu.hook_add(UC_HOOK_CODE, on_code)
     emu.hook_add(UC_HOOK_INTR, on_interrupt)
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=2_000_000, count=2_000_000)
     if exits != ["int20"]:
@@ -95,6 +105,14 @@ def main(path: str):
 
     print(f"Reduced-rule DOS Shogi interaction tests passed; COM size={Path(path).stat().st_size} bytes")
     print("Scope limitation: no promotion, drops, hand pieces, king-safety, or checkmate rules.")
+
+    # Exercise legal moves along both board edges and a king step. These cases
+    # force the movement engine close to mailbox sentinels and guard against
+    # 8-bit address wrap in the compact direction-step implementation.
+    for move in (b"9g9f", b"1g1f", b"5i5h"):
+        out, replies, _ = run(path, move + b"\\r q\\r".replace(b" ", b""))
+        if len(replies) != 1:
+            raise AssertionError(f"edge move {move!r} did not produce a computer reply: {out!r}")
 
 
 if __name__ == "__main__":
