@@ -233,6 +233,8 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
 #endif
 
 #ifdef MINI_SHOGI_MAILBOX_TABLE_ALL
+        if (kind < PAWN || kind > DRAGON)
+            continue;
         {
             const uint8_t *directions =
                 mailbox_direction_table_all + mailbox_piece_offsets_all[kind];
