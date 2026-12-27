@@ -69,11 +69,12 @@ start:
 
 .over:
 %ifdef TEST_FILE_INPUT
+    push bx
     call saveresult
+    pop bx
 %endif
-    mov bl,0x9C
-    mov si,board
-    mov cl,100
+    mov si,board+8
+    mov cl,83
 .count:
     lodsb
     add bl,al
@@ -180,6 +181,7 @@ loadmoves:
 saveresult:
     mov al,[passcount]
     mov [board+100],al
+    mov [board+101],bl
     mov dx,resultname
     xor cx,cx
     mov ah,3Ch
@@ -187,7 +189,7 @@ saveresult:
     jc .saveerror
     mov bx,ax
     mov dx,board
-    mov cx,101
+    mov cx,102
     mov ah,40h
     int 21h
     mov ah,3Eh
