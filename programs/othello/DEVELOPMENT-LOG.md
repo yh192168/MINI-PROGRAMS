@@ -576,3 +576,13 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Scanner progression is moved to the beginning of `.scan` (`INC DI`); the pre-call `DEC DI` is removed. The shared no-move / invalid-move return is reduced to `STC / RET`, because the next scan iteration advances DI itself. An end-of-scan return does not use DI.
 - Expected saving: 1 byte; expected release size **198 bytes**, pending NASM measurement and full DOSBox verification.
 - The one-byte input oracle now explicitly checks the one-past mailbox pointer interval 12–89 for all 64 valid squares. Complete-game final boards and pass counts remain compared against the independent rules oracle.
+
+
+## 2026-12-27 — complete DOS game v43 (verification pending)
+
+- Parent: v42 (expected 198 bytes).
+- Display encoding change: keep the internally symmetric side/empty tags `7Eh/7Fh/80h`, but print them directly as CP437 `~`, `⌂`, and `Ç`. Change the row-marker word from `4C4Fh` to literal CR/LF `0A0Dh`.
+- Remove the per-character `SUB AL,42h` (2 bytes) from the 80-cell rendering loop. The renderer now performs `LODSB / INT 29h / LOOP`.
+- The score bias is updated from `7Ch` to `9Ch` to cancel the new fixed CR/LF contribution. The human/CPU/empty arithmetic remains symmetric (7Eh/7Fh/80h), so the signed score difference remains in [-64,+64].
+- This is a deliberately minimal text UI which assumes the DOS console's CP437 glyph mapping. The byte sequence is tested, but display appearance should be confirmed in the target DOSBox configuration.
+- Expected saving: 2 bytes; expected release size **196 bytes**, pending NASM measurement and full DOSBox verification.
