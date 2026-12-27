@@ -66,15 +66,18 @@ static unsigned int dos21(unsigned int ax, unsigned int bx,
 void dos_test_setup(void)
 {
     static char input_name[] = "INPUT.TXT";
-    unsigned int h = dos21(0x3d00u, 0, 0, input_name);
-    if (h == 0xffffu) { dos_test_input_len = 0; return; }
+    static char output_name[] = "OUTPUT.TXT";
+    unsigned int h;
+
+    dos_test_output_handle = 0xffffu;
+    dos_test_output_handle = (unsigned short)dos21(0x3c00u, 0, 0, output_name);
+    dos_test_input_pos = 0;
+    dos_test_input_len = 0;
+
+    h = dos21(0x3d00u, 0, 0, input_name);
+    if (h == 0xffffu) return;
     dos_test_input_len = dos21(0x3f00u, h, sizeof(dos_test_input), dos_test_input);
     dos21(0x3e00u, h, 0, 0);
-    dos_test_input_pos = 0;
-    {
-        static char output_name[] = "OUTPUT.TXT";
-        dos_test_output_handle = (unsigned short)dos21(0x3c00u, 0, 0, output_name);
-    }
 }
 
 void dos_test_finish(void)
