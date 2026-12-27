@@ -66,3 +66,12 @@ The active experimental branch contains two small Sinclair ZX Spectrum / Z80 ter
 These images require a preloaded 72-byte board at RAM address `0x9000`, Spectrum ROM keyboard scanning through LAST_K, and ROM character output through RST 16. The 48-byte image also assumes the standard Spectrum IY base at `0x5C3A` and normal maskable interrupts. Three of the compact input symbols use Spectrum Extended mode. See [the input mapping and runtime assumptions](experiments/z80/SQUARE-SYMBOL.md).
 
 **Neither image is a chess game.** They do not initialize the starting position, check legal moves, enforce turns, implement chess rules, determine game endings, or play a computer reply. The exact assembly and Z80Ex tests are maintained on the `chess-100b` experimental branch; the current workflow has not yet completed. The 100-byte target remains an experimental goal, not an achieved or Guinness-certified record.
+
+
+### 100-byte self-initializing Z80 prototype
+
+The experimental branch now includes a **100-byte flat Z80 image** that initializes a standard starting position in a 64-byte RAM board, prints the 8×8 ASCII board, accepts two direct square-symbol keys, moves one byte, and redraws. The 16-byte piece table is included in the 100-byte payload. Its expected SHA-256 is `e0eeb99ff376e315d4992ef4ab4d4081d100a3f032f36cd354fdcf37133839bd`.
+
+See [the exact 100-byte profile and runtime contract](experiments/z80/SELF-INIT-100.md), [assembly source](experiments/z80/text-loop-100.asm), and [exhaustive Z80Ex test](experiments/z80/test_text_loop_100.c).
+
+**This is not a 100-byte chess game.** It permits arbitrary source/destination byte transfers; it has no legal-move validation, turn tracking, special rules, check/mate/draw adjudication, or computer opponent. It relies on Spectrum ROM keyboard/display services and on the expected keyboard character mode. The assembler and full Z80Ex run for the exact source revision are pending; the 100-byte figure is currently an expected, independently simulated binary image, not yet a successful CI build.
