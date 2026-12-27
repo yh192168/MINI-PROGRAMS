@@ -35,7 +35,8 @@ othello-dos-game-build:
 	sh othello/dos8086/build-game.sh build/othello-game-v1.com
 
 othello-dos-game-test: othello-dos-game-build
-	python3 othello/tests/dos8086_game_test.py build/othello-game-v1.com
+	sh othello/dos8086/build-game-test.sh build/othello-game-test.com
+	python3 othello/tests/dos8086_game_test.py build/othello-game-test.com
 
 chess-build:
 	$(CC) $(CFLAGS) chess/reference/chess.c chess/reference/main.c -o chess/reference/chess
@@ -366,7 +367,7 @@ size: shogi-size
 clean:
 	$(MAKE) -C shogi clean
 	rm -f othello/reference/othello othello/reference/othello-play chess/reference/chess computer-game/pong/reference/pong computer-game/tetris/reference/tetris
-	rm -f build/othello-game-v1.com build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64 build/typing-game-linux-x86_64 build/typing-game-stream-linux-x86_64 build/sudoku-linux-x86_64 build/sudoku-mrv-linux-x86_64 build/password-generator-linux-x86_64 build/file-compressor-linux-x86_64 build/web-server-linux-x86_64
+	rm -f build/othello-game-v1.com build/othello-game-test.com build/calculator-linux-x86_64 build/pong-linux-x86_64 build/tetris-linux-x86_64 build/tic-tac-toe-linux-x86_64 build/nim-linux-x86_64 build/connect-four-linux-x86_64 build/life-linux-x86_64 build/life-stream-linux-x86_64 build/maze-linux-x86_64 build/typing-game-linux-x86_64 build/typing-game-stream-linux-x86_64 build/sudoku-linux-x86_64 build/sudoku-mrv-linux-x86_64 build/password-generator-linux-x86_64 build/file-compressor-linux-x86_64 build/web-server-linux-x86_64
 	rm -rf build/pong-size build/tetris-size
 	$(MAKE) -C standalone-executable clean
 	rm -rf build/size
