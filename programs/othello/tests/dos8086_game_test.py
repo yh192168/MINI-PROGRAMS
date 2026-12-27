@@ -128,12 +128,12 @@ def main(release_exe, test_exe):
         if not result_path.exists():
             raise AssertionError("instrumented COM did not reach game over")
         raw = result_path.read_bytes()
-        if len(raw) != 101:
-            raise AssertionError(f"expected 101 result bytes, got {len(raw)}")
+        if len(raw) != 111:
+            raise AssertionError(f"expected 111 result bytes, got {len(raw)}")
         actual = []
         for row in range(8):
             for col in range(8):
-                value = raw[(row + 1) * 10 + (col + 1)]
+                value = raw[(row + 1) * 11 + (col + 1)]
                 actual.append("X" if value == ord("X") else
                               "O" if value == ord("O") else
                               "." if value == ord(".") else f"?{value:02x}")
@@ -142,8 +142,8 @@ def main(release_exe, test_exe):
                 "DOS game board differs from independent Othello oracle\\n"
                 f"expected={''.join(expected)}\\nactual={''.join(actual)}"
             )
-        if raw[100] != passes:
-            raise AssertionError(f"pass count mismatch: expected {passes}, got {raw[100]}")
+        if raw[110] != passes:
+            raise AssertionError(f"pass count mismatch: expected {passes}, got {raw[110]}")
         x, o = expected.count("X"), expected.count("O")
         print(f"DOS 8086 Othello full-game test: PASS ({release.stat().st_size} bytes; {x}-{o}; {passes} forced passes; illegal a1 rejected)")
 
