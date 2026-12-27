@@ -586,3 +586,12 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - The score bias is updated from `7Ch` to `9Ch` to cancel the new fixed CR/LF contribution. The human/CPU/empty arithmetic remains symmetric (7Eh/7Fh/80h), so the signed score difference remains in [-64,+64].
 - This is a deliberately minimal text UI which assumes the DOS console's CP437 glyph mapping. The byte sequence is tested, but display appearance should be confirmed in the target DOSBox configuration.
 - Expected saving: 2 bytes; expected release size **196 bytes**, pending NASM measurement and full DOSBox verification.
+
+
+## 2026-12-27 — complete DOS game v44 (verification pending)
+
+- Parent: v43 (expected 196 bytes).
+- Optimization: remove `OR DH,DH / JS .play` (4 bytes) from the side-input dispatch and replace it with `JZ .play` (2 bytes).
+- This relies on the two successful `find` return paths already leaving different ZF values: a human check-only legal ray exits through `.valid` immediately after `OR CH,DH`, whose result 7Eh has ZF=0; a CPU applied move exits through `.done` after `CMP [DI],DH` matches, leaving ZF=1. The intervening conditional branch and RET do not alter those flags.
+- The oracle explicitly tests this ZF contract and the full DOSBox matches still compare final boards/pass counts and cover human wins, CPU wins, draws and forced passes.
+- Expected saving: 2 bytes; expected release size **194 bytes**, pending NASM measurement and complete-game verification.
