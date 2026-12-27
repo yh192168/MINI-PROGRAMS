@@ -71,6 +71,15 @@ Benchmark only if it offers smaller system calls or more favorable memory mappin
 - Compare the candidate against the reference on all positions within the declared subset.
 - Record byte count, SHA-256, disassembly, tool versions, exact build command, runtime memory, platform calls, and a reproducible test transcript.
 
+
+### First Z80 build result
+
+The ROM keyboard/text echo probe assembled successfully in GitHub Actions run [#52045366247](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52045366247) using Debian z80asm 1.8-2build1. The exact output is **12 bytes**, matching the expected byte sequence; SHA-256:
+
+`aa3a855d31796a2eaf09952478c38c24e1874878c62b871cc00ecf6ce2335827`.
+
+This validates the assembler and the ROM I/O size probe only. It is not a playable chess candidate.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
