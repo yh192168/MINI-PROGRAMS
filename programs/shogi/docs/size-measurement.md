@@ -398,3 +398,10 @@ still exits with DOSBox's `Illegal GRP4 Call 2`. The COM file is therefore not
 a verified playable candidate and is excluded from the architecture ranking.
 A standalone IA-16 engine smoke test is in CI to isolate position
 initialization, move generation and legal move application from terminal I/O.
+
+## Linux i386 4-byte stack-boundary profile (2026-12-27)
+
+| Target | Profile | File bytes | SHA-256 | Verification |
+|---|---|---:|---|---|
+| Linux i386 ELF | GCC 15.2, `-march=i386`, direct transactional reply, union candidate buffer, fast glyph, preferred/incoming stack boundary 4 bytes | **3,436** | `35953e569350523fcecde7494c3008b49c9a2512d413060bda990ec092c1fabd` | exact matrix artifact passed terminal interaction suite; release-script verification pending |
+

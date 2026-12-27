@@ -387,3 +387,14 @@ The follow-up release builds reproduced the tested matrix candidate on both Linu
 - UPX 4.2.4 refused all four small Linux ELF candidates with `CantPackException: file is too small`. This is a negative result; no compressed result is counted.
 
 Release acceptance still requires a complete executable, a reproducible exact file size and hash, and the identical interaction test on its declared target.
+
+## 2026-12-27 — i386 4-byte stack-boundary refinement: 3,436 bytes
+
+The GCC i386 size matrix tested the already-selected direct-reply/shared-buffer/fast-glyph profile with a 4-byte incoming and preferred stack boundary. This exact candidate passed the complete terminal interaction suite.
+
+- i386 Linux ELF: **3,436 bytes**, SHA-256 `35953e569350523fcecde7494c3008b49c9a2512d413060bda990ec092c1fabd`.
+- Profile: `-march=i386 -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2`, plus the verified direct-reply/shared-buffer/fast-glyph options.
+- `-mregparm=3` alone produced no further change; combined with the 4-byte stack boundary it emitted the same 3,436-byte file.
+- Code alignment and GNU ld relax / `-O1` did not reduce the file. Disabling top-level reorder or switch conversion increased size.
+- This profile is an internal freestanding executable ABI; all C translation units are built with the same stack-boundary flags, and the assembly entry calls the C entry with a kernel-provided stack that satisfies 4-byte alignment. The exact release executable must pass the full test again before the updated size becomes final.
+
