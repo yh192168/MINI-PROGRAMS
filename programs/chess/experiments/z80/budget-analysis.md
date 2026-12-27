@@ -30,3 +30,9 @@ A simple byte-cutting port of the 352-byte ChesSkelet design is unlikely to reac
 4. whether a two-player terminal board can be smaller than a human-vs-computer game.
 
 A smaller profile is not called the target game unless it passes the exact behavior contract. The 100-byte target remains unchanged.
+
+## End-to-end terminal baseline
+
+The **84-byte** `text-loop.asm` binary includes ASCII board output, four-key coordinate input, state mutation, and a redraw loop. Exact SHA-256: `b56ab580656260dd770d3830faad51f19ad5e9f891516879df5730903a6c3dc2`. [GitHub Actions run #52047163505](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52047163505) verified the byte sequence and passed the emulator test: 144 display calls, two matching board renderings, and a correct e2e4 state update.
+
+The 84-byte figure still relies on a preloaded RAM board. It has 16 bytes left in a 100-byte budget, with no legal-move enforcement, chess-specific state/rules, or computer response. The target cannot be called achieved by this component.
