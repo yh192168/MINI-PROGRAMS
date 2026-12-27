@@ -296,3 +296,15 @@ These candidates use an output contract that trades result information for fewer
 - These failed experiments remain in the repository and are not counted toward the verified minimum.
 
 The last verified complete-game build remains v8 at 291 bytes until a later version passes all end-to-end checks.
+
+
+## 2026-12-27 — v12 complete-game mode split, 268 bytes (verified)
+
+- Source: `dos8086/othello_game_v12.asm`.
+- Size: **268 bytes**, SHA-256: `dc6a2d234684c464cb4735351e7d7e4c7d02ddc506bdd21a2e378337b9461a56`.
+- GitHub Actions run `52040164398` passed.
+- The shared `try` routine distinguishes scan-only and apply behavior using the current side: on X's turn it returns as soon as it finds a legal ray without modifying the board; on O's turn it flips all bracketed rays while scanning. A human-selected move enters the same routine in apply mode.
+- This avoids the v9–v11 failure where the candidate scan could accidentally play the first legal move for the human.
+- Full DOSBox match: final score 2–51, 11 forced passes; independent Python rules oracle matched the final board and pass count.
+- The test-only COM adds file input and board export; the measured release image is the 268-byte COM.
+- Current verified complete-game minimum: **268 bytes**. Remaining to the 100-byte target: **168 bytes**.
