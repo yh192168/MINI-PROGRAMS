@@ -175,3 +175,22 @@ These candidates use an output contract that trades result information for fewer
 - Added `tests/interactive_test.py` and CI coverage. The independent scripted end-to-end test first verifies illegal-move rejection and clean quitting, then plays a complete deterministic match against the CPU. A separate Python rules oracle independently generates the human moves and verifies the final disc counts and winner output.
 - Build: `make -C programs othello-play-build`; run: `./programs/othello/reference/othello-play`; test: `make -C programs othello-play-test`.
 - This is a new playable reference build. Its executable byte size has not yet been measured or optimized. It is intentionally not conflated with the 30-byte v37 inline fragment, 47-byte v30 DOS COM selector, or 424-byte Linux position protocol.
+
+
+## 2026-12-27 — Complete-game 8086 COM and Guinness proposal track
+
+### Record research
+
+- Added `GUINNESS-PROPOSAL.md` with a proposed title: “Smallest fully playable Othello (Reversi) computer game program”.
+- The public Guinness entry for “Smallest chess computer program” lists 354 bytes, achieved by Alejandro García on 23 September 2022. The page explicitly warns that records change daily and may not be immediately reflected online; it directs applicants to the logged-in Record Application Search. This is precedent only, not a current Othello target or a guarantee of acceptance.
+- The proposed metric is only the byte count of the complete executable. A qualifying program must start a standard 8×8 game, accept and validate human moves, make legal CPU moves, flip all bracketed discs, handle passes, finish when neither side can move, and report the result.
+- Application must be searched and approved by Guinness before any official attempt. No title has been approved and no record is claimed. A parent/guardian should help manage the application process.
+
+### DOS 8086 complete-game candidate v1
+
+- Added `dos8086/othello_game_v1.asm`: one-file DOS COM game, human X against a deterministic CPU O, text-only screen, standard 8×8 board, 10×10 sentinel mailbox in runtime memory, and original Intel 8086 instructions.
+- Added `dos8086/build-game.sh` and Makefile targets `othello-dos-game-build` / `othello-dos-game-test`.
+- Added `tests/dos8086_game_test.py`: the intended end-to-end test runs the actual COM in DOSBox, generates a complete match using an independent Python Othello oracle, then compares the final rendered board, pass count, and winner. It separately checks rejection of an illegal move and clean quitting.
+- Added GitHub Actions workflow `.github/workflows/othello-game-8086.yml` to assemble with NASM, run the DOSBox test, and archive the exact tested COM.
+- The candidate's executable size and runtime correctness remain **unverified until the workflow completes**. No byte count is reported yet. The 30-byte v37 fragment is explicitly excluded from the complete-game record target.
+- Build/runtime toolchain: NASM for assembly; DOSBox and Xvfb only for CI testing. The user's actual game distribution target is the COM file; no external artwork or game-data file is used.
