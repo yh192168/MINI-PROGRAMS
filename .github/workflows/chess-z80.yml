@@ -99,6 +99,7 @@ jobs:
         run: |
           python3 programs/chess/experiments/z80/verify_square_symbol.py \
             build/chess-z80/text-loop-40.bin build/chess-z80/text-loop-48.bin
+          python3 programs/chess/experiments/z80/verify_self_init.py build/chess-z80/text-loop-100.bin
 
       - name: Upload active Z80 binary baselines
         uses: actions/upload-artifact@v4
