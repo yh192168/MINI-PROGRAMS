@@ -14,7 +14,7 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | Profile | Size | Scope |
 |---|---:|---|
 | Linux x86-64 freestanding standard-start USI profile | **5,264 B** | Legal move generation/replay from the standard initial position; no libc, SFEN loader, repetition history, or move counter |
-| Linux x86-64 freestanding text-only human game | **5,232 B** | Human vs computer, ASCII board/hands, USI move input; GCC 15.2.0 stripped ELF |
+| Linux x86-64 freestanding text-only human game | **5,216 B** | Human vs computer, ASCII board/hands, USI move input; GCC 15.2.0 stripped ELF |
 | DOS COM standard-start move generator | **209 B** | NASM 3.01; initializes start position and emits 30 pseudo-legal board-move pairs |
 | DOS COM RAM-input move generator | **145 B** | NASM 3.01; caller-supplied mailbox board; pseudo-legal board moves |
 | DOS COM text interaction prototype | **299 B** | NASM 3.01; human input and deterministic one-step reply; reduced rules only, not standard Shogi |
@@ -29,7 +29,7 @@ An earlier build of the unchanged RAM-input source measured 152 B with a differe
 
 ### Text-only human game
 
-A separate freestanding Linux x86-64 executable is available for direct human play. It uses only an ASCII board, ASCII hand display, and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-move policy. The verified stripped executable is 5,232 bytes (SHA-256 `82444d1cd678222ec3410d2d30562689232d2bde95975326bc23dba9059dfbb7`). See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
+A separate freestanding Linux x86-64 executable is available for direct human play. It uses only an ASCII board, ASCII hand display, and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-move policy. The current verified stripped executable is 5,216 bytes (SHA-256 `dda2986da213e57d52249538d5d69fc4da975b319db9e89197a9c32369efebf6`), using GCC `-fno-tree-dominator-opts`. See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
 
 ## Build and verify
 
