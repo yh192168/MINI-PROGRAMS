@@ -413,3 +413,11 @@ and macOS. Separate one-load ELF size-matrix entries compare the all-piece
 table on 11-column and 10-column mailboxes, including the bulk-init/negated
 direction combination. No variant replaces the default until both the oracle
 and full rule suite pass and its stripped executable is smaller.
+
+
+The mailbox differential runner has been generalized to compare three
+independent builds against the coordinate/rank reference: switch-based,
+partially table-driven, and all-piece table-driven. Each build uses the same
+10-column mailbox, bulk initialization, and negated direction mode. The
+reference rule engine still selects moves for the random legal-game sequence,
+so each implementation is compared on identical reachable positions.
