@@ -7,6 +7,7 @@
 #include "shogi.h"
 
 int generate_pseudo_legal_ref(const Position *, Move *, int);
+int generate_pseudo_legal_drops_ref(const Position *, Drop *, int);
 int generate_pseudo_legal_mailbox10(const Position *, Move *, int);
 
 static uint32_t rng_state = 0x91e10da5u;
