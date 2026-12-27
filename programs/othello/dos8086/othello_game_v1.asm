@@ -79,7 +79,7 @@ start:
     mul cl
     xor bh,bh
     add ax,bx
-    mov di,board+11
+    mov di,board+12
     add di,ax
     mov dh,[side]
     mov dl,dh
