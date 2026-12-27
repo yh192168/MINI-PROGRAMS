@@ -5,6 +5,7 @@
 #include <z80ex/z80ex.h>
 
 #define FILTER_LOAD 31488
+#define SELECTOR_LOAD 31744
 #define SCAN_LOAD 30000
 #define PAWN_BASE 0x7600
 #define SLIDER_BASE 0x7700
@@ -25,6 +26,7 @@
 #define ATTACK_BYTES 45
 #define MOVE_BYTES 20
 #define KING_BYTES 41
+#define SELECTOR_BYTES 8
 #define CURATED_POSITION_COUNT 6
 #define POSITION_COUNT (1u + 64u + CURATED_POSITION_COUNT)
 #define CASE_COUNT (POSITION_COUNT * 2u)
@@ -318,6 +320,38 @@ static int run_filter(Z80EX_CONTEXT *cpu, Machine *m,
         fprintf(stderr,"stack imbalance: position=%u side=%u\n",position_id,side);
         return 0;
     }
+    /* Select the first legal pair, or report Z=1 for an empty list. */
+    m->mem[0xfffc]=(uint8_t)(RETURN_ADDRESS&0xffu);
+    m->mem[0xfffd]=(uint8_t)(RETURN_ADDRESS>>8);
+    z80ex_reset(cpu);
+    z80ex_set_reg(cpu,regSP,0xfffc);
+    z80ex_set_reg(cpu,regPC,SELECTOR_LOAD);
+    z80ex_set_reg(cpu,regHL,LEGAL_BUFFER);
+    for(steps=0;steps<50;++steps) {
+        if(z80ex_get_reg(cpu,regPC)==RETURN_ADDRESS) break;
+        z80ex_step(cpu);
+    }
+    if(steps==50 || z80ex_get_reg(cpu,regSP)!=0xfffe) {
+        fprintf(stderr,"selector timeout/stack imbalance: position=%u side=%u\n",
+                position_id,side);
+        return 0;
+    }
+    if(expected_bytes==0) {
+        if((z80ex_get_reg(cpu,regAF)&0x40u)==0) {
+            fprintf(stderr,"empty legal list not detected: position=%u side=%u\n",
+                    position_id,side);
+            return 0;
+        }
+    } else {
+        if((z80ex_get_reg(cpu,regAF)&0x40u)!=0 ||
+           z80ex_get_reg(cpu,regB)!=expected[0] ||
+           z80ex_get_reg(cpu,regC)!=expected[1] ||
+           z80ex_get_reg(cpu,regHL)!=LEGAL_BUFFER+2) {
+            fprintf(stderr,"first legal move selection mismatch: position=%u side=%u\n",
+                    position_id,side);
+            return 0;
+        }
+    }
     return 1;
 }
 
@@ -325,14 +359,15 @@ int main(int argc,char **argv) {
     static Machine machine;
     uint8_t filter[FILTER_BYTES],scanner[SCANNER_BYTES],pawn[PAWN_BYTES];
     uint8_t slider[SLIDER_BYTES],leaper[LEAPER_BYTES],attack[ATTACK_BYTES];
-    uint8_t move[ MOVE_BYTES ],king[KING_BYTES],board[BOARD_BYTES];
+    uint8_t move[MOVE_BYTES],king[KING_BYTES],selector[SELECTOR_BYTES];
+    uint8_t board[BOARD_BYTES];
     uint8_t expected[MOVE_LIST_CAPACITY];
     Z80EX_CONTEXT *cpu;
     uint32_t seed=0x88fe11a1u;
     unsigned position,side,tested=0;
 
-    if(argc!=9) {
-        fprintf(stderr,"usage: %s filter scanner pawn slider leaper attack move king\n",argv[0]);
+    if(argc!=10) {
+        fprintf(stderr,"usage: %s filter scanner pawn slider leaper attack move king selector\n",argv[0]);
         return 2;
     }
     if(!load_exact(argv[1],filter,sizeof(filter)) ||
@@ -342,7 +377,8 @@ int main(int argc,char **argv) {
        !load_exact(argv[5],leaper,sizeof(leaper)) ||
        !load_exact(argv[6],attack,sizeof(attack)) ||
        !load_exact(argv[7],move,sizeof(move)) ||
-       !load_exact(argv[8],king,sizeof(king)))
+       !load_exact(argv[8],king,sizeof(king)) ||
+       !load_exact(argv[9],selector,sizeof(selector)))
         return 2;
 
     memcpy(machine.mem+FILTER_LOAD,filter,sizeof(filter));
@@ -353,6 +389,7 @@ int main(int argc,char **argv) {
     memcpy(machine.mem+ATTACK_BASE,attack,sizeof(attack));
     memcpy(machine.mem+MOVE_BASE,move,sizeof(move));
     memcpy(machine.mem+KING_BASE,king,sizeof(king));
+    memcpy(machine.mem+SELECTOR_LOAD,selector,sizeof(selector));
 
     cpu=z80ex_create(mem_read,&machine,mem_write,&machine,
                      NULL,NULL,NULL,NULL,NULL,NULL);
