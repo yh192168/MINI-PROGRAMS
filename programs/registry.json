@@ -229,7 +229,7 @@
       "id": "chess",
       "name": "Chess",
       "category": "board-game",
-      "status": "freestanding-candidate-3536B",
+      "status": "100b-playable-game-target; freestanding-reference-3536B",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/chess/README.md",
       "spec": "programs/chess/SPEC.md",
@@ -288,7 +288,13 @@
           "format": "-Oz static freestanding ELF before section-header removal",
           "sha256": "e4d717392847776def428399fce5aa25e7a0890d1a4b660e402e90809e004888"
         }
-      ]
+      ],
+      "size_target": {
+        "bytes": 100,
+        "profile": "interactive human-vs-computer playable chess game; code and embedded data counted; not yet implemented",
+        "platform_research": "Z80 flat machine-code image with documented ZX Spectrum ROM I/O services; alternatives remain subject to reproducible size tests",
+        "status": "experimental target only; no official Guinness approval or certification"
+      }
     },
     {
       "id": "pong",
