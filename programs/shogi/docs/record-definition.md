@@ -140,6 +140,6 @@ The implementation detects the mechanical 500-move boundary only when at least o
 
 ## 10. Latest measurement and submission status
 
-The current measured profile is 4,656 bytes, SHA-256 `4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf`. Its result is recorded in `programs/shogi/terminal/README.md` and `programs/shogi/terminal/DEVELOPMENT-LOG.md`. The 100-byte pseudo-legal generator target and other component sizes are not complete-game results.
+The current measured profile is 4,496 bytes, SHA-256 `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`. Its result is recorded in `programs/shogi/terminal/README.md` and `programs/shogi/terminal/DEVELOPMENT-LOG.md`. The 100-byte pseudo-legal generator target and other component sizes are not complete-game results.
 
 The proposal has not been submitted or approved. The next formal step is to search Guinness's logged-in database and, if no matching title exists, submit a new-title proposal. Only after acceptance should the exact official rules and evidence checklist govern the final candidate and record attempt.
