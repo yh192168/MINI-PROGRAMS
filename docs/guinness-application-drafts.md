@@ -43,21 +43,21 @@ The 47-byte and smaller Othello move selectors, and the 30-byte inline fragment,
 
 ### Application description
 
-The proposed record measures the size, in bytes, of one runnable program that starts from the standard Japanese Shogi initial position and supports a text-only human-versus-computer game. The player enters moves and drops using a documented USI-style notation. The program maintains the board and both players' hands, applies captures and promotion, validates legal piece movement, checks king safety, and returns a deterministic first-legal-action response. A graphical interface or strong search engine is not part of the proposed engineering contract.
+The proposed record measures the size, in bytes, of one runnable program that starts from the standard Japanese Shogi initial position and supports a text-only human-versus-computer game. The player enters moves and drops using a documented USI-style notation. The program maintains the board and both players' hands, applies captures and promotion, validates legal piece movement, checks king safety, and returns a deterministic first-legal-action response. Human board moves are checked against generated pseudo-legal moves before the compact terminal profile uses a trusted generated-move application path for computer candidates. A graphical interface or strong search engine is not part of the proposed engineering contract.
 
 ### Reproduced candidate
 
-- Release: **4,656 bytes**, stripped one-load Linux x86-64 ELF.
-- SHA-256: `4eca752cff75d831d8bd90749305044e18a83b8c81d8013792e8630fa2fa7cbf`.
+- Release: **4,496 bytes**, stripped one-load Linux x86-64 ELF.
+- SHA-256: `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`.
 - Source: `programs/shogi/terminal/tiny_terminal.c` with the shared rules engine.
 - Compiler/build: GCC 15.2.0; freestanding, no C library or dynamic loader; direct Linux x86-64 system calls.
-- Independent interaction and compiler-matrix verification: [GitHub Actions run 52062239445](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
+- Independent interaction and compiler-matrix verification: [GitHub Actions run 52063672076](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
 
 ### Known scope limitations
 
 This compact profile starts only from the standard initial position. It does not load arbitrary SFEN positions, track repetition/perpetual-check history, or fully adjudicate every tournament ending (including full impasse conditions). These omissions are explicit. The 145-byte and other tiny Shogi programs in the repository are move generators, not complete playable games, and are excluded.
 
-The measured file is an ELF executable whose Linux kernel interface is an operating-system dependency. It uses no C library, dynamic loader or undefined external symbol. Guinness must determine whether a Linux-kernel-dependent executable is eligible and how any runtime dependency is treated. Do not describe this as a bare-metal or dependency-free executable.
+The 4,496-byte candidate supersedes a previously verified 4,656-byte compact-UI build. The measured file is an ELF executable whose Linux kernel interface is an operating-system dependency. It uses no C library, dynamic loader or undefined external symbol. Guinness must determine whether a Linux-kernel-dependent executable is eligible and how any runtime dependency is treated. Do not describe this as a bare-metal or dependency-free executable.
 
 Because tournament-ending adjudication is not complete in this compact profile, the title wording and rules scope are especially subject to Guinness review. If Guinness requires full tournament Shogi, this candidate must be expanded and remeasured before an attempt.
 
