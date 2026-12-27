@@ -82,10 +82,13 @@ if command -v clang >/dev/null 2>&1; then
     CLANG_COMMON=(-std=c11 -Oz -fno-jump-tables -fomit-frame-pointer \
                   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
     # Clang is measured without LTO as its linker plugin availability varies.
+    SAVED_CC=$CC
+    CC=clang
     build clang-oz "${CLANG_COMMON[@]}"
     build clang-oz-direct "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK
     build clang-oz-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
     build clang-oz-direct-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+    CC=$SAVED_CC
 fi
 
 if [ -n "$BEST_FILE" ]; then
