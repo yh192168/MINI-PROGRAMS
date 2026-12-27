@@ -419,3 +419,12 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - Source: `dos8086/othello_game_v21.asm`.
 - Experiment: replace the DOS AH=40 bulk-output sequence with 80 direct DOS fast-console INT 29h character outputs. This removes the file-handle setup and DX save/restore. The test must establish that the DOS call preserves the live side registers and that the actual release COM completes normally.
 - CI run: `52041727499`; pending. No size or correctness claim is made until its runtime step passes.
+
+
+### v21 — 244 bytes (verified; current minimum)
+- Source: `dos8086/othello_game_v21.asm`.
+- Replaced the DOS AH=40 bulk-write renderer with a loop of DOS fast-console output calls (`INT 29h`). This removes the file-handle setup and preservation of DX around the renderer.
+- Release size: **244 bytes**, 4 bytes below v20.
+- SHA-256: `1acb5e9728c5dd610745f26e81e3947ca466f1eee89ff072e3c99f483c64f44e`.
+- GitHub Actions run `52041727499` passed: full DOSBox match, final score 2–51, 11 forced passes, exact final board/pass-count comparison.
+- Remaining to the 100-byte complete-game target: **144 bytes**.
