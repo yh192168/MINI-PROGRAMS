@@ -521,3 +521,17 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - Full DOSBox/oracle fixtures: seed 0 CPU win (2–51, 11 passes); seed 11 human win (51–13, 0 passes); seed 13 human win (52–12, 1 pass); seed 25 draw (32–32, 0 passes). Exact final boards and pass counts matched; invalid opening move rejected.
 - Total reduction from v30: 4 bytes (1.75%); v32 is 7 bytes (3.04%) below v28.
 - The test-only image includes file input and result-export instrumentation and is not the measured 224-byte release.
+
+
+## 2026-12-27 — Othello v46: 190-byte complete game (verified)
+
+- Source: `dos8086/othello_game_v46.asm`; release builder: `dos8086/build-game-v46.sh`; test builder: `dos8086/build-game-v46-test.sh`.
+- Release executable: **190 bytes**, flat DOS COM, 8086 instruction set only, assembled by NASM `-f bin`.
+- SHA-256: `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`.
+- Test-only instrumented build: **440 bytes**; it includes DOS file input and result export for automated verification and is not the measured release file.
+- Reproduction and original oracle verification: GitHub Actions [run 52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467), job 160961019204. It printed the 190-byte file size and matching SHA-256, then passed the v46 full-game oracle and all-byte input-map checks.
+- Functional contract: standard 8×8 Othello initial position; human-versus-deterministic-first-legal-move CPU; one-byte human square code `'0'` through `'o'` (64 legal square codes); eight-direction flipping; rejects out-of-range and illegal input; forced pass; ends when neither side has a legal move; winner/draw output.
+- The oracle checks all 256 possible input-byte values, accepted square-index and mailbox-pointer mapping, AAM/AAD index conversion, direct CP437 output assumptions, and four complete games. Test fixtures include a CPU win with 11 forced passes, two human wins (one with a forced pass), and a draw. It compares the exact 8×8 final board and pass count to an independent Python rules engine.
+- The release uses DOS COM startup and DOS console services (INT 29h/direct console input). It is not a bare-metal/no-OS executable. Its 440-byte test build has DOS file-I/O instrumentation and must never be counted as the release.
+- v46 supersedes v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) as the smallest currently verified complete-game candidate in this repository. The old versions remain in history for reproducibility.
+- Guinness title approval and evidence requirements remain pending; this is an engineering result, not an official Guinness certification.

@@ -123,7 +123,7 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "verified-complete-game-224B-v32; separate-selector-fragments-are-not-complete-games",
+      "status": "verified-complete-game-190B-v46; human-one-byte-square-input; DOS-COM-runtime; selector-components-excluded",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
@@ -289,6 +289,19 @@
         }
       ],
       "playable_profiles": [
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v46",
+          "bytes": 190,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18",
+          "toolchain": "NASM -f bin; DOS COM",
+          "scope": "Complete human-vs-computer 8x8 Othello from standard initial position; one-byte square input codes '0' through 'o' for 64 squares; direct DOS CP437-compatible console board output; deterministic first-legal-move CPU; all eight-direction flips; illegal input rejection; forced passes; end detection and winner/draw output.",
+          "verification": "GitHub Actions run 52056993467, job 160961019204: 190-byte release, 440-byte instrumented test image; full-game oracle passed four DOSBox games (CPU win with 11 passes, two human wins including one forced pass, draw), exact final boards and pass counts, all 256 input byte values and 64 square codes.",
+          "runtime": "Depends on DOS COM startup conventions and DOS console input/output; not bare-metal and not OS-independent. Test image file-I/O instrumentation is not included.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
+        },
         {
           "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v32",
           "bytes": 224,

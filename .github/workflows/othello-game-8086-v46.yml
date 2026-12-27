@@ -1,0 +1,56 @@
+name: Othello complete DOS 8086 game v46 (190 bytes)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programs/othello/dos8086/othello_game_v46.asm"
+      - "programs/othello/dos8086/build-game-v46.sh"
+      - "programs/othello/dos8086/build-game-v46-test.sh"
+      - "programs/othello/tests/othello_game_v46_oracle.py"
+      - ".github/workflows/othello-game-8086-v46.yml"
+  pull_request:
+    paths:
+      - "programs/othello/dos8086/othello_game_v46.asm"
+      - "programs/othello/dos8086/build-game-v46.sh"
+      - "programs/othello/dos8086/build-game-v46-test.sh"
+      - "programs/othello/tests/othello_game_v46_oracle.py"
+      - ".github/workflows/othello-game-8086-v46.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dos-8086:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install NASM and DOSBox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm dosbox xvfb
+          nasm -v
+
+      - name: Assemble and assert exact release size
+        run: |
+          sh programs/othello/dos8086/build-game-v46.sh "${RUNNER_TEMP}/OTHELLO-v46.COM"
+          sh programs/othello/dos8086/build-game-v46-test.sh "${RUNNER_TEMP}/OTHELLO-v46-TEST.COM"
+          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v46.COM" | tr -d ' ')" = 190
+          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v46-TEST.COM" | tr -d ' ')" = 440
+          sha256sum "${RUNNER_TEMP}/OTHELLO-v46.COM" "${RUNNER_TEMP}/OTHELLO-v46-TEST.COM"
+          test "$(sha256sum "${RUNNER_TEMP}/OTHELLO-v46.COM" | cut -d ' ' -f 1)" = 859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18
+
+      - name: Verify all input bytes, board mapping, wins, draws, and passes
+        run: |
+          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v46.COM" "${RUNNER_TEMP}/OTHELLO-v46-TEST.COM"
+
+      - name: Upload the tested release and test images
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-complete-game-8086-v46
+          path: |
+            ${{ runner.temp }}/OTHELLO-v46.COM
+            ${{ runner.temp }}/OTHELLO-v46-TEST.COM
+          if-no-files-found: error
+          retention-days: 90
