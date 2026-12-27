@@ -546,16 +546,16 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - All normal match fixtures and one-byte input exhaustive checks are unchanged.
 
 
-## 2026-12-27 — complete DOS game v39 (verification pending)
+## 2026-12-27 — rejected v39 XLAT render experiment
+
+- Experiment source: `dos8086/othello_game_v39.asm`; this file is retained as a no-win comparison only and is not part of the complete-game CI workflow.
+- Replacing the two-byte per-character subtraction with one-byte `XLAT` saves only **one byte of static code**, because the renderer is a loop and executes the instruction 80 times without storing 80 copies in the executable.
+- The five-byte translation table and three-byte `MOV BX,table-7Dh` setup cost eight bytes, so the candidate is expected to be **7 bytes larger** than v38, not 72 bytes smaller.
+- The first estimate incorrectly multiplied the one-byte instruction saving by the runtime loop count. This has been corrected. v39 is rejected; do not use it as the minimum-size candidate.
+
+## 2026-12-27 — complete DOS game v40 (verification pending)
 
 - Parent: v38 (expected 203 bytes).
-- Major optimization: replace per-character `SUB AL,42h` with the 8086 `XLAT` instruction. The five internal values are now contiguous:
-  - 7Dh → CR
-  - 7Eh → human '<'
-  - 7Fh → empty '='
-  - 80h → CPU '>'
-  - 81h → LF
-- A five-byte lookup table translates those values. At the start of each render, `BX=translation-7Dh`; then each output character uses one-byte `XLAT` instead of a two-byte immediate subtraction. The table pointer is reloaded every turn because the move-search routine reuses BX for ray steps.
-- The row tags are changed to 7Dh/81h, whose sum equals two empty cells (7Fh+7Fh), so the fixed separator contribution to the score is unchanged. The new empty-board low-byte baseline is 9Ch and the score bias is updated to 64h.
-- Expected saving: 72 bytes (80 rendered bytes × 1 byte saved, less 3-byte BX setup and 5-byte table). Expected release size **131 bytes**, pending NASM assembly and DOSBox verification.
-- The test oracle checks the five-byte XLAT mapping, visible CR/LF order and score baseline, as well as complete matches against the independent rules oracle.
+- Optimization: use the arithmetic flags already set by the final `ADD BL,AL` in the score-accumulation loop. The following `LOOP` instruction does not modify flags, and `MOV AL,imm8` also preserves them.
+- Remove `TEST BL,BL` (two bytes) before `JS` and `JZ`. SF and ZF still describe the final score accumulator, so winner/draw selection is unchanged.
+- Expected release size: **201 bytes**, pending NASM measurement and DOSBox full-game verification.
