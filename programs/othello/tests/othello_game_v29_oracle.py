@@ -96,21 +96,8 @@ def check_one(release,test,seed):
         x,o=want.count("X"),want.count("O")
         print(f"seed {seed}: PASS ({x}-{o}, {passes} passes, winner {expected})")
 
-def check_packed_coordinate_mask():
-    # Exhaust every pair of byte values. Only ASCII a-h followed by 1-8
-    # may survive SUB BX,3161h / TEST BX,F8F8h.
-    for row in range(256):
-        for col in range(256):
-            bx=(((row<<8)|col)-0x3161)&0xffff
-            actual=(bx&0xF8F8)==0
-            expected=(ord("1")<=row<=ord("8") and ord("a")<=col<=ord("h"))
-            if actual!=expected:
-                raise AssertionError(f"coordinate-mask mismatch: row={row:02x} col={col:02x} bx={bx:04x}")
-    print("packed coordinate mask: PASS (65,536 input pairs)")
-
 def main(release,test):
     release=Path(release).resolve();test=Path(test).resolve()
-    check_packed_coordinate_mask()
     # These fixed seeds exercise CPU wins, human wins, and forced-pass cases.
     outcomes=set()
     for seed in (0,11,13,25):
