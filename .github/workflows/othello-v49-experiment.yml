@@ -1,0 +1,50 @@
+name: Othello v49 experimental full-game verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programs/othello/dos8086/othello_game_v49.asm"
+      - "programs/othello/dos8086/build-game-v49.sh"
+      - "programs/othello/dos8086/build-game-v49-test.sh"
+      - "programs/othello/tests/othello_game_v49_oracle.py"
+      - ".github/workflows/othello-v49-experiment.yml"
+  pull_request:
+    paths:
+      - "programs/othello/dos8086/othello_game_v49.asm"
+      - "programs/othello/dos8086/build-game-v49.sh"
+      - "programs/othello/dos8086/build-game-v49-test.sh"
+      - "programs/othello/tests/othello_game_v49_oracle.py"
+      - ".github/workflows/othello-v49-experiment.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  experimental-v49:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM and DOSBox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm dosbox xvfb
+          nasm -v
+      - name: Build and measure experimental binaries
+        run: |
+          sh programs/othello/dos8086/build-game-v49.sh "${RUNNER_TEMP}/OTHELLO-v49.COM"
+          sh programs/othello/dos8086/build-game-v49-test.sh "${RUNNER_TEMP}/OTHELLO-v49-TEST.COM"
+          wc -c "${RUNNER_TEMP}/OTHELLO-v49.COM" "${RUNNER_TEMP}/OTHELLO-v49-TEST.COM"
+          sha256sum "${RUNNER_TEMP}/OTHELLO-v49.COM" "${RUNNER_TEMP}/OTHELLO-v49-TEST.COM"
+      - name: Run exhaustive input and full-game oracle
+        run: |
+          python3 programs/othello/tests/othello_game_v49_oracle.py "${RUNNER_TEMP}/OTHELLO-v49.COM" "${RUNNER_TEMP}/OTHELLO-v49-TEST.COM"
+      - name: Upload experimental binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: othello-v49-experimental
+          path: |
+            ${{ runner.temp }}/OTHELLO-v49.COM
+            ${{ runner.temp }}/OTHELLO-v49-TEST.COM
+          if-no-files-found: error
+          retention-days: 30
