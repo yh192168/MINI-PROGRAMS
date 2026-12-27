@@ -27,7 +27,6 @@ start:
     mov si,input_buf+2
     call parse_square
     mov [src],al
-    add si,2
     call parse_square
     mov [dst],al
 
