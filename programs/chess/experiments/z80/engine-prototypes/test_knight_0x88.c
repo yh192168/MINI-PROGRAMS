@@ -37,7 +37,6 @@ static void mem_write(Z80EX_CONTEXT *cpu, Z80EX_WORD address,
 static int run_case(Z80EX_CONTEXT *cpu, Machine *m, const uint8_t *image,
                     unsigned source, uint8_t side, unsigned special_index,
                     unsigned special_state) {
-    static const uint8_t occupancy[3] = {0, 1, 3};
     uint8_t expected[8];
     unsigned expected_count = 0, vector_index, steps;
     uint8_t enemy_piece = (uint8_t)((side ^ 2u) | 1u);
