@@ -7,7 +7,6 @@
 #include "shogi.h"
 
 int generate_pseudo_legal_ref(const Position *, Move *, int);
-int generate_pseudo_legal_drops_ref(const Position *, Drop *, int);
 int generate_pseudo_legal_mailbox10(const Position *, Move *, int);
 
 static uint32_t rng_state = 0x91e10da5u;
@@ -25,17 +24,9 @@ static int cmp_move(const void *aa, const void *bb)
     return (int)a->to - (int)b->to;
 }
 
-static int cmp_drop(const void *aa, const void *bb)
-{
-    const Drop *a = aa, *b = bb;
-    if (a->kind != b->kind) return (int)a->kind - (int)b->kind;
-    return (int)a->to - (int)b->to;
-}
-
 static void compare_position(const Position *p, unsigned id)
 {
     Move ref[SHOGI_MAX_MOVES], compact[SHOGI_MAX_MOVES];
-    Drop ref_drops[SHOGI_MAX_MOVES], compact_drops[SHOGI_MAX_MOVES];
     int nr = generate_pseudo_legal_ref(p, ref, SHOGI_MAX_MOVES);
     int nc = generate_pseudo_legal_mailbox10(p, compact, SHOGI_MAX_MOVES);
 
@@ -55,22 +46,6 @@ static void compare_position(const Position *p, unsigned id)
         }
     }
 
-    nr = generate_pseudo_legal_drops_ref(p, ref_drops, SHOGI_MAX_MOVES);
-    nc = generate_pseudo_legal_drops_ref(p, compact_drops, SHOGI_MAX_MOVES);
-    if (nr != nc || nr < 0 || nr > SHOGI_MAX_MOVES) {
-        fprintf(stderr, "drop count mismatch at case %u: ref=%d compact=%d\n",
-                id, nr, nc);
-        abort();
-    }
-    qsort(ref_drops, (size_t)nr, sizeof(ref_drops[0]), cmp_drop);
-    qsort(compact_drops, (size_t)nc, sizeof(compact_drops[0]), cmp_drop);
-    for (int i = 0; i < nr; ++i) {
-        if (ref_drops[i].kind != compact_drops[i].kind ||
-            ref_drops[i].to != compact_drops[i].to) {
-            fprintf(stderr, "drop mismatch at case %u index %d\n", id, i);
-            abort();
-        }
-    }
 }
 
 static int random_legal_action(Position *p)
