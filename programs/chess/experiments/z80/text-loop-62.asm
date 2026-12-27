@@ -6,7 +6,7 @@
         org 30000
 start:
         ld de,$9000
-        ld bc,73
+        ld bc,72
         call $203c
         ld hl,23560
         ld b,4
