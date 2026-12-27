@@ -376,16 +376,34 @@ int tiny_terminal_main(void)
 /* Freestanding support required by compiler-generated structure operations. */
 void *memcpy(void *d, const void *s, size_t n)
 {
+#ifdef MINI_SHOGI_REP_STRING_ROUTINES
+    void *result = d;
+    __asm__ volatile("rep movsb"
+                     : "+D"(d), "+S"(s), "+c"(n)
+                     :
+                     : "memory");
+    return result;
+#else
     unsigned char *a = d;
     const unsigned char *b = s;
     for (size_t i = 0; i < n; ++i) a[i] = b[i];
     return d;
+#endif
 }
 void *memset(void *d, int v, size_t n)
 {
+#ifdef MINI_SHOGI_REP_STRING_ROUTINES
+    void *result = d;
+    __asm__ volatile("rep stosb"
+                     : "+D"(d), "+c"(n)
+                     : "a"((unsigned char)v)
+                     : "memory");
+    return result;
+#else
     unsigned char *a = d;
     for (size_t i = 0; i < n; ++i) a[i] = (unsigned char)v;
     return d;
+#endif
 }
 int memcmp(const void *a, const void *b, size_t n)
 {
