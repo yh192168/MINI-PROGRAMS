@@ -187,16 +187,16 @@ int tiny_terminal_main(void)
 {
     char input[6], move[6];
     position_start(&game);
-    puts1("MINI-SHOGI / Black: you, White: computer\n");
+    puts1("SHOGI (B:you W:CPU)\n");
     board();
     hand(0); hand(1);
     for (;;) {
         int n;
         if (!position_has_legal_move(&game)) {
-            puts1("You are checkmated.\n");
+            puts1("Mate.\n");
             break;
         }
-        puts1("Your move (7g7f, P*7f, q): ");
+        puts1("> ");
         n = line(input, sizeof(input));
         if (!n) break;
         if (n < 0 || input[0] == 'q') {
@@ -209,11 +209,11 @@ int tiny_terminal_main(void)
             continue;
         }
         if (!reply(move)) {
-            puts1("You win.\n");
+            puts1("Win.\n");
             board(); hand(0); hand(1);
             break;
         }
-        puts1("Computer: ");
+        puts1("CPU: ");
         puts1(move);
         puts1("\n");
         board();
