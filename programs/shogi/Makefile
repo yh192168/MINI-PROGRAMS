@@ -11,6 +11,7 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 	-DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
 	-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
 	-DMINI_SHOGI_ASSUME_MOVE_CAPACITY \
+	-DMINI_SHOGI_TRUST_GENERATED_DROPS -DMINI_SHOGI_TRUST_TERMINAL_INPUTS \
 	-DSHOGI_MAX_MOVES=523
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
