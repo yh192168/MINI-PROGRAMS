@@ -147,7 +147,7 @@ def check_v44_direct_cp437_render_and_score():
     # Direct CP437 output: 7e='~' (human), 7f='⌂' (empty), 80='Ç' (CPU).
     # The row markers are stored and output as literal CR/LF bytes.
     rendered=bytes((0x7e,0x7f,0x80,0x0d,0x0a))
-    if rendered!=b"~\\x7f\\x80\\r\\n":
+    if list(rendered)!=[0x7e,0x7f,0x80,13,10] or rendered[:3].decode("cp437")!="~⌂Ç":
         raise AssertionError(f"v44 direct-byte rendering mismatch: {rendered!r}")
     baseline=100*0x7f-8*(2*0x7f-0x0d-0x0a)
     if baseline&0xff!=0x64 or ((baseline+0x9c)&0xff)!=0:
