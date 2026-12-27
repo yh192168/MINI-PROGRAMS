@@ -402,3 +402,20 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - SHA-256: `5031edd0cc3d3cb55146c1d754615433c759533102e186355fd07fd16e05c14c`.
 - GitHub Actions run `52041477143` passed: complete DOSBox match, final score 2–51, 11 forced passes, exact independent board/pass-count comparison.
 - Remaining to the 100-byte complete-game target: **152 bytes**.
+
+
+## 2026-12-27 — complete-game reductions v20 and v21
+
+### v20 — 248 bytes (verified)
+- Source: `dos8086/othello_game_v20.asm`.
+- Centre-disc initialization now loads one word to AX, stores it, swaps AL/AH and stores the opposite pair; DX is taken from the resulting AX. This is smaller than two immediate memory stores plus a separate side-register load.
+- Human column and row offsets are combined with `ADD AL,BL` after the row multiply; the product is known to be below 80, so AL cannot overflow and AH remains zero. This removes the prior zero-BH plus 16-bit add sequence.
+- Retains the v18 score counter and v19 scan counter optimizations.
+- Release size: **248 bytes**.
+- SHA-256: `752b539c94819e364ad3f3db2c2526f2532cd319c7273ef216b9faefad5bd9dc`.
+- GitHub Actions run `52041621500` passed: complete DOSBox match, final score 2–51, 11 forced passes, independent final-board and pass-count comparison.
+
+### v21 — pending verification
+- Source: `dos8086/othello_game_v21.asm`.
+- Experiment: replace the DOS AH=40 bulk-output sequence with 80 direct DOS fast-console INT 29h character outputs. This removes the file-handle setup and DX save/restore. The test must establish that the DOS call preserves the live side registers and that the actual release COM completes normally.
+- CI run: `52041727499`; pending. No size or correctness claim is made until its runtime step passes.
