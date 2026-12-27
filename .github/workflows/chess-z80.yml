@@ -65,3 +65,10 @@ jobs:
           build/chess-z80/test-apply-move build/chess-z80/apply-move.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_move_loop.c -lz80ex -o build/chess-z80/test-move-loop
           build/chess-z80/test-move-loop build/chess-z80/move-loop.bin
+      - name: Upload Z80 binary probes
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-z80-experiments
+          path: build/chess-z80/*.bin
+          if-no-files-found: error
+          retention-days: 30
