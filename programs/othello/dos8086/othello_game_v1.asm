@@ -99,9 +99,6 @@ start:
     jmp .turn
 
 .illegal:
-    mov dx,badmsg
-    mov ah,9
-    int 21h
     jmp .turn
 
 .over:
@@ -110,17 +107,13 @@ start:
 %endif
     call score
     cmp bl,bh
-    je .draw
-    jb .owins
-    mov dx,xwins
-    jmp .result
-.owins:
-    mov dx,owins
-    jmp .result
-.draw:
-    mov dx,drawmsg
+    mov dl,'='
+    je .result
+    mov dl,'X'
+    ja .result
+    mov dl,'O'
 .result:
-    mov ah,9
+    mov ah,2
     int 21h
 .exit:
     mov ax,4C00h
@@ -218,12 +211,10 @@ apply:
 
 score:
     xor bx,bx
-    mov si,board+11
-    mov bp,8
-.srow:
-    mov cx,8
-.scell:
-    mov al,[si]
+    mov si,board
+    mov cx,100
+.count:
+    lodsb
     cmp al,'X'
     je .black
     cmp al,'O'
@@ -233,21 +224,13 @@ score:
 .black:
     inc bl
 .next:
-    inc si
-    loop .scell
-    add si,2
-    dec bp
-    jnz .srow
+    loop .count
     ret
 
 side db 'X'
 directions db -12,-11,-10,-2,8,9,10,0,-1
-prompt db 13,10,"X a1-h8 (q quits): ",36
-badmsg db "Illegal",13,10,36
+prompt db 13,10,"X>",36
 passmsg db "PASS",13,10,36
-xwins db "X wins",13,10,36
-owins db "O wins",13,10,36
-drawmsg db "Draw",13,10,36
 %ifndef TEST_FILE_INPUT
 inputbuf db 3,0,3 dup(0)
 %endif
