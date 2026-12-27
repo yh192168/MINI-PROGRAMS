@@ -6,6 +6,7 @@
 
 #define FILTER_LOAD 31488
 #define SELECTOR_LOAD 31744
+#define BLACK_REPLY_LOAD 31776
 #define SCAN_LOAD 30000
 #define PAWN_BASE 0x7600
 #define SLIDER_BASE 0x7700
@@ -27,6 +28,7 @@
 #define MOVE_BYTES 20
 #define KING_BYTES 41
 #define SELECTOR_BYTES 8
+#define BLACK_REPLY_BYTES 17
 #define CURATED_POSITION_COUNT 6
 #define POSITION_COUNT (1u + 64u + CURATED_POSITION_COUNT)
 #define CASE_COUNT (POSITION_COUNT * 2u)
@@ -352,6 +354,50 @@ static int run_filter(Z80EX_CONTEXT *cpu, Machine *m,
             return 0;
         }
     }
+    /* Black-side integrated action: first legal move is applied to the board. */
+    if(side==2) {
+        uint8_t expected_board[BOARD_BYTES], moving, captured;
+        Z80EX_WORD af;
+        m->mem[0xfffc]=(uint8_t)(RETURN_ADDRESS&0xffu);
+        m->mem[0xfffd]=(uint8_t)(RETURN_ADDRESS>>8);
+        z80ex_reset(cpu);
+        z80ex_set_reg(cpu,regSP,0xfffc);
+        z80ex_set_reg(cpu,regPC,BLACK_REPLY_LOAD);
+        for(steps=0;steps<MAX_INSTRUCTIONS;++steps) {
+            if(z80ex_get_reg(cpu,regPC)==RETURN_ADDRESS) break;
+            z80ex_step(cpu);
+        }
+        if(steps==MAX_INSTRUCTIONS || z80ex_get_reg(cpu,regSP)!=0xfffe) {
+            fprintf(stderr,"black reply timeout/stack imbalance: position=%u\\n",
+                    position_id);
+            return 0;
+        }
+        af=z80ex_get_reg(cpu,regAF);
+        if(expected_bytes==0) {
+            if((af&0x40u)==0 ||
+               memcmp(m->mem+BOARD_PAGE,board,BOARD_BYTES)!=0) {
+                fprintf(stderr,"no-move reply changed board: position=%u\\n",
+                        position_id);
+                return 0;
+            }
+        } else {
+            uint8_t source=expected[0], target=expected[1];
+            moving=board[source];
+            captured=board[target];
+            memcpy(expected_board,board,BOARD_BYTES);
+            expected_board[source]=0;
+            expected_board[target]=moving;
+            if((af&0x40u)!=0 ||
+               ((af>>8)&0xffu)!=captured ||
+               z80ex_get_reg(cpu,regB)!=source ||
+               z80ex_get_reg(cpu,regC)!=target ||
+               memcmp(m->mem+BOARD_PAGE,expected_board,BOARD_BYTES)!=0) {
+                fprintf(stderr,"black reply did not apply first legal move: position=%u\\n",
+                        position_id);
+                return 0;
+            }
+        }
+    }
     return 1;
 }
 
@@ -360,13 +406,14 @@ int main(int argc,char **argv) {
     uint8_t filter[FILTER_BYTES],scanner[SCANNER_BYTES],pawn[PAWN_BYTES];
     uint8_t slider[SLIDER_BYTES],leaper[LEAPER_BYTES],attack[ATTACK_BYTES];
     uint8_t move[MOVE_BYTES],king[KING_BYTES],selector[SELECTOR_BYTES];
+    uint8_t black_reply[BLACK_REPLY_BYTES];
     uint8_t board[BOARD_BYTES];
     uint8_t expected[MOVE_LIST_CAPACITY];
     Z80EX_CONTEXT *cpu;
     uint32_t seed=0x88fe11a1u;
     unsigned position,side,tested=0;
 
-    if(argc!=10) {
+    if(argc!=11) {
         fprintf(stderr,"usage: %s filter scanner pawn slider leaper attack move king selector\n",argv[0]);
         return 2;
     }
@@ -378,7 +425,8 @@ int main(int argc,char **argv) {
        !load_exact(argv[6],attack,sizeof(attack)) ||
        !load_exact(argv[7],move,sizeof(move)) ||
        !load_exact(argv[8],king,sizeof(king)) ||
-       !load_exact(argv[9],selector,sizeof(selector)))
+       !load_exact(argv[9],selector,sizeof(selector)) ||
+       !load_exact(argv[10],black_reply,sizeof(black_reply)))
         return 2;
 
     memcpy(machine.mem+FILTER_LOAD,filter,sizeof(filter));
@@ -390,6 +438,7 @@ int main(int argc,char **argv) {
     memcpy(machine.mem+MOVE_BASE,move,sizeof(move));
     memcpy(machine.mem+KING_BASE,king,sizeof(king));
     memcpy(machine.mem+SELECTOR_LOAD,selector,sizeof(selector));
+    memcpy(machine.mem+BLACK_REPLY_LOAD,black_reply,sizeof(black_reply));
 
     cpu=z80ex_create(mem_read,&machine,mem_write,&machine,
                      NULL,NULL,NULL,NULL,NULL,NULL);
