@@ -90,10 +90,16 @@ def run(path: str, keys: bytes):
     return bytes(output), replies, bytes(emu.mem_read(BOARD, 130))
 
 
-def main(path: str):
+def main(path: str, sentinel: int = 0x0F):
     out, replies, board = run(path, b"7g7f\r2g2f\rq\r")
     if len(replies) != 2:
         raise AssertionError(f"expected two computer replies, got {replies!r}; output={out!r}")
+    for offset, value in enumerate(board):
+        row, column = divmod(offset, 10)
+        if not (2 <= row <= 10 and column < 9) and value != sentinel:
+            raise AssertionError(
+                f"mailbox sentinel corrupted at offset {offset}: {value:#04x} != {sentinel:#04x}"
+            )
     if board[82] != 0 or board[72] != 1 or board[87] != 0 or board[77] != 1:
         # The test does not assume the computer's chosen reply, but both human
         # pawn moves must have changed the human's original squares.
@@ -116,6 +122,7 @@ def main(path: str):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: shogi_minimal_game_test.py GAME.COM")
-    main(sys.argv[1])
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("usage: shogi_minimal_game_test.py GAME.COM [SENTINEL]")
+    expected_sentinel = int(sys.argv[2], 0) if len(sys.argv) == 3 else 0x0F
+    main(sys.argv[1], expected_sentinel)
