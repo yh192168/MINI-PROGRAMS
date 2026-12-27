@@ -106,7 +106,7 @@ static int run_case(Z80EX_CONTEXT *cpu,Machine *m,
     };
     uint8_t expected[256],source,target,moving,captured;
     unsigned steps;
-    Z80EX_WORD af;
+    Z80EX_WORD af,bc;
 
     source=(uint8_t)((move[1]-'1')*16+(move[0]-'a'));
     target=(uint8_t)((move[3]-'1')*16+(move[2]-'a'));
@@ -157,9 +157,10 @@ static int run_case(Z80EX_CONTEXT *cpu,Machine *m,
         return 0;
     }
     if(should_apply) {
+        bc=z80ex_get_reg(cpu,regBC);
         if(((af>>8)&0xffu)!=captured ||
-           z80ex_get_reg(cpu,regB)!=source ||
-           z80ex_get_reg(cpu,regC)!=target) {
+           ((bc>>8)&0xffu)!=source ||
+           (bc&0xffu)!=target) {
             fprintf(stderr,"human move return mismatch: case=%u move=%s\n",
                     case_id,move);
             return 0;
