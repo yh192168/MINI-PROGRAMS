@@ -80,9 +80,10 @@ def emulate(code: bytes, board: bytes, source: int, mode: str) -> list[int]:
             machine.emu_stop()
 
     uc.hook_add(UC_HOOK_CODE, on_code)
-    uc.emu_start(LOAD, MEMORY - 1, timeout=1_000_000, count=1000)
+    begin_address = LOAD + 8 if mode == "fallthrough" else LOAD
+    uc.emu_start(begin_address, MEMORY - 1, timeout=1_000_000, count=1000)
     if not reached_return:
-        raise AssertionError("generator did not return to caller")
+        raise AssertionError("generator did not reach the caller continuation")
 
     end = uc.reg_read(UC_X86_REG_DI)
     count = end - OUT

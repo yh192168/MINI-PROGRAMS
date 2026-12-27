@@ -3,7 +3,6 @@ set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 OUT=${1:-"$HERE/build/knight-moves.bin"}
 DIR=$(dirname -- "$OUT")
-BASE=$(basename -- "$OUT")
 mkdir -p "$DIR"
 
 command -v nasm >/dev/null 2>&1 || {
@@ -34,5 +33,5 @@ build_one knight_moves_border_preloaded.asm "$OUT.border-preloaded" 23 border-pr
 build_one knight_moves_border_fallthrough.asm "$OUT.fallthrough" 22 fallthrough
 
 if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$OUT" "$OUT.preloaded" "$OUT.border" "$OUT.border-preloaded"
+    sha256sum "$OUT" "$OUT.preloaded" "$OUT.border" "$OUT.border-preloaded" "$OUT.fallthrough"
 fi
