@@ -16,6 +16,7 @@ on:
       - "programs/othello/dos8086/build-game-v46.sh"
       - "programs/othello/dos8086/build-game-v46-test.sh"
       - "programs/othello/tests/othello_game_v46_oracle.py"
+      - "programs/othello/dos8086/assembler-matrix-v46.sh"
       - ".github/workflows/othello-game-8086-v46.yml"
 
 permissions:
