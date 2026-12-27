@@ -9,18 +9,14 @@ org 100h
 ;   BX = 1000h (board base; BH must be 10h)
 ;   SI = address of the 8-byte direction table at the end of this image
 ;   CX = 8
-;   DI = output word-buffer offset (capacity: 8 words)
+;   DI = destination byte-buffer offset (capacity: 8 bytes)
 ;   DS = ES
 ;   DF = 0
 ;   DS:1000h = 128-byte board; 0=empty, 1=friendly, 2=enemy
 ;
-; Output:
-;   ES:[initial DI .. DI-1] = destination square words
-;   DI points one byte past the last result; count = DI delta / 2
-;   CX = 0
-;
+; Output: destination square bytes at ES:[DI_initial..DI_final-1].
+; DI advances one byte per result; CX returns zero.
 ; Clobbers AX, BX, SI, CX, flags. BP is preserved.
-; Caller must preload the registers and provide the board.
 ; This is a register-preloaded payload, not a standalone COM game.
 
 start:
@@ -33,7 +29,7 @@ start:
     mov bl,al
     cmp byte [bx],1
     je .next
-    stosw
+    stosb
 .next:
     loop .loop
     ret

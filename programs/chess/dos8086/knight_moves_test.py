@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Unicorn oracle tests for the 8086 knight generators."""
+"""Independent Unicorn oracle tests for compact 8086 knight generators."""
 from __future__ import annotations
 import random
 import sys
@@ -17,6 +17,7 @@ OUT = 0x2000
 RETURN = 0x3000
 MEMORY = 0x10000
 DELTAS = (-33, -31, -18, -14, 14, 18, 31, 33)
+SIZES = {"standard": 35, "preloaded": 27, "border": 31, "border-preloaded": 23}
 
 
 def oracle(board: bytes, source: int) -> list[int]:
@@ -28,9 +29,17 @@ def oracle(board: bytes, source: int) -> list[int]:
     return result
 
 
+def make_board(rng: random.Random, padded: bool) -> bytes:
+    board = bytearray([1] * (256 if padded else 128))
+    for square in range(128):
+        if not (square & 0x88):
+            board[square] = rng.choice((0, 0, 0, 1, 2))
+        elif not padded:
+            board[square] = 0xFF
+    return bytes(board)
+
+
 def emulate(code: bytes, board: bytes, source: int, mode: str) -> list[int]:
-    if len(board) != 128:
-        raise ValueError("board must be exactly 128 bytes")
     if source < 0 or source >= 128 or (source & 0x88):
         raise ValueError(f"invalid 0x88 source square: {source:#x}")
     if len(code) > BOARD - LOAD:
@@ -46,19 +55,18 @@ def emulate(code: bytes, board: bytes, source: int, mode: str) -> list[int]:
     uc.reg_write(UC_X86_REG_DI, OUT)
     uc.reg_write(UC_X86_REG_SP, 0xFEFE)
     uc.reg_write(UC_X86_REG_EFLAGS, 0)
-    if mode == "preloaded":
+
+    if mode in ("preloaded", "border-preloaded"):
         uc.reg_write(UC_X86_REG_BX, BOARD)
         uc.reg_write(UC_X86_REG_SI, LOAD + len(code) - 8)
         uc.reg_write(UC_X86_REG_CX, 8)
-    elif mode == "standard":
+    else:
         uc.reg_write(UC_X86_REG_BX, 0xA55A)
         uc.reg_write(UC_X86_REG_SI, 0x4321)
         uc.reg_write(UC_X86_REG_CX, 0xBEEF)
-    else:
-        raise ValueError(f"unknown profile: {mode}")
+
     uc.mem_write(0xFEFE, RETURN.to_bytes(2, "little"))
     uc.reg_write(UC_X86_REG_IP, LOAD)
-
     reached_return = []
 
     def on_code(machine, address, size, _data):
@@ -68,45 +76,35 @@ def emulate(code: bytes, board: bytes, source: int, mode: str) -> list[int]:
 
     uc.hook_add(UC_HOOK_CODE, on_code)
     uc.emu_start(LOAD, MEMORY - 1, timeout=1_000_000, count=1000)
-
     if not reached_return:
         raise AssertionError("generator did not return to caller")
+
     end = uc.reg_read(UC_X86_REG_DI)
-    count = (end - OUT) // 2
-    if count > 8 or end != OUT + 2 * count:
-        raise AssertionError(f"bad result pointer: DI={end:#x}")
+    count = end - OUT
+    if count > 8:
+        raise AssertionError(f"too many moves emitted: {count}")
     if uc.reg_read(UC_X86_REG_CX) != 0:
         raise AssertionError("loop counter was not exhausted")
-    raw = bytes(uc.mem_read(OUT, 2 * count))
-    return [int.from_bytes(raw[i:i + 2], "little") for i in range(0, len(raw), 2)]
-
-
-def make_board(rng: random.Random) -> bytes:
-    board = bytearray(128)
-    for square in range(128):
-        if square & 0x88:
-            board[square] = 0xFF
-        else:
-            board[square] = rng.choice((0, 0, 0, 1, 2))
-    return bytes(board)
+    return list(bytes(uc.mem_read(OUT, count)))
 
 
 def main() -> None:
-    if len(sys.argv) != 3:
-        raise SystemExit("usage: knight_moves_test.py EXECUTABLE standard|preloaded")
+    if len(sys.argv) != 3 or sys.argv[2] not in SIZES:
+        raise SystemExit("usage: knight_moves_test.py EXECUTABLE standard|preloaded|border|border-preloaded")
     path, mode = sys.argv[1:]
     code = Path(path).read_bytes()
-    expected_size = 35 if mode == "standard" else 27
+    expected_size = SIZES[mode]
     if len(code) != expected_size:
         raise AssertionError(f"expected {expected_size}-byte candidate, got {len(code)}")
     if code[-8:] != bytes((223, 225, 238, 242, 14, 18, 31, 33)):
         raise AssertionError("unexpected knight displacement table")
 
+    padded = mode.startswith("border")
     rng = random.Random(0x192)
     cases = 0
     valid_squares = [s for s in range(128) if not (s & 0x88)]
     for source in valid_squares:
-        board = make_board(rng)
+        board = make_board(rng, padded)
         expected = oracle(board, source)
         actual = emulate(code, board, source, mode)
         if actual != expected:
@@ -114,7 +112,7 @@ def main() -> None:
         cases += 1
     for n in range(1000):
         source = rng.choice(valid_squares)
-        board = make_board(rng)
+        board = make_board(rng, padded)
         expected = oracle(board, source)
         actual = emulate(code, board, source, mode)
         if actual != expected:
