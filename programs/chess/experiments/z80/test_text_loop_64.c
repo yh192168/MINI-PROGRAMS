@@ -47,7 +47,7 @@ static void init_board(uint8_t *b){
 int main(int argc,char **argv){
     static Machine m;
     Z80EX_CONTEXT *cpu;
-    unsigned source,target,square,steps,total=0;
+    unsigned source,target,steps,total=0;
     uint8_t output[OUTPUT_BYTES],before[BOARD_BYTES],after[BOARD_BYTES];
     char keys[5];
 
@@ -101,7 +101,7 @@ int main(int argc,char **argv){
         total++;
     }
     z80ex_destroy(cpu);
-    printf("PASS: %u/4096 9-stride coordinate moves; 1,179,648 text output bytes verified\n",
+    printf("PASS: %u/4096 9-stride coordinate moves; 589,824 text output bytes verified\n",
            total);
     return 0;
 }
