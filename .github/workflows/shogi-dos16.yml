@@ -26,14 +26,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-ia16-elf binutils-ia16-elf
           ia16-elf-gcc --version
-      - name: Build Linux reference executable
-        run: make -C programs/shogi terminal-build
+      - name: Build native host reference executable
+        run: |
+          cc -std=c11 -O2 -Isrc \
+            terminal/host_main.c terminal/tiny_terminal.c \
+            src/position.c src/movegen.c \
+            -o "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Build 8086 tiny-model DOS COM
         run: sh programs/shogi/terminal/build-dos16.sh "${RUNNER_TEMP}/SHOGI.COM"
       - name: Verify DOS COM output against host reference
         run: |
-          strip --strip-all programs/shogi/mini-shogi-terminal
-          python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI.COM" programs/shogi/mini-shogi-terminal
+          python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Upload measured DOS COM executable
         uses: actions/upload-artifact@v4
         with:
