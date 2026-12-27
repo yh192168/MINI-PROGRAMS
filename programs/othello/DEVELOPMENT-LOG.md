@@ -438,3 +438,13 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - GitHub Actions run `52042026765` passed: complete DOSBox match, 2–51 final score, 11 forced passes, independent final-board/pass-count comparison.
 - Compatibility caveat: the no-CLD build assumes the DOS loader enters the COM program with DF clear. A caller or nonstandard loader that violates this precondition is outside this candidate's tested contract.
 - Remaining to the 100-byte complete-game target: **143 bytes**.
+
+
+### v23 — 242 bytes (verified; current minimum)
+- Source: `dos8086/othello_game_v23.asm`.
+- During ray traversal, BP now holds the accumulated offset from the candidate and BX holds the direction delta. Cells are accessed through `[DI+BP]` (using the standard DOS COM DS=SS segment relationship), avoiding the absolute ray pointer. Backward flipping uses `SUB BP,BX` and the zero flag to detect that the candidate square has been reached.
+- Release size: **242 bytes**, 1 byte below v22.
+- SHA-256: `23ab1d0c95b4a4d06afc82602a6e19a294219ead4bca97644d3cc322b8c7ef9d`.
+- GitHub Actions run `52042203359` passed: complete DOSBox match, final score 2–51, 11 forced passes, independent final-board/pass-count comparison.
+- Compatibility precondition: DS=SS, satisfied by the tested DOS COM startup environment.
+- Remaining to the 100-byte complete-game target: **142 bytes**.
