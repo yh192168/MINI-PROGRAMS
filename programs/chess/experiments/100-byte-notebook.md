@@ -82,17 +82,17 @@ The Z80 probes assembled successfully using Debian z80asm 1.8-2build1:
 | Four-key echo | **16 B** | `81ddec00c614600908694dd71a9e325b5fa6536d223382fe7fbb22ecc8d0cff5` | Reads and echoes four characters |
 | UCI square-index parser | **43 B** | `6c654d1b33b070cd1b03ca405f577c20b23e409c7fe2191c6cab508fdf519105` | Converts four lowercase coordinate characters to two 0–63 square indices |
 
-The 43-byte parser accounts for 43% of the target budget and does not yet echo, validate, render, maintain the board, check legality, or choose a computer move. The assembler CI verifies its exact byte sequence. A Z80Ex CPU-emulator harness has now been added to test all 4,096 source/target square pairs; its CI run is pending. These are component measurements, not a playable chess candidate.
+The 43-byte parser accounts for 43% of the target budget and does not yet echo, validate, render, maintain the board, check legality, or choose a computer move. The assembler CI verifies its exact byte sequence. A Z80Ex CPU-emulator harness passed all 4,096 source/target square pairs in GitHub Actions run [#52045770978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52045770978). This emulates the assembled parser and supplies characters through a test double for LAST_K; it does not emulate Spectrum keyboard scanning or prove the complete game. These are component measurements, not a playable chess candidate.
 
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
 - [x] Z80, 8086, and 6502 platform directions identified.
 - [x] Public prior-art sources collected.
-- [ ] Z80 assembler and emulator pinned in CI.
+- [x] Z80 assembler and Z80Ex emulator installed and invoked in CI.
 - [ ] Reproducible ChesSkelet baseline rebuilt from a distributable assembly source.
 - [ ] First MINI-PROGRAMS Z80 candidate.
-- [ ] Interactive candidate test harness.
+- [x] Z80Ex coordinate-parser harness (4,096 / 4,096 index-pair tests); interactive-game harness still not implemented.
 - [ ] 100-byte executable candidate.
 - [ ] Guinness title definition and byte-counting rules received.
 
