@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: chess-dos8086-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   knight-generator:
     runs-on: ubuntu-latest
