@@ -174,7 +174,6 @@ generate:
 .next_direction:
     jmp short .direction
 .finished:
-    pop cx
 .scan_next:
     inc bp
     loop .scan
