@@ -213,8 +213,6 @@ directions:
     db 0xf6,0xff,0x81,0x8a,0
 
 prompt:
-    db '7g7f/q
-input_buf:
-    db 5,0,0,0,0,0,0
+    db '7g7f/q',0x24
 input_buf:
     db 5,0,0,0,0,0,0
