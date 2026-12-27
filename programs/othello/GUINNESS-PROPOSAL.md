@@ -171,10 +171,12 @@ The current verified complete-game DOS COM is **242 bytes**, v23. SHA-256: `23ab
 v23 uses a relative ray offset and relies on the DOS COM DS=SS segment relationship. The 100-byte internal target remains unachieved. Guinness has not approved the proposed title and no official record is claimed.
 
 
-## Later experimental reductions — 2026-12-27
+## Verified reduction through v47 — 2026-12-27
 
-The branch now includes v43–v47 experiments. v43 assembled to 195 bytes, but its first oracle attempt stopped on an incorrect Python CP437 Unicode-decoding assertion before the DOSBox match tests ran. The static check has been corrected to compare the emitted byte stream directly. Since CP437 control/font glyph display is not captured by that oracle, its visual appearance remains a target-DOSBox assumption.
+GitHub Actions run [52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467) assembled candidates v28–v47 and passed each complete DOSBox oracle. The latest project minimum is **v46 at 190 bytes**, SHA-256 `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`. v47 also passed but measured 191 bytes.
 
-Current estimates (not verified releases): v44 193 bytes, v45 192 bytes, v46 190 bytes, v47 191 bytes. v46 uses the final direction delta held in BX as a score seed; v47's corrected zero-sentinel detection makes it one byte larger than v46. The latest CI must assemble and pass the full DOSBox oracle for each before any is counted as a new minimum.
+The v43–v47 renderer emits internal board values directly as bytes (human 7Eh, empty 7Fh, CPU 80h) and literal CR/LF. The oracle validates the emitted byte stream; actual high-byte glyph appearance remains dependent on DOSBox's VGA font/CP437 display behavior and is not claimed as a tested visual property.
 
-The current Guinness proposal remains research only. The 197-byte v42 candidate is project-verified, not Guinness-certified; no official record claim is made.
+v46's 190-byte result uses the terminal direction-walk invariant BX=000Bh as the seed for the final score accumulator. The test build exports and checks this invariant for each tested outcome. v47's corrected zero-sentinel detection needs `TEST BP,BP`, producing a 191-byte image; it is retained as a tested alternative, not the new minimum.
+
+This remains project verification only. The proposed Guinness title is not approved and no official record is claimed.
