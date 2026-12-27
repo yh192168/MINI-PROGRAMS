@@ -29,7 +29,7 @@ jobs:
       - name: Assemble, compare, test and measure
         run: |
           export PATH="$RUNNER_TEMP/chess-venv/bin:$PATH"
-          programs/chess/dos8086/build-knight.sh "$RUNNER_TEMP/knight-moves.bin"
+          sh programs/chess/dos8086/build-knight.sh "$RUNNER_TEMP/knight-moves.bin"
           wc -c "$RUNNER_TEMP/knight-moves.bin"
           sha256sum "$RUNNER_TEMP/knight-moves.bin"
       - name: Upload candidate
