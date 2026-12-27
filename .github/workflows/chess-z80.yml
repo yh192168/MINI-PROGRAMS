@@ -76,6 +76,7 @@ jobs:
               "text-loop-133-init.bin": "21 00 90 36 20 11 01 90 01 7f 00 ed b0 21 0f 90 11 10 00 06 08 36 0d 19 10 fb 21 ad 75 11 00 90 06 08 d9 11 70 90 d9 7e 12 ee 20 d9 12 13 d9 23 13 10 f4 21 10 90 11 60 90 06 08 3e 70 36 50 12 23 13 10 f9 11 00 90 01 80 00 cd 3c 20 21 08 5c 06 04 36 00 7e b7 28 fc f5 10 f7 62 f1 d6 31 07 07 07 07 5f f1 d6 61 83 5f f1 d6 31 07 07 07 07 6f f1 d6 61 85 6f 7e 36 2e eb 77 18 c7 52 4e 42 51 4b 42 4e 52",
               "knight-0x88.bin": "21 51 75 7e 23 b7 c8 80 4f e6 88 20 f6 e5 26 7f 69 7e b7 28 06 e6 02 dd bc 28 03 79 12 13 e1 18 e2 df e1 ee f2 0e 12 1f 21 00",
               "slider-rays-0x88.bin": "7e 23 b7 c8 dd 6f 48 79 dd 85 4f e6 88 20 f1 e5 26 7f 69 7e b7 28 06 e6 02 dd bc 28 08 79 12 13 e1 28 e4 18 db e1 18 d8 01 ff 10 f0 00 0f f1 11 ef 00 01 ff 10 f0 0f f1 11 ef 00",
+              "pawn-moves-0x88.bin": "dd 2e 10 18 03 dd 2e f0 78 dd 85 4f e6 88 20 0a 26 7f 69 7e b7 20 03 79 12 13 78 dd 85 3d 4f e6 88 20 10 26 7f 69 7e b7 28 09 e6 02 dd bc 28 03 79 12 13 78 dd 85 3c 4f e6 88 20 10 26 7f 69 7e b7 28 09 e6 02 dd bc 28 03 79 12 13 c9",
           }
           for name, hex_bytes in expected.items():
               p = Path("build/chess-z80") / name
