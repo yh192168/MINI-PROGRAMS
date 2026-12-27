@@ -60,6 +60,8 @@ jobs:
           z80asm -o build/chess-z80/legal-filter-0x88.bin programs/chess/experiments/z80/engine-prototypes/legal-filter-0x88.asm
           z80asm -o build/chess-z80/select-first-legal-0x88.bin programs/chess/experiments/z80/engine-prototypes/select-first-legal-0x88.asm
           z80asm -o build/chess-z80/black-first-legal-reply-0x88.bin programs/chess/experiments/z80/engine-prototypes/black-first-legal-reply-0x88.asm
+          z80asm -o build/chess-z80/match-legal-pair-0x88.bin programs/chess/experiments/z80/engine-prototypes/match-legal-pair-0x88.asm
+          z80asm -o build/chess-z80/human-turn-0x88.bin programs/chess/experiments/z80/engine-prototypes/human-turn-0x88.asm
       - name: Verify exact payloads
         run: |
           python3 - <<'PY'
@@ -69,7 +71,9 @@ jobs:
               "rom-echo.bin": "21 08 5c 36 00 7e b7 28 fc d7 18 f7",
               "move-echo.bin": "21 08 5c 06 04 36 00 7e b7 28 fc d7 10 f7 18 f0",
               "uci-input.bin": "21 08 5c cd 54 75 d6 61 57 cd 54 75 d6 31 07 07 07 82 57 cd 54 75 d6 61 5f cd 54 75 d6 31 07 07 07 83 5f c9 36 00 7e b7 28 fc c9",
-              "uci-input-0x88.bin": "cd 63 7c d6 61 57 cd 63 7c d6 31 07 07 07 07 82 57 cd 63 7c d6 61 5f cd 63 7c d6 31 07 07 07 07 83 5f c9 cd a8 10 30 fb d7 c9",
+              "uci-input-0x88.bin": "cd 63 7c d6 61 57 cd 63 7c d6 31 07 07 07 07 82 57 cd 63 7c d6 61 5f cd 63 7c d6 31 07 07 07 07 83 5f c9 cd a8 10 30 fb f5 d7 f1 c9",
+              "match-legal-pair-0x88.bin": "7e fe ff c8 ba 23 20 06 7e bb 20 02 37 c9 23 18 ef",
+              "human-turn-0x88.bin": "dd 26 00 cd 00 7b cd 40 7c 42 4b 21 00 b0 cd 80 7c d0 cd 00 7a c9",
               "apply-move.bin": "21 00 90 6a 7e 36 00 6b 77 c9",
               "move-loop.bin": "21 08 5c cd 56 75 d6 61 57 cd 56 75 d6 31 07 07 07 82 57 cd 56 75 d6 61 5f cd 56 75 d6 31 07 07 07 83 5f c3 5d 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75",
               "text-loop.bin": "cd 6c 75 21 08 5c cd 59 75 d6 61 57 cd 59 75 d6 31 07 07 07 82 57 cd 59 75 d6 61 5f cd 59 75 d6 31 07 07 07 83 5f c3 60 75 36 00 7e b7 28 fc c9 21 00 90 6a 7e 36 00 6b 77 c3 30 75 21 00 90 06 40 7e b7 20 02 3e 2e d7 23 7d e6 07 20 03 3e 0d d7 10 ee c9",
@@ -106,6 +110,8 @@ jobs:
           assert (Path("build/chess-z80/move-echo.bin").stat().st_size) == 16
           assert (Path("build/chess-z80/uci-input.bin").stat().st_size) == 43
           assert (Path("build/chess-z80/uci-input-0x88.bin").stat().st_size) == 42
+          assert (Path("build/chess-z80/match-legal-pair-0x88.bin").stat().st_size) == 17
+          assert (Path("build/chess-z80/human-turn-0x88.bin").stat().st_size) == 22
           assert (Path("build/chess-z80/apply-move.bin").stat().st_size) == 10
           assert (Path("build/chess-z80/move-loop.bin").stat().st_size) == 57
           assert (Path("build/chess-z80/text-loop.bin").stat().st_size) == 84
@@ -141,6 +147,10 @@ jobs:
           build/chess-z80/test-uci-input build/chess-z80/uci-input.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_uci_input_0x88.c -lz80ex -o build/chess-z80/test-uci-input-0x88
           build/chess-z80/test-uci-input-0x88 build/chess-z80/uci-input-0x88.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_match_legal_pair_0x88.c -lz80ex -o build/chess-z80/test-match-legal-pair-0x88
+          build/chess-z80/test-match-legal-pair-0x88 build/chess-z80/match-legal-pair-0x88.bin
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/engine-prototypes/test_human_turn_0x88.c -lz80ex -o build/chess-z80/test-human-turn-0x88
+          build/chess-z80/test-human-turn-0x88 build/chess-z80/human-turn-0x88.bin build/chess-z80/legal-filter-0x88.bin build/chess-z80/scan-dispatch-0x88.bin build/chess-z80/pawn-moves-0x88.bin build/chess-z80/slider-rays-0x88.bin build/chess-z80/leaper-0x88.bin build/chess-z80/king-attacked-0x88.bin build/chess-z80/make-unmake-0x88.bin build/chess-z80/find-king-0x88.bin build/chess-z80/uci-input-0x88.bin build/chess-z80/match-legal-pair-0x88.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_apply_move.c -lz80ex -o build/chess-z80/test-apply-move
           build/chess-z80/test-apply-move build/chess-z80/apply-move.bin
           cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_move_loop.c -lz80ex -o build/chess-z80/test-move-loop
