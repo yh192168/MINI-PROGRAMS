@@ -53,7 +53,7 @@ static int run_case(Z80EX_CONTEXT *cpu, Machine *m,
         ((af & 0x40u) != 0) ||
         z80ex_get_reg(cpu, regB) != source ||
         z80ex_get_reg(cpu, regC) != target ||
-        hl != LIST_ADDRESS + 2 ||
+        hl != LIST_ADDRESS + 1 ||
         z80ex_get_reg(cpu, regSP) != 0xfffe) {
         fprintf(stderr, "selector mismatch: case=%u\n", id);
         return 0;
