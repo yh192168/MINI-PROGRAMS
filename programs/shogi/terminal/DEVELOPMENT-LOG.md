@@ -219,3 +219,23 @@ GitHub Actions run 52064466075 passed terminal and size-matrix jobs.
 - Other measured variants remain larger: in-place rollback 4,560 B; batched board output 4,512 B. The shared search is the selected minimum.
 
 No repetition/perpetual-check history or complete tournament-end adjudication is added by this size optimization. Those limitations remain disclosed in the terminal README and record proposal.
+
+
+## 2026-12-27 — Default GCC pass profile: 4,176 bytes (verified)
+
+The size matrix was extended with three combinations of compiler pass flags and one in-place alternative. The smallest result used the regular GCC 15.2.0 pass settings (no explicit `-fno-tree-dominator-opts` and no `-fno-tree-tail-merge`). This is now also the normal `TERMINAL_FLAGS` in `programs/shogi/Makefile`.
+
+- Release: **4,176 bytes**, stripped one-load Linux x86-64 ELF with non-loadable section metadata removed.
+- SHA-256: `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0`.
+- Compiler: GCC 15.2.0, Ubuntu 26.04.
+- Terminal run: [52065245299](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52065245299), terminal and size-matrix jobs successful.
+- Exact release build: unstripped 5,848 bytes; final ELF before section metadata removal 4,456 bytes; final file 4,176 bytes. The exact stripped file passed the interactive test.
+- Matrix results (all candidates passed the same post-strip interaction test):
+  - `gcc-one-load-shared-search-default`: **4,176 B**, SHA-256 `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0` (selected).
+  - `gcc-one-load-shared-search-no-dom`: 4,192 B, SHA-256 `5b10a342435fea248399eed80f69627fe51d6c5fa2c407b12342b1d761f05950`.
+  - `gcc-one-load-shared-search-no-tail`: 4,192 B, SHA-256 `0f323f953825b88f014d0b90c63fd71ad1de833fee1f02b434463140e53b5414`.
+  - `gcc-one-load-shared-search-inplace`: 4,272 B, SHA-256 `d4c437d6e587746dacc0b547e1432fe70c29f3c33e697da2b019a5b45b3e73f4`.
+- Compared with the previous 4,208-byte shared-search build, this saves another **32 bytes (0.76%)**. Compared with the 4,816-byte original compact release, it saves **640 bytes (13.29%)**.
+- The matrix's best candidate and the normal Makefile release are byte-identical by SHA-256.
+
+This is still a standard-start-only game profile. Repetition/perpetual-check history and complete tournament adjudication remain excluded and disclosed.
