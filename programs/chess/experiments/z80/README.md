@@ -24,7 +24,7 @@ The parser uses LAST_K at decimal address 23560. The ZX Spectrum system-variable
 
 ## Emulator verification
 
-`test_uci_input.c` runs the assembled 43 B payload on the Z80Ex CPU emulator. The test harness simulates the LAST_K byte becoming available after the program clears it, then checks all 64×64 = 4,096 possible source/target coordinate pairs. It is verification code and its size is not part of the 43 B program. A GitHub Actions run is being used to confirm this harness.
+`test_uci_input.c` runs the assembled 43 B payload on the Z80Ex CPU emulator. The test harness simulates the LAST_K byte becoming available after the program clears it, then checks all 64×64 = 4,096 possible source/target coordinate pairs. It is verification code and its size is not part of the 43 B program. The harness passed all 4,096 combinations in [GitHub Actions run #52045770978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52045770978). It emulates the assembled parser and mocks LAST_K key availability; it does not emulate the Spectrum's keyboard scanner, ROM startup mode, or physical keyboard.
 
 ## Build
 
