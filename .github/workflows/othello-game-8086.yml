@@ -27,7 +27,7 @@ jobs:
       - name: Install 8086 assembler and DOS test runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm dosbox xvfb
+          sudo apt-get install -y nasm dosbox xvfb xdotool
           nasm -v
           dosbox --version
       - name: Assemble the complete game
@@ -38,7 +38,7 @@ jobs:
           sha256sum "${RUNNER_TEMP}/OTHELLO.COM" "${RUNNER_TEMP}/OTHELLO-TEST.COM"
       - name: Play full matches in DOSBox and compare with independent rules oracle
         run: |
-          python3 programs/othello/tests/dos8086_game_test.py "${RUNNER_TEMP}/OTHELLO.COM" "${RUNNER_TEMP}/OTHELLO-TEST.COM"
+          xvfb-run -a python3 programs/othello/tests/dos8086_game_test.py "${RUNNER_TEMP}/OTHELLO.COM" "${RUNNER_TEMP}/OTHELLO-TEST.COM"
       - name: Upload the exact tested COM executable
         uses: actions/upload-artifact@v4
         with:
