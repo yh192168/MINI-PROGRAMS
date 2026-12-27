@@ -224,3 +224,15 @@ The complete text-only human-vs-CPU game is now **291 bytes**. v8 remains a sing
 - Test result: complete match against independent rules oracle; 2–51 final score; 11 forced passes.
 
 The engineering goal is **100 bytes for the entire playable executable**, not for a selector fragment. Current remaining reduction: 191 bytes. The 30-byte v37 move-selection fragment is not eligible for this complete-game size.
+
+
+### v12 complete-game profile — 268 bytes
+
+The current verified complete-game minimum is **268 bytes**, source [`dos8086/othello_game_v12.asm`](dos8086/othello_game_v12.asm). v12 shares one move routine between legal-move search and disc flipping: X's turn uses check-only mode, while O's CPU turn and the human's selected move use apply mode.
+
+- Release size: **268 bytes**
+- SHA-256: `dc6a2d234684c464cb4735351e7d7e4c7d02ddc506bdd21a2e378337b9461a56`
+- CI: [complete-game DOSBox test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040164398)
+- Verified match: 2–51, 11 forced passes, exact final-board comparison against the independent oracle.
+
+The complete-game goal remains **100 bytes**; 168 bytes of reduction are still needed. Failed v9–v11 experiments are retained and logged, but are not counted as valid candidates.
