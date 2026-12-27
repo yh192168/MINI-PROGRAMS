@@ -100,6 +100,23 @@ static int square(char f, char r, uint8_t *s)
     return 1;
 }
 
+#ifdef MINI_SHOGI_TRUST_GENERATED_MOVES
+/* The core's trusted profile skips repeated pseudo-legal validation.
+   Keep the terminal boundary safe by matching every human move against
+   the current side's generated candidates before applying it. */
+static int is_generated_move(Move move)
+{
+    Move generated[SHOGI_MAX_MOVES];
+    int count = generate_pseudo_legal(&game, generated, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES) return 0;
+    for (int i = 0; i < count; ++i)
+        if (generated[i].from == move.from &&
+            generated[i].to == move.to)
+            return 1;
+    return 0;
+}
+#endif
+
 static int apply_human(const char *s)
 {
     unsigned n = 0;
@@ -121,6 +138,9 @@ static int apply_human(const char *s)
         m.from = from;
         m.to = to;
         m.promote = (uint8_t)(n == 5);
+#ifdef MINI_SHOGI_TRUST_GENERATED_MOVES
+        if (!is_generated_move(m)) return 0;
+#endif
         return position_apply_legal_move(&game, m);
     }
 }
