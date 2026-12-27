@@ -31,9 +31,11 @@ The 22-byte candidate is an inline fragment with preloaded registers and a calle
 
 ## Experimental combined move generator
 
-An 87-byte image combines a leaper kernel, a sliding-ray kernel, a pawn kernel, and separate white/black pawn tables. A newer 83-byte experiment shares the pawn table and takes movement direction from a preloaded register. Both define seven caller-selected move classes: knight, king, bishop, rook, queen, white pawn, and black pawn. Their dedicated NASM and independent emulator CI verification is pending.
+Two combined binary bundles now pass NASM and independent 8086-emulator CI. The **87-byte** image has separate white/black pawn tables; the smaller **83-byte** image shares one pawn table and takes direction from a preloaded register. Both define seven caller-selected move classes: knight, king, bishop, rook, queen, white pawn, and black pawn. Each passed 7,448 independent tests (1,064 per profile), and NASM default and -Ox outputs were byte-identical.
 
 Its pawn behavior is limited to one-square pushes and diagonal captures. The bundle omits castling, pawn double-step, promotion, en passant, check legality, pins, king safety, user input, board rendering, and a standalone program entry point. Even after passing CI, it will be a move-generation bundle rather than a complete playable game.
+
+An additional **96-byte signed-piece-board bundle** is being tested. Its single board byte represents both piece type and ownership: negative values are the moving side's pieces, positive values are the opponent's, zero is empty, and 0x80 marks sentinel squares. This eliminates the separate occupancy map and is a better integration basis for a complete game. It is not yet CI-verified.
 
 ## Existing Linux reference candidate
 
