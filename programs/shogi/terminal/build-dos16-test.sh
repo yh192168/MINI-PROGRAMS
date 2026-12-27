@@ -2,7 +2,7 @@
 set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$HERE/.." && pwd)
-OUT=$1
+OUT=${1-}
 if [ -z "$OUT" ]; then OUT="$ROOT/mini-shogi-terminal-dos16-test.com"; fi
 CC=\${CC:-ia16-elf-gcc}
 mkdir -p "$(dirname -- "$OUT")"
