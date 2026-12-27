@@ -165,3 +165,13 @@ These candidates use an output contract that trades result information for fewer
 - Verification: NASM default and `-Ox` outputs were byte-identical; both passed 146 seeded positions satisfying the first-empty-is-legal precondition and 19 directional/ray-length cases in the standard-library 8086 subset emulator.
 - GitHub Actions: [v24–v37 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51953748439).
 - Scope note: v37 is one byte smaller than v36 only because it is a fall-through fragment rather than a callable payload. v36 remains the smallest verified callable payload (31 bytes); v30 remains the smallest verified standalone COM with NO_MOVE handling (47 bytes).
+
+
+## Interactive terminal game — human X vs deterministic CPU O
+
+- Added `reference/interactive.c`, a complete playable terminal front end over the existing bitboard rules engine.
+- Human plays X; CPU plays O using the documented deterministic first-legal-move policy.
+- The terminal game draws the board and counts, accepts algebraic coordinates, rejects illegal moves, applies all flips through `othello_play`, handles forced passes with `othello_pass`, and announces the final score and winner. `q` exits cleanly.
+- Added `tests/interactive_test.py` and CI coverage. The scripted smoke test verifies an illegal move is rejected, a legal human move is accepted, the CPU replies, and the user can quit cleanly.
+- Build: `make -C programs othello-play-build`; run: `./programs/othello/reference/othello-play`; test: `make -C programs othello-play-test`.
+- This is a new playable reference build. Its executable byte size has not yet been measured or optimized. It is intentionally not conflated with the 30-byte v37 inline fragment, 47-byte v30 DOS COM selector, or 424-byte Linux position protocol.
