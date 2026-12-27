@@ -102,6 +102,12 @@ The Z80 probes assembled successfully using Debian z80asm 1.8-2build1:
 
 The 43-byte parser accounts for 43% of the target budget and does not yet echo, validate, render, maintain the board, check legality, or choose a computer move. The assembler CI verifies its exact byte sequence. A Z80Ex CPU-emulator harness passed all 4,096 source/target square pairs in GitHub Actions run [#52045770978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52045770978). This emulates the assembled parser and supplies characters through a test double for LAST_K; it does not emulate Spectrum keyboard scanning or prove the complete game. These are component measurements, not a playable chess candidate.
 
+### Integrated 57-byte coordinate-to-board loop
+
+The `move-loop.asm` image combines coordinate input, board-byte movement, and a repeated-input loop in **57 bytes**. SHA-256: `abccc1a9da984f064054bc29dde3b98dbfaf501227f3fcb70e8b397bfd93692b`. It uses a caller-preloaded 64-byte board at `0x9000`, accepts lowercase UCI coordinates from the ZX Spectrum LAST_K system variable, moves the source byte to the destination byte, and repeats. Its emulator harness passed **4,096 / 4,096** source/target pairs in [GitHub Actions run #52046514813](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52046514813).
+
+This is a state-mutation loop, **not chess**: there is no board initialization, rendering, ownership check, move legality, turn enforcement, promotion, check handling, or computer opponent. The 57 B number therefore must not be presented as a playable chess game. It shows that input plus raw board mutation already consume 57% of the 100-byte budget before chess rules and visible output.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
