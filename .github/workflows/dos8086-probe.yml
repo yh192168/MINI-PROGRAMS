@@ -8,6 +8,8 @@ on:
       - "programs/shogi/tests/dos8086_movegen_test.py"
       - "programs/shogi/tests/shogi_minimal_game_test.py"
       - "programs/shogi/tests/shogi_tiny_game_test.py"
+      - "programs/shogi/tests/shogi_tiny_game_v2_test.py"
+      - "programs/shogi/dos8086/shogi_tiny_game_v2.asm"
       - ".github/workflows/dos8086-probe.yml"
   pull_request:
     branches: [main]
@@ -46,16 +48,22 @@ jobs:
           nasm -Ox -f bin programs/shogi/dos8086/shogi_ram_movegen.asm -o build/shogi-ram-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game.asm -o build/shogi-minimal-game.com
           nasm -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o build/shogi-tiny-game.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o build/shogi-tiny-game-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v2.asm -o build/shogi-tiny-game-v2.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_tiny_game_v2.asm -o build/shogi-tiny-game-v2-opt.com
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
-          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-minimal-game.com build/shogi-tiny-game.com
-          sha256sum build/shogi-minimal-game.com build/shogi-tiny-game.com
+          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com
+          sha256sum build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
           test "$(wc -c < build/shogi-ram-opt.com)" -eq 145
           test "$(wc -c < build/shogi-tiny-game.com)" -eq 299
+          test "$(wc -c < build/shogi-tiny-game-v2.com)" -le 299
+          test "$(wc -c < build/shogi-tiny-game-opt.com)" -le 299
+          test "$(wc -c < build/shogi-tiny-game-v2-opt.com)" -le 299
           test "$(sha256sum build/shogi-tiny-game.com | awk '{print $1}')" = "514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31"
       - name: Verify all candidates against the independent move oracle
         run: |
@@ -63,6 +71,9 @@ jobs:
           build/venv/bin/python programs/shogi/tests/dos8086_movegen_test.py build/shogi-movegen-opt.com build/shogi-ram-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_test.py build/shogi-tiny-game.com
+          build/venv/bin/python programs/shogi/tests/shogi_tiny_game_test.py build/shogi-tiny-game-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v2_test.py build/shogi-tiny-game-v2.com
+          build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v2_test.py build/shogi-tiny-game-v2-opt.com
       - name: Upload measured binaries
         uses: actions/upload-artifact@v4
         with:
@@ -74,4 +85,7 @@ jobs:
             build/shogi-ram-opt.com
             build/shogi-minimal-game.com
             build/shogi-tiny-game.com
+            build/shogi-tiny-game-opt.com
+            build/shogi-tiny-game-v2.com
+            build/shogi-tiny-game-v2-opt.com
           if-no-files-found: error
