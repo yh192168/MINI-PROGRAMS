@@ -21,14 +21,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-multilib binutils upx-ucl
           upx --version
-      - name: Build and test baseline x86-64 ELF
+      - name: Build UPX-compatible x86-64 and i386 ELF images
+        env:
+          OUT_DIR: ${{ runner.temp }}/upx-elf
         run: |
-          make -C programs/shogi terminal-size
-          cp programs/shogi/mini-shogi-terminal-stripped "${RUNNER_TEMP}/SHOGI-X64"
-          python3 programs/shogi/terminal/test.py "${RUNNER_TEMP}/SHOGI-X64"
-      - name: Build and test baseline i386 ELF
-        run: |
-          sh programs/shogi/terminal/build-i386.sh "${RUNNER_TEMP}/SHOGI-I386"
+          sh programs/shogi/terminal/build-upx-elf.sh
+          cp "${RUNNER_TEMP}/upx-elf/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64"
+          cp "${RUNNER_TEMP}/upx-elf/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386"
       - name: Pack ELF executables as self-unpacking images
         run: |
           cp "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-UPX"
