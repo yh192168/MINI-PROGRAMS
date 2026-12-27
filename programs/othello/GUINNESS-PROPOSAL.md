@@ -1,6 +1,6 @@
 # Guinness World Records proposal research
 
-Status: **proposal research only**. No title has been approved, and no record is claimed. The current reproducible candidate is the 224-byte v32 complete-game DOS COM; all GWR wording and measurement assumptions below remain provisional.
+Status: **proposal research only**. No title has been approved, and no record is claimed. The current reproducible candidate is the 190-byte v46 complete-game DOS COM; all GWR wording and measurement assumptions below remain provisional.
 
 Research date: 2026-12-27.
 
@@ -207,3 +207,14 @@ The smallest currently tested complete-game image is **224 bytes**, flat DOS COM
 The v31 saving moved the candidate-scan pointer increment into the shared invalid-move path (226 bytes). The v32 saving then shares the two-byte carry-return sequence between invalid-candidate and end-of-scan paths (224 bytes). The invalid-candidate path advances DI before falling through; the exhausted scan jumps directly to the same carry-return label without advancing it.
 
 Four full-game fixtures matched the independent oracle exactly: CPU win, two human wins (one forced pass), and a draw. Both final-board state and pass counts were checked. The 459-byte test-only image is instrumented and is not the candidate. v30 228B, v29 229B and v28 231B remain historical releases. Guinness has not approved the title or measurement protocol.
+
+
+## Current verified candidate — 190 bytes (v46, 2026-12-27)
+
+The smallest currently verified complete Othello game in this repository is **190 bytes**, a flat Intel 8086 DOS COM file. SHA-256: `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`. Source: `programs/othello/dos8086/othello_game_v46.asm`; release builder: `programs/othello/dos8086/build-game-v46.sh`; NASM `-f bin`. Original full-game verification: [GitHub Actions run 52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467), job 160961019204.
+
+The player enters a single byte identifying one of the 64 board squares: `'0'` through `'o'`. The program displays the 8×8 board as direct one-byte console output using DOS CP437-compatible glyph values. The CPU chooses the first legal move in scan order. The game applies eight-direction flips, rejects illegal moves, handles forced passes, terminates when neither side can move, and outputs the winner/draw marker. This is a full human-vs-CPU game, not a move-selector component.
+
+The test-only image is 440 bytes and includes DOS file input/result-dump instrumentation; it is **not** the 190-byte measured executable. The oracle checked all 256 input byte values, the 64 accepted square codes, AAM/AAD conversion, direct output bytes, and four complete games against an independent Python rules engine. The game tests cover a CPU win, human wins, a forced pass and a draw, with exact final-board and pass-count comparison.
+
+Runtime boundary: the 190-byte image is a DOS COM program and relies on DOS startup conventions and DOS console services. It is not independent of an operating system. Guinness must decide whether this execution environment, single-byte move interface and direct console-output scheme fit the accepted title and measurement rules. The older coordinate-input v32 build (224 bytes) remains a historical candidate; the new input convention is a material interface simplification and must be described rather than hidden.
