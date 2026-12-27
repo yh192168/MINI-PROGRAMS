@@ -210,3 +210,17 @@ The current verified complete-game minimum is now **347 bytes**, down from v1's 
 - Verification: full match, 11 forced passes, final 2–51, independent board comparison.
 
 The 100-byte engineering target remains active and is not yet reached.
+
+
+### Current complete-game minimum: 291 bytes (DOS 8086 COM v8)
+
+The complete text-only human-vs-CPU game is now **291 bytes**. v8 remains a single flat DOS COM executable targeting the original Intel 8086 instruction set. It supports human coordinate input, deterministic CPU replies, move validation, all eight-direction flips, forced passes, endgame detection, and winner output.
+
+- Source: [`dos8086/othello_game_v8.asm`](dos8086/othello_game_v8.asm)
+- Build: `sh programs/othello/dos8086/build-game-v8.sh`
+- Size: **291 bytes**
+- SHA-256: `1d6828eb4a7473b1135fc6a90e2f38b9aaeb5548ed24a669faabec9c7f0a3ee1`
+- CI: [full-game DOSBox test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52038938181)
+- Test result: complete match against independent rules oracle; 2–51 final score; 11 forced passes.
+
+The engineering goal is **100 bytes for the entire playable executable**, not for a selector fragment. Current remaining reduction: 191 bytes. The 30-byte v37 move-selection fragment is not eligible for this complete-game size.
