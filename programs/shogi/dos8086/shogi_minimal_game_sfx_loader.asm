@@ -5,6 +5,7 @@ org 0x100
 %include "build/shogi-minimal-game-v6-sfx.inc"
 
 start:
+    cld
     push cs
     pop ds
     push cs
