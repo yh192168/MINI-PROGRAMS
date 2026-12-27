@@ -1,0 +1,26 @@
+# 100-byte feasibility notes
+
+## First measured component: keyboard and text output
+
+The Z80 experiment in z80/rom-echo.asm uses the Sinclair ZX Spectrum ROM:
+- LAST_K polling at decimal address 23560;
+- RST 16 for printing the typed character;
+- 12 bytes of machine code, if the pinned assembler check passes.
+
+This is only a one-character echo loop. It does not read four move coordinates, draw a board, store chess state, validate moves, or select a computer response.
+
+## Published move-generation component
+
+The older 352-byte ChesSkelet Z80 source published on Code Golf Stack Exchange marks its shared move-list generator as 92 bytes plus a 9-byte add-to-list path. That one routine family is already larger than the 100-byte target. This figure refers to that source listing, not a proven lower bound for all possible chess algorithms.
+
+Reference: https://codegolf.stackexchange.com/questions/45179/smallest-chess-program/45544
+
+## Consequence
+
+A simple byte-cutting port of the 352-byte ChesSkelet design is unlikely to reach 100 bytes. It will require a different representation or a much narrower externally agreed contract. The remaining experiments will compare:
+1. changing how moves are enumerated and encoded;
+2. making the environment supply more work, while counting and disclosing the ROM dependency;
+3. a no-search deterministic legal-move responder versus the current weak-search model;
+4. whether a two-player terminal board can be smaller than a human-vs-computer game.
+
+A smaller profile is not called the target game unless it passes the exact behavior contract. The 100-byte target remains unchanged.
