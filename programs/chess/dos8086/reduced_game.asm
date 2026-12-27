@@ -272,15 +272,32 @@ init_board:
     mov ax,8080h
     mov cx,128
     rep stosw
-    mov si,start_position
+    ; Clear only the 64 on-board cells; 0x88 padding stays sentinel.
     mov di,BOARD
     mov bp,8
 .row:
+    xor ax,ax
     mov cx,8
-    rep movsb
+    rep stosb
     add di,8
     dec bp
     jnz .row
+    ; Initialize the White back rank and pawns from a 16-byte template.
+    mov si,start_white_rows
+    mov di,BOARD
+    mov cx,16
+    rep movsb
+    ; Mirror them to the opposite edge and reverse piece signs for Black.
+    mov si,BOARD
+    mov di,BOARD+96
+    mov cx,16
+    rep movsb
+    mov si,BOARD+96
+    mov cx,16
+.flip:
+    neg byte [si]
+    inc si
+    loop .flip
     mov byte [turn],1
     ret
 
@@ -405,8 +422,6 @@ pawn_moves:
     imul dh
     add ax,bp
     mov bl,al
-    test byte [bx],80h
-    js .pawn_next
     cmp cx,3
     jne .pawn_capture
     cmp byte [bx],0
@@ -414,7 +429,7 @@ pawn_moves:
     jmp .pawn_emit
 .pawn_capture:
     cmp byte [bx],0
-    je .pawn_next
+    jle .pawn_next
 .pawn_emit:
     stosb
 .pawn_next:
@@ -445,9 +460,6 @@ to_square dw 0
 turn db 1
 pawn_direction db 1
 
-start_position:
+start_white_rows:
     db -4,-2,-3,-5,-6,-3,-2,-4
-    db -1,-1,-1,-1,-1,-1,-1,-1
-    times 32 db 0
-    db 1,1,1,1,1,1,1,1
-    db 4,2,3,5,6,3,2,4
+    times 8 db -1
