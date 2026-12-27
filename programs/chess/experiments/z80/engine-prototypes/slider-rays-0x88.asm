@@ -12,11 +12,11 @@ next_vector:
         inc hl
         or a
         ret z
-        ld ixl,a
+        db $dd,$6f
         ld c,b
 ray_step:
         ld a,c
-        add a,ixl
+        db $dd,$85
         ld c,a
         and $88
         jr nz,next_vector
@@ -27,7 +27,7 @@ ray_step:
         or a
         jr z,store_dest
         and 2
-        cp ixh
+        db $dd,$bc
         jr z,blocked
 store_dest:
         ld a,c
