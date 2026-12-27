@@ -486,6 +486,15 @@ static int side_has_legal_board_reply(const Position *p)
     return 0;
 }
 
+#ifdef MINI_SHOGI_TRUST_GENERATED_DROPS
+int position_is_pseudo_legal_drop(const Position *p, Drop drop)
+{
+    if (p == NULL || p->side_to_move > 1 || drop.to >= SHOGI_SQUARES)
+        return 0;
+    return drop_is_pseudo_legal(p, p->side_to_move, drop.kind, drop.to);
+}
+#endif
+
 int position_apply_drop_if_king_safe(Position *p, Drop drop)
 {
     Position next;
@@ -499,9 +508,15 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 #endif
 
     side = p->side_to_move;
+#ifdef MINI_SHOGI_TRUST_GENERATED_DROPS
+    /* Candidate generation or the terminal input parser already checked this. */
+    if (drop.to >= SHOGI_SQUARES || drop.kind < PAWN || drop.kind > ROOK)
+        return 0;
+#else
     if (drop.to >= SHOGI_SQUARES ||
         !drop_is_pseudo_legal(p, side, drop.kind, drop.to))
         return 0;
+#endif
 
     next = *p;
     --next.hand[side][drop.kind - PAWN];
