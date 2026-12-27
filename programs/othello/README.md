@@ -292,3 +292,17 @@ The current verified complete-game minimum is **254 bytes**, v17.
 - Result: full match, 2–51, 11 forced passes, exact final-board oracle match.
 
 The full-game target is 100 bytes; 154 bytes remain to remove.
+
+
+### Current complete-game minimum — 252 bytes (DOS 8086 COM v19)
+
+The current verified minimum is **252 bytes** for the complete runnable human-vs-CPU game.
+
+- Source: [`dos8086/othello_game_v19.asm`](dos8086/othello_game_v19.asm)
+- Builder: `sh programs/othello/dos8086/build-game-v19.sh`
+- Release size: **252 bytes**
+- SHA-256: `5031edd0cc3d3cb55146c1d754615433c759533102e186355fd07fd16e05c14c`
+- CI: [complete-game test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041477143)
+- Verification: complete DOSBox match, 11 forced passes, 2–51 final score, independent final-board comparison.
+
+v18 and v19 reduce setup instructions by reusing the known-zero high byte of CX for the final score scan and move scan. The 100-byte target remains active; 152 bytes remain.
