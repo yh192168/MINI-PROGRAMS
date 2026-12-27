@@ -505,8 +505,11 @@ int position_is_pseudo_legal_drop(const Position *p, Drop drop)
 
 int position_apply_drop_if_king_safe(Position *p, Drop drop)
 {
+#ifndef MINI_SHOGI_INPLACE_DROP
     Position next;
+#endif
     int side;
+    int hand_index;
 
 #ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || p->side_to_move > 1)
@@ -529,9 +532,37 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
         !drop_is_pseudo_legal(p, side, drop.kind, drop.to))
         return 0;
 #endif
+    hand_index = drop.kind - PAWN;
 
+#ifdef MINI_SHOGI_INPLACE_DROP
+    --p->hand[side][hand_index];
+    p->board[drop.to] = MAKE_PIECE(side, drop.kind);
+    p->side_to_move = (uint8_t)(1 - side);
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+    ++p->move_number;
+#endif
+
+    if (position_in_check(p, side) != 0)
+        goto reject_drop;
+    if (drop.kind == PAWN) {
+        int defender_check = position_in_check(p, 1 - side);
+        if (defender_check < 0 ||
+            (defender_check == 1 && !side_has_legal_board_reply(p)))
+            goto reject_drop;
+    }
+    return 1;
+
+reject_drop:
+    p->board[drop.to] = EMPTY;
+    ++p->hand[side][hand_index];
+    p->side_to_move = (uint8_t)side;
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+    --p->move_number;
+#endif
+    return 0;
+#else
     next = *p;
-    --next.hand[side][drop.kind - PAWN];
+    --next.hand[side][hand_index];
     next.board[drop.to] = MAKE_PIECE(side, drop.kind);
     next.side_to_move = (uint8_t)(1 - side);
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
@@ -551,6 +582,7 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
 
     *p = next;
     return 1;
+#endif
 }
 
 int position_has_legal_move(const Position *p)
