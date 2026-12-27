@@ -194,6 +194,10 @@ if command -v clang >/dev/null 2>&1; then
     CC=$SAVED_CC
 fi
 
+build_elf_min gcc-shared-search-direct-union-no-align "${COMMON[@]}" -fno-align-functions -fno-align-jumps -fno-align-labels -fno-align-loops -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build_elf_min gcc-shared-search-direct-union-align1 "${COMMON[@]}" -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build_elf_min gcc-shared-search-direct-union-no-functions-align "${COMMON[@]}" -fno-align-functions -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
+build_elf_min gcc-shared-search-direct-union-no-top-reorder "${COMMON[@]}" -fno-toplevel-reorder -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER
 if [ -n "$BEST_FILE" ]; then
     cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-best"
     printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
