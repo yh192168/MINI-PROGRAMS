@@ -38,12 +38,13 @@ jobs:
           sh programs/chess/dos8086/build-ray.sh "$RUNNER_TEMP/ray-moves.bin"
           sh programs/chess/dos8086/build-movegen-bundle.sh "$RUNNER_TEMP/movegen-bundle.bin"
           sh programs/chess/dos8086/build-movegen-bundle-shared-pawn.sh "$RUNNER_TEMP/movegen-shared-pawn.bin"
+          sh programs/chess/dos8086/build-movegen-bundle-signed.sh "$RUNNER_TEMP/movegen-signed.bin"
           wc -c "$RUNNER_TEMP"/knight-moves.bin*
           sha256sum "$RUNNER_TEMP"/knight-moves.bin*
           wc -c "$RUNNER_TEMP/leaper-moves.bin"
           sha256sum "$RUNNER_TEMP/leaper-moves.bin"
           wc -c "$RUNNER_TEMP/movegen-bundle.bin" "$RUNNER_TEMP/movegen-shared-pawn.bin"
-          sha256sum "$RUNNER_TEMP/movegen-bundle.bin" "$RUNNER_TEMP/movegen-shared-pawn.bin"
+          sha256sum "$RUNNER_TEMP/movegen-bundle.bin" "$RUNNER_TEMP/movegen-shared-pawn.bin" "$RUNNER_TEMP/movegen-signed.bin"
       - name: Upload candidates
         uses: actions/upload-artifact@v4
         with:
@@ -59,5 +60,6 @@ jobs:
             ${{ runner.temp }}/ray-moves.bin
             ${{ runner.temp }}/movegen-bundle.bin
             ${{ runner.temp }}/movegen-shared-pawn.bin
+            ${{ runner.temp }}/movegen-signed.bin
           if-no-files-found: error
           retention-days: 30
