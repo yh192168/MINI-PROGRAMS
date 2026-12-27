@@ -1,0 +1,39 @@
+name: Chess text-only terminal game
+
+on:
+  push:
+    paths:
+      - "programs/chess/terminal/**"
+      - "programs/chess/reference/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - "programs/othello/tiny/minimize_elf.py"
+      - ".github/workflows/chess-terminal.yml"
+  pull_request:
+    paths:
+      - "programs/chess/terminal/**"
+      - "programs/chess/reference/**"
+      - "programs/othello/tiny/elf-x86_64.ld"
+      - "programs/othello/tiny/minimize_elf.py"
+      - ".github/workflows/chess-terminal.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86-64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record compiler
+        run: cc --version
+      - name: Build, test, and measure the complete game
+        run: |
+          make -C programs/chess/terminal clean
+          make -C programs/chess/terminal size
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-terminal-linux-x86-64
+          path: programs/chess/terminal/build/chess-terminal
+          if-no-files-found: error
+          retention-days: 30
