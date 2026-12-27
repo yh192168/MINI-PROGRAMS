@@ -197,6 +197,16 @@ After input, four `POP AF` instructions recover the coordinates in reverse order
 
 **Scope remains that of a board editor:** no move legality, side-to-move, initial position, special rules, or computer reply. GitHub Actions asserts the exact 62-byte payload and runs two Z80Ex tests. The first checks initial/update board output for `e2e4`; the second tests all **4,096 source/target coordinate pairs independently**, resetting a unique 64-square test board for each pair and comparing both full 72-byte displays and final RAM state. This is exhaustive coordinate-index coverage for the move-editor logic, not chess-move legality. The workflow run is pending.
 
+### 60-byte terminal board editor with 16-byte rows (CI pending)
+
+The `text-loop-60.asm` candidate is an expected **60-byte** ZX Spectrum 48K board editor. SHA-256: `c6fd855521e96774040d312c81fcdcc614d9dfa56ed81b4a5a6650f4d4355c31`. It retains the 4-key stack input loop and ROM `PR-STRING`, but changes the board layout from nine-byte rows to sixteen-byte rows.
+
+Each row stores eight visible square characters, seven spaces, then carriage return. The spaces make each row 16 bytes wide; CR is the last byte, so the next rank starts at the left margin. `PR-STRING` prints 128 bytes with `BC=129`. This is a wider terminal layout, but it lets each rank index use `rank*16`, implemented by four `RLCA` instructions; the old nine-stride `rank*8+rank` correction is removed from both source and destination calculations.
+
+The Z80Ex harness tests all **4,096 source/target coordinate pairs independently**, resetting a distinctive 64-square board for each case and comparing both complete 128-byte display streams plus final RAM. A small local instruction-level emulator also ran `e2e4` through the candidate and matched the initial display, updated display, and 128-byte RAM image; this local check is supplementary, not a substitute for GitHub CI against Z80Ex.
+
+**Scope remains that of a board editor:** no legal-move generation, side-to-move, initialization, special rules, or computer reply. The 60-byte candidate is not a playable chess engine or record claim.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
