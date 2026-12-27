@@ -7,7 +7,7 @@
 ; Excludes castling, en-passant and promotion; assumes one king per side.
         org 31488
 legal_filter:
-        ld a,ixh
+        db $dd,$7c
         ld ($bffe),a
         ld de,$a000
         call $7530
@@ -42,12 +42,12 @@ next_target:
         ld ($bffd),a
         ld a,($bffe)
         xor 2
-        ld ixh,a
+        db $dd,$67
         ld a,($bffd)
         call $7918
         ld ($bffc),a
         ld a,($bffe)
-        ld ixh,a
+        db $dd,$67
         ld a,($bffc)
         or a
         jr nz,reject_move
