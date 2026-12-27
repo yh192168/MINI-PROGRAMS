@@ -290,9 +290,8 @@ static int reply(Position *p, char *text)
 
 int tiny_terminal_main(void)
 {
-    char input[8], move[8];
+    char input[6], move[6];
     position_start(&game);
-    puts1("SHOGI\n");
     board();
     hand(0); hand(1);
     for (;;) {
