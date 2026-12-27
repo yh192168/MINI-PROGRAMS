@@ -517,13 +517,13 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Parent: display-safe v34 (expected 211 bytes). The shared flip routine uses `OR CH,DH / JNS .valid`: the human legal-move scan is check-only, while a CPU turn or manually entered human move applies flips.
 - Change A: initialize the two center rows using DX directly: `MOV DX,807Eh / MOV [board+44],DX / XCHG DH,DL / MOV [board+54],DX`. This removes the final `MOV DX,AX`; expected saving 2 bytes.
 - Change B: select the human input branch using `OR DH,DH / JS .play` rather than `CMP DH,7Eh / JNE .play`. CPU's tag is 80h and human's is 7Eh, so the sign bit distinguishes the side. Expected saving 1 byte.
-- Expected release size: **208 bytes**, pending NASM assembly and DOSBox oracle verification.
+- Expected release size: **210 bytes**, pending NASM assembly and DOSBox oracle verification.
 
 
 ## 2026-12-27 — complete DOS game v36 (verification pending)
 
 - Parent: corrected display-safe v35. Its flip-mode condition is `OR CH,DH / JNS .valid`: the human scan checks legality without changing the board, while CPU turns and human-entered moves apply flips.
 - Change A: the eight-row initialization loop leaves DI at `board+99`. The two centre-pair stores now use `[DI-55]` and `[DI-45]`, each using a signed 8-bit displacement instead of a 16-bit absolute address. Expected saving: 2 bytes.
-- Change B: simplify the three-way winner marker selection. Initialize AL to '<', branch on sign for a negative score, otherwise set '=', branch on the original zero flag, and increment to '>' for a positive score. MOV does not alter flags, so the ZF from TEST survives. Expected saving: 1 byte.
-- Expected release size: **205 bytes**, pending NASM measurement and complete DOSBox oracle verification.
+- Change B: simplify the three-way winner marker selection. Initialize AL to '<', branch on sign for a negative score, otherwise set '=', branch on the original zero flag, and increment AX (AL cannot overflow here) to '>' for a positive score. MOV does not alter flags, so the ZF from TEST survives; INC AX is one byte on 8086. Expected saving: 1 byte.
+- Expected release size: **207 bytes**, pending NASM measurement and complete DOSBox oracle verification.
 - The complete-game oracle still compares the final internal board and pass count with the independent Python rules engine for CPU wins, human wins, draws, and forced passes.
