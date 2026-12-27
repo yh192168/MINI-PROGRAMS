@@ -2,33 +2,65 @@
 
 static Position game;
 
-static long rd(void *p, unsigned long n)
+#ifdef MINI_SHOGI_DOS16
+typedef unsigned int io_count_t;
+typedef int io_result_t;
+#else
+typedef unsigned long io_count_t;
+typedef long io_result_t;
+#endif
+
+static io_result_t rd(void *p, io_count_t n)
 {
-    long r;
-    __asm__ volatile("syscall" : "=a"(r) : "0"(0L), "D"(0L), "S"(p), "d"(n) : "rcx", "r11", "memory");
+    io_result_t r;
+#ifdef MINI_SHOGI_DOS16
+    __asm__ volatile("int $0x21" : "=a"(r)
+                     : "0"(0x3f00), "b"(0), "c"(n), "d"(p)
+                     : "cc", "memory");
+#elif defined(MINI_SHOGI_I386)
+    __asm__ volatile("int $0x80" : "=a"(r)
+                     : "0"(3L), "b"(0L), "c"(p), "d"(n)
+                     : "memory");
+#else
+    __asm__ volatile("syscall" : "=a"(r)
+                     : "0"(0L), "D"(0L), "S"(p), "d"(n)
+                     : "rcx", "r11", "memory");
+#endif
     return r;
 }
 
-static long wr(const void *p, unsigned long n)
+static io_result_t wr(const void *p, io_count_t n)
 {
-    long r;
-    __asm__ volatile("syscall" : "=a"(r) : "0"(1L), "D"(1L), "S"(p), "d"(n) : "rcx", "r11", "memory");
+    io_result_t r;
+#ifdef MINI_SHOGI_DOS16
+    __asm__ volatile("int $0x21" : "=a"(r)
+                     : "0"(0x4000), "b"(1), "c"(n), "d"(p)
+                     : "cc", "memory");
+#elif defined(MINI_SHOGI_I386)
+    __asm__ volatile("int $0x80" : "=a"(r)
+                     : "0"(4L), "b"(1L), "c"(p), "d"(n)
+                     : "memory");
+#else
+    __asm__ volatile("syscall" : "=a"(r)
+                     : "0"(1L), "D"(1L), "S"(p), "d"(n)
+                     : "rcx", "r11", "memory");
+#endif
     return r;
 }
 
-static void out(const char *s, unsigned long n)
+static void out(const char *s, io_count_t n)
 {
     while (n) {
-        long k = wr(s, n);
+        io_result_t k = wr(s, n);
         if (k <= 0) return;
         s += k;
-        n -= (unsigned long)k;
+        n -= (io_count_t)k;
     }
 }
 
 static void puts1(const char *s)
 {
-    unsigned long n = 0;
+    io_count_t n = 0;
     while (s[n]) ++n;
     out(s, n);
 }
@@ -38,7 +70,7 @@ static int line(char *s, int cap)
     int n = 0, bad = 0;
     for (;;) {
         char c;
-        long r = rd(&c, 1);
+        io_result_t r = rd(&c, 1);
         if (r <= 0) return n ? n : 0;
         if (c == '\n') break;
         if (c == '\r') continue;
@@ -98,7 +130,7 @@ static void hand(int side)
     }
     if (n == 2) b[n++] = '-';
     b[n++] = '\n';
-    out(b, (unsigned long)n);
+    out(b, (io_count_t)n);
 }
 
 static int square(char f, char r, uint8_t *s)
