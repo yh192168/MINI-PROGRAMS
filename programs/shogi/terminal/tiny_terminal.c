@@ -2,9 +2,9 @@
 
 static Position game;
 
-static long rd(void *p, unsigned n)
+static int rd(void *p, unsigned n)
 {
-    long r;
+    int r;
 #if defined(__i386__)
     __asm__ volatile("int $0x80" : "=a"(r) : "0"(3L), "b"(0L), "c"(p), "d"(n) : "memory");
 #else
@@ -13,9 +13,9 @@ static long rd(void *p, unsigned n)
     return r;
 }
 
-static long wr(const void *p, unsigned n)
+static int wr(const void *p, unsigned n)
 {
-    long r;
+    int r;
 #if defined(__i386__)
     __asm__ volatile("int $0x80" : "=a"(r) : "0"(4L), "b"(1L), "c"(p), "d"(n) : "memory");
 #else
@@ -41,7 +41,7 @@ static int line(char *s, int cap)
     int n = 0, bad = 0;
     for (;;) {
         char c;
-        long r = rd(&c, 1);
+        int r = rd(&c, 1);
         if (r <= 0) return n ? n : 0;
         if (c == '\n') break;
         if (c == '\r') continue;
