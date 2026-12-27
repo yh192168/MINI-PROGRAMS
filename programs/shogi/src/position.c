@@ -526,8 +526,73 @@ int position_apply_drop_if_king_safe(Position *p, Drop drop)
     return 1;
 }
 
+#ifdef MINI_SHOGI_FIRST_LEGAL_ACTION
+int position_first_legal_action(Position *p, Move *out_move, Drop *out_drop)
+{
+    union {
+        Move moves[SHOGI_MAX_MOVES];
+        Drop drops[SHOGI_MAX_MOVES];
+    } actions;
+    int count;
+
+    if (p == NULL || p->side_to_move > 1 ||
+        position_in_check(p, p->side_to_move) < 0)
+        return -1;
+
+    count = generate_pseudo_legal(p, actions.moves, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return -1;
+
+    for (int i = 0; i < count; ++i) {
+        Position next = *p;
+        Move candidate = actions.moves[i];
+
+        candidate.promote = 0;
+        if (position_apply_legal_move(&next, candidate)) {
+            *p = next;
+            if (out_move) *out_move = candidate;
+            return 1;
+        }
+
+        next = *p;
+        candidate.promote = 1;
+        if (position_apply_legal_move(&next, candidate)) {
+            *p = next;
+            if (out_move) *out_move = candidate;
+            return 1;
+        }
+    }
+
+    count = generate_pseudo_legal_drops(p, actions.drops, SHOGI_MAX_MOVES);
+    if (count < 0 || count > SHOGI_MAX_MOVES)
+        return -1;
+
+    for (int i = 0; i < count; ++i) {
+        Position next = *p;
+        Drop candidate = actions.drops[i];
+        if (position_apply_drop_if_king_safe(&next, candidate)) {
+            *p = next;
+            if (out_drop) *out_drop = candidate;
+            return 2;
+        }
+    }
+
+    return 0;
+}
+#endif
+
 int position_has_legal_move(const Position *p)
 {
+#ifdef MINI_SHOGI_FIRST_LEGAL_ACTION
+    Position next;
+    int result;
+    if (p == NULL)
+        return -1;
+    next = *p;
+    result = position_first_legal_action(&next, NULL, NULL);
+    return result < 0 ? -1 : result > 0;
+#else
+
     Move moves[SHOGI_MAX_MOVES];
     Drop drops[SHOGI_MAX_MOVES];
     int side;
@@ -570,6 +635,8 @@ int position_has_legal_move(const Position *p)
     return 0;
 }
 
+#endif
+}
 int position_is_checkmate(const Position *p)
 {
     int checked;
