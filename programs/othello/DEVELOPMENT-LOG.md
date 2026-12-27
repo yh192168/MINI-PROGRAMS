@@ -621,10 +621,9 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Expected saving: two bytes from removing `MOV BL,9Ch`; expected release size **191 bytes** against the v45 193-byte estimate. NASM measurement and complete DOSBox verification remain required.
 
 
-## 2026-12-27 — complete DOS game v47 (verification pending; no size win)
+## 2026-12-27 — rejected v47 direction-table experiment
 
-- Parent: v46 (expected 191 bytes).
-- Direction-table experiment: store the true deltas and remove the per-direction `INC BP`. The table becomes `-11,-10,-9,-1,1,9,10,11,0`, and `TEST BP,BP` explicitly detects the zero sentinel before `JZ .done`.
-- Review caught that `LODSB`, `CBW`, and `XCHG` do not set flags. The first v47 draft branched on stale ZF and was invalid. This correction restores correct sentinel detection.
-- The removed `INC BP` was one byte, while `TEST BP,BP` is two bytes. The corrected candidate is therefore expected to be **192 bytes**, one byte larger than v46; it is retained as a correctness comparison, not the leading size candidate.
-- The final real direction remains +11, so the v46 terminal BX seed invariant still holds. The oracle checks complete DOSBox games, terminal BX=0Bh, exact final board, forced passes, and outcomes.
+- The experiment attempted to remove `INC BP` by switching to actual-square DI pointers and direct direction deltas.
+- Rejected: the subsequent `JZ .done` depends on the zero flag produced by `INC BP`. `LODSB`, `CBW`, and `XCHG` do not update flags, so removing `INC BP` makes the branch depend on stale flags and breaks move generation.
+- Adding `TEST BP,BP` restores the sentinel check but costs more bytes than the removed increment. The candidate therefore offers no valid size reduction and is removed from the release workflow.
+- The v46 one-past pointer / offsets-minus-one / `INC BP` convention remains the correct implementation.
