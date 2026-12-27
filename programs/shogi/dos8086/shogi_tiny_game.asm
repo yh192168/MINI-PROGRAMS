@@ -3,7 +3,6 @@ cpu 8086
 org 0x100
 
 board equ 0x1000
-state equ board+130
 
 start:
     cld
@@ -124,7 +123,7 @@ generate:
     lodsb
     xor al,0x80
     js .scan_next
-    mov bx,piece_offsets
+    mov bx,piece_offsets-1
     xlat
     cbw
     xchg ax,si
@@ -140,8 +139,7 @@ generate:
     mov al,[bx]
     test al,al
     jz .emit
-    xor al,[bp]
-    jns .next_direction
+    js .next_direction
 .emit:
     mov ax,bp
     mov ah,bl
@@ -157,8 +155,6 @@ generate:
 
 back:
     db 2,3,4,5,8,5,4,3,2
-piece_offsets:
-    db 0,9,11,13,16,24,31,36,22
 directions:
     db 0x0a,0
     db 0x0a,0
@@ -168,6 +164,8 @@ directions:
     db 0x0b,0x0a,0x09,0x01,0xff,0xf6,0
     db 0xf5,0xf7,0x09,0x0b,0
     db 0xf6,0xff,0x01,0x0a,0
+piece_offsets:
+    db 0xe1,0xe3,0xe5,0xe8,0xf0,0xf7,0xfc,0xee
 
 input_buf:
     db 5,0,0,0,0,0,0,0,0
