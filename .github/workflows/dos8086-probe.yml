@@ -49,6 +49,8 @@ jobs:
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
+          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-minimal-game.com build/shogi-tiny-game.com
+          sha256sum build/shogi-minimal-game.com build/shogi-tiny-game.com
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
