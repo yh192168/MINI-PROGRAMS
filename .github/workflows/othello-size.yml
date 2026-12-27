@@ -30,6 +30,13 @@ jobs:
             programs/othello/tests/test.c \
             -o "${RUNNER_TEMP}/othello-reference-test"
           "${RUNNER_TEMP}/othello-reference-test"
+      - name: Build and smoke-test interactive human-vs-CPU game
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic \
+            programs/othello/reference/othello.c \
+            programs/othello/reference/interactive.c \
+            -o "${RUNNER_TEMP}/othello-play"
+          python3 programs/othello/tests/interactive_test.py "${RUNNER_TEMP}/othello-play"
       - name: Verify text-protocol compatibility
         run: |
           cc -std=c11 -Oz -flto \
