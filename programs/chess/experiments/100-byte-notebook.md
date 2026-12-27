@@ -323,19 +323,29 @@ Expected binary SHA-256: `b7da5a01f63d0aa3a129411f24d8cd65828e05f057d23a9af0537b
 
 **Scope:** king destinations are pseudo-legal adjacent squares only; this does not establish that moving a king leaves it safe. The shared leaper routine does not handle pins, check, board scanning, side management, input, AI or a complete game.
 
+### 119-byte 0x88 board scan and move-generator dispatcher (CI pending)
+
+The `engine-prototypes/scan-dispatch-0x88.asm` integration prototype is **119 bytes** (SHA-256 `66a0de5a7c9cffd9cfdb81185e17391b944123c18b2dcd8a9fdcf1960f19ef04`). It scans all 64 valid 0x88 squares, skips off-board gaps, selects pieces matching `IXH` (white 0 / black 2), emits the source square, then dispatches by piece bits to one of the independently implemented pawn, slider-ray, or knight/king-leaper modules. It terminates each source group with `$88` and returns `DE` pointing after the complete candidate list.
+
+The dispatcher is a **module, not a standalone executable**. It expects four binary images to be loaded at documented fixed addresses: scanner `$7530` (decimal 30000), pawn `$7600`, slider `$7700`, and leaper `$7800`. The latter three modules are 77, 59 and 48 bytes respectively, so the separately counted combined payload is 303 bytes, not 119 bytes. This excludes any host ROM or machine services and does not define an interactive chess game. The individual module entry points and vector-table offsets are fixed by the harness.
+
+`test_scan_dispatch_0x88.c` loads all four modules, starts with the standard position and then runs **128 deterministic random positions**, testing both sides in every position: **258 board/side scans**. It compares the full ordered list of source squares and pseudo-legal target squares against an independent C reference generator. A separate local instruction-level emulator passed all **258/258** scans, with byte-for-byte matching output (standard opening: 44 bytes per side). It also measured 119 bytes for the scanner image and SHA-256 above. The Z80Ex GitHub workflow now assembles the image, verifies all 119 bytes and exact size, and runs the integration test; hosted CI remains queued.
+
+**Scope:** this is the first cross-component integration, but still only pseudo-legal move enumeration. It does not reject pinned moves, determine whether a king is in check or would move into check, maintain turns, validate human input, apply a selected move, or generate a computer reply. The combined module set is not yet a playable engine.
+
 ## Current status
 - [x] 100-byte playable-game target and evidence/measurement assumptions documented.
 - [x] Upstream ChesSkelet Tiny 233-byte occupied-size report and 256/257-byte two-ply source reports documented with evidence limits; no unlicensed source copied.
-- [x] External MIT-licensed AttoChess 272-byte DOS COM source preserved; exact assembly and binary fingerprints passed in Actions run [#52048266143](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048266143).
-- [ ] AttoChess Unicorn differential runtime regression (updated hosted run queued).
+- [x] External MIT-licensed AttoChess 272-byte reduced-rules DOS COM source preserved; exact assembly and binary fingerprints passed in Actions run [#52048266143](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048266143).
+- [ ] AttoChess Unicorn differential runtime regression (latest hosted run queued).
 - [x] 57-byte preinitialized-board editor and 133-byte self-initializing-board editor added; local instruction-level tests passed 4,096/4,096 pairs for each.
-- [ ] Z80Ex CI verification of the 57/133-byte board-editor images (hosted queue pending).
+- [ ] Z80Ex CI verification of board-editor images (hosted queue pending).
 - [x] Independent 42-byte knight, 59-byte slider-ray, 77-byte pawn, and 48-byte shared knight/king leaper generator prototypes added.
-- [x] Local instruction-level emulator results: knight 3,072/3,072; slider 43,008/43,008; pawn 1,152/1,152; shared leaper 6,144/6,144. These are supplementary and do not replace Z80Ex or real-Spectrum validation.
-- [ ] Z80Ex CI verification for all four move-generation prototypes (latest hosted run queued).
-- [ ] Shared 0x88 board scan and integration of the move generators.
+- [x] Local instruction-level emulator results: knight 3,072/3,072; slider 43,008/43,008; pawn 1,152/1,152; shared leaper 6,144/6,144.
+- [x] 119-byte 0x88 scan/dispatcher prototype integrates all four move-generator modules; local instruction-level emulator passed 258/258 board/side scans against an independent generator.
+- [ ] Z80Ex CI verification for all move-generation modules and the integrated scanner (hosted run queued).
 - [ ] King-safety/check filtering, special pawn rules and turn management.
-- [ ] Computer move selection and a repeatable interactive game transcript.
+- [ ] Human move parsing, move application and computer move selection with a repeatable game transcript.
 - [ ] 100-byte playable chess program.
 - [ ] Guinness title-specific byte-counting guidelines received.
 ## Engineering note
