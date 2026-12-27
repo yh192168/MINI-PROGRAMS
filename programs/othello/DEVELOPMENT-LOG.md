@@ -352,3 +352,18 @@ The last verified complete-game build remains v8 at 291 bytes until a later vers
 - v15 ties the 257-byte v14a image rather than reducing its byte count. It is the current main-branch reproducible candidate.
 
 Current verified complete-game minimum remains **257 bytes**. The 100-byte target is still 157 bytes away.
+
+
+### v16 — 256 bytes (verified)
+- Source: `dos8086/othello_game_v16.asm`.
+- Encoded the eight direction deltas as (delta − 1), then used `INC BP` to recover each delta. The zero terminator is encoded as `-1`, so the same increment sets ZF and removes the prior `TEST BP,BP`.
+- Release size: **256 bytes**; SHA-256: `9efedd48f8f85bdf548ab1bc62f0f49fe8e77a860d923e1afd4a827167b9351c`.
+- GitHub Actions run `52040949289` passed: full DOSBox match, final score 2–51, 11 forced passes, exact board comparison with the independent oracle.
+
+### v17 — 254 bytes (verified; current minimum)
+- Source: `dos8086/othello_game_v17.asm`.
+- Reused the zeroed CX left by the initial `REP STOSB`: set only `CL=8` and used `LOOP` for the eight CR/LF row writes. This replaced the separate BL counter and DEC/JNZ branch.
+- Release size: **254 bytes**, 2 bytes below v16.
+- SHA-256: `7ef5c893095d43cb1d30ce96d380f118d6d55c78108a6a61ddf0295049b653bc`.
+- GitHub Actions run `52041016267` passed: complete DOSBox match, final score 2–51, 11 forced passes, exact final board and pass-count comparison with the independent oracle.
+- Remaining to the 100-byte complete-game target: **154 bytes**.
