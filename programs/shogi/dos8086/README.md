@@ -1,68 +1,76 @@
 # DOS COM Shogi experiments
 
-These 8086 flat-binary files are size experiments. Read every byte count
-together with the program's actual rule and interaction contract.
+These 8086 flat-binary candidates are deliberately reduced Shogi-like
+interaction experiments. Their byte counts are meaningful only together with
+the exact input checks and game rules implemented by each file.
 
-## Current smallest interaction prototype: 288 bytes
+## Smallest candidate: 288 bytes
 
 - Source: `shogi_tiny_game_v4.asm`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
 - Build: `nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v4.asm -o shogi-tiny-game-v4.com`
-- Size: **288 bytes**
+- Size: **288 bytes** (`-Ox` produces the same size)
 - SHA-256: `5ccba47c3d01b914533ef136409b58f06868fbda7f9183882ac7e586ef24fd73`
-- CI evidence: [run 52041176135](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041176135)
+- Verification: [GitHub Actions run 52043824001](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52043824001)
 
-NASM `-Ox` produces the same 288-byte executable and the same SHA-256.
+v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
+input is trusted: it does not reject empty source squares, wrong-side pieces,
+or friendly-occupied destinations.
 
-The candidate uses file-row coordinate input, for example `2625`, and prints
-computer moves in the same coordinate order. It replaces the earlier
-two-instruction coordinate swaps with a representation that matches the
-mailbox layout, and uses a sign-bit test for occupied squares. The human types
-four digits for source file, source row, destination file, and destination row.
-The computer prints a deterministic reply. Ctrl-C terminates the program.
-It maintains its board internally and has no companion engine or external
-board-state helper.
+## Best verified input-checked candidates
 
-**This is not standard Shogi.** Human moves are trusted and are not validated.
-Captured pieces are discarded. Promotion, drops, hands, captured-piece
-demotion, sliding-piece range, king safety, checkmate and repetition are not
-implemented. The computer chooses the first available one-step pseudo-legal
-destination. Therefore, the 288-byte result does **not** meet the standard
-Shogi 300-byte objective and must not be presented as a smallest-standard-
-Shogi record.
+| Source | Size | Verified input checks | SHA-256 |
+|---|---:|---|---|
+| `shogi_tiny_game_v8.asm` | **289 B** | Rejects empty source squares | `618dea5239cdc89bbead4641e5838cf6b0e312ba0d00bdd97bde4b82afe94605` |
+| `shogi_tiny_game_v11.asm` | **299 B** | Rejects empty source squares and human attempts to move an opponent-side piece | `885e15f1d7fac523325f4731fd1da91a78903257a5eb8fceb3238be0bb53224d` |
+| `shogi_tiny_game_v10.asm` | 300 B | Same checks as v11, using a DI mode flag | `1a166bbaddafed0b8959ed824cbd8595a6d4d02d81bd425125351de6cbf3acc9` |
+| `shogi_tiny_game_v9.asm` | 303 B | Rejects empty sources and friendly-occupied destinations | `025b2de6a589b8e43256c2d2b30b73e36b224698fd4f7da18b7ac1f678a38515` |
+| `shogi_tiny_game_v13.asm` | 307 B | Rejects empty sources, opponent-side human sources, and friendly-occupied destinations | `8d56b571cdc086fbee1039faf25dd413d8044e9e0df4a69b983d3de260d1e28a` |
+| `shogi_tiny_game_v12.asm` | 314 B | Same checks as v13, using a DI mode flag | `e7183820efeb514a6c3b4ce66c4a55472742d15cdda02c0c460618d85bf5bfc8` |
 
-The v4 tests execute both normal and `-Ox` binaries under Unicorn. They enter
-two human moves, check the deterministic computer replies, verify the board
-state for both sides, and test Ctrl-C termination. The tests cover only the
-explicitly reduced behavior described above.
+For every candidate listed above, NASM 3.01's ordinary build and `-Ox`
+build produced the same byte count and identical SHA-256. All interaction
+tests passed in CI run 52043824001.
 
-## Input-checked variant: 292 bytes
+The v13 tests deliberately try three inputs before two valid human turns:
+an opponent-side piece as the human source, a friendly-occupied destination,
+and an empty source. The test confirms that none of those changes the board,
+then checks two deterministic computer replies and both sides' resulting board
+updates. v13 is 7 bytes smaller than v12 because the source-side colour mode is
+kept in AH and reused by the shared move-application routine.
 
-- Source: `shogi_tiny_game_v5.asm`
-- Format: DOS COM, 8086
-- Assembler: NASM 3.01
-- Size: **292 bytes** (normal and `-Ox`)
-- CI evidence: [run 52041374858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041374858)
+## Measured history
 
-This version rejects an input whose source square is empty and re-prompts
-without making a computer move. Its CI test attempts an empty-source move,
-then two valid turns, and checks the expected two computer replies and final
-board contents. This is a small input-sanity check, not full move validation.
-
-## Previous measured versions
-
-| Source | Size | Change |
+| Source | Size | Change / verified scope |
 |---|---:|---|
-| `shogi_tiny_game.asm` | 299 B | First tested trusted-input interaction prototype |
-| `shogi_tiny_game_v2.asm` | 295 B | Initialization falls through from entry |
-| `shogi_tiny_game_v3.asm` | 293 B | Reuses registers and LEA for direction address calculation |
-| `shogi_tiny_game_v4.asm` | **288 B** | File-row coordinates and compact occupancy test; smallest size |
-| `shogi_tiny_game_v5.asm` | 292 B | Rejects empty source squares; stronger input sanity check |
+| `shogi_tiny_game.asm` | 299 B | First trusted-input interaction prototype |
+| `shogi_tiny_game_v2.asm` | 295 B | Initialization falls through from the entry point |
+| `shogi_tiny_game_v3.asm` | 293 B | LEA-based direction address calculation |
+| `shogi_tiny_game_v4.asm` | **288 B** | File-row coordinates and compact occupancy test |
+| `shogi_tiny_game_v5.asm` | 292 B | Rejects empty source squares |
+| `shogi_tiny_game_v6.asm` | 292 B | Register-reuse experiment; no size gain over v5 |
+| `shogi_tiny_game_v7.asm` | 292 B | Direct-memory board scan; no size gain over v6 |
+| `shogi_tiny_game_v8.asm` | **289 B** | Shorter AAD coordinate parser; still rejects empty sources |
+| `shogi_tiny_game_v9.asm` | 303 B | Adds friendly-destination rejection |
+| `shogi_tiny_game_v10.asm` | 300 B | Adds source-side ownership rejection |
+| `shogi_tiny_game_v11.asm` | **299 B** | Same source-side check as v10 with AH-based mode |
+| `shogi_tiny_game_v12.asm` | 314 B | Combines empty-source, side and destination checks |
+| `shogi_tiny_game_v13.asm` | 307 B | Same combined checks with AH-held colour/source value |
 
-v1 SHA-256: `514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31`  
-v2 SHA-256: `29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f`  
-v3 SHA-256: `5adba2145fcdd55dde2d336fa2759daef8a40e06b57d815f6c42ca027e25d88f`
+## Remaining rule limitations
+
+Even v13 is **not standard Shogi**. These COM prototypes do not implement
+standard movement geometry validation, sliding move ranges, promotion,
+mandatory promotion, captured-piece demotion, hands, drops, nifu, dead-rank
+restrictions, king safety, check evasion, uchifuzume, checkmate or repetition.
+The computer returns a deterministic one-step pseudo-legal reply; it does not
+search for a winning move. Captures are discarded.
+
+Therefore, neither the 288-byte minimum nor the 289/299-byte input-checked
+variants meet the project objective of a standard-Shogi game at 300 bytes.
+The 307-byte v13 is the most complete of the tiny interaction experiments so
+far, but it is still missing nearly all standard legality rules.
 
 ## Other component and prototype sizes
 
@@ -72,6 +80,6 @@ v3 SHA-256: `5adba2145fcdd55dde2d336fa2759daef8a40e06b57d815f6c42ca027e25d88f`
 | `shogi_ram_movegen.asm` | 145 B | RAM-input pseudo-legal board-move generator; not a game |
 | `shogi_minimal_game.asm` | 486 B | Larger reduced-rule interactive prototype; not standard Shogi |
 
-The verified human-playable standard-rule-oriented terminal baseline remains
-the separate 4,816-byte freestanding Linux x86-64 executable described in
-`programs/shogi/terminal/README.md`.
+The smallest verified human-playable standard-rule-oriented terminal baseline
+remains the separate 4,816-byte freestanding Linux x86-64 executable described
+in `programs/shogi/terminal/README.md`.
