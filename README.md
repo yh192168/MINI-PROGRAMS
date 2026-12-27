@@ -14,7 +14,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 
 | Project | Work directory | Current verified direction |
 |---|---|---|
-| Shogi | [programs/shogi](programs/shogi/README.md) | **4,144 B** freestanding Linux x86-64 text-only human-vs-computer game; DOS COM reduced-rule interaction prototypes: **288 B** (trusted input), **299 B** (source ownership checks), **307 B** (three input checks); 145 B pseudo-legal move-list component; 100 B caller-board selector target remains unverified |
+| Shogi | [programs/shogi](programs/shogi/README.md) | **4,144 B** freestanding Linux x86-64 text-only human-vs-computer profile; DOS 8086 COM reduced-rule prototypes: **583 B** with ASCII 9×9 board, **475 B** without board, **288 B** minimal trusted-input loop; 145 B pseudo-legal move generator. DOS builds omit standard rules such as promotion, hands/drops and king safety |
 | Othello | [programs/othello](programs/othello/README.md) | **190 B** complete DOS 8086 COM human-vs-CPU game (v46); separate move-selector components: **47 B** standalone DOS COM with NO_MOVE, **42 B** with first-empty-legal precondition, **31 B** caller-preloaded payload; **424 B** freestanding Linux x86-64 binary selector |
 | Chess | [programs/chess](programs/chess/README.md) | **3,536 B** stripped freestanding Linux x86-64 FEN-to-legal-UCI ELF; 8 valid / 7 invalid FEN tests |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,124 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
