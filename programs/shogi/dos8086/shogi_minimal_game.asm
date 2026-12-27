@@ -7,8 +7,6 @@ state equ board+130
 moves equ 0x1200
 src   equ 0x1300
 dst   equ 0x1301
-input equ 0x1310
-output equ 0x1320
 
 start:
     cld
@@ -25,7 +23,7 @@ start:
     cmp byte [input+1],4
     jne .loop
 
-    mov si,input+2
+    mov si,input_buf+2
     call parse_square
     mov [src],al
     add si,2
@@ -75,6 +73,7 @@ parse_square:
     ret
 
 apply:
+    xor bh,bh
     mov bl,[src]
     mov al,[board+bx]
     mov bl,[dst]
@@ -84,7 +83,7 @@ apply:
     ret
 
 print_move:
-    mov di,output
+    mov di,output_buf
     mov al,[src]
     call format_square
     stosw
@@ -93,7 +92,7 @@ print_move:
     stosw
     mov word [di],0x0a0d
     mov byte [di+2],'$'
-    mov dx,output
+    mov dx,output_buf
     mov ah,9
     int 0x21
     ret
@@ -101,10 +100,12 @@ print_move:
 format_square:
     sub al,20
     aam
-    mov ah,'9'
-    sub ah,al
-    add al,'a'
     xchg al,ah
+    add al,'a'
+    mov bl,'9'
+    sub bl,ah
+    mov ah,al
+    mov al,bl
     ret
 
 init:
@@ -227,7 +228,7 @@ directions:
 
 prompt:
     db 'move (7g7f/q): $'
-input:
+input_buf:
     db 5,0,0,0,0,0,0
-output:
+output_buf:
     times 7 db 0
