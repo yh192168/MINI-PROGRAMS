@@ -270,7 +270,7 @@ int main(int argc, char **argv) {
     static Machine machine;
     uint8_t scanner[SCANNER_BYTES];
     uint8_t pawn[77], slider[59], leaper[48];
-    size_t scanner_length;
+    size_t scanner_length, module_length;
     Z80EX_CONTEXT *cpu;
     uint8_t board[256];
     uint32_t seed = 0x8800c0deu;
@@ -283,9 +283,9 @@ int main(int argc, char **argv) {
         return 2;
     }
     if (!load_file(argv[1], scanner, sizeof(scanner), SCANNER_BYTES, &scanner_length) ||
-        !load_file(argv[2], pawn, sizeof(pawn), sizeof(pawn), &scanner_length) ||
-        !load_file(argv[3], slider, sizeof(slider), sizeof(slider), &scanner_length) ||
-        !load_file(argv[4], leaper, sizeof(leaper), sizeof(leaper), &scanner_length)) {
+        !load_file(argv[2], pawn, sizeof(pawn), sizeof(pawn), &module_length) ||
+        !load_file(argv[3], slider, sizeof(slider), sizeof(slider), &module_length) ||
+        !load_file(argv[4], leaper, sizeof(leaper), sizeof(leaper), &module_length)) {
         return 2;
     }
 
