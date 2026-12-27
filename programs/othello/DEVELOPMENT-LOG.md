@@ -308,3 +308,29 @@ The last verified complete-game build remains v8 at 291 bytes until a later vers
 - Full DOSBox match: final score 2–51, 11 forced passes; independent Python rules oracle matched the final board and pass count.
 - The test-only COM adds file input and board export; the measured release image is the 268-byte COM.
 - Current verified complete-game minimum: **268 bytes**. Remaining to the 100-byte target: **168 bytes**.
+
+
+## 2026-12-27 — complete-game reductions v13–v15
+
+### v13 — failed experiment (not counted)
+- Source: `dos8086/othello_game_v13.asm`.
+- The release COM assembled, but the DOSBox end-to-end game timed out and did not complete. The interactive key-input sequence was not reliably serviced in this revision.
+- Actions run `52040435326` failed at the runtime test. No verified executable size is claimed for v13.
+- The failure is retained rather than silently promoting the assembled byte count.
+
+### v14 — 259 bytes (verified)
+- Source: `dos8086/othello_game_v14.asm`.
+- Inlined the one-use board renderer into the main turn loop and inlined the one-use final score scan into the game-over path, removing two CALL/RET pairs.
+- Simplified the move-search success path: the carry flag from `try` is consumed directly, so a separate `CLC` on success is unnecessary.
+- Release size: **259 bytes**; SHA-256: `7989504abdffa99d65384a7639bddb1ce7bf40f75c946dea754bd111789f88fd`.
+- The verified source explicitly reloads DOS function AH=01h for each coordinate key.
+- GitHub Actions run `52040645150` passed a complete DOSBox match, final score 2–51, 11 forced passes, and independent final-board comparison.
+
+### v15 — 257 bytes (verified; current minimum)
+- Source: `dos8086/othello_game_v15.asm`.
+- Combines `MOV CX,010Ah` to set the coordinate multiplier in CL and the human-move apply-mode flag in CH in one instruction, replacing two separate register writes.
+- Removes a redundant `CLC` in the check-only success path: the preceding `TEST CH,CH` already clears CF before the return.
+- Release size: **257 bytes**, 2 bytes smaller than v14.
+- SHA-256: `68f82dfc88d11cebf7d01a69d9c9fa5c5a501271cab33799f2d181747a325e47`.
+- GitHub Actions run `52040715797` passed: full DOSBox match, 2–51 final score, 11 forced passes, exact final-board comparison against the independent rules oracle. The release COM itself was run in DOSBox; the larger test-only COM adds file-backed input and result export.
+- Remaining to the 100-byte complete-game target: **157 bytes**.
