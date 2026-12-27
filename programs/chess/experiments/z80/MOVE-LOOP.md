@@ -13,7 +13,7 @@
 
 ## Size target
 
-The source is designed to assemble to **57 bytes**. The complete expected byte string is pinned in `.github/workflows/chess-z80.yml`; CI also executes the assembled binary in Z80Ex. Its exact SHA-256 and 4,096-case result are recorded after the workflow passes.
+The source assembles to **57 bytes**. GitHub Actions run [#52046514813](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52046514813) verified the exact byte string and executed it in Z80Ex. SHA-256: `abccc1a9da984f064054bc29dde3b98dbfaf501227f3fcb70e8b397bfd93692b`. The emulator test passed all **4,096 / 4,096** coordinate-to-board transitions.
 
 This image does not:
 - initialize the starting chess position;
