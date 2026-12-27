@@ -298,3 +298,39 @@ A second experiment compares the 11×13 mailbox generator with separate directio
 A UPX self-extractor CI job now measures packed Linux ELF32/ELF64 and DOS COM images. Packed artifacts are accepted only if the packer integrity test passes and the packed executable itself runs through the same interaction/behavior oracle. Compression archive sizes are not used.
 
 Current status: **3,904-byte GCC i386 ELF is the smallest verified complete executable in this study**. DOS COM and self-extracting candidates remain experimental until the latest CI tests complete. No Guinness record claim is made.
+
+
+## 2026-12-27 — Cross-architecture, self-extractor and duplicate-work experiments (ongoing)
+
+This work is limited to the complete standard-start terminal Shogi game. The executable byte count, not source length, is the primary metric. Candidates are not accepted until the stripped/final file passes the same interactive tests; partial move generators are excluded from this comparison.
+
+### Last completed size evidence
+
+- Linux x86-64, GCC 15.2, one-PT_LOAD freestanding ELF: **4,144 bytes**, SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`. This is the last verified x86-64 release baseline before the latest startup/banner/buffer/transaction experiments.
+- Linux i386, GCC 15.2, one-PT_LOAD ELF32: **3,692 bytes**, SHA-256 `520f586b06ef92c0aa4194dad0411791602e63869722225f20eb72aba1961a60`. The exact build profile uses `-march=i386 -fjump-tables`, the 523-slot capacity proof, trusted generated drops and terminal-input prevalidation. The same terminal interaction test passed. This was 212 bytes smaller than the 3,904-byte i386 profile and 452 bytes smaller than the 4,144-byte x86-64 baseline at that point.
+- Clang i386 best measured profile: **4,275 bytes**, passed the same test, and was not selected.
+- IA-16 GCC DOS COM: **5,012 bytes generated**, but the DOSBox game test did not produce output. This is not a verified playable executable and is not a record candidate yet.
+
+### New code-size hypotheses added for measurement
+
+1. **Remove redundant reply copies.** `position_apply_legal_move()` validates on its own temporary `Position` and commits only on success in the normal non-in-place path. `position_apply_drop_if_king_safe()` similarly creates its own temporary and commits at its end. The old reply loop additionally copied the whole position before each call, then copied it back after success. A compile-time `MINI_SHOGI_DIRECT_REPLY_APPLY` path calls these transactional functions directly and retains their own commit/rollback behavior. The original path remains as a matrix control.
+2. **Union the candidate arrays.** `reply()` first enumerates board moves into a `Move[523]`, then enumerates drops into a `Drop[523]`; the arrays are never live at the same time. An optional `MINI_SHOGI_REUSE_MOVE_DROP_BUFFER` union allows them to occupy the same storage. Both union and non-union builds are included in the x86-64 and i386 matrices.
+3. **Dry-run mate check.** At the top of the human turn, the program copied the full `game` into `probe` merely so `reply()` could answer whether any legal move exists without changing the real board. `MINI_SHOGI_REPLY_DRY_RUN` adds a non-committing mode: candidate positions remain temporary, and the real position is only assigned on the CPU-response call. This may eliminate the outer position copy. It is a separate matrix candidate.
+4. **REP string routines.** `MINI_SHOGI_REP_STRING_ROUTINES` substitutes x86 `rep movsb`/`rep stosb` for the compact runtime `memcpy`/`memset` loops. Because register setup can outweigh the instruction savings, it is measured separately on x86-64 and i386 rather than assumed smaller.
+5. **Avoid repeated input scan.** `line()` already returns the input length; `apply_human()` now receives that length rather than scanning the same token again.
+6. **Smaller presentation/input state.** The redundant `SHOGI` banner was removed and the input/move arrays were reduced from 8 to 6 bytes. The legal input grammar needs at most five visible bytes plus the terminating NUL. Tests were expanded for out-of-range coordinates, malformed drop tokens and overlong input.
+7. **ELF BSS initialization.** The terminal's `static Position game` starts in the ELF BSS and is already zero-filled by the loader. The optional `MINI_SHOGI_STATIC_ZERO_POSITION` terminal-only profile skips the duplicate board/hand clearing in `position_start()`. It is enabled only for Linux ELF builds; normal library/reference builds and DOS COM builds retain the full clearing loops because they do not use the same BSS guarantee.
+8. **Entry-point cleanup.** The x86-64 and i386 `_start` routines no longer clear the frame pointer or realign the initial stack. The kernel-provided entry stack is already ABI-aligned; `-fomit-frame-pointer` and the freestanding/no-unwind build do not require the frame-pointer clear. Both entry-point changes are pending the exact terminal execution tests.
+
+### COM and self-extractor status
+
+- The game COM file is produced by IA-16 GCC in the DOS tiny model (raw COM output, under 64 KiB). The current release candidate has not passed DOSBox execution yet.
+- A minimal standalone DOS COM smoke test was added to isolate DOSBox/COM startup and DOS file API behavior from the Shogi implementation. The test harness now captures output through DOS file APIs rather than relying on UNIX shell redirection.
+- UPX rejected the original one-PT_LOAD minimal ELF because its packer requires at least two program headers. Separate UPX-compatible ELF linker scripts now add a non-executable GNU stack program header while retaining the compact load image. The CI job compares x86-64 normal/trusted profiles and i386 baseline/3,692-byte profiles, then tests each packed executable after decompression.
+- DOS COM UPX compression uses the 8086-compatible stub option. It is only a candidate if both packer integrity and DOSBox behavior tests pass and the packed COM is smaller than the raw COM.
+
+### Current verification state
+
+The newest source includes the duplicate-reply-copy, shared-candidate-buffer, dry-run mate check, REP string routine and BSS-zero experiments as opt-in matrix candidates. These have not yet been accepted as smaller. The latest push's GitHub Actions jobs are still queued; therefore no new size is claimed from these pending changes. The known 3,692-byte i386 result remains the last completed architecture-specific measurement, not a claim about the newest source snapshot.
+
+Acceptance remains strict: build the complete game; strip and remove only non-loadable metadata; record architecture, compiler, executable format, exact bytes and SHA-256; run the expanded interaction tests (invalid move, unavailable promotion, invalid/out-of-range drop, overlong token, legal move and CPU reply); and only then update the selected release size.
