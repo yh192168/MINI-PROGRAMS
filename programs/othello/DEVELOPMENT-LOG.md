@@ -470,3 +470,13 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
   - Seed 25: 32–32 draw.
   - All exact final boards and pass counts matched the Python Othello rules oracle. An initially illegal human move was rejected in every run.
 - This is a reproduced local candidate, not a Guinness-certified record. The proposed record title and evidence rules still require Guinness approval.
+
+
+## 2026-12-27 — complete DOS game v29 (verification pending)
+
+- Branch: `othello-complete-v29`; source: `dos8086/othello_game_v29.asm`.
+- Baseline: verified v28, 231 bytes, SHA-256 `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
+- Experiment: pack the coordinate input bytes into BX, subtract `3161h`, validate both normalized coordinates with `TEST BX,F8F8h`, and restore the row index in AL. This is intended to replace two byte-level range checks with one word-level mask test.
+- Expected size is 229 bytes, but the count is not accepted until NASM measures the release COM.
+- Required verification: the DOSBox v29 workflow must prove complete matches, both winners, draw, forced passes, illegal-move handling, exact final boards and pass-count agreement with the independent oracle.
+- The established v28 workflow is extended to test v29 in the same PR because the new workflow definition itself is not present on the base branch yet. The dedicated v29 workflow is also included for post-merge push verification.
