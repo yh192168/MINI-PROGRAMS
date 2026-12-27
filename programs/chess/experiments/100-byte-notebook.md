@@ -165,6 +165,14 @@ It saves four bytes over the corrected 76-byte layout by placing the display loo
 
 **Correctness boundary:** this is a board editor, not a playable chess program. It assumes a preinitialized board at `0x9000`, does not validate coordinates or chess legality, enforce turns, or generate a computer reply. An earlier 74-byte draft was rejected because `DEC A` did not convert ASCII rank characters; this version retains the correct `SUB '1'` conversion. GitHub Actions is configured to assemble and compare the entire expected byte sequence, assert 72 bytes, and run the `e2e4` board-update integration test. The latest candidate is queued for CI; its assembled byte count is not yet independently confirmed.
 
+### 68-byte terminal board editor (CI pending)
+
+The `text-loop-68.asm` candidate is an expected **68-byte** ZX Spectrum 48K board editor. SHA-256: `cb89052ac72e4ee0673607b9bbe88525a4b0d8ac61ca3709ad6486931c899bc6`. It displays a 72-byte board buffer, reads a coordinate move through `LAST_K`, moves one byte in RAM, and returns to the display loop.
+
+This version stores each rank as nine bytes: eight ASCII squares followed by carriage return (13). The display loop can therefore stream 72 bytes directly through `RST 16`, replacing the conditional newline logic. Coordinate indexing changes from `rank*8+file` to `rank*9+file`; the multiply-by-nine is implemented as `rank*8 + rank`. The RAM board grows from 64 to 72 bytes, while the executable shrinks by four bytes compared with the 72-byte version.
+
+**Correctness boundary:** it remains a board editor, not a playable chess program. The buffer is preinitialized externally; the program does not validate coordinates or chess moves, enforce turns, or calculate a computer reply. The original 72-byte candidate is retained alongside this experiment. CI now assembles both candidates, checks exact bytes and sizes, and runs the 9-byte-stride `e2e4` test against the 68-byte image. The run is queued; the 68-byte count and runtime test are not yet CI-confirmed.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
