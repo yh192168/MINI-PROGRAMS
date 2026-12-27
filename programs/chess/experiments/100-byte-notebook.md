@@ -189,6 +189,14 @@ The existing PR-STRING emulator test is reused unchanged for this binary. It che
 
 **Scope remains unchanged:** the code assumes a preinitialized board, trusts the four coordinate keys, and has no chess legality, turn handling, or computer move. This is still only a terminal board editor.
 
+### 62-byte terminal board editor with stacked input (CI pending)
+
+The `text-loop-62.asm` candidate is an expected **62-byte** ZX Spectrum 48K board editor. SHA-256: `e7cef753fac0b122aa6e892b6976a322c45149d41f230bada544911f25a5c86d`. It retains the 72-byte 9-stride board and `PR-STRING` display, but replaces four `CALL getkey` instructions with one four-key input loop that temporarily pushes the four ASCII characters onto the Z80 stack.
+
+After input, four `POP AF` instructions recover the coordinates in reverse order. The two ranks are converted to `rank*9`, the files are added, and the byte is moved. `DJNZ` controls the four-key loop; a final relative `JR start` redraws the board. The existing PR-STRING Z80Ex harness validates this image without modification.
+
+**Scope remains that of a board editor:** no move legality, side-to-move, initial position, special rules, or computer reply. GitHub Actions is configured to assert the exact 62-byte payload and test the full initial/update board output plus `e2e4`; the result is pending CI.
+
 ## Current status
 - [x] 100-byte target recorded in the project README and registry.
 - [x] Existing 3,536-byte reference candidate preserved.
