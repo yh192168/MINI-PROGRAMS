@@ -98,8 +98,22 @@ specified in [docs/100-byte-target.md](../docs/100-byte-target.md).
 |---|---:|---|
 | `shogi_movegen.asm` | 209 B | Standard-start pseudo-legal board-move generator; not a game |
 | `shogi_ram_movegen.asm` | 145 B | RAM-input pseudo-legal board-move generator; not a game |
-| `shogi_minimal_game.asm` | 486 B | Larger reduced-rule interactive prototype; not standard Shogi |
+| `shogi_minimal_game_v2.asm` | 488 B | One-pass generator experiment; verified but larger than baseline |
+| `shogi_minimal_game.asm` | 486 B | Reduced-rule movement-geometry baseline; no board display |
+| `shogi_minimal_game_v3.asm` | **475 B** | Smaller coordinate parser; movement geometry; no board display |
+| `shogi_minimal_game_display.asm` | **583 B** | v3 with 9×9 ASCII board, file/rank labels and side-coded pieces |
+
+The 475-byte v3 and 583-byte display variant both passed the DOS COM interaction
+tests in [CI run 52087554978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52087554978).
+Their hashes, exact build profiles, and rule limitations are in
+[the DOS Shogi development log](DEVELOPMENT-LOG.md).
+
+All 288–583-byte Shogi COM interaction candidates are reduced-rule prototypes,
+not complete standard Shogi. They do not implement the full promotion, hand/drop,
+king-safety, pawn-drop-mate, checkmate, and repetition rules. The 475-byte build
+has no board output; the 583-byte build adds plain ASCII board output but keeps
+the same rule omissions.
 
 The smallest verified human-playable standard-rule-oriented terminal baseline
-remains the separate 4,816-byte freestanding Linux x86-64 executable described
+remains the separate 4,144-byte freestanding Linux x86-64 executable described
 in `programs/shogi/terminal/README.md`.
