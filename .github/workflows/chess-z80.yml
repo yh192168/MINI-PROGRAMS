@@ -58,7 +58,5 @@ jobs:
             programs/chess/experiments/z80/test_uci_input.c -lz80ex \
             -o build/chess-z80/test-uci-input
           build/chess-z80/test-uci-input build/chess-z80/uci-input.bin
-          cc -std=c11 -O2 -Wall -Wextra -Werror \\
-            programs/chess/experiments/z80/test_apply_move.c -lz80ex \\
-            -o build/chess-z80/test-apply-move
+          cc -std=c11 -O2 -Wall -Wextra -Werror programs/chess/experiments/z80/test_apply_move.c -lz80ex -o build/chess-z80/test-apply-move
           build/chess-z80/test-apply-move build/chess-z80/apply-move.bin
