@@ -1,0 +1,50 @@
+name: MINI-SHOGI DOS COM executable
+
+on:
+  pull_request:
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-doscom.yml"
+  push:
+    branches: [main]
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-doscom.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  doscom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out Shogi project
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Unicorn 16-bit emulator
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install unicorn
+      - name: Build 8086 DOS COM with pinned dosmc toolchain
+        run: sh programs/shogi/dos8086/build_doscom.sh
+      - name: Test executable through DOS interrupt emulation
+        run: |
+          . .venv/bin/activate
+          python programs/shogi/tests/doscom_shogi_test.py build/doscom/mini-shogi.com
+      - name: Upload exact COM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-dos-com
+          path: build/doscom/mini-shogi.com
+          if-no-files-found: error
+          retention-days: 30
