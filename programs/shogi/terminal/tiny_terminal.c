@@ -60,16 +60,12 @@ static char glyph(unsigned p)
 
 static void board(void)
 {
-    char row[21];
-    puts1("  9 8 7 6 5 4 3 2 1\n");
+    char row[11];
     for (int r = 0; r < 9; ++r) {
         row[0] = (char)('a' + r);
-        row[1] = ' ';
-        for (int f = 0; f < 9; ++f) {
-            row[2 + f * 2] = glyph(game.board[r * 9 + 8 - f]);
-            row[3 + f * 2] = ' ';
-        }
-        row[20] = '\n';
+        for (int f = 0; f < 9; ++f)
+            row[1 + f] = glyph(game.board[r * 9 + 8 - f]);
+        row[10] = '\n';
         out(row, sizeof(row));
     }
 }
@@ -192,7 +188,7 @@ int tiny_terminal_main(void)
             puts1("You are checkmated.\n");
             break;
         }
-        puts1("Your move (7g7f, P*7f, q): ");
+        puts1("> ");
         n = line(input, sizeof(input));
         if (!n) break;
         if (n < 0 || input[0] == 'q') {
@@ -209,7 +205,7 @@ int tiny_terminal_main(void)
             board(); hand(0); hand(1);
             break;
         }
-        puts1("Computer: ");
+        puts1("=");
         puts1(move);
         puts1("\n");
         board();
