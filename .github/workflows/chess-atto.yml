@@ -26,6 +26,7 @@ jobs:
         run: |
           mkdir -p build/attochess
           nasm -f bin -w+error -o build/attochess/ATTOCHES.COM programs/chess/experiments/atto/AttoChess.asm
+          nasm -f bin -w+error -o build/attochess/ATTOCHES-272-zero-floor.COM programs/chess/experiments/atto/legacy/AttoChess-272-zero-floor.asm
       - name: Verify size and fingerprint
         run: |
           python3 - <<'PY'
@@ -40,6 +41,13 @@ jobs:
           assert image_hash == "1e395c1e523f900674add7e86639f248c4658678f08c85b0d6bb2652f5657003", image_hash
           print(f"AttoChess: {len(image)} bytes; source SHA-256 {source_hash}; image SHA-256 {image_hash}")
           PY
+      - name: Run Unicorn differential and search regression
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --disable-pip-version-check unicorn==2.1.4
+          python programs/chess/experiments/atto/tools/validate_search.py
+          cp programs/chess/experiments/atto/proof/search-regression.json build/attochess/search-regression.json
       - name: Disassemble for inspection
         run: ndisasm -b 16 build/attochess/ATTOCHES.COM > build/attochess/ATTOCHES.disasm
       - uses: actions/upload-artifact@v4
