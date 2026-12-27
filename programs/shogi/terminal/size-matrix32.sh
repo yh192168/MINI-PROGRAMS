@@ -22,7 +22,7 @@ build32()
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
-        -DMINI_SHOGI_FIRST_LEGAL_ACTION -DSHOGI_MAX_MOVES=523 \
+        -DMINI_SHOGI_FIRST_LEGAL_ACTION -DMINI_SHOGI_ZERO_INIT_POSITION -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-m,elf_i386 -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld \
         terminal/tiny_terminal.c terminal/start32.S src/position.c src/movegen.c \

@@ -541,3 +541,16 @@ pawn drops. A dedicated Ubuntu/macOS CI job runs the entire suite with this
 in-place profile. The ELF size matrix separately measures drop-only in-place,
 move-and-drop in-place, and the signed-table/compact-mailbox combination.
 No candidate is selected without the same post-strip terminal interaction test.
+
+
+## 2026-12-27 — Zero-filled BSS start-position initialization
+
+The compact terminal game stores its sole Position as a static object,
+which Linux initializes to all-zero BSS before _start. The one-shot terminal
+program calls position_start(&game) exactly once and never resets that
+object. An optional MINI_SHOGI_ZERO_INIT_POSITION profile therefore omits
+the redundant loops that clear all 81 board cells and 14 hand counters;
+the board setup then writes only the initial non-empty squares. The normal
+library/reference implementation keeps its full clearing behavior. This
+profile is enabled only for freestanding terminal builds and is measured as
+part of both x86-64 and i386 executable matrices.

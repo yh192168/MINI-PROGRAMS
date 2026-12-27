@@ -8,7 +8,7 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -f
 	-fno-unwind-tables -fno-asynchronous-unwind-tables \
 	-ffunction-sections -fdata-sections \
 	-DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-	-DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+	-DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_ZERO_INIT_POSITION \
 	-DMINI_SHOGI_TRUST_GENERATED_MOVES \
 	-DMINI_SHOGI_FIRST_LEGAL_ACTION \
 	-DSHOGI_MAX_MOVES=523
