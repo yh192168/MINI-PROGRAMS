@@ -35,7 +35,8 @@ parse_square:
     lodsw
     sub ax,0x3030
     xchg al,ah
-    shl ah,4
+    mov cl,4
+    shl ah,cl
     or al,ah
     add al,0x20
     ret
