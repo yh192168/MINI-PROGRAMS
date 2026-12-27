@@ -1,6 +1,6 @@
 # 100-byte self-initializing Z80 terminal board editor
 
-<badge>Experimental size target component</badge>
+**Experimental size-target component**
 
 This image is exactly **100 bytes** in the pinned machine-code manifest. It initializes and displays a standard chess starting position, accepts a source and destination square as two character codes, moves one byte in a 64-square RAM board, and repeats.
 
@@ -41,18 +41,18 @@ Input is a deliberately compact symbol code, not algebraic notation or UCI. A sq
 
 Enter the source-square symbol, followed by the destination-square symbol. The image subtracts 33 by adding 0xDF to each character code and uses the resulting value as a linear board index. Thus e2e4 is entered as the two keys corresponding to '-' then '='.
 
-The Spectrum keyboard has normal, Caps Shift, Symbol Shift, and Extended-mode mappings. Some values in this 64-character range require Symbol Shift or Extended mode. The exact physical-key sequence must be verified on a real Spectrum keyboard; Z80Ex tests provide already-decoded character codes through LAST_K and do not test the physical keyboard matrix.
+The Spectrum keyboard has normal, Caps Shift, Symbol Shift, and Extended-mode mappings. Some values in this 64-character range require Symbol Shift or Extended mode. The image itself does not display a mapping legend or switch keyboard modes. The exact physical-key sequence must be verified on a real Spectrum keyboard; Z80Ex tests provide already-decoded character codes through LAST_K and do not test the physical keyboard matrix.
 
 ## Platform and runtime assumptions
 
 - CPU/computer: Sinclair ZX Spectrum 48K-compatible Z80 system.
 - Load address: decimal 30000 (0x7530).
-- Typical start from BASIC: `RANDOMIZE USR 30000`.
+- Load the flat image into memory at 30000 (for a Spectrum tape block, the loader/header is a separate wrapper), then start from BASIC with `RANDOMIZE USR 30000`.
 - Keyboard: ZX Spectrum ROM keyboard scan updates LAST_K at decimal address 23560 (0x5C08).
 - Text output: ROM PRINT-A routine at RST 16 (0x0010).
 - ROM calls must preserve BC, DE and HL as expected by the Spectrum PRINT-A entry.
 - Maskable ROM keyboard interrupts must remain enabled.
-- The keyboard must decode the intended direct character codes; this image does not initialize the K-mode or Caps Lock flags.
+- The keyboard must be in L/C alpha mode with Caps Lock off and decode the intended direct character codes; this image does not initialize the K-mode or Caps Lock flags.
 - RAM at 0x9000..0x903F is overwritten by the program during initialization.
 
 The ROM/firmware services and physical keyboard are external runtime dependencies. They are not counted in the 100-byte image; this is an engineering measurement, not an official Guinness measurement definition.
