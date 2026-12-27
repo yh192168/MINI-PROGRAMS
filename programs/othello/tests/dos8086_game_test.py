@@ -122,7 +122,7 @@ def main(exe):
         for row in range(8):
             for col in range(8):
                 value = raw[(row + 1) * 10 + (col + 1)]
-                actual.append("X" if value == 0 else "O" if value == 0x80 else "." if value == ord(".") else f"?{value:02x}")
+                actual.append("X" if value == ord("X") else "O" if value == ord("O") else "." if value == ord(".") else f"?{value:02x}")
         if actual != expected:
             raise AssertionError(
                 "DOS game board differs from independent Othello oracle\\n"
