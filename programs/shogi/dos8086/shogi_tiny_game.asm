@@ -30,10 +30,8 @@ start:
 parse_square:
     lodsw
     sub ax,0x3030
-    mov bl,ah
-    mov cl,10
-    mul cl
-    add al,bl
+    xchg al,ah
+    aad
     add al,20
     ret
 
@@ -55,8 +53,6 @@ print_move:
     mov al,dh
     call format_square
     stosw
-    mov byte [di],' '
-    mov byte [di+1],'$'
     mov dx,input_buf+2
     mov ah,9
     int 0x21
@@ -133,15 +129,14 @@ generate:
     add bx,dx
 .ray:
     mov al,[bx]
-    test al,al
-    jz .emit
-    js .next_direction
+    or al,al
+    jns .emit
+.next_direction:
+    jmp short .direction
 .emit:
     mov ax,bp
     mov ah,bl
     ret
-.next_direction:
-    jmp short .direction
 .finished:
 .scan_next:
     inc bp
@@ -163,4 +158,5 @@ piece_offsets:
     db 0xe3,0xe3,0xe5,0xe8,0xf0,0xf7,0xfc,0xee
 
 input_buf:
-    db 5,0,0,0,0,0,0,0
+    db 5,0,0,0,0,0,13,10,'
+
