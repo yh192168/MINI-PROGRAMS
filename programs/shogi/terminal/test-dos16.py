@@ -56,11 +56,14 @@ def main(com_path: str, host_path: str) -> None:
             if actual != expected:
                 limit = min(len(actual), len(expected))
                 at = next((k for k in range(limit) if actual[k] != expected[k]), limit)
+                state_path = folder / "STATE.BIN"
+                state = state_path.read_bytes().hex() if state_path.exists() else "missing"
                 raise AssertionError(
                     f"DOS/host output mismatch in case {i} at byte {at}; "
                     f"DOS={len(actual)} B, host={len(expected)} B; "
                     f"DOS={actual[max(0,at-24):at+48]!r}; "
-                    f"host={expected[max(0,at-24):at+48]!r}"
+                    f"host={expected[max(0,at-24):at+48]!r}; "
+                    f"STATE.BIN={state}"
                 )
             print(f"DOS COM case {i}: PASS ({len(actual)} bytes, exact parity)")
     print(f"IA-16 DOS COM game parity: PASS ({com.stat().st_size} test-image bytes)")
