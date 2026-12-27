@@ -13,7 +13,7 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fno-tree-dominator-opts -f
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-i386-build terminal-i386-test
 
 all: mini-shogi
 
@@ -53,8 +53,14 @@ terminal-size: terminal-build
 terminal-size-matrix:
 	bash terminal/size-matrix.sh
 
+terminal-i386-build:
+	sh terminal/build-i386.sh
+
+terminal-i386-test: terminal-i386-build
+	python3 terminal/test.py ./mini-shogi-terminal-i386
+
 size:
 	sh bench/measure-size.sh
 
 clean:
-	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped test-mini-shogi test-history test-rules
+	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped mini-shogi-terminal-i386 test-mini-shogi test-history test-rules
