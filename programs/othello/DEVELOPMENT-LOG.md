@@ -475,8 +475,9 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 ## 2026-12-27 — complete DOS game v29 (verification pending)
 
 - Branch: `othello-complete-v29`; source: `dos8086/othello_game_v29.asm`.
-- Baseline: verified v28, 231 bytes, SHA-256 `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
-- Experiment: pack the coordinate input bytes into BX, subtract `3161h`, validate both normalized coordinates with `TEST BX,F8F8h`, and restore the row index in AL. This is intended to replace two byte-level range checks with one word-level mask test.
-- Expected size is 229 bytes, but the count is not accepted until NASM measures the release COM.
-- Required verification: the DOSBox v29 workflow must prove complete matches, both winners, draw, forced passes, illegal-move handling, exact final boards and pass-count agreement with the independent oracle.
-- The established v28 workflow is extended to test v29 in the same PR because the new workflow definition itself is not present on the base branch yet. The dedicated v29 workflow is also included for post-merge push verification.
+- Baseline: verified v28, 231-byte complete DOS COM, SHA-256 `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
+- Experiment: remove the second `MOV AH,01h` between two consecutive DOS `INT 21h` function-01 character reads. Function 01 returns the character in AL; the DOSBox implementation used by the workflow leaves AH (the function selector) unchanged, so the second call can reuse it.
+- The v28 coordinate parser and its independent range checks are retained unchanged. The release image is therefore expected to be 2 bytes smaller than v28, **229 bytes**, pending NASM measurement.
+- The release game is tested with redirected input, including malformed coordinate pairs and an illegal in-range opening move before a complete oracle-generated match. The instrumented image is separately compared against the independent Python board and pass-count oracle.
+- This size reduction depends on the DOS INT 21h function-01 register behavior in the target runtime. Keep the assumption explicit; test other DOS implementations before broadening the compatibility claim.
+- No size or correctness claim is accepted until the DOSBox v29 CI run passes.
