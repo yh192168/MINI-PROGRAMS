@@ -68,23 +68,20 @@ static char glyph(unsigned p)
 
 static void board(void)
 {
-    char row[21];
+    char row[11];
     puts1("  9 8 7 6 5 4 3 2 1\n");
     for (int r = 0; r < 9; ++r) {
         row[0] = (char)('a' + r);
-        row[1] = ' ';
-        for (int f = 0; f < 9; ++f) {
-            row[2 + f * 2] = glyph(game.board[r * 9 + 8 - f]);
-            row[3 + f * 2] = ' ';
-        }
-        row[20] = '\n';
+        for (int f = 0; f < 9; ++f)
+            row[f + 1] = glyph(game.board[r * 9 + 8 - f]);
+        row[10] = '\n';
         out(row, sizeof(row));
     }
 }
 
 static void hand(int side)
 {
-    char b[48];
+    char b[32];
     int n = 0;
     b[n++] = side ? 'W' : 'B';
     b[n++] = ':';
@@ -125,10 +122,8 @@ static int is_generated_move(Move move)
 }
 #endif
 
-static int apply_human(const char *s)
+static int apply_human(const char *s, unsigned n)
 {
-    unsigned n = 0;
-    while (s[n]) ++n;
     if (n == 4 && s[1] == '*') {
         static const char pieces[] = "PLNSGBR";
         Drop d;
@@ -190,7 +185,7 @@ static int reply(char *text)
 
 int tiny_terminal_main(void)
 {
-    char input[8], move[8];
+    char input[6], move[6];
     position_start(&game);
     puts1("MINI-SHOGI / Black: you, White: computer\n");
     board();
@@ -209,7 +204,7 @@ int tiny_terminal_main(void)
             else break;
             continue;
         }
-        if (!apply_human(input)) {
+        if (!apply_human(input, (unsigned)n)) {
             puts1("Illegal move.\n");
             continue;
         }
