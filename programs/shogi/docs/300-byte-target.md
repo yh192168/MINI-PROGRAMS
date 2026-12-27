@@ -31,10 +31,24 @@ internal board. It also tests Ctrl-C termination.
 
 The earlier 299-byte `shogi_tiny_game.asm`, 295-byte
 `shogi_tiny_game_v2.asm`, and 293-byte `shogi_tiny_game_v3.asm` are retained
-as historical baselines. A separate **292-byte v5** variant rejects an empty
-source square before proceeding; it still trusts all non-empty human moves
-and is not a legal-move validator. CI run [52041374858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041374858)
-passed its empty-source and two-turn board-state tests.
+as historical baselines. Later candidates were measured and tested together
+in [CI run 52043824001](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52043824001):
+
+| Candidate | Size | Additional input checks |
+|---|---:|---|
+| v8 | **289 B** | Rejects empty source squares |
+| v9 | 303 B | Rejects empty source and friendly-occupied destination |
+| v10 | 300 B | Rejects empty source and human attempts to move an opponent-side piece |
+| v11 | **299 B** | Same as v10, using a smaller AH-based mode flag |
+| v12 | 314 B | Combines all three checks |
+| v13 | 307 B | Same three checks, with AH reused for the source piece and colour |
+
+All ordinary and NASM `-Ox` builds had identical sizes and SHA-256 hashes.
+Every candidate's interaction test passed. v8 is the smallest with empty-source
+rejection; v11 is the smallest with both empty-source and human-side ownership
+rejection. v13 is the most complete of these reduced input-check experiments,
+but remains 7 bytes above the 300-byte threshold. These are input-sanity
+checks, not full Shogi move validation.
 
 This candidate is **not standard Shogi**. It trusts the human's entered moves;
 does not implement promotions, drops, hands, captured-piece demotion, sliding
@@ -97,7 +111,7 @@ A flat binary that assumes a preloaded board, hidden helper code, or a caller-ma
 
 ## Feasibility and Guinness status
 
-A 300-byte standard-Shogi game is an extremely aggressive target. The 288-byte DOS COM v4 prototype demonstrates that a very small human-input/computer-response loop is possible, but it omits substantial standard rules and is not eligible as a standard-Shogi result. The 292-byte v5 variant adds empty-source rejection. The earlier 293-byte v3, 295-byte v2, and 299-byte v1 are retained as historical baselines. The 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; the 209-byte standard-start generator initializes the board but still does not play a game. The verified human-playable standard-rule-oriented baseline is 4,816 bytes.
+A 300-byte standard-Shogi game is an extremely aggressive target. The 288-byte DOS COM v4 prototype demonstrates that a very small human-input/computer-response loop is possible, but it omits substantial standard rules and is not eligible as a standard-Shogi result. The 289-byte v8 adds empty-source rejection; the 299-byte v11 also rejects human attempts to move opponent-side pieces; and the 307-byte v13 adds rejection of friendly-occupied destinations. The 303-byte v9 separately tests that destination rule. All remain reduced-rule prototypes, not standard Shogi. The 145-byte artifact does only pseudo-legal board-move generation on a caller-supplied board; the 209-byte standard-start generator initializes the board but still does not play a game. The verified human-playable standard-rule-oriented baseline is 4,816 bytes.
 
 Therefore, 300 bytes is an optimization challenge, not a size estimate or a promise that full standard Shogi will fit. Any reduction of supported rules must be stated, and no reduced-rule result may be presented as a record for standard Shogi.
 
