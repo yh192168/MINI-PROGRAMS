@@ -93,6 +93,13 @@ build gcc-i386-386 -march=i386
 build gcc-i386-486 -march=i486
 build gcc-i386-586 -march=i586
 build gcc-i386-no-simd -mno-sse -mno-sse2 -mno-mmx -mno-80387
+build gcc-i386-386-jump -march=i386 -fjump-tables
+build gcc-i386-486-jump -march=i486 -fjump-tables
+build gcc-i386-regparm3-jump -mregparm=3 -fjump-tables
+build gcc-i386-stack4-jump -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fjump-tables
+build gcc-i386-regparm3-stack4-jump -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fjump-tables
+build gcc-i386-tree-dominator-jump -ftree-dominator-opts -fjump-tables
+build gcc-i386-tree-tail-jump -ftree-tail-merge -fjump-tables
 
 if [ -n "$BEST_FILE" ]; then
   cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-i386-best"
