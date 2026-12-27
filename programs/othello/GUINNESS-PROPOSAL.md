@@ -91,3 +91,10 @@ The engineering goal is **100 bytes for the complete game**, not the 30-byte mov
 The most recent verified complete-game build is v4 at **347 bytes**, SHA-256 `9c8964c25dae4f1b5be4f42f92376132db0dfdf5b1d48aaa30e5180e2733691d`. It completed a DOSBox human-vs-CPU match with 11 forced passes and a 2–51 final score, with the final board compared against an independent rules oracle. CI run: [52038036898](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52038036898).
 
 The current internal target remains 100 bytes for the whole runnable game. No Guinness title has been approved and no official record is claimed.
+
+
+## Prototype progress — 291 bytes (2026-12-27)
+
+The current best verified complete-game executable is **291 bytes**, DOS 8086 COM v8. SHA-256: `1d6828eb4a7473b1135fc6a90e2f38b9aaeb5548ed24a669faabec9c7f0a3ee1`. GitHub Actions run [52038938181](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52038938181) passed a full DOSBox game against an independent Othello rules oracle, including 11 forced passes and a final score of 2–51.
+
+The internal target remains **100 bytes for the complete playable program**; the current prototype is 191 bytes above that target. Selector fragments are excluded. Guinness has not approved the proposed title and no official attempt or record is claimed.
