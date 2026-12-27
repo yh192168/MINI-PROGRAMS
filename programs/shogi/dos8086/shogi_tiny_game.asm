@@ -143,6 +143,8 @@ generate:
     lodsb
     xor al,[state+14]
     js .scan_next
+    cmp al,15
+    je .scan_next
     push cx
     mov bx,piece_offsets
     xlat
@@ -194,9 +196,7 @@ generate:
 back:
     db 2,3,4,5,8,5,4,3,2
 piece_offsets:
-    db 0
-    db 16,18,20,23,31,42,51,29,31,31,31,31,38,47
-    db 0
+    db 0,9,11,13,16,24,31,36,22
 directions:
     db 0x76,0
     db 0xf6,0
@@ -204,9 +204,7 @@ directions:
     db 0x75,0x76,0x77,0x09,0x0b,0
     db 0x09,0x0b
     db 0x75,0x76,0x77,0x7f,0x01,0x0a,0
-    db 0x76,0x7f,0x01,0x0a
     db 0xf5,0xf7,0x89,0x8b,0
-    db 0x75,0x77,0x09,0x0b
     db 0xf6,0xff,0x81,0x8a,0
 
 prompt:
