@@ -375,6 +375,18 @@ The integrated `test_legal_filter_0x88.c` now loads the selector after the legal
 
 The complete code module group with first-move selection is **539 bytes** (the prior 531-byte legal filter group plus the 8-byte selector). It still expects a preinitialized board, and no user-input/turn/game loop is present.
 
+### 17-byte black first-legal-reply wrapper (CI pending)
+
+The `engine-prototypes/black-first-legal-reply-0x88.asm` image is **17 bytes** at `$7C20`. It hard-selects black (`IXH=2`), calls the 122-byte legal filter at `$7B00`, points `HL` at the resulting list `$B000`, calls the 8-byte selector at `$7C00`, returns immediately with `Z=1` if the list is empty, or calls the make routine at `$7A00` to apply the selected first legal move. It returns `B=source`, `C=target`, `A=captured piece`; no move leaves the board unchanged.
+
+Expected image SHA-256: `9267af7a11e8d58337657f67f096e99d3759315ac5cb24e74e87e018e1b8b9ca`. The wrapper is a genuine but deliberately weak computer policy: it always picks the first move in board-scan/vector order; it does not score or search.
+
+The integrated `test_legal_filter_0x88.c` loads the wrapper and verifies, for every black-side test position, that the chosen B/C pair is the first pair in the independent C legal list, that `A` is the captured byte, and that RAM equals the expected board after applying that move. A seventh curated position is a black checkmate (`Ka8` boxed by `Qb7` protected by `Kc6`); for that position the wrapper must return with `Z=1` and leave the board unchanged. The full suite is now **144 board/side cases**: standard start + 64 seeded random positions + 7 curated positions, both colours. The separate selector harness checks 4,097 list cases.
+
+The complete current module group for black's first legal reply is **556 bytes**: legal filter 122 + scanner 119 + pawn 77 + slider 59 + leaper 48 + attack detector 45 + make/undo 20 + king locator 41 + selector 8 + black-reply wrapper 17. It still requires a preinitialized board and has no human input, display/terminal loop, or opponent search.
+
+GitHub Actions assembles and compares the exact 17-byte wrapper image, then runs the stand-alone selector and integrated legal-filter/black-reply tests. The latest hosted run is queued; no Z80Ex pass is claimed yet.
+
 ## Current status
 - [x] 100-byte playable-game target and evidence/measurement assumptions documented.
 - [x] ChesSkelet Tiny 233-byte occupied-size report and 256/257-byte two-ply source reports documented with evidence limits; no unlicensed source copied.
@@ -387,12 +399,13 @@ The complete code module group with first-move selection is **539 bytes** (the p
 - [x] 45-byte king-square pseudo-attack detector; local emulator passed 4,224/4,224 board/square/attacker-side queries.
 - [x] 20-byte make/unmake primitives; local emulator passed 4,096/4,096 source/target pairs with exact board restoration.
 - [x] 41-byte king locator; local emulator passed 260/260 location cases.
-- [x] 122-byte legal-move filter with 142 curated/random/start position-side integration cases added; hosted Z80Ex CI is queued, not yet passed.
-- [x] 8-byte first-legal-move selector and 4,097-case standalone Z80Ex harness added.
-- [x] Integrated filter harness now checks the selected first move / empty-list flag for all 142 position-side cases.
-- [ ] Confirm the integrated legal filter and selector under Z80Ex and real Spectrum/ROM execution.
+- [x] 122-byte legal-move filter added with a 144-case reference-comparison harness; hosted Z80Ex integration run pending.
+- [x] 8-byte first-legal-move selector added with 4,097 selector-list cases.
+- [x] 17-byte black reply wrapper now composes legal filter, selector and move application; the integrated harness compares the applied move and board state.
+- [x] Curated black checkmate case verifies that no-move returns Z=1 without changing the board.
+- [ ] Confirm the integrated legal filter and black reply under Z80Ex and real Spectrum/ROM execution.
 - [ ] Add pawn double-push, promotion, en passant and castling handling.
-- [ ] Add human input, turn loop and a computer move application/reply loop.
+- [ ] Add human input, turn loop and a response loop for both colours.
 - [ ] Produce a repeatable interactive game transcript and remeasure the complete runnable image.
 - [ ] 100-byte playable chess program.
 - [ ] Guinness title-specific byte-counting guidelines received.
