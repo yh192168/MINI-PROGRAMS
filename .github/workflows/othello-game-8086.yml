@@ -38,7 +38,7 @@ jobs:
           sha256sum "${RUNNER_TEMP}/OTHELLO.COM" "${RUNNER_TEMP}/OTHELLO-TEST.COM"
       - name: Play full matches in DOSBox and compare with independent rules oracle
         run: |
-          python3 programs/othello/tests/dos8086_game_test.py "${RUNNER_TEMP}/OTHELLO-TEST.COM"
+          python3 programs/othello/tests/dos8086_game_test.py "${RUNNER_TEMP}/OTHELLO.COM" "${RUNNER_TEMP}/OTHELLO-TEST.COM"
       - name: Upload the exact tested COM executable
         uses: actions/upload-artifact@v4
         with:
