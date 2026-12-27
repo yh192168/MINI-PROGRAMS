@@ -180,3 +180,19 @@ v37 removes v36's one-byte near RET by changing the calling convention: it is an
 - Verification is pending the v24–v37 GitHub Actions run; do not treat the size as verified until that run passes.
 
 v37 is a smaller *inline fragment* than v36's callable payload, not a replacement for it. v36 remains the smallest verified callable payload and v30 remains the 47-byte standalone COM.
+
+
+### Current complete-game minimum: 378 bytes (DOS 8086 COM)
+
+The current target is **100 bytes for the entire playable game**. The verified 378-byte v2 release is a standalone DOS COM using Intel 8086 instructions and a text-only interface. It supports human keyboard input, deterministic CPU replies, all eight-direction flips, forced passes, terminal detection, and winner/draw output.
+
+- Source: [`dos8086/othello_game_v2.asm`](dos8086/othello_game_v2.asm)
+- Build: `sh programs/othello/dos8086/build-game-v2.sh`
+- Size: **378 bytes**
+- SHA-256: `b797cf4d5aabd6a001e9a2dd4f18ddeeeeb715ada41f7a4ee0e6356499eb679b`
+- CI: [full-game DOSBox test](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52037658499)
+- Test result: complete match against an independent rules oracle, final score 2–51, 11 forced passes.
+
+The CI test-only image contains file-input and state-export instrumentation and is not the executable being measured. The uploaded release artifact is the 378-byte COM file. The earlier v1, 383-byte complete game remains in `dos8086/othello_game_v1.asm`.
+
+**The 100-byte target is not yet reached.** The 30-byte v37 fragment remains a move-search fragment and is not included in the complete-game record size.
