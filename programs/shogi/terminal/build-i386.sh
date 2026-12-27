@@ -19,7 +19,6 @@ cd "$ROOT"
   -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld \
   terminal/tiny_terminal.c terminal/start-i386.S src/position.c src/movegen.c \
   -o "$OUT"
-test -z "$("$CC" -m32 -print-prog-name=nm 2>/dev/null | xargs -r echo)" || true
 strip --strip-all "$OUT"
 python3 terminal/minimize-elf32.py "$OUT"
 python3 terminal/test.py "$OUT"
