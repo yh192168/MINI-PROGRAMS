@@ -4,8 +4,8 @@
 _start:
     call tiny_terminal_main
     movl %eax, %edi
-    movq $60, %rax
+    pushq $60
+    popq %rax
     syscall
-    hlt
 .size _start, .-_start
 .section .note.GNU-stack,"",@progbits
