@@ -14,7 +14,8 @@ from dos8086_movegen_test import BACK, expected_moves
 
 LOAD = 0x100
 MEMORY_SIZE = 0x10000
-BOARD = 0x1000
+BOARD_BASE = 0x1000
+BOARD = 0x1001
 BOARD_BYTES = 130
 
 
@@ -50,7 +51,7 @@ def oracle_board(board: bytearray) -> bytearray:
 
 
 def run(image: bytes, board: bytearray) -> int:
-    if len(image) >= BOARD - LOAD:
+    if len(image) >= BOARD_BASE - LOAD:
         raise AssertionError("COM image overlaps board workspace")
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
@@ -58,7 +59,7 @@ def run(image: bytes, board: bytearray) -> int:
     emu.mem_write(LOAD, image)
     emu.mem_write(0, b"\xcd\x20")
     emu.mem_write(0xFFFE, b"\x00\x00")
-    emu.mem_write(BOARD, bytes(board))
+    emu.mem_write(BOARD_BASE, b'\\x00' + bytes(board))
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
@@ -87,7 +88,7 @@ def check(image: bytes, board: bytearray, label: str):
         if result != 0:
             raise AssertionError(f"{label}: expected no move, got AX={result:04x}")
         return
-    move = (result & 0xff, (result >> 8) & 0xff)
+    move = ((result & 0xff) - 1, ((result >> 8) & 0xff) - 1)
     if move not in expected:
         raise AssertionError(f"{label}: returned {move}, not in {expected[:8]}")
     src, dst = move
