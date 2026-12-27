@@ -37,18 +37,18 @@ assert "> " in s
 assert "CPU:" not in s
 
 # Reject drops when the player has no piece in hand.
-s = run("P*5e\\nq\\n")
+s = run("P*5e\nq\n")
 assert "Illegal move." in s, s
 assert "CPU:" not in s, s
 
 # Reject malformed coordinates, illegal promotion, and overlong input.
 for bad in ("0g7f", "7g7f+", "7g7f++", "123456789012345"):
-    s = run(bad + "\\nq\\n")
+    s = run(bad + "\nq\n")
     assert "Illegal move." in s, (bad, s)
     assert "CPU:" not in s, (bad, s)
 
 # The game must continue after one complete human/computer turn.
-s = run("7g7f\\n2g2f\\nq\\n")
+s = run("7g7f\n2g2f\nq\n")
 assert s.count("CPU:") == 2, s
 
 print("Terminal Shogi tests passed.")
