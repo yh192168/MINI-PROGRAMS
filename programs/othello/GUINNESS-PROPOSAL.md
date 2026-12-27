@@ -77,3 +77,10 @@ Official links:
 - Independent witnesses and any additional evidence requested in the official guidelines.
 
 The repository's GitHub Actions results and build artifacts are supplementary reproducibility records; they do not replace evidence required by Guinness.
+
+
+## Current prototype status (2026-12-27)
+
+The current verified complete-game prototype is a **378-byte Intel 8086 DOS COM**. It passed a full DOSBox match against an independent Python rules oracle, including forced passes and final score verification. Its SHA-256 is `b797cf4d5aabd6a001e9a2dd4f18ddeeeeb715ada41f7a4ee0e6356499eb679b`; the reproducible CI run is [52037658499](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52037658499).
+
+The engineering goal is **100 bytes for the complete game**, not the 30-byte move fragment. The 100-byte goal is not a Guinness requirement and is not achieved. The 378-byte prototype is development evidence only, not an official attempt or record claim.
