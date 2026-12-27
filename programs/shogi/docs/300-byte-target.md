@@ -4,7 +4,7 @@
 
 **Target: 300 bytes for one runnable executable that lets a human play Shogi against the computer.**
 
-This is a target, not an achieved result and not a Guinness-approved record. The smallest verified human-playable candidate currently measured in this repository is the freestanding Linux x86-64 terminal executable at 5,232 bytes after `strip --strip-all`. The earlier 5,264-byte candidate is a USI engine, not the text game.
+This is a target, not an achieved result and not a Guinness-approved record. The smallest verified human-playable standard-rule-oriented candidate is the freestanding Linux x86-64 terminal executable at 5,216 bytes after `strip --strip-all`. The earlier 5,264-byte candidate is a USI engine, not the text game.
 
 The DOS COM files measuring 209 bytes and 145 bytes are move-generator experiments only. They do not accept a human move, maintain an entire game, choose a computer reply, or implement all Shogi legality rules. They are not evidence that a 300-byte playable game has been reached.
 
