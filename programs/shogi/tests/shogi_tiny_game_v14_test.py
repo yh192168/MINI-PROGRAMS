@@ -13,7 +13,7 @@ from unicorn.x86_const import (
 LOAD = 0x100
 MEMORY_SIZE = 0x10000
 BOARD = 0x1000
-BOARD_BYTES = 130
+BOARD_BYTES = 165
 
 
 def run(path: str, keys: bytes):
@@ -85,20 +85,19 @@ def main(path: str):
     expected = b"0001\r\n2031\r\n"
     if output != expected:
         raise AssertionError(f"unexpected computer replies: {output!r}")
-    if (board[0] != 0 or board[15] != 0x82 or
-        board[2] != 0 or board[18] != 0x84):
+    if (board[30] != 0 or board[45] != 0x82 or
+        board[32] != 0 or board[48] != 0x84):
         raise AssertionError("computer moves were not applied to the internal board")
-    if board[92] != 0 or board[77] != 1 or board[97] != 0 or board[82] != 1:
+    if board[122] != 0 or board[107] != 1 or board[127] != 0 or board[112] != 1:
         raise AssertionError("human moves were not applied to the internal board")
-    if board[120] != 2 or board[90] != 1:
+    if board[150] != 2 or board[120] != 1:
         raise AssertionError("same-side destination move changed an occupied square")
-    if board[6] != 0x84 or board[21] != 0:
+    if board[36] != 0x84 or board[51] != 0:
         raise AssertionError("human was able to move an opposing-side piece")
-    if board[75] != 0 or board[60] != 0:
+    if board[105] != 0 or board[90] != 0:
         raise AssertionError("empty-source move changed the board")
-    print(f"Tiny DOS Shogi interaction passed: {Path(path).stat().st_size} bytes")
-    print("Reduced rules: trusted input, no promotion, drops, hands, king safety, or checkmate.")
-
+    print(f"Tiny DOS Shogi stride-15 interaction passed: {Path(path).stat().st_size} bytes")
+    print("Reduced rules: trusted move geometry, no promotion, drops, hands, king safety, or checkmate.")
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
