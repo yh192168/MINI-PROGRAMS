@@ -139,7 +139,7 @@ try:
     jmp .ray
 .found:
     or ch,dh
-    js .flip
+    jns .valid
 .flip:
     sub bp,bx
     mov [di+bp],dh
