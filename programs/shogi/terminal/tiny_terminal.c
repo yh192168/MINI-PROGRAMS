@@ -320,7 +320,7 @@ static int reply(Position *p, char *text
     }
     n = generate_pseudo_legal_drops(p, DROP_CANDIDATES, SHOGI_MAX_DROP_MOVES);
 #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
-    if (n < 0 || n > SHOGI_MAX_BOARD_MOVES) return 0;
+    if (n < 0 || n > SHOGI_MAX_DROP_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
 #if defined(MINI_SHOGI_DIRECT_REPLY_APPLY) && !defined(MINI_SHOGI_REPLY_DRY_RUN)
