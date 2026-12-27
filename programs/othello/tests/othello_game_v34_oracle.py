@@ -143,7 +143,7 @@ def check_v34_render_and_score_encoding():
     display={0x7E:ord("<"),0x7F:ord("="),0x80:ord(">"),
              0x4F:0x0D,0x4C:0x0A}
     rendered=bytes(display[x] for x in [0x7F]*8+[0x4F,0x4C])
-    if rendered!=b"========\\r\\n":
+    if rendered!=b"========\r\n":
         raise AssertionError(f"v34 row rendering mismatch: {rendered!r}")
     baseline=100*0x7F-8*(2*0x7F-0x4F-0x4C)
     if baseline&0xff!=0x84 or ((baseline+0x7C)&0xff)!=0:
