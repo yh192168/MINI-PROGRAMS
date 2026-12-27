@@ -89,7 +89,11 @@ typedef struct {
     uint16_t to : 7;
     uint16_t promote : 2;
 } Move;
+#ifdef MINI_SHOGI_DOSMC
+typedef char mini_shogi_packed_move_must_be_2_bytes[(sizeof(Move) == 2) ? 1 : -1];
+#else
 _Static_assert(sizeof(Move) == 2, "packed Move must occupy exactly 2 bytes");
+#endif
 #else
 typedef struct {
     uint8_t from;
