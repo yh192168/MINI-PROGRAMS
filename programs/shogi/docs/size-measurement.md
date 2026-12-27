@@ -416,3 +416,11 @@ initialization, move generation and legal move application from terminal I/O.
 GitHub Actions [DOS parity run 52081971937](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971937) tested the raw release. The DOS COM UPX comparison in [run 52081971914](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52081971914) packed the raw file from 4,685 to 3,642 bytes (77.74%) and then executed the packed file against the same host oracle.
 
 The raw file and the self-extracting file are both complete executable artifacts. The 3,642-byte packed COM is still larger than the 3,436-byte Linux i386 ELF, so it does not change the overall smallest-file result.
+
+## Linux i386 callee-pop / 4-byte stack profile (2026-12-27)
+
+| Target | Compiler / ABI profile | File bytes | SHA-256 | Evidence |
+|---|---|---:|---|---|
+| Linux i386 ELF | GCC 15.2; `-march=i386 -fjump-tables -mrtd -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2`; direct reply; shared candidate union; fast glyph | **3,400** | `8fbef0dc52d35605251c6744d9cf4dfdd6b482d049105ac2e1595814db8bab1c` | [Actions run 52083097158](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52083097158), exact release test passed |
+
+This replaces the 3,436-byte stack-boundary-only profile below. `-mrtd` reduced the exact i386 release by a further 36 bytes. The size matrix also reproduced the same 3,400-byte hash with the `gcc-i386-direct-union-fast-glyph-rtd-stack4` candidate. `-mrtd` without stack4 was 3,404 bytes; combining it with the 4-byte stack boundary was smaller.

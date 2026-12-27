@@ -297,7 +297,7 @@ A second experiment compares the 11×13 mailbox generator with separate directio
 
 A UPX self-extractor CI job now measures packed Linux ELF32/ELF64 and DOS COM images. Packed artifacts are accepted only if the packer integrity test passes and the packed executable itself runs through the same interaction/behavior oracle. Compression archive sizes are not used.
 
-Current status (supersedes the earlier baseline bullets in this entry): **3,436-byte GCC i386 ELF** is the smallest verified complete executable; Linux x86-64 is 3,920 bytes. The 4,685-byte DOS COM and 3,642-byte 8086-UPX COM both pass DOSBox output-parity tests. Linux UPX 4.2.4 declines the small ELF files as below its packing threshold. No Guinness record claim is made.
+Current status (supersedes the earlier baseline bullets in this entry): **3,400-byte GCC i386 ELF** is the smallest verified complete executable; Linux x86-64 is 3,920 bytes. The 4,685-byte DOS COM and 3,642-byte 8086-UPX COM both pass DOSBox output-parity tests. Linux UPX 4.2.4 declines the small ELF files as below its packing threshold. No Guinness record claim is made.
 
 
 ## 2026-12-27 — Cross-architecture, self-extractor and duplicate-work experiments (ongoing)
@@ -417,3 +417,18 @@ The DOS test harness compares complete output against the native host executable
 UPX 4.2.4 refuses the small Linux ELF images with `CantPackException: file is too small`. The Linux comparison workflow now records that result without failing the raw executable build and test. This does not affect the successful DOS UPX result.
 
 No official Guinness title or measurement rules have been approved. These are reproducible engineering measurements, not a claim that any record has been broken.
+
+## 2026-12-27 — i386 callee-pop ABI refinement: 3,400 bytes
+
+The i386 size matrix found a smaller internal C calling convention. GCC's `-mrtd` makes fixed-argument functions clean their own stack arguments on return. Combined with the 4-byte stack boundary, this removes another 36 bytes from the already verified 3,436-byte image.
+
+- Linux i386 release: **3,400 bytes**, SHA-256 `8fbef0dc52d35605251c6744d9cf4dfdd6b482d049105ac2e1595814db8bab1c`.
+- Exact release build in [Actions run 52083097158](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52083097158): ELF32 metadata trimmed 3,584 -> 3,400 bytes; no undefined symbols; full compact terminal tests passed.
+- Matrix profile `gcc-i386-direct-union-fast-glyph-rtd-stack4` selected the identical 3,400-byte hash and passed the same test.
+- `-mrtd` without the 4-byte stack boundary measured 3,404 bytes. `-mrtd` plus `-mregparm=1` or `2`, or `-maccumulate-outgoing-args`, also measured 3,404 bytes. The combined stack4 + `-mrtd` profile is the smallest.
+- Removing jump tables from the 3,404-byte `-mrtd` profile increased it to 3,432 bytes. Disabling switch conversion or changing the remaining GCC pass settings increased size. `-mfastcall` is not recognized by the installed GCC and was excluded.
+- All C translation units use the same `-mrtd` and stack-boundary flags. The assembly entry calls the zero-argument C entry point; the resulting self-contained image passed the complete game interaction test.
+
+The current verified size ranking is Linux i386 **3,400 B**, Linux x86-64 **3,920 B**, DOS UPX COM **3,642 B**, and raw DOS COM **4,685 B**. The DOS compressed image remains larger than the i386 ELF.
+
+No official Guinness title or measurement rules have been approved. These are reproducible engineering measurements, not a record claim.
