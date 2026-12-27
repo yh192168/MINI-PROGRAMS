@@ -98,3 +98,10 @@ The current internal target remains 100 bytes for the whole runnable game. No Gu
 The current best verified complete-game executable is **291 bytes**, DOS 8086 COM v8. SHA-256: `1d6828eb4a7473b1135fc6a90e2f38b9aaeb5548ed24a669faabec9c7f0a3ee1`. GitHub Actions run [52038938181](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52038938181) passed a full DOSBox game against an independent Othello rules oracle, including 11 forced passes and a final score of 2–51.
 
 The internal target remains **100 bytes for the complete playable program**; the current prototype is 191 bytes above that target. Selector fragments are excluded. Guinness has not approved the proposed title and no official attempt or record is claimed.
+
+
+## Prototype progress — 268 bytes (2026-12-27)
+
+The current verified complete-game executable is **268 bytes**, DOS 8086 COM v12. SHA-256: `dc6a2d234684c464cb4735351e7d7e4c7d02ddc506bdd21a2e378337b9461a56`. GitHub Actions [52040164398](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040164398) passed a DOSBox full match with 11 forced passes, final score 2–51, and independent board verification.
+
+The internal goal is **100 bytes** for the complete playable program; 168 bytes remain to be removed. The proposal is still unapproved by Guinness; no official attempt or record is claimed.
