@@ -117,7 +117,7 @@ def check_single_character_map():
             if not 12<=one_past<=89:
                 raise AssertionError(f"one-past pointer out of range: {ch:02x}")
             accepted.append((ch,value,offset,one_past))
-    if len(accepted)!=64 or accepted[0][1:]!=(0,0) or accepted[-1][1:]!=(63,77):
+    if len(accepted)!=64 or accepted[0][1:]!=(0,0,12) or accepted[-1][1:]!=(63,77,89):
         raise AssertionError(f"unexpected single-character map: {len(accepted)} entries")
     if accepted[0][3]!=12 or accepted[-1][3]!=89:
         raise AssertionError("one-past board pointer endpoints do not match")
