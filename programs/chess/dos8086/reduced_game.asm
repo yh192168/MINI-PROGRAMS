@@ -432,7 +432,7 @@ pawn_dirs:
 
 title db 'REDUCED CHESS v1 / DOS COM / pseudo-legal rules only',13,10,'$'
 files_text db '  a b c d e f g h',13,10,'$'
-prompt db 13,10,'human> enter e2e4 (q quits): $'
+prompt db 13,10,'human> enter e2e3 (q quits): $'
 illegal_text db 13,10,'Illegal move. Try again.',13,10,'$'
 computer_text db 'computer: $'
 white_wins_text db 13,10,'White wins by king capture.',13,10,'$'

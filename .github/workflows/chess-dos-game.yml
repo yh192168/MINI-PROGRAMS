@@ -1,0 +1,49 @@
+name: Chess reduced-rules DOS COM game
+
+on:
+  push:
+    paths:
+      - "programs/chess/dos8086/reduced_game.asm"
+      - "programs/chess/dos8086/reduced_game_test.py"
+      - "programs/chess/dos8086/build-reduced-game.sh"
+      - ".github/workflows/chess-dos-game.yml"
+  pull_request:
+    paths:
+      - "programs/chess/dos8086/reduced_game.asm"
+      - "programs/chess/dos8086/reduced_game_test.py"
+      - "programs/chess/dos8086/build-reduced-game.sh"
+      - ".github/workflows/chess-dos-game.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chess-dos-game-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dos-com-game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+      - name: Install 8086 emulator
+        run: |
+          python3 -m venv "$RUNNER_TEMP/chess-venv"
+          "$RUNNER_TEMP/chess-venv/bin/pip" install unicorn
+      - name: Assemble and test standalone COM game
+        run: |
+          export PATH="$RUNNER_TEMP/chess-venv/bin:$PATH"
+          sh programs/chess/dos8086/build-reduced-game.sh "$RUNNER_TEMP/reduced-chess.com"
+      - name: Upload COM candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: reduced-chess-dos-com
+          path: |
+            ${{ runner.temp }}/reduced-chess.com
+            ${{ runner.temp }}/reduced-chess.com.ox
+          if-no-files-found: error
+          retention-days: 30
