@@ -276,3 +276,25 @@ GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGR
 - Reduction from the 4,176-byte release: **32 bytes (0.77%)**. Reduction from the original 4,816-byte release: **672 bytes (13.95%)**.
 
 This change relies on the declared standard-start-only terminal state and fixed capacity. It does not add SFEN support, repetition/perpetual-check history or complete tournament-ending adjudication.
+
+
+## 2026-12-27 — Cross-architecture executable study (in progress)
+
+The comparison was restarted from the current main-branch terminal implementation rather than reusing measurements from the older 4,592-byte i386 experiment.
+
+Verified reference and architecture measurements:
+
+- Linux x86-64, GCC 15.2.0, freestanding one-PT_LOAD ELF: **4,144 bytes**, SHA-256 da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2. The exact release passes the terminal interaction test.
+- Linux i386, GCC 15.2.0, freestanding one-PT_LOAD ELF32: **3,904 bytes**, SHA-256 853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f. The matrix candidate passes the same terminal interaction test. This is 240 bytes smaller than the current x86-64 release (5.79%).
+- Linux i386, Clang 21.1.8, best tested candidate: **4,275 bytes**, SHA-256 6a773d9d682d08191833e34a9740431b589e0b65c620d7e365698c9a1d8480aa. It passes the same test but is 371 bytes larger than GCC i386 and 131 bytes larger than the x86-64 release.
+- IA-16 GCC 6.3.0 DOS tiny-model COM: **5,012 bytes** generated. This raw COM image was not yet accepted as a verified playable release: the first DOSBox test used shell redirection unsupported by the DOSBox built-in shell, so it produced no captured output. A file-backed test image was added using DOS open/read/create/write services. The test image is not counted as the release size; the normal COM image is separately measured.
+
+Why the i386 profile is smaller: the ELF32 image uses 32-bit code and register/stack conventions, smaller instruction encodings for this workload, and a 32-bit ELF header/program-header layout. The build is freestanding, has no C runtime or dynamic dependencies, removes non-loadable section metadata, and has one load segment. The result is the complete terminal game, not a move-generator fragment.
+
+The move-generation and rule code was inspected for duplicate work. Unused SFEN/USI parsing, move-history, repetition and tournament-adjudication functions are not linked into the terminal image. The remaining candidate list is generated once per search; the same first-legal-action routine is used for mate detection and CPU response. A new experiment tests whether pseudo-legal drop candidates can avoid a second identical drop-pseudo-legality check at application time. Human-entered drops still receive an explicit pseudo-legality check before taking the trusted path. This is pending until the expanded illegal-drop tests and size matrix pass.
+
+A second experiment compares the 11×13 mailbox generator with separate direction arrays and the coordinate-based 9×9 generator. The same current terminal logic and interaction tests are used for each variant.
+
+A UPX self-extractor CI job now measures packed Linux ELF32/ELF64 and DOS COM images. Packed artifacts are accepted only if the packer integrity test passes and the packed executable itself runs through the same interaction/behavior oracle. Compression archive sizes are not used.
+
+Current status: **3,904-byte GCC i386 ELF is the smallest verified complete executable in this study**. DOS COM and self-extracting candidates remain experimental until the latest CI tests complete. No Guinness record claim is made.
