@@ -5,7 +5,7 @@
 ; Calls legal filter $7B00, KEY_INPUT parser $7C40, matcher $7C80, apply $7A00.
         org 31936
 human_turn:
-        ld ixh,0
+        db $dd,$26,$00
         call $7b00
         ld a,(iy+0)
         cp $ff
