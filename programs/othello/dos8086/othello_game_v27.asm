@@ -157,6 +157,7 @@ try:
     ret
 .done:
     cmp [di],dh
+    jne .bad
     ret
 .bad:
     stc
