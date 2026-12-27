@@ -24,20 +24,25 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y z80asm
-      - name: Assemble the ROM I/O probe
+      - name: Assemble probes
         run: |
           mkdir -p build/chess-z80
           z80asm -o build/chess-z80/rom-echo.bin programs/chess/experiments/z80/rom-echo.asm
-      - name: Verify exact payload
+          z80asm -o build/chess-z80/move-echo.bin programs/chess/experiments/z80/move-echo.asm
+      - name: Verify exact payloads
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import hashlib
-          p = Path("build/chess-z80/rom-echo.bin")
-          b = p.read_bytes()
-          expected = bytes.fromhex("21 08 5c 36 00 7e b7 28 fc d7 18 f7")
-          assert b == expected, (b.hex(" "), expected.hex(" "))
-          print(f"bytes={len(b)}")
-          print(f"sha256={hashlib.sha256(b).hexdigest()}")
-          assert len(b) == 12
+          expected = {
+              "rom-echo.bin": "21 08 5c 36 00 7e b7 28 fc d7 18 f7",
+              "move-echo.bin": "21 08 5c 06 04 36 00 7e b7 28 fc d7 10 f7 18 f0",
+          }
+          for name, hex_bytes in expected.items():
+              p = Path("build/chess-z80") / name
+              b = p.read_bytes()
+              target = bytes.fromhex(hex_bytes)
+              assert b == target, (name, b.hex(" "), target.hex(" "))
+              print(f"{name}: bytes={len(b)} sha256={hashlib.sha256(b).hexdigest()}")
+          assert (Path("build/chess-z80/move-echo.bin").stat().st_size) == 16
           PY
