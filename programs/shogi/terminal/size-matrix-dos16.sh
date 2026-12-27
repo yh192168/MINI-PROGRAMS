@@ -96,6 +96,15 @@ build_one gcc-Os-flto-rtd-regparmcall -flto -mrtd -mregparmcall
 build_one gcc-Os-inline-small -finline-small-functions
 build_one gcc-O2 -O2
 build_one gcc-O2-rtd -O2 -mrtd
+build_one gcc-Os-rtd-no-ds -mrtd -mno-callee-assume-ds-data-segment
+build_one gcc-Os-regparm-no-ds -mregparmcall -mno-callee-assume-ds-data-segment
+build_one gcc-Os-regparm-no-ss -mregparmcall -mno-callee-assume-ss-data-segment
+build_one gcc-Os-regparm-no-ds-no-ss -mregparmcall -mno-callee-assume-ds-data-segment -mno-callee-assume-ss-data-segment
+build_one gcc-Os-rtd-no-ds-no-ss -mrtd -mno-callee-assume-ds-data-segment -mno-callee-assume-ss-data-segment
+build_one gcc-Os-regparm-callused-si -mregparmcall -fcall-used-si
+build_one gcc-Os-regparm-callused-di -mregparmcall -fcall-used-di
+build_one gcc-Os-regparm-callused-si-di -mregparmcall -fcall-used-si -fcall-used-di
+build_one gcc-Os-regparm-callused-si-di-bp -mregparmcall -fcall-used-si -fcall-used-di -fcall-used-bp
 
 if [ -z "$BEST_RAW" ]; then
   echo "No DOS COM candidate passed build and DOSBox parity." >&2
