@@ -517,3 +517,13 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - Expected release size: **217 bytes**, pending NASM measurement.
 - The oracle now obtains the final marker from the instrumented test build's redirected STDOUT and independently checks the final board and pass count.
 - No size/correctness claim is accepted until DOSBox CI passes.
+
+
+## 2026-12-27 — complete DOS game v33 (verification pending)
+
+- Branch: `othello-complete-v30`; candidate source: `dos8086/othello_game_v33.asm`.
+- Parent: v32 (expected 217 bytes).
+- Optimization: replace `MOV AH,0 / MOV BL,8 / DIV BL / XCHG AL,AH` with 8086 `AAM 8`. AAM directly returns quotient (row) in AH and remainder (column) in AL. The existing `AAD` then computes `row*10+column`, so the full mailbox conversion is unchanged.
+- Expected reduction: 5 bytes; expected release size **212 bytes**, pending NASM measurement.
+- The test oracle now checks AAM/AAD semantics for all 256 possible input bytes, alongside the full DOSBox game matrix and independent board/pass-count checks.
+- No size or correctness claim is accepted until v33 CI passes.
