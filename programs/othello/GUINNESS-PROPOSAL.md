@@ -1,6 +1,6 @@
 # Guinness World Records proposal research
 
-Status: **proposal research only**. No title has been approved, and no record is claimed. The current reproducible candidate is the 229-byte v29 complete-game DOS COM; all GWR wording and measurement assumptions below remain provisional.
+Status: **proposal research only**. No title has been approved, and no record is claimed. The current reproducible candidate is the 228-byte v30 complete-game DOS COM; all GWR wording and measurement assumptions below remain provisional.
 
 Research date: 2026-12-27.
 
@@ -189,3 +189,12 @@ The measured artifact is the 229-byte `.COM` release file, including all its exe
 - Independent witness, video format, and any additional evidence will follow the official GWR evidence checklist only after title acceptance.
 
 The historical 100-byte target remains an internal engineering goal; the current verified result is 229 bytes. Do not describe the proposal as submitted, approved, or certified unless that status is actually granted by Guinness World Records.
+
+
+## Current verified candidate — 228 bytes (v30, 2026-12-27)
+
+The smallest currently tested complete-game image is 228 bytes, flat DOS COM for Intel 8086. SHA-256: d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd. Source: programs/othello/dos8086/othello_game_v30.asm; builder: programs/othello/dos8086/build-game-v30.sh; NASM 3.01. GitHub Actions run 52064255351 passed the exact v30 build and four complete DOSBox games against the independent rules oracle.
+
+The one-byte saving over v29 is the exit sequence: v29 used two-byte INT 20h; v30 uses one-byte RET to return to offset 0000h in the DOS COM PSP, where the terminate stub resides. This depends on the DOS COM startup stack/PSP convention. It is explicitly part of the runtime contract and is not a generic executable exit method.
+
+The 463-byte instrumented test image is not the candidate. Exact test outcomes remain: CPU win, human win, human win with forced pass, draw; final boards/pass counts match the independent oracle and invalid opening moves are rejected. The v29 (229 B) and v28 (231 B) release images are retained as history. The Guinness title remains unapproved, and no application has been submitted.
