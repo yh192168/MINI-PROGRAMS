@@ -544,3 +544,18 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - The DI advance is still exactly once for an invalid candidate found by the scanner. For a manually entered occupied/illegal square, DI is no longer relevant after the caller returns to the turn loop.
 - Expected saving: 2 bytes; expected release size **203 bytes**, pending NASM size measurement and complete DOSBox oracle.
 - All normal match fixtures and one-byte input exhaustive checks are unchanged.
+
+
+## 2026-12-27 — complete DOS game v39 (verification pending)
+
+- Parent: v38 (expected 203 bytes).
+- Major optimization: replace per-character `SUB AL,42h` with the 8086 `XLAT` instruction. The five internal values are now contiguous:
+  - 7Dh → CR
+  - 7Eh → human '<'
+  - 7Fh → empty '='
+  - 80h → CPU '>'
+  - 81h → LF
+- A five-byte lookup table translates those values. At the start of each render, `BX=translation-7Dh`; then each output character uses one-byte `XLAT` instead of a two-byte immediate subtraction. The table pointer is reloaded every turn because the move-search routine reuses BX for ray steps.
+- The row tags are changed to 7Dh/81h, whose sum equals two empty cells (7Fh+7Fh), so the fixed separator contribution to the score is unchanged. The new empty-board low-byte baseline is 9Ch and the score bias is updated to 64h.
+- Expected saving: 72 bytes (80 rendered bytes × 1 byte saved, less 3-byte BX setup and 5-byte table). Expected release size **131 bytes**, pending NASM assembly and DOSBox verification.
+- The test oracle checks the five-byte XLAT mapping, visible CR/LF order and score baseline, as well as complete matches against the independent rules oracle.
