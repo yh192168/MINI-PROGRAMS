@@ -10,13 +10,14 @@ The 300-byte human-playable target has been suspended as the active optimization
 
 | Candidate | Measured size | Current status |
 |---|---:|---|
-| `shogi_first_move_100.asm` | **95 B** | Assembles under NASM 3.01, but fails randomized oracle testing; not accepted |
-| `shogi_first_move_90.asm` | Pending CI measurement | Register-return API variant; unverified |
+| `shogi_first_move_100.asm` | **96 B expected** | Adds `CLD` to fix DF=1 test entry; NASM/Unicorn CI pending |
+| `shogi_first_move_90.asm` | **91 B expected** | Register-return API variant; adds `CLD`; NASM/Unicorn CI pending |
+| Prior no-`CLD` build | 95 B | Rejected: test initialized DF=1, so `LODSB` traversed the direction table backwards |
 | Existing RAM-input generator | 145 B | Verified previous component baseline; emits all pseudo-legal moves |
 
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
-The 95-byte candidate is **not accepted yet**: one randomized board exposed a move that the oracle did not permit. The latest test instrumentation records registers and memory around the failing source square. The 90-byte candidate changes the API to return the source and destination addresses in BP/BX and status in CF, avoiding packing the result into AX. It must pass the same independent tests before its size is recorded as a valid result.
+The 95-byte no-`CLD` build was **not accepted**: the emulator test starts with EFLAGS=0x400, which sets DF=1. Because the candidate used `LODSB` without clearing DF, it read the direction table backwards and produced an invalid move. Both candidates now execute `CLD` before using string instructions. The equivalent local 8086 encoding measures 96 B for the AX-return version and 91 B for the BP/BX/CF-return version; the current NASM 3.01 + Unicorn workflow run [52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353) is still queued, so neither is accepted until that CI passes.
 
 ## Component contract
 
@@ -25,6 +26,7 @@ The 95-byte candidate is **not accepted yet**: one randomized board exposed a mo
 - Board values: 00h sentinel, 80h empty, 01h–08h Black pieces, 81h–88h White pieces.
 - Side: Black only.
 - Move result: candidate-specific ABI. The 95-byte version packs source/destination in AX; the 90-byte variant returns pointers in BP/BX and status in CF.
+- Direction flag: the component clears DF with `CLD` before `LODSB`; the test deliberately enters with DF=1.
 - Movement scope: the current experiment checks one step for every direction, including sliders; it does not trace slider rays.
 - Excluded: board setup, input/output, turn management, captures-to-hand, promotion, drops, king safety, check/checkmate and repetition.
 
