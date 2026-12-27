@@ -60,7 +60,8 @@ static void expected_move(uint8_t board[BOARD_BYTES], const char move[5]) {
 
 static void install_pr_string_stub(Machine *m) {
     /* ZX Spectrum PR-STRING: LD A,B / OR C / DEC BC / RET Z /
-       LD A,(DE) / INC DE / RST 16 / JR $203C. */
+       LD A,(DE) / INC DE / RST 16 / JR $203C.
+       DEC BC preserves flags; BC is exactly the payload byte count. */
     static const uint8_t code[] = {
         0x78, 0xb1, 0x0b, 0xc8, 0x1a, 0x13, 0xd7, 0x18, 0xf7
     };
