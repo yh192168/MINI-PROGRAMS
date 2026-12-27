@@ -610,3 +610,11 @@ All figures remain predictions until NASM assembles the release COM and the DOSB
 - Coordinate formation changes from `ADD AX,200Ch / XCHG AX,DI` to `ADD AL,8Ch / XCHG AX,DI`. AAD has already cleared AH and the maximum sum D9h cannot carry into AH. This saves one byte.
 - The oracle now checks absolute PSP offsets 8Ch–D9h for all 64 square inputs.
 - Expected release size: **193 bytes**, pending NASM measurement and DOSBox full-game verification.
+
+
+## 2026-12-27 — complete DOS game v46 (verification pending)
+
+- Parent: v45 (expected 193 bytes).
+- Optimization: during a human turn, DL is already the CPU's tag (80h). Replace `MOV CH,80h` (3 bytes) with `MOV CH,DL` (2 bytes) before calling the shared `try` routine.
+- This retains the apply-mode sign bit after `OR CH,DH` while avoiding another immediate constant. At the human-input call site, the invariant is DH=7Eh (human) and DL=80h (CPU); the full-game oracle exercises this through complete games and the explicit ZF side-dispatch test.
+- Expected saving: 1 byte; expected release size **192 bytes**, pending NASM assembly and DOSBox oracle verification.
