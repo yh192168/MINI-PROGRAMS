@@ -74,7 +74,7 @@ def make_game(seed):
         side = "O" if side == "X" else "X"
     raise AssertionError("independent oracle did not terminate")
 
-def dosbox_run(folder: Path):
+def dosbox_run(folder: Path, input_name: str, output_name: str):
     if not shutil.which("dosbox") or not shutil.which("xvfb-run"):
         raise SystemExit("DOSBox and xvfb-run are required for the full-game test")
     env = dict(__import__("os").environ)
@@ -83,14 +83,21 @@ def dosbox_run(folder: Path):
         "xvfb-run", "-a", "dosbox", "-noconsole",
         "-c", f"mount c {folder}",
         "-c", "c:",
-        "-c", "OTHELLO.COM < QUIT.TXT > QUIT.OUT",
-        "-c", "OTHELLO.COM < GAME.TXT > GAME.OUT",
+        "-c", f"OTHELLO.COM < {input_name} > {output_name}",
         "-c", "exit",
     ]
-    result = subprocess.run(command, env=env, capture_output=True,
-                            text=True, timeout=45)
+    try:
+        result = subprocess.run(command, env=env, capture_output=True,
+                                text=True, timeout=20)
+    except subprocess.TimeoutExpired as exc:
+        output = folder / output_name
+        partial = output.read_bytes().decode("ascii", "replace") if output.exists() else "<no output file>"
+        raise AssertionError(
+            f"DOSBox timed out while running {input_name}; partial output:\\n{partial[-2500:]}\\n"
+            f"stdout={exc.stdout!r} stderr={exc.stderr!r}"
+        ) from exc
     if result.returncode:
-        raise AssertionError(f"DOSBox failed: {result.stdout}\n{result.stderr}")
+        raise AssertionError(f"DOSBox failed: {result.stdout}\\n{result.stderr}")
 
 def parse_final_board(output):
     rows = []
@@ -111,12 +118,13 @@ def main(exe):
         (folder / "QUIT.TXT").write_bytes(b"a1\r\nq\r\n")
         inputs, final, passes = make_game(0x192)
         (folder / "GAME.TXT").write_bytes(("".join(x+"\r\n" for x in inputs)).encode("ascii"))
-        dosbox_run(folder)
+        dosbox_run(folder, "QUIT.TXT", "QUIT.OUT")
 
         quit_output = (folder / "QUIT.OUT").read_bytes().decode("ascii", "replace")
         assert "Illegal move" in quit_output, quit_output[-1000:]
         assert "X move" in quit_output, quit_output[-1000:]
 
+        dosbox_run(folder, "GAME.TXT", "GAME.OUT")
         output = (folder / "GAME.OUT").read_bytes().decode("ascii", "replace")
         got = parse_final_board(output)
         assert got == final, (
