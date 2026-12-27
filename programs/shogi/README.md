@@ -17,18 +17,19 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | Linux x86-64 freestanding text-only human game | **5,232 B** | Human vs computer, ASCII board/hands, USI move input; GCC 15.2.0 stripped ELF |
 | DOS COM standard-start move generator | **209 B** | NASM 3.01; initializes start position and emits 30 pseudo-legal board-move pairs |
 | DOS COM RAM-input move generator | **145 B** | NASM 3.01; caller-supplied mailbox board; pseudo-legal board moves |
+| DOS COM text interaction prototype | **299 B** | NASM 3.01; human input and deterministic one-step reply; reduced rules only, not standard Shogi |
 
 The freestanding 5,264 B Linux ELF is a separate playable-engine profile. It uses direct Linux x86-64 syscalls and has no libc or dynamic-loader dependency. It accepts the standard-start USI workflow and filters legal moves; it does not load arbitrary SFEN positions, maintain in-process repetition history, or track move numbers. Its 5,264-byte size is therefore not the same contract as a general-purpose full-SFEN USI engine. The 5,264 B candidate, SHA-256 `b76f0132746714904fd0315b06fccc57cb32df258a0d54c2a4fba2010990f548`, passed the freestanding protocol tests in [GitHub Actions run #51913014049](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913014049). It is 8 bytes smaller than the prior 5,272 B candidate.
 
-The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi programs**. They do not implement drops, promotion choice, self-check filtering, uchifuzume, or a complete game. Do not compare their byte counts with the 13,000 B playable profile as equivalent functionality.
+The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi programs**. The 299 B DOS COM file has a human-input/computer-response loop and passed an internal-board test, but it is also **not standard Shogi**: human input is trusted, captures are discarded, and promotion, drops, hands, sliding-piece range, king safety, checkmate, and repetition are omitted. Do not compare any of these byte counts with the 5,232 B human-playable terminal engine as equivalent functionality. Details and the exact binary hash are in [the DOS COM experiment notes](dos8086/README.md).
 
 An earlier build of the unchanged RAM-input source measured 152 B with a different NASM toolchain. The current CI pins NASM 3.01 and reproduces 145 B. The 152-byte result remains in the chronological log as a historical measurement, not the current best. Its SHA-256 is `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`. The standard-start 209 B image hash is `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
 
-**The active size objective is 300 bytes for one runnable, human-playable Shogi executable.** The current verified human-playable text game is 5,232 bytes. The 100-byte component experiment is historical; its 145-byte result is only a pseudo-legal move generator. See `docs/300-byte-target.md`, `docs/100-byte-target.md`, and `docs/size-measurement.md` for the separate contracts and measurements.
+**The active target remains 300 bytes for a standard-Shogi executable. It has not been achieved.** The 299-byte DOS COM prototype meets the size threshold only by omitting standard rules; the smallest verified human-playable standard-rule-oriented executable remains the 5,232-byte Linux terminal game. The 100-byte component experiment is historical; its 145-byte result is only a pseudo-legal move generator. See `docs/300-byte-target.md`, `docs/100-byte-target.md`, and `docs/size-measurement.md` for the separate contracts and measurements.
 
 ### Text-only human game
 
-A separate freestanding Linux x86-64 executable is being developed for direct human play. It uses only an ASCII board, ASCII hand display, and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-move policy. The verified stripped executable is 5,232 bytes (SHA-256 `82444d1cd678222ec3410d2d30562689232d2bde95975326bc23dba9059dfbb7`). See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
+A separate freestanding Linux x86-64 executable is available for direct human play. It uses only an ASCII board, ASCII hand display, and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-move policy. The verified stripped executable is 5,232 bytes (SHA-256 `82444d1cd678222ec3410d2d30562689232d2bde95975326bc23dba9059dfbb7`). See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
 
 ## Build and verify
 
@@ -62,7 +63,7 @@ The normal C build needs a C11 compiler. The DOS COM experiment additionally use
 
 - `src/` — C11 reference and freestanding runtime profiles
 - `tests/` — rule, protocol, and independent verification
-- `dos8086/` — flat-binary x86 assembly candidates
+- `dos8086/` — flat-binary x86 assembly candidates, with explicit per-candidate rule scope
 - `bench/` — reproducible executable-size experiments
 - `docs/` — Shogi rules, protocol, record definition, and development history
 - `terminal/` — minimal human game and executable-size experiments
@@ -73,4 +74,4 @@ All Shogi implementation files are inside `programs/shogi/`. The project-wide we
 
 This is one independent record project in MINI-PROGRAMS. Its record title, supported rules, executable format, target platform, byte-counting method, and evidence requirements must be proposed and accepted by Guinness before an official attempt is described as approved. No official Shogi record is claimed.
 
-See [the record definition](docs/record-definition.md), [the 100-byte platform decision](docs/100-byte-target.md), [the chronological development log](docs/development-log.md), and the [preserved experiment-branch index](docs/experiment-branches.md).
+See [the record definition](docs/record-definition.md), [the active 300-byte target](docs/300-byte-target.md), [the historical 100-byte platform decision](docs/100-byte-target.md), [the chronological development log](docs/development-log.md), and the [preserved experiment-branch index](docs/experiment-branches.md).
