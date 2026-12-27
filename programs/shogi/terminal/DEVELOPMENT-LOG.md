@@ -169,14 +169,23 @@ GitHub Actions [run 52062239445](https://github.com/yh192168/MINI-PROGRAMS/actio
 The change shortens the board output to one rank label plus nine piece glyphs, removes inter-square padding and the column-heading row, and shortens prompts/status labels. Game rules and move processing were not intentionally reduced. Repetition and tournament draw adjudication remain outside this compact profile.
 
 
-## 2026-12-27 — Trusted-generated-move application experiment (pending measurement)
+## 2026-12-27 — Trusted-generated-move application path: 4,496 bytes (verified)
 
-Hypothesis: `reply()`, checkmate detection, and the uchi-fuzume board-reply check already iterate over moves returned by `generate_pseudo_legal()`. The current generic apply path re-runs pseudo-legal generation to prove that a candidate is in that same list. A compact-only build can avoid this duplicate proof if (and only if) untrusted human input is checked against the generator before it reaches the trusted apply routine.
+Hypothesis: the compact game repeatedly verified computer moves against the same pseudo-legal generator that had produced them. The terminal-only profile can avoid this duplicate membership scan, as long as untrusted human board-move input is first checked against the generated source/destination pairs.
 
-Changes on branch `size/shogi-trusted-movepath-20261227`:
-- Add an explicit source/destination membership check in the terminal's human-input path using `generate_pseudo_legal()`.
-- Enable `MINI_SHOGI_TRUST_GENERATED_MOVES` only for the compact terminal build. The shared rules engine's normal/reference build remains unchanged.
-- Extend the terminal interaction test to reject a pseudo-illegal board move, an illegal promotion request, and a drop of a piece not held in hand before accepting a legal move and CPU reply.
-- Add an independently measured size-matrix profile `gcc-one-load-trust-generated`. Every matrix profile is stripped, run through the interaction test, then measured.
+Implementation on branch `size/shogi-trusted-movepath-20261227`:
+- The human board-move path explicitly calls `generate_pseudo_legal()` and checks that the requested source/destination pair exists before calling the legal-move application path.
+- `MINI_SHOGI_TRUST_GENERATED_MOVES` is enabled only for the compact terminal target. The normal reference engine and general C11 builds do not use this assumption.
+- The trusted path is used only after generator output: CPU first-legal reply, legal-move/checkmate search, and the board-reply check used by uchifuzume validation. Drop handling still uses the full drop validator, including hand inventory, occupancy, nifu, dead-rank restrictions, king safety and pawn-drop-mate.
+- The terminal test now rejects three distinct invalid human requests: pseudo-illegal `7g7e`, an unavailable promotion `7g7f+` from the starting position, and a pawn drop `P*7f` when Black has no pawn in hand. It then accepts `7g7f`, checks a legal computer reply, board/hand rendering, and clean exit.
 
-The experiment is not accepted unless the exact resulting binary passes the interaction tests and all standard Shogi rule tests; no size reduction is claimed until CI reports the exact final bytes and hash.
+GitHub Actions [run 52063672076](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52063672076) passed both terminal and size-matrix jobs.
+- Unstripped executable: **6,328 bytes**.
+- Stripped and section-metadata-trimmed executable: **4,496 bytes**.
+- SHA-256: `ee8e4bce3f2d8003c3852132a6fdbb2d3a3caab5094cc539e36769e4b105b5c7`.
+- Matrix profile: `gcc-one-load-trust-generated`, **4,496 bytes**, same SHA-256. All matrix candidates are stripped and run through the terminal interaction test before measurement.
+- The prior `gcc-one-load-no-tail` profile applied to the generic validating path measured 4,656 bytes. The trusted-generated variant saves another **160 bytes (3.44%)**.
+- Overall, the current 4,496-byte binary is **320 bytes (6.64%)** below the older 4,816-byte release.
+- The exact stripped measured executable passed the extended interaction test; the full reference tests and the broad repository tests are run separately in C11/root workflows.
+
+This is a size-optimization profile with an explicit precondition: only generated moves can reach the trusted apply path. Human board input is checked against the generator, and drops retain the full validation path. It is not claimed to implement repetition or all tournament end adjudication.
