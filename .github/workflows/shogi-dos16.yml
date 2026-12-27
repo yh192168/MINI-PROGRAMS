@@ -36,12 +36,16 @@ jobs:
             src/position.c src/movegen.c -o "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Build 8086 DOS COM
         run: sh programs/shogi/terminal/build-dos16.sh "${RUNNER_TEMP}/SHOGI.COM"
+      - name: Build deterministic DOSBox test image
+        run: sh programs/shogi/terminal/build-dos16-test.sh "${RUNNER_TEMP}/SHOGI-TEST.COM"
       - name: Test DOS COM output against native oracle
-        run: python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-HOST"
+        run: python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST.COM" "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Upload DOS COM executable
         uses: actions/upload-artifact@v4
         with:
           name: mini-shogi-ia16-dos-com
-          path: ${{ runner.temp }}/SHOGI.COM
+          path: |
+            ${{ runner.temp }}/SHOGI.COM
+            ${{ runner.temp }}/SHOGI-TEST.COM
           if-no-files-found: error
           retention-days: 30
