@@ -21,6 +21,7 @@ cd "$ROOT"
   -DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER \
   -DMINI_SHOGI_FAST_GLYPH -DMINI_SHOGI_I386 \
   -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 \
+  -mrtd \
   -DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523 -DSHOGI_MAX_MOVES=523 \
   -nostdlib -static -no-pie -Wl,-e,_start \
   -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld \
