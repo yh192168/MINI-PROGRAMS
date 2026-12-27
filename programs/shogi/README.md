@@ -14,6 +14,7 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | Profile | Size | Scope |
 |---|---:|---|
 | Linux x86-64 freestanding standard-start USI profile | **5,264 B** | Legal move generation/replay from the standard initial position; no libc, SFEN loader, repetition history, or move counter |
+| Linux x86-64 freestanding text-only human game | **5,232 B** | Human vs computer, ASCII board/hands, USI move input; GCC 15.2.0 stripped ELF |
 | DOS COM standard-start move generator | **209 B** | NASM 3.01; initializes start position and emits 30 pseudo-legal board-move pairs |
 | DOS COM RAM-input move generator | **145 B** | NASM 3.01; caller-supplied mailbox board; pseudo-legal board moves |
 
@@ -23,11 +24,11 @@ The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi 
 
 An earlier build of the unchanged RAM-input source measured 152 B with a different NASM toolchain. The current CI pins NASM 3.01 and reproduces 145 B. The 152-byte result remains in the chronological log as a historical measurement, not the current best. Its SHA-256 is `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`. The standard-start 209 B image hash is `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
 
-**The active size objective is 100 bytes; the current smallest verified candidate is 145 bytes.** The 100-byte target has not yet been reached and is not a verified or Guinness-approved record. See `docs/100-byte-target.md` and `docs/size-measurement.md` for the precise contracts, platforms, build flags, hashes, and tests.
+**The active size objective is 300 bytes for one runnable, human-playable Shogi executable.** The current verified human-playable text game is 5,232 bytes. The 100-byte component experiment is historical; its 145-byte result is only a pseudo-legal move generator. See `docs/300-byte-target.md`, `docs/100-byte-target.md`, and `docs/size-measurement.md` for the separate contracts and measurements.
 
 ### Text-only human game
 
-A separate freestanding Linux x86-64 executable is being developed for direct human play. It uses only an ASCII board, ASCII hand display, and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-move policy. The exact stripped executable size is pending a successful CI measurement. See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
+A separate freestanding Linux x86-64 executable is being developed for direct human play. It uses only an ASCII board, ASCII hand display, and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-move policy. The verified stripped executable is 5,232 bytes (SHA-256 `82444d1cd678222ec3410d2d30562689232d2bde95975326bc23dba9059dfbb7`). See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
 
 ## Build and verify
 
@@ -40,6 +41,7 @@ make shogi-size
 make shogi-terminal
 make shogi-terminal-test
 make shogi-terminal-size
+make shogi-terminal-matrix
 ```
 
 Or enter this directory:
@@ -51,6 +53,7 @@ make size
 make terminal-build
 make terminal-test
 make terminal-size
+make terminal-size-matrix
 ```
 
 The normal C build needs a C11 compiler. The DOS COM experiment additionally uses NASM. Independent DOS execution tests use Python and Unicorn; those are verification dependencies, not runtime dependencies of the COM binary.
@@ -62,6 +65,7 @@ The normal C build needs a C11 compiler. The DOS COM experiment additionally use
 - `dos8086/` — flat-binary x86 assembly candidates
 - `bench/` — reproducible executable-size experiments
 - `docs/` — Shogi rules, protocol, record definition, and development history
+- `terminal/` — minimal human game and executable-size experiments
 
 All Shogi implementation files are inside `programs/shogi/`. The project-wide website and shared Guinness strategy remain at repository level.
 
