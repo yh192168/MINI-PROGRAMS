@@ -46,6 +46,23 @@ jobs:
           file "${RUNNER_TEMP}/CSMOKE.COM"
           xxd -l 64 "${RUNNER_TEMP}/CSMOKE.COM"
           python3 programs/shogi/terminal/test-dos16-c-smoke.py "${RUNNER_TEMP}/CSMOKE.COM"
+      - name: Build and run IA-16 move-generator/legal-move smoke test
+        run: |
+          ia16-elf-gcc -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny -mmsdos \
+            -fno-builtin -fno-pic -fno-pie -ffreestanding \
+            -ffunction-sections -fdata-sections \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_GENERATED_DROPS \
+            -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_ASSUME_MOVE_CAPACITY \
+            -DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523 -DSHOGI_MAX_MOVES=523 \
+            -nostdlib -static -Wl,-e,_start -Wl,--gc-sections \
+            programs/shogi/terminal/dos16-engine-smoke.c \
+            programs/shogi/terminal/start-dos16-engine-smoke.S \
+            programs/shogi/src/position.c programs/shogi/src/movegen.c \
+            -o "${RUNNER_TEMP}/ENGINE.COM"
+          file "${RUNNER_TEMP}/ENGINE.COM"
+          python3 programs/shogi/terminal/test-dos16-engine-smoke.py "${RUNNER_TEMP}/ENGINE.COM"
       - name: Build native host reference
         working-directory: programs/shogi
         run: |
@@ -66,6 +83,16 @@ jobs:
           objdump -D -b binary -mi386 -Maddr16,data16 --adjust-vma=0x100 "${RUNNER_TEMP}/SHOGI.COM" | head -n 120
       - name: Build deterministic DOSBox test image
         run: sh programs/shogi/terminal/build-dos16-test.sh "${RUNNER_TEMP}/SHOGI-TEST.COM"
+      - name: Archive raw DOS COM and test images for post-failure inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-dos-com-diagnostics
+          path: |
+            ${{ runner.temp }}/SHOGI.COM
+            ${{ runner.temp }}/SHOGI-TEST.COM
+            ${{ runner.temp }}/SHOGI-HOST
+          if-no-files-found: error
+          retention-days: 30
       - name: Test DOS COM output against native oracle
         run: python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST.COM" "${RUNNER_TEMP}/SHOGI-HOST"
       - name: Upload DOS COM executable
