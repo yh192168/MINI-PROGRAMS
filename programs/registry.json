@@ -71,7 +71,7 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "verified-complete-game-231B-v28; separate-47B-move-selector-and-30B-inline-fragment",
+      "status": "verified-complete-game-229B-v29; separate-47B-move-selector-and-30B-inline-fragment",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
@@ -238,7 +238,19 @@
       ],
       "playable_profiles": [
         {
-          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v28",
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v29",
+          "bytes": 229,
+          "platform": "Intel 8086 real mode / DOS",
+          "format": "flat DOS COM",
+          "sha256": "677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c",
+          "toolchain": "NASM 3.01",
+          "scope": "Human coordinate input vs deterministic first-legal-move computer; standard 8x8 board; eight-direction flips; forced passes; end detection and winner/draw output. Plain text only. DOS COM relies on DOS services.",
+          "verification": "GitHub Actions run 52063045015; DOSBox full-game tests over seeds 0, 11, 13, and 25; independent oracle confirms final boards, pass counts, both winners, draw, and illegal opening move rejection.",
+          "readme": "programs/othello/README.md",
+          "measurement": "programs/othello/DEVELOPMENT-LOG.md"
+        },
+        {
+          "name": "DOS 8086 text-only human-vs-computer Othello/Reversi v28 (previous release)",
           "bytes": 231,
           "platform": "Intel 8086 real mode / DOS",
           "format": "flat DOS COM",
