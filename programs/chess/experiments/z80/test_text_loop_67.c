@@ -47,9 +47,10 @@ static void make_initial_board(uint8_t board[BOARD_BYTES]) {
     memcpy(board + 63, black_back, 8);
 }
 
-/* Test double for the actual ZX Spectrum ROM PR-STRING entry:
+/* Exact ZX Spectrum ROM PR-STRING instruction sequence:
    LD A,B / OR C / DEC BC / RET Z / LD A,(DE) / INC DE / RST 16 / JR.
-   Call contract: DE = first byte; BC = payload length + 1. */
+   DEC BC preserves flags, so OR tests zero before decrement:
+   DE = first byte; BC = exact payload byte count. */
 static void install_pr_string_stub(Machine *m) {
     static const uint8_t code[] = {
         0x78,       /* LD A,B */
