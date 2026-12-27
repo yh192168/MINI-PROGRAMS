@@ -449,15 +449,24 @@ The best verified complete game is now **254 bytes**, 154 bytes above the 100-by
 - Compatibility precondition: DS=SS, satisfied by the tested DOS COM startup environment.
 - Remaining to the 100-byte complete-game target: **142 bytes**.
 
-## 2026-12-27 — complete DOS game v28 (verification pending)
+## 2026-12-27 — complete DOS game v28 (verified)
 
 - Source: `dos8086/othello_game_v28.asm`; builder: `dos8086/build-game-v28.sh`.
 - Baseline: v27, 238-byte complete DOS COM, verified by GitHub Actions run `52043414270`.
-- Changes under test:
-  - Remove the explicit `CLD` and rely on the DOS COM entry contract that DF is clear.
-  - Replace the first input-character save (`MOV BL,AL`) with the shorter `XCHG AL,BL`.
-  - Make A1 the top-left square and remove the row-inversion instruction; the independent oracle now emits coordinates using the same orientation.
-  - Replace 16-bit absolute board-score accumulation with an 8-bit signed score difference. The initial accumulator `44h` cancels the low byte of the fixed board baseline `14BCh`; the final difference is in the range -64..+64, so the sign flag distinguishes the winning side and zero detects a draw.
-  - Keep final-result output on DOS standard output so redirected oracle output remains observable.
-- No binary size or correctness claim is made yet. The v28 CI workflow is `.github/workflows/othello-game-8086-v28.yml`; the latest run for the corrected source is `52047045231` and was queued when this entry was written.
-- Required evidence before promotion: release COM byte count and SHA-256; complete DOSBox matches covering both winners, draw, forced passes, illegal-move rejection, exact final boards, and pass-count agreement with the independent oracle.
+- Release image: **231 bytes**, a 7-byte reduction (2.94%) from v27.
+- SHA-256: `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89`.
+- Test image: 466 bytes (instrumented file-I/O harness; not the release measurement).
+- Changes:
+  - Remove explicit `CLD` and rely on the DOS COM entry contract that DF is clear.
+  - Replace first-input save (`MOV BL,AL`) with `XCHG AL,BL`.
+  - Use A1 as the top-left coordinate and remove row inversion; the independent oracle generates the corresponding coordinates.
+  - Replace 16-bit absolute board-score accumulation with an 8-bit signed score difference. Initial accumulator `44h` cancels the low byte of the fixed board baseline `14BCh`; the final difference is in [-64,+64], so sign distinguishes the winning side and zero detects a draw.
+  - Preserve final result on DOS standard output.
+- GitHub Actions run: `52047045231`, job `160929013116`, **success**.
+- Independent DOSBox oracle results:
+  - Seed 0: X 2–51 O, 11 passes; CPU win.
+  - Seed 11: X 51–13 O, no passes; human win.
+  - Seed 13: X 52–12 O, one pass; human win.
+  - Seed 25: 32–32 draw.
+  - All exact final boards and pass counts matched the Python Othello rules oracle. An initially illegal human move was rejected in every run.
+- This is a reproduced local candidate, not a Guinness-certified record. The proposed record title and evidence rules still require Guinness approval.
