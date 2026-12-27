@@ -4,7 +4,7 @@
 
 The active target is **100 bytes for a flat DOS COM component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. The component is not a complete Shogi game: it does not initialize the board, read human input, print a move, or implement the full rules. The caller supplies the board and interprets the result. The exact CPU, board encoding, guard bytes and register-return contract are part of the measurement.
 
-The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,816-byte Linux terminal program remains the most useful standard-rule-oriented human-playable baseline.
+The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,624-byte Linux terminal candidate on `shogi-trusted-move-optimization` is the current human-playable comparison build, replacing the earlier 4,816-byte published baseline.
 
 ## Current candidate status (2026-12-27)
 
