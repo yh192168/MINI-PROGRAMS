@@ -10,7 +10,7 @@ The DOS COM files measuring 209 bytes and 145 bytes are move-generator experimen
 
 ## Measured 293-byte prototype — reduced rules only
 
-GitHub Actions [run 52040665812](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040665812)
+GitHub Actions [run 52040681934](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040681934)
 successfully assembled and emulated the DOS COM candidate.
 
 | Metric | Result |
@@ -20,7 +20,7 @@ successfully assembled and emulated the DOS COM candidate.
 | Assembler | NASM 3.01 |
 | Build | `nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v3.asm -o shogi-tiny-game-v3.com` |
 | File size | **293 bytes** |
-| SHA-256 | `29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f` |
+| SHA-256 | `5adba2145fcdd55dde2d336fa2759daef8a40e06b57d815f6c42ca027e25d88f` |
 
 The v3 build includes the v2 fall-through initialization change and stores the
 signed movement offset in DI. A single `lea bx,[bp+di]` replaces the prior
