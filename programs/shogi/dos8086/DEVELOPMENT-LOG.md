@@ -2,10 +2,10 @@
 
 ## 2026-12-27 — 299-byte trusted-input interaction prototype
 
-The DOS COM candidate `shogi_tiny_game.asm` now assembles to **299 bytes** with
+The DOS COM candidate \`shogi_tiny_game.asm\` assembled to **299 bytes** with
 NASM 3.01 for 8086. SHA-256:
 
-`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31`
+\`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31\`
 
 GitHub Actions [run 52039732595](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52039732595)
 passed. The workflow assembled the binary, ran it under Unicorn, checked two
@@ -14,7 +14,7 @@ internal board state. The test also exercises Ctrl-C termination.
 
 ### Size reductions
 
-- Replaced decimal digit multiplication with 8086 `AAD` after parsing two
+- Replaced decimal digit multiplication with 8086 \`AAD\` after parsing two
   ASCII digits.
 - Reused the input buffer's CR/LF and static DOS string terminator for the
   computer's move output.
@@ -32,6 +32,23 @@ available one-step pseudo-legal destination. The result is therefore a
 299-byte runnable artifact for this reduced contract, **not** a 299-byte
 standard-Shogi game and not a Guinness record claim.
 
-The separate standard-Shogi terminal executable remains 5,232 bytes and is the
-smallest verified human-playable standard-rule-oriented profile in this
-repository. See `../terminal/README.md` and `../docs/300-byte-target.md`.
+## 2026-12-27 — 295-byte fall-through initialization variant
+
+Added \`shogi_tiny_game_v2.asm\`. The initialization code was moved directly
+after the DOS COM entry point. Removing the separate \`call init\` and the
+matching \`ret\` removes four bytes. The game loop and behavior remain
+unchanged.
+
+GitHub Actions [run 52040337880](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52040337880)
+passed for both the original and v2 candidate, including NASM \`-Ox\` builds.
+
+| Candidate | NASM flags | Size | SHA-256 |
+|---|---|---:|---|
+| \`shogi_tiny_game.asm\` | \`-f bin\` | 299 B | \`514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31\` |
+| \`shogi_tiny_game.asm\` | \`-Ox -f bin\` | 299 B | same |
+| \`shogi_tiny_game_v2.asm\` | \`-f bin\` | **295 B** | \`29f577f1e8eaf15d0ea9278cbcbe82e4c7964b1e917daec97476c75c4beef07f\` |
+| \`shogi_tiny_game_v2.asm\` | \`-Ox -f bin\` | **295 B** | same |
+
+Both v2 binaries passed the same two-turn interaction and internal-board checks.
+This is still the reduced-rule prototype described above; standard Shogi
+remains far beyond this 295-byte implementation.
