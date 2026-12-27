@@ -87,7 +87,7 @@ def check_one(release,test,seed):
         for r in range(8):
             for col in range(8):
                 v=raw[(r+1)*10+col+1]
-                got.append("X" if v==62 else "O" if v==60 else "." if v==61 else f"?{v:02x}")
+                got.append("X" if v==1 else "O" if v==255 else "." if v==0 else f"?{v:02x}")
         if got!=want:raise AssertionError(f"seed {seed}: board mismatch\\nwant={''.join(want)}\\ngot={''.join(got)}")
         if raw[100]!=passes:raise AssertionError(f"seed {seed}: pass count {raw[100]} != {passes}")
         x,o=want.count("X"),want.count("O")
