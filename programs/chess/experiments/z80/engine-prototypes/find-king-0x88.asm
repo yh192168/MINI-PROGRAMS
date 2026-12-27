@@ -14,7 +14,7 @@ scan_square:
         bit 6,a
         jr z,next_square
         and 2
-        cp ixh
+        db $dd,$bc
         jr nz,next_square
         ld a,b
         ret
