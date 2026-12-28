@@ -553,3 +553,12 @@ The 190-byte v46 complete game was rebuilt with four NASM optimization profiles.
 | `-Ox` | **190 B** | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` | PASS |
 
 For this program and NASM 3.01, `-Ox` produces a byte-identical image to the default profile. `-O0` is 4 bytes larger and `-O1` is 54 bytes larger. This matrix is evidence for this specific source, assembler, and behavior contract; it is not a universal ranking of NASM optimization flags. The 440-byte instrumented images are test harness artifacts and are excluded from the release counts.
+
+## 2026-12-28 — Full-board terminal regression (verified)
+
+- Added deterministic oracle seed 1. It terminates with **64 occupied squares**, X 25–O 39, after 3 forced passes.
+- The release COM ran under DOSBox and was compared with the independent Python oracle. Exact final board, pass count, and winner marker matched.
+- This exercises the case where both terminal `find` calls exhaust the empty-square scan without calling `try`. The score routine remains correct because the last actual move's eight-direction scan leaves BX at `0Bh`; later no-empty scans do not modify BX.
+- GitHub Actions run [52307787678](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52307787678), job 161770441246, passed the 190-byte size assertion, release SHA-256 assertion, 440-byte test-image assertion, all input/conversion checks, and five complete games.
+- Release size and SHA-256 are unchanged: **190 bytes**, `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`.
+- No reduction is claimed from this verification work.
