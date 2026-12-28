@@ -576,3 +576,13 @@ For this program and NASM 3.01, `-Ox` produces a byte-identical image to the def
 - GitHub Actions [run 52308668106](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308668106), Othello regression job 161773398623, succeeded.
 - Current complete-game minimum in this project: **188 bytes**. The 30–47 byte fragments remain move selectors and are not complete games.
 - No Guinness title or record is claimed; formal title approval and evidence rules remain pending.
+
+## 2026-12-28 — v48 direction-register alternate: no size reduction
+
+- Source: `dos8086/othello_game_v48.asm`; built from the verified v47 candidate.
+- Hypothesis: replace `xchg ax,bp / inc bp / mov bx,bp` with `inc ax / xchg ax,bx / mov bp,bx`, expecting one byte to be saved.
+- NASM 3.01 measured **188 bytes**, exactly the same as v47. The hypothesis was rejected as a size improvement.
+- Reason: on 8086, both `xchg ax,bp` and `xchg ax,bx` use one-byte accumulator-register opcodes. The replacement has the same total instruction length after accounting for the increment and register copy.
+- v48 SHA-256: `a0e684a8eb3a2480dd3b8bcee1790c33324755b01c3e3f997d1b5d23806ed61e`; default and `-Ox` outputs are byte-identical.
+- The default and `-Ox` 188-byte v48 images both passed the same five complete DOSBox/Python oracle games, including the full-board ending. GitHub Actions [run 52309644858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309644858), Othello regression job 161776703195, succeeded.
+- v48 is retained as a verified same-size alternative, not promoted over v47. The complete-game minimum remains **188 bytes**.
