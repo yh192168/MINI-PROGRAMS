@@ -18,6 +18,34 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
+## Smallest verified reduced-rule interaction profile: v56 (316 bytes)
+
+- Source: `shogi_minimal_game_v56.asm`
+- Format: DOS COM, 8086
+- Assembler: NASM 3.01
+- Size: **316 bytes**
+- SHA-256: `6ffe2413e6d8c575af86cad0491384640e3c659860800141e583f285d2b471ad`
+- Verification: [GitHub Actions run 52286066705](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52286066705)
+
+v56 improves the 319-byte v54 by replacing two calls to the coordinate
+formatter with one two-iteration loop (v55: 317 B), then changing
+`mov cx,2` to `mov cl,2` (v56: 316 B). This is valid because a successful
+move-generator return restores the saved scan counter, whose high byte is
+zero: the generator initializes it with `mov cx,130` (0x0082), pushes that
+value on the successful path, and pops it before returning. Therefore CH=0
+at the output site, and setting CL alone produces CX=2. The loop prints both
+coordinates, swapping DL and DH between iterations.
+
+NASM 3.01 default and `-Ox` produce byte-identical 316-byte files. CI ran
+both binaries through the independent interaction tests successfully.
+
+This is a reduced-rule movement prototype, not standard Shogi. Captures are
+discarded rather than added to hands; promotion, drops, nifu, dead-rank
+restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
+and repetition are absent. The 288-byte v4 listed above is smaller but has a
+different, trusted-input scope and is not the same input-checked interaction
+profile.
+
 ## Best verified input-checked candidates
 
 | Source | Size | Verified input checks | SHA-256 |
