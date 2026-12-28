@@ -25,7 +25,7 @@ def check(path: str) -> None:
     size = Path(path).stat().st_size
 
     # Full interaction and outer-loop end detection at BP=0x8000.
-    output, replies, board = run(path, b"7g7f\r2g2f\rq\r", board_base=BOARD_BASE)
+    output, replies, board = run(path, b"7g7f\r2g2f\rq\r", board_base=BOARD_BASE, board_span=256)
     if len(replies) != 2:
         raise AssertionError(f"expected two CPU replies; got {replies!r}; output={output!r}")
     if tuple(board[i] for i in (86, 76, 81, 71)) != (0, 1, 0, 1):
@@ -34,6 +34,8 @@ def check(path: str) -> None:
         row, column = divmod(offset, 10)
         if not (2 <= row <= 10 and column < 9) and value != SENTINEL:
             raise AssertionError(f"mailbox sentinel corrupted at {offset}: {value:#04x}")
+    if board[130:] != bytes([SENTINEL]) * 126:
+        raise AssertionError("the 126-byte signed-boundary padding was modified")
 
     # A long input line must not damage the direction table before the next move.
     output, replies, board = run(path, b"abcdefgh\r7g7f\rq\r", board_base=BOARD_BASE)
@@ -44,18 +46,18 @@ def check(path: str) -> None:
     blocked = empty_board()
     blocked[85] = ENEMY_PAWN
     blocked[84] = ENEMY_PAWN
-    output, replies, board = run(path, b"7g5g\rq\r", bytes(blocked), board_base=BOARD_BASE)
+    output, replies, board = run(path, b"7g5g\rq\r", bytes(blocked), board_base=BOARD_BASE, board_span=256)
     if replies or tuple(board[i] for i in (86, 85, 84)) != (ROOK, ENEMY_PAWN, ENEMY_PAWN):
         raise AssertionError(f"blocked rook ray accepted: replies={replies!r}; output={output!r}")
 
     # The same rook can capture directly when the intermediate square is empty.
     unblocked = empty_board()
     unblocked[84] = ENEMY_PAWN
-    output, replies, board = run(path, b"7g5g\r", bytes(unblocked), board_base=BOARD_BASE)
+    output, replies, board = run(path, b"7g5g\r", bytes(unblocked), board_base=BOARD_BASE, board_span=256)
     if replies or tuple(board[i] for i in (86, 84)) != (0, ROOK):
         raise AssertionError(f"direct rook capture failed: replies={replies!r}; output={output!r}")
 
-    print(f"v62 signed-boundary tests passed: {size} bytes; board={BOARD_BASE:#06x} ({path})")
+    print(f"v63 signed-boundary tests passed: {size} bytes; board={BOARD_BASE:#06x} ({path})")
 
 
 if __name__ == "__main__":
