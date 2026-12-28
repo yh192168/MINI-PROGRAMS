@@ -528,13 +528,13 @@ DOS 8086 reduced-rule interaction profile v65 (2026-12-28)
 
 | Target | Scope | File bytes | SHA-256 |
 |---|---|---:|---|
-| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **303** | \`71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756\` |
+| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **303** | `71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756` |
 
-v65 replaces the five-byte startup sequence \`MOV BP,board / MOV DI,BP\`
-with the three-byte \`MOV DI,board\`. The four special rook/bishop board
+v65 replaces the five-byte startup sequence `MOV BP,board / MOV DI,BP`
+with the three-byte `MOV DI,board`. The four special rook/bishop board
 placements are moved to after the paired pawn-rank initialization. At that
-point DI equals \`board+89\`, allowing the original offsets 31, 37, 91, and
-97 to be addressed with \`[DI-58]\`, \`[DI-52]\`, \`[DI+2]\`, and \`[DI+8]\`.
+point DI equals `board+89`, allowing the original offsets 31, 37, 91, and
+97 to be addressed with `[DI-58]`, `[DI-52]`, `[DI+2]`, and `[DI+8]`.
 The resulting stores remain the same size; the net saving is two bytes.
 
 The test inspects the untouched starting board, including both back ranks,
@@ -542,16 +542,51 @@ both pawn rows, and the four special rook/bishop locations. It also verifies
 all 126 sentinel-padding bytes and runs the normal interaction, long-input,
 blocked-rook, direct-capture, full-width rook, and signed-boundary cases.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 303-byte outputs.
-SHA-256: \`71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756\`.
+NASM 3.01 default and `-Ox` produce byte-identical 303-byte outputs.
+SHA-256: `71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756`.
 GitHub Actions [run #52315468999](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52315468999)
 passed exact-size checks, byte comparison, and the full v65 test set for both
 builds.
 
 v65 retains the v63/v64 runtime memory requirement: the DOS COM data segment
-must provide writable offsets through \`7FFFh\` (at least 32 KiB from the PSP
-segment base), including the \`7F00h–7FFFh\` window. It remains a reduced-rule
+must provide writable offsets through `7FFFh` (at least 32 KiB from the PSP
+segment base), including the `7F00h–7FFFh` window. It remains a reduced-rule
 game, not standard Shogi: capture-to-hand, promotion, drops, nifu, dead-rank
 restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
 and repetition are not implemented.
 
+
+
+DOS 8086 reduced-rule interaction profile v66 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **295** | \`d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1\` |
+
+v66 removes eight data bytes used only by promoted-piece movement vectors.
+Promotion is not implemented, and the executable does not create promoted
+piece types, so those vector groups are unreachable. Removing the promoted
+bishop and rook groups shifts the ordinary bishop/rook movement type indices
+from 27/36 to 23/28. The corresponding initial rook/bishop values and their
+complements are updated consistently.
+
+The ordinary bishop and rook direction vectors remain unchanged. The v66
+test suite checks the starting board, pawn and CPU moves, a bishop step, a
+long bishop diagonal capture, bishop blocker behavior, a full-width rook
+capture, rook blocker behavior, long-input safety, and all 126 bytes of
+sentinel padding.
+
+NASM 3.01 default and \`-Ox\` produce byte-identical 295-byte outputs.
+SHA-256: \`d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1\`.
+GitHub Actions [run #52316789968](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52316789968)
+passed exact-size checks, byte comparison, and all targeted tests for both
+builds.
+
+v66 retains the v63/v65 runtime precondition: the DOS COM data segment must
+provide writable offsets through \`7FFFh\` (at least 32 KiB from the PSP
+segment base), including the \`7F00h–7FFFh\` window. This memory assumption
+is part of the size profile.
+
+This remains a reduced-rule game, not standard Shogi: capture-to-hand,
+promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
+pawn-drop mate, checkmate adjudication and repetition are not implemented.
