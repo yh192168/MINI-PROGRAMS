@@ -106,6 +106,18 @@ def main(path: str, sentinel: int = 0x0F, mirrored_files: bool = False):
         # pawn moves must have changed the human's original squares.
         raise AssertionError("human pawn moves were not applied to the internal board")
 
+    # Open the bishop diagonal with a pawn move, then move the bishop one
+    # square diagonally. This verifies the initial rook/bishop mirror mapping.
+    out, replies, board = run(path, b"7g7f\\r8h7g\\rq\\r")
+    if len(replies) != 2:
+        raise AssertionError(f"bishop diagonal move failed: {replies!r}; output={out!r}")
+    bishop_source, bishop_target = (97, 86) if mirrored_files else (91, 82)
+    if board[bishop_source] != 0 or board[bishop_target] != 27:
+        raise AssertionError("bishop was not relocated from its correctly mirrored initial square")
+    top_bishop, top_rook = (31, 37) if mirrored_files else (37, 31)
+    if board[top_bishop] != 219 or board[top_rook] != 228:
+        raise AssertionError("opponent rook/bishop initial squares are incorrect")
+
     out, replies, _ = run(path, b"7g7e\r7g7f\rq\r")
     if len(replies) != 1:
         raise AssertionError(f"illegal human move was not rejected: {replies!r}; output={out!r}")
