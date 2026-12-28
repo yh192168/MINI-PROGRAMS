@@ -417,18 +417,26 @@ or repetition. It is not functionally equivalent to the 4,144-byte Linux
 human-playable terminal profile.
 
 
-## DOS 8086 reduced-rule interaction profile v56 (2026-12-28)
+## DOS 8086 reduced-rule interaction profile v58 (2026-12-28)
 
 | Target | Scope | File bytes | SHA-256 |
 |---|---|---:|---|
-| DOS 8086 COM | Text I/O, human move input, deterministic CPU reply, reduced-rule pseudo-legal movement | **316** | `6ffe2413e6d8c575af86cad0491384640e3c659860800141e583f285d2b471ad` |
+| DOS 8086 COM | Text I/O, human move input, deterministic CPU reply, reduced-rule pseudo-legal movement | **315** | `92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4` |
 
-v55 uses one two-iteration loop to format both coordinates (317 B). v56
-reduces the loop setup from `mov cx,2` to `mov cl,2` (316 B), relying on
-the successful generator path restoring CX=0x0082, which guarantees CH=0.
-NASM 3.01 default and `-Ox` produce byte-identical outputs. GitHub Actions
-[run #52286066705](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52286066705)
-passed emulator interaction tests for both candidates.
+v58 replaces the two-byte `INT 20h` quit instruction with the one-byte
+near `RET`. DOS initializes the COM stack with a zero termination word and
+the PSP's first instruction is `INT 20h`; returning through the initial word
+therefore transfers control to PSP:0000 and exits. The emulator was updated
+to model that startup stack word, and both quit paths are verified to have
+balanced internal stack use.
+
+NASM 3.01 default and `-Ox` produce byte-identical 315-byte outputs.
+GitHub Actions [run #52303935248](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52303935248)
+passed exact-size checks and interaction tests for both builds.
+
+The preceding versions are v56 (316 B) and v55 (317 B). v57 was a measured
+no-gain experiment at 316 B because `XCHG r8,r8` and `MOV r8,r8` are both
+two-byte encodings on the 8086.
 
 This is not standard Shogi: capture-to-hand, promotion, drops, nifu,
 dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
