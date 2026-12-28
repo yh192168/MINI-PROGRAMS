@@ -18,26 +18,32 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v56 (316 bytes)
+## Smallest verified reduced-rule interaction profile: v58 (315 bytes)
 
-- Source: `shogi_minimal_game_v56.asm`
+- Source: `shogi_minimal_game_v58.asm`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **316 bytes**
-- SHA-256: `6ffe2413e6d8c575af86cad0491384640e3c659860800141e583f285d2b471ad`
-- Verification: [GitHub Actions run 52286066705](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52286066705)
+- Size: **315 bytes**
+- SHA-256: `92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4`
+- Verification: [GitHub Actions run 52303935248](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52303935248)
 
-v56 improves the 319-byte v54 by replacing two calls to the coordinate
-formatter with one two-iteration loop (v55: 317 B), then changing
-`mov cx,2` to `mov cl,2` (v56: 316 B). This is valid because a successful
-move-generator return restores the saved scan counter, whose high byte is
-zero: the generator initializes it with `mov cx,130` (0x0082), pushes that
-value on the successful path, and pops it before returning. Therefore CH=0
-at the output site, and setting CL alone produces CX=2. The loop prints both
-coordinates, swapping DL and DH between iterations.
+v58 starts from the verified 316-byte v56 candidate and replaces the
+two-byte `INT 20h` quit instruction with a one-byte near `RET`. DOS COM
+startup places a zero word on the stack for termination; the PSP at offset
+0000h contains `INT 20h`. Returning through that zero word therefore lands
+at PSP:0000 and terminates the process, saving one byte. This is safe because
+both quit paths have returned from the move generator and leave the internal
+stack balanced.
 
-NASM 3.01 default and `-Ox` produce byte-identical 316-byte files. CI ran
-both binaries through the independent interaction tests successfully.
+The emulator now models the actual COM termination word at the initial stack
+pointer and executes the PSP's `INT 20h` after `RET`. NASM 3.01 default and
+`-Ox` produce byte-identical 315-byte files. Both passed the independent
+interaction suite.
+
+v56 remains the preceding 316-byte candidate. v57 tried exchanging AL and DL
+in the coordinate-output loop, but 8086 encodes both `MOV r8,r8` and
+`XCHG r8,r8` in two bytes, so v57 remained 316 bytes and was not an
+improvement.
 
 This is a reduced-rule movement prototype, not standard Shogi. Captures are
 discarded rather than added to hands; promotion, drops, nifu, dead-rank
