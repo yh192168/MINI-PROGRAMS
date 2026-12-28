@@ -15,7 +15,7 @@ Status: playable human-vs-CPU terminal game, readable reference engine, and inde
 | v29 | 229 | Removes redundant fall-through jump; verified in full game CI | `677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c` |
 | v28 | 231 | Previous verified release | `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89` |
 
-v46 verification: original candidate and full-game oracle passed in [run 52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467). The current dedicated workflow `.github/workflows/othello-game-8086-v46.yml` rebuilds the 190-byte release and 440-byte instrumented test image. The oracle checks all 256 input byte values, 64 square encodings, AAM/AAD conversion, CP437 output assumptions, four complete games (both winners and draw), final boards and pass counts. v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) remain historical releases.
+v46 verification: original candidate and full-game oracle passed in [run 52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467). The current dedicated workflow `.github/workflows/othello-game-8086-v46.yml` rebuilds the 190-byte release and 440-byte instrumented test image. The oracle checks all 256 input byte values, 64 square encodings, AAM/AAD conversion, CP437 output assumptions, and five complete games including a zero-empty-square ending (both winners and draw), final boards and pass counts. v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) remain historical releases.
 
 ### NASM optimizer matrix (v46, verified)
 
