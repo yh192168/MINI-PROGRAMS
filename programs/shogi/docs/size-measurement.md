@@ -374,3 +374,23 @@ GitHub Actions run #51913014049 completed successfully on 2026-12-26. This profi
 The profile uses the standard initial position and the USI-facing legal-move replay workflow. It omits arbitrary SFEN position loading, in-process repetition/perpetual-check history, and move-number tracking. These are explicit input/state-contract reductions; the result must not be described as a full-SFEN, tournament-adjudicating Shogi engine. Its purpose is to provide a compact freestanding executable for standard-start play. The build passed `tests/freestanding_test.sh` both before and after stripping, and `nm -u` found no undefined external symbols. The benchmark tested additional compiler profiles; `-fno-tree-dominator-opts` produced the smallest 5,264-byte candidate.
 
 The 5,264-byte result is 8 bytes below the earlier 5,272-byte freestanding candidate. It is not directly comparable to the 145-byte or 209-byte DOS COM move generators, which are pseudo-legal move-generation components rather than playable engines. It is an engineering measurement, not an official Guinness record.
+
+
+## DOS 8086 reduced-rule interaction profile v52 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Human-input / computer-reply geometry prototype; 8086; exact compact input/output path; reduced rules | **324** | `8ca9a1553d94ce197750d33c9af972bd711db9bdfa2e28e412dcef60347c331b` |
+
+v52 inlines the short coordinate parser and board-update helper rather than
+paying for their call/return sequences. NASM 3.01 default and `-Ox` both
+produced 324-byte, byte-identical images. GitHub Actions run
+[#52284274643](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52284274643)
+passed the dedicated emulator tests for legal pawn moves, computer replies,
+illegal pawn movement, quit handling, edge moves, and mailbox bounds.
+
+This is a reduced-rule geometry prototype, not standard Shogi. It does not
+implement capture-to-hand, promotion, drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, or
+repetition. Its size is not comparable as a full-game implementation to the
+4,144-byte Linux human-playable terminal profile.
