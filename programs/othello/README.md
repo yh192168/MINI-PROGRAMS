@@ -1,14 +1,15 @@
 # Othello / Reversi
 
-**Current complete-game minimum: 184 bytes (v51)** — a DOS 8086 COM that accepts one printable key per move and prints the 8×8 board through DOS console output. The preferred 64-key alphabet is `@` through `~` for squares 0–62 and `?` for square 63; the low six bits of any other input byte alias to a square. Standard Othello legality checks still reject occupied squares and moves that capture nothing. The game includes eight-direction flips, a deterministic first-legal CPU, forced passes, end detection and winner/draw output. SHA-256: `6b4a49a1e8ad816a0892e5b531f1e43b42e3142767f70b2b1002ea4f0786b917`. v51 is the complete game; the 434-byte test build is instrumentation only. The smaller 30–47-byte selector fragments documented below are not full games.
+**Current complete-game minimum: 183 bytes (v52)** — a DOS 8086 COM that accepts one printable key per move and prints the 8×8 board through DOS console output. The preferred 64-key alphabet is `@` through `~` for squares 0–62 and `?` for square 63; the low six bits of any other input byte alias to a square. Standard Othello legality checks still reject occupied squares and moves that capture nothing. v52 also accumulates the terminal score during board rendering, eliminating the separate final board scan. SHA-256: `47f5575b5780ac2059c5b582024bb1f0e855d3b719f78b99cb7bd907b8d0009f`. The 433-byte test build is instrumentation only. The smaller 30–47-byte selector fragments documented below are not full games.
 
-Status: playable human-vs-CPU terminal game, readable reference engine, and independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate with an explicit NO_MOVE result is **47 bytes** (v30; requires ES=DS and DF=0; v24 was 54 bytes). A **45-byte v32 fast path** is available when the caller guarantees at least one legal move, and a **42-byte v33 micro-profile** when the first empty square found by the mailbox scan is already legal, while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). The 30-byte v37 inline fall-through fragment is the smallest measured Othello code blob, but it is not a callable routine or standalone executable: the caller must preload the scan registers and direction pointer, jump to its entry at offset 8, and continue execution immediately after the blob. The 31-byte v36 callable payload and 47-byte v30 standalone COM remain distinct functional profiles. Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. These selector profiles are not complete interactive games. A previous complete human-vs-CPU text-mode DOS 8086 COM game was v32 at 224 bytes (SHA-256 `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`). v46 introduced compact direct-console board output; v47 removed an unconditional ray-loop jump; v50 shortened input conversion by accepting modulo-64 aliases; v51 uses the low six bits directly. It remains a DOS COM executable and uses DOS console services; no Guinness title or record is claimed.
+Status: playable human-vs-CPU terminal game, readable reference engine, and independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate with an explicit NO_MOVE result is **47 bytes** (v30; requires ES=DS and DF=0; v24 was 54 bytes). A **45-byte v32 fast path** is available when the caller guarantees at least one legal move, and a **42-byte v33 micro-profile** when the first empty square found by the mailbox scan is already legal, while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). The 30-byte v37 inline fall-through fragment is the smallest measured Othello code blob, but it is not a callable routine or standalone executable: the caller must preload the scan registers and direction pointer, jump to its entry at offset 8, and continue execution immediately after the blob. The 31-byte v36 callable payload and 47-byte v30 standalone COM remain distinct functional profiles. Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. These selector profiles are not complete interactive games. A previous complete human-vs-CPU text-mode DOS 8086 COM game was v32 at 224 bytes (SHA-256 `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3`). v46 introduced compact direct-console board output; v47 removed an unconditional ray-loop jump; v50 shortened input conversion by accepting modulo-64 aliases; v51 removed the ASCII subtraction; v52 merged board rendering with score accumulation to remove the final rescan. It remains a DOS COM executable and uses DOS console services; no Guinness title or record is claimed.
 
 ## Complete game size history
 
 | Version | Bytes | Change | SHA-256 |
 |---|---:|---|---|
-| v51 | **184** | Replaces subtract-and-range handling with a low-six-bit square encoding; complete game and oracle-tested | `6b4a49a1e8ad816a0892e5b531f1e43b42e3142767f70b2b1002ea4f0786b917` |
+| v52 | **183** | Accumulates score while rendering; removes the separate terminal 83-byte score scan | `47f5575b5780ac2059c5b582024bb1f0e855d3b719f78b99cb7bd907b8d0009f` |
+| v51 | 184 | Replaces subtract-and-range handling with a low-six-bit square encoding | `6b4a49a1e8ad816a0892e5b531f1e43b42e3142767f70b2b1002ea4f0786b917` |
 | v50 | 186 | Removes the range branch; subtracts ASCII '0' then masks to six bits; complete game, original preferred keys preserved | `2428a0d3ad224e863244c908433df8fb4c2234e07ad00581ccb9f78ed14066c0` |
 | v49 | 188 | Reverse score scan using terminal DI; same size as v47, not promoted | `1411906f4a6fb6ebdc40be06abc1d61590b8fbf6009674e46a697f1e05b436db` |
 | v48 | 188 | Alternate direction-register setup; same size as v47 | `a0e684a8eb3a2480dd3b8bcee1790c33324755b01c3e3f997d1b5d23806ed61e` |
@@ -19,6 +20,8 @@ Status: playable human-vs-CPU terminal game, readable reference engine, and inde
 | v30 | 228 | Replaces two-byte INT 20h with one-byte RET to DOS COM PSP termination stub; full game CI passed | `d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd` |
 | v29 | 229 | Removes redundant fall-through jump; verified in full game CI | `677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c` |
 | v28 | 231 | Previous verified release | `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89` |
+
+v52 verification: NASM 3.01 default and `-Ox` both produced the same 183-byte executable and SHA-256. Both release images passed five complete DOSBox games in `low6` mode, including a full 64-disc terminal board. The independent oracle also compared the test image's saved running-score byte against the sum of the 83-byte score interval plus the 0x0b bias. GitHub Actions [run 52410383531](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52410383531), Othello regression job 162120689817, succeeded. Release SHA-256: `47f5575b5780ac2059c5b582024bb1f0e855d3b719f78b99cb7bd907b8d0009f`; instrumented test image: 433 bytes.
 
 v51 verification: NASM 3.01 default and `-Ox` both produced the same 184-byte executable and SHA-256. Both binaries passed five complete DOSBox games against the independent Python rules oracle in the `low6` input mode, including a full 64-disc terminal board. The preferred keys map `@`–`~` to squares 0–62 and `?` to square 63; the oracle also checks all 256 possible input bytes map within the 64-square board. GitHub Actions [run 52409406100](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52409406100), Othello regression job 162117423230, succeeded. Release SHA-256: `6b4a49a1e8ad816a0892e5b531f1e43b42e3142767f70b2b1002ea4f0786b917`; instrumented test image: 434 bytes.
 
@@ -89,21 +92,21 @@ The 424-byte Linux ELF and DOS COM candidates use different architectures, execu
 
 **Target: 100 bytes total for the complete game executable.** This is an engineering goal, not a current size or a Guinness rule. The code must remain one runnable game with human input, CPU replies, flips, pass handling, and end-game result; move-selection fragments do not qualify.
 
-The current complete-game candidate is `dos8086/othello_game_v51.asm`. Unlike the byte-count selector fragments above, it is one complete executable that starts a match, accepts human moves, plays the CPU side, flips discs, handles passes, and reports the result. The interface is text-only.
+The current complete-game candidate is `dos8086/othello_game_v52.asm`. Unlike the byte-count selector fragments above, it is one complete executable that starts a match, accepts human moves, plays the CPU side, flips discs, handles passes, and reports the result. The interface is text-only.
 
 The target is an Intel 8086 DOS COM file assembled directly by NASM. The full `.COM` file is the measurement unit; code, messages, and embedded tables are included. Runtime board memory is not stored as a separate data file. The CPU strategy is deliberately basic: it chooses the first legal move in row-major order.
 
 Build and test:
 
 ```sh
-sh programs/othello/dos8086/build-game-v51.sh /tmp/othello-v51.com
-sh programs/othello/dos8086/build-game-v51-test.sh /tmp/othello-v51-test.com
-python3 programs/othello/tests/othello_game_v46_oracle.py /tmp/othello-v51.com /tmp/othello-v51-test.com low6
+sh programs/othello/dos8086/build-game-v52.sh /tmp/othello-v52.com
+sh programs/othello/dos8086/build-game-v52-test.sh /tmp/othello-v52-test.com
+python3 programs/othello/tests/othello_game_v46_oracle.py /tmp/othello-v52.com /tmp/othello-v52-test.com low6 running
 ```
 
 The test runs the assembled COM in DOSBox and compares a complete human-vs-CPU match against an independent Python rules oracle, including the final board, passes, and winner. NASM, DOSBox, and Xvfb are needed for this test target; they are not part of the distributed COM file.
 
-**The verified complete-game size is 184 bytes (v51)**; v47 (188 bytes), v46 (190 bytes), v32 (224 bytes), v31 (226 bytes), v30 (228 bytes), v29 (229 bytes) and v28 (231 bytes) are preserved as previous releases. The 30-byte v37 fragment is not eligible for this proposed record because it is only a conditional move-search fragment, not a playable game.
+**The verified complete-game size is 183 bytes (v52)**; v51 (184 bytes), v47 (188 bytes), v46 (190 bytes), v32 (224 bytes), v31 (226 bytes), v30 (228 bytes), v29 (229 bytes) and v28 (231 bytes) are preserved as previous releases. The 30-byte v37 fragment is not eligible for this proposed record because it is only a conditional move-search fragment, not a playable game.
 
 See [the Guinness proposal research](GUINNESS-PROPOSAL.md) for the proposed title, measurement boundary, published precedent, and evidence plan. Guinness must approve the title and issue its rules before any attempt can be called official.
 
@@ -116,7 +119,7 @@ make -C programs othello-play-build
 ./programs/othello/reference/othello-play
 ```
 
-You play X (Black); the CPU plays O (White) and selects the lowest-index legal move. Enter coordinates such as `d3`; enter `q` to quit. The game renders the 8×8 board and score, applies all bracketed flips through the reference rules engine, handles forced passes, and reports the final score and winner. The 184-byte v51 DOS COM is the compact complete-game candidate; the 30-byte v37 fragment and 47-byte v30 COM are only move-selection components.
+You play X (Black); the CPU plays O (White) and selects the lowest-index legal move. Enter coordinates such as `d3`; enter `q` to quit. The game renders the 8×8 board and score, applies all bracketed flips through the reference rules engine, handles forced passes, and reports the final score and winner. The 183-byte v52 DOS COM is the compact complete-game candidate; the 30-byte v37 fragment and 47-byte v30 COM are only move-selection components.
 
 Run the scripted interactive smoke test with `make -C programs othello-play-test`. CI first checks illegal-move rejection and clean quitting, then plays a complete deterministic match against the CPU. An independent Python rules oracle supplies the human moves and checks the final score and winner. This verifies one complete match path, not every possible game tree.
 
