@@ -562,3 +562,17 @@ For this program and NASM 3.01, `-Ox` produces a byte-identical image to the def
 - GitHub Actions run [52307787678](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52307787678), job 161770441246, passed the 190-byte size assertion, release SHA-256 assertion, 440-byte test-image assertion, all input/conversion checks, and five complete games.
 - Release size and SHA-256 are unchanged: **190 bytes**, `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18`.
 - No reduction is claimed from this verification work.
+
+## 2026-12-28 — Complete game v47: 188 bytes (verified)
+
+- Source: `dos8086/othello_game_v47.asm`; builders: `dos8086/build-game-v47.sh` and `dos8086/build-game-v47-test.sh`.
+- Baseline: verified v46, 190-byte DOS 8086 COM.
+- Change: reorder the inner ray comparison. Test opponent first and continue; then test own side and fall through directly to `.found`; otherwise jump to the next direction. This removes the unconditional `jmp .ray` previously required after the two conditional branches.
+- Release image: **188 bytes**, 2 bytes (1.05%) smaller than v46.
+- SHA-256: `8991b8336dd489455297b7367c8475153c41f28933834c93cb84597ec4b7a610`.
+- Instrumented test image: 438 bytes; not counted as the release.
+- NASM 3.01 default and `-Ox` produced byte-identical 188-byte release images and matching SHA-256.
+- Both default and `-Ox` release images passed five full DOSBox games against the independent Python Othello oracle: CPU win, two human-win outcomes, draw, forced-pass cases, and a full 64-disc terminal board. All final boards, winner markers, and pass counts matched.
+- GitHub Actions [run 52308668106](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308668106), Othello regression job 161773398623, succeeded.
+- Current complete-game minimum in this project: **188 bytes**. The 30–47 byte fragments remain move selectors and are not complete games.
+- No Guinness title or record is claimed; formal title approval and evidence rules remain pending.
