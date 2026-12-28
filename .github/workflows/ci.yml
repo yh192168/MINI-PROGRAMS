@@ -423,7 +423,7 @@ jobs:
       - name: Differential-test v52 -Ox executable
         run: |
           python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v52-OX.COM" "${RUNNER_TEMP}/OTHELLO-v52-OX-TEST.COM" low6 running
-      - name: Assemble v53 counted-ray candidate (default and -Ox)
+      - name: Measure rejected v53 counted-ray alternative (default and -Ox)
         run: |
           sh programs/othello/dos8086/build-game-v53.sh "${RUNNER_TEMP}/OTHELLO-v53.COM"
           sh programs/othello/dos8086/build-game-v53-test.sh "${RUNNER_TEMP}/OTHELLO-v53-TEST.COM"
@@ -431,10 +431,23 @@ jobs:
           nasm -Ox -DTEST_FILE_INPUT=1 -f bin -o "${RUNNER_TEMP}/OTHELLO-v53-OX-TEST.COM" programs/othello/dos8086/othello_game_v53.asm
           test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v53.COM" | tr -d ' ')" = 183
           test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v53-OX.COM" | tr -d ' ')" = 183
+          cmp -s "${RUNNER_TEMP}/OTHELLO-v53.COM" "${RUNNER_TEMP}/OTHELLO-v53-OX.COM"
           sha256sum "${RUNNER_TEMP}/OTHELLO-v53.COM" "${RUNNER_TEMP}/OTHELLO-v53-OX.COM"
-      - name: Differential-test v53 default executable
+      - name: Confirm v53 CL counter contract failure (expected rejection)
         run: |
-          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v53.COM" "${RUNNER_TEMP}/OTHELLO-v53-TEST.COM" low6 running
-      - name: Differential-test v53 -Ox executable
+          set +e
+          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v53.COM" "${RUNNER_TEMP}/OTHELLO-v53-TEST.COM" low6 running > "${RUNNER_TEMP}/v53-default.log" 2>&1
+          status=$?
+          set -e
+          cat "${RUNNER_TEMP}/v53-default.log"
+          test "$status" -ne 0
+          grep -q "AssertionError: seed 0:" "${RUNNER_TEMP}/v53-default.log"
+      - name: Confirm v53 -Ox CL counter contract failure (expected rejection)
         run: |
-          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v53-OX.COM" "${RUNNER_TEMP}/OTHELLO-v53-OX-TEST.COM" low6 running
+          set +e
+          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v53-OX.COM" "${RUNNER_TEMP}/OTHELLO-v53-OX-TEST.COM" low6 running > "${RUNNER_TEMP}/v53-ox.log" 2>&1
+          status=$?
+          set -e
+          cat "${RUNNER_TEMP}/v53-ox.log"
+          test "$status" -ne 0
+          grep -q "AssertionError: seed 0:" "${RUNNER_TEMP}/v53-ox.log"
