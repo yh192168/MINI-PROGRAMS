@@ -146,14 +146,15 @@ compressed payload, extra executable header, GUI, or external game engine is
 included. It still uses DOS console/keyboard services at runtime.
 
 
-## Current smallest interaction executable: v45 at 340 bytes
+## Current smallest interaction executable: v46 at 336 bytes
 
 | Source | Size | Change |
 |---|---:|---|
 | `shogi_minimal_game_v40.asm` | 350 B | Direction-table base loaded directly into SI |
 | `shogi_minimal_game_v41.asm` | 345 B | Reuses BP/BX source/destination pointers during board update |
 | `shogi_minimal_game_v42.asm` | 344 B | Removes unnecessary preservation of the human move coordinates |
-| `shogi_minimal_game_v45.asm` | **340 B** | Mirrors mailbox columns to shorten input and output file-coordinate conversion |
+| `shogi_minimal_game_v45.asm` | 340 B | Mirrors mailbox columns to shorten input and output file-coordinate conversion |
+| `shogi_minimal_game_v46.asm` | **336 B** | Combines both coordinate-byte adjustments into 16-bit immediate arithmetic |
 
 v45 keeps standard USI file/rank coordinates at the interface. Its internal
 mailbox columns run in the opposite direction from the earlier versions.
@@ -161,16 +162,27 @@ Because Shogi's movement vectors are horizontally symmetric, the movement
 table is unchanged; the rook and bishop starting squares are exchanged in the
 initialization to preserve their correct USI locations.
 
-NASM 3.01 default and `-Ox` builds are both **340 B** and byte-identical.
+NASM 3.01 default and `-Ox` builds of v45 are both 340 B and byte-identical.
 SHA-256:
 `2951411f4a5632d1b5a4cb1f7fd44533df30342f10ac11cef1e3e74cc5af7307`.
 GitHub Actions [run 52254394284](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52254394284)
-passed the assembly, size assertions, normal interaction tests, mirrored
-rook/bishop placement checks, and a bishop diagonal-move regression test.
+passed the assembly, size assertions, mirrored rook/bishop placement checks,
+and a bishop diagonal-move regression test.
 
-The v45 image is 4 B smaller than v42 (344 B). The earlier v22 406-byte
-candidate remains documented above as a historical result from a different
-optimization series.
+v46 uses `SUB AX,0x5F31` and `ADD AX,0x5F31` to combine the two coordinate
+byte adjustments into one 16-bit operation at each conversion site. NASM 3.01
+default and `-Ox` both produce **336 B**, byte-identically. SHA-256:
+`967579b796b0c072517abbd0a06bdb48a3bb3ceeff26ae1440582b2453922086`.
+GitHub Actions [run 52255035673](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52255035673)
+passed the full assembly and interaction matrix, including coordinate,
+initial bishop/rook placement, bishop movement, and mailbox-boundary tests.
+The v46 image is 4 B smaller than v45 and 8 B smaller than v42.
+
+The 335-byte v47 experiment is retained as a rejected source file only. It
+removed a branch needed for CPU move selection and failed the interaction
+oracle; it is excluded from the active CI matrix. See the development log.
+The earlier v22 406-byte candidate remains documented above as a historical
+result from a different optimization series.
 
 ### Self-extracting experiment: measured and rejected
 
@@ -181,11 +193,11 @@ current optimization path.
 
 ### Rule limitations
 
-All 288–583-byte and 340-/406-byte DOS COM interaction candidates in this folder
+All 288–583-byte and 336-/340-/406-byte DOS COM interaction candidates in this folder
 are reduced-rule prototypes, not complete standard Shogi. They discard
 captured pieces and do not implement promotion, hands/drops, nifu, dead-rank
 restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication,
-or repetition. The 340-byte v45 and 406-byte v22 validate movement geometry and sliding rays,
+or repetition. The 336-byte v46, 340-byte v45, and 406-byte v22 validate movement geometry and sliding rays,
 but it must not be presented as a standard-rule Shogi game.
 
 The separate 4,144-byte freestanding Linux x86-64 terminal executable remains
