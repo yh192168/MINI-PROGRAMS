@@ -632,3 +632,13 @@ For this program and NASM 3.01, `-Ox` produces a byte-identical image to the def
 - GitHub Actions [run 52410383531](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52410383531), Othello regression job 162120689817, passed every step.
 - Current complete-game minimum in this repository: **183 bytes**. The 30–47 byte selector fragments remain separate components, not complete games.
 - Guinness title approval and certification are not claimed.
+
+## 2026-12-29 — v53 counted-ray experiment rejected (183 bytes)
+
+- Source: `dos8086/othello_game_v53.asm`; builders: `build-game-v53.sh` and `build-game-v53-test.sh`.
+- Hypothesis: replace the 9-byte direction table's terminator and `INC BP / JZ` pair with an 8-byte table plus a CL-only direction counter.
+- Actual release size: **183 bytes**, identical to v52. The saved sentinel byte and ray-adjust instructions are offset by the counter setup and its 8086 encoding cost: `DEC CL` is a two-byte `FE /1` instruction, unlike the one-byte `DEC r16` encoding.
+- Functional defect: `find` uses CL as the remaining empty-square count for `REPNE SCASB`. The v53 `MOV CL,8 / DEC CL` sequence overwrites that count. After the first failed empty-square candidate, `find` resumes with CL=0 and stops scanning the remaining squares. CH cannot be cleared for a 16-bit `LOOP` because it carries the probe/apply mode flag.
+- The candidate is therefore not a complete playable game and is not accepted, despite its measured 183-byte image. Keep v52 as the current verified complete-game minimum.
+- Default release SHA-256: `0d0f70efdcb05b5820d214cfcf474b0611deba36ae87c1ea1bcc2532579bb395`; default instrumented test image SHA-256: `7391e8fc6f90d52c46c44bd3586ba47f096589780214a8873bae9d53b3454c19`.
+- CI remeasures both default and `-Ox` images and treats the expected oracle failure (`seed 0`) as a negative regression test; v53 is excluded from the verified candidate registry.
