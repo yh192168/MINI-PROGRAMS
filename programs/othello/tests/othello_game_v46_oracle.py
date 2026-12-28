@@ -175,6 +175,7 @@ def main(release,test):
     check_single_character_map()
     check_v46_direct_cp437_render_and_score()
     check_aam_aad_square_conversion()
+    check_find_return_zero_flag_contract()
     # These fixed seeds exercise CPU wins, human wins, and forced-pass cases.
     outcomes=set()
     for seed in (0,11,13,25):
