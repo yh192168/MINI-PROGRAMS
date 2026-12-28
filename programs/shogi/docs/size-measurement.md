@@ -417,27 +417,24 @@ or repetition. It is not functionally equivalent to the 4,144-byte Linux
 human-playable terminal profile.
 
 
-## DOS 8086 reduced-rule interaction profile v58 (2026-12-28)
+## DOS 8086 reduced-rule interaction profile v59 (2026-12-28)
 
 | Target | Scope | File bytes | SHA-256 |
 |---|---|---:|---|
-| DOS 8086 COM | Text I/O, human move input, deterministic CPU reply, reduced-rule pseudo-legal movement | **315** | `92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4` |
+| DOS 8086 COM | Text I/O, human move input, deterministic CPU reply, reduced-rule pseudo-legal movement | **311** | `6c445d6a7dce772308e9b47099dab7b8eb1a2647995ce05c12de4befda2237db` |
 
-v58 replaces the two-byte `INT 20h` quit instruction with the one-byte
-near `RET`. DOS initializes the COM stack with a zero termination word and
-the PSP's first instruction is `INT 20h`; returning through the initial word
-therefore transfers control to PSP:0000 and exits. The emulator was updated
-to model that startup stack word, and both quit paths are verified to have
-balanced internal stack use.
+v59 replaces the capture-stop sequence `XOR DL,DL / TEST DL,DL /
+JZ .next_direction` with a single ray-counter change, `MOV CL,1`. The
+shared `ADD BL,DL / LOOP .ray` then finishes the ray after considering
+the first occupied square. This removes four bytes while retaining the
+sliding-piece blocker rule. Targeted emulator fixtures verify both a blocked
+rook ray and a direct rook capture with an empty intermediate square.
 
-NASM 3.01 default and `-Ox` produce byte-identical 315-byte outputs.
-GitHub Actions [run #52303935248](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52303935248)
-passed exact-size checks and interaction tests for both builds.
+NASM 3.01 default and `-Ox` produce byte-identical 311-byte outputs.
+GitHub Actions [run #52305739229](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52305739229)
+passed exact-size checks and both general and capture-ray interaction tests.
 
-The preceding versions are v56 (316 B) and v55 (317 B). v57 was a measured
-no-gain experiment at 316 B because `XCHG r8,r8` and `MOV r8,r8` are both
-two-byte encodings on the 8086.
-
-This is not standard Shogi: capture-to-hand, promotion, drops, nifu,
-dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
-adjudication and repetition are not implemented.
+v58 is the preceding 315-byte candidate. This remains a reduced-rule game,
+not standard Shogi: capture-to-hand, promotion, drops, nifu, dead-rank
+restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
+and repetition are not implemented.
