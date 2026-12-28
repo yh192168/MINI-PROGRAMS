@@ -18,9 +18,9 @@ INPUT = 0x1310
 OUTPUT = bytearray()
 
 
-def run(path: str, keys: bytes, board_setup: bytes | None = None):
+def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD):
     image = Path(path).read_bytes()
-    if len(image) > BOARD - LOAD:
+    if len(image) > board_base - LOAD:
         raise AssertionError(f"COM image overlaps board RAM: {len(image)} bytes")
     emu = Uc(UC_ARCH_X86, UC_MODE_16)
     emu.mem_map(0, MEMORY_SIZE)
@@ -45,7 +45,7 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None):
         # offset wraparound in the v13 low-byte stepping experiment.
         if bytes(machine.mem_read(address, size)) == b"\x8a\x07":
             bx = machine.reg_read(UC_X86_REG_BX)
-            if not BOARD <= bx < BOARD + 130:
+            if not board_base <= bx < board_base + 130:
                 raise AssertionError(f"ray escaped mailbox: BX={bx:#06x}, IP={address:#06x}")
 
     def on_interrupt(machine, number, _data):
@@ -72,7 +72,7 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None):
             if board_setup is not None and not setup_applied[0]:
                 if len(board_setup) != 130:
                     raise AssertionError(f"board_setup must be 130 bytes, got {len(board_setup)}")
-                machine.mem_write(BOARD, board_setup)
+                machine.mem_write(board_base, board_setup)
                 setup_applied[0] = True
             try:
                 line = next(key_lines)
@@ -95,7 +95,7 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None):
         raise AssertionError(f"program did not exit through DOS: {exits}")
     # A successful computer reply is four USI coordinate characters and CRLF.
     replies = re.findall(rb"[1-9][a-i][1-9][a-i]\r\n", bytes(output))
-    return bytes(output), replies, bytes(emu.mem_read(BOARD, 130))
+    return bytes(output), replies, bytes(emu.mem_read(board_base, 130))
 
 
 def main(path: str, sentinel: int = 0x0F, mirrored_files: bool = False):
