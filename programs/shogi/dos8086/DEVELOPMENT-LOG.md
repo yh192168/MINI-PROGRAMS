@@ -415,3 +415,31 @@ GitHub Actions [run 52255408621](https://github.com/yh192168/MINI-PROGRAMS/actio
 failed the independent interaction test because the expected two CPU replies
 were absent. v47 is retained as a rejected experiment and removed from the
 active CI matrix. The accepted minimum remains **336 B, v46**.
+
+
+## 2026-12-28 — v48 reduces the verified Shogi COM image to 332 bytes
+
+v48 merges the two back-rank initialization passes. The prior implementation
+read the common nine-byte `back` table once to write the upper side after
+OR-ing each piece with `0xC0`, then reset SI and copied the same table to the
+lower side. v48 instead copies the lower-side byte with `STOSB`, ORs the
+same value with `0xC0`, and writes the upper-side byte through `[BX]` in
+the same loop.
+
+This shares the common source traversal and removes four bytes from the
+complete executable. It does not change the move engine or coordinate
+mapping.
+
+- v48 size: **332 B** in both NASM 3.01 default and `-Ox` builds.
+- v48 SHA-256:
+  `35867b952b592093f33ccb6db8a93c66e086652d85a13aa29ccbecb6d1024485`.
+- v46 comparison: 336 B, SHA-256
+  `967579b796b0c072517abbd0a06bdb48a3bb3ceeff26ae1440582b2453922086`.
+- GitHub Actions [run 52256556805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52256556805)
+  passed assembly, size assertions, default/`-Ox` interaction tests, and
+  the extended mirrored-file test suite.
+
+v48 is the current accepted minimum for this reduced-rule DOS interaction
+profile. It remains **not standard Shogi**: captured pieces are discarded;
+promotion, hands/drops, nifu, dead-rank restrictions, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
