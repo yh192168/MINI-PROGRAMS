@@ -76,7 +76,7 @@ def marker(board):
     x,o=board.count("X"),board.count("O")
     return ">" if o>x else "<" if x>o else "="
 
-def check_one(release,test,seed,mode):
+def check_one(release,test,seed,mode,score_mode):
     moves,want,passes=game(seed,mode)
     with tempfile.TemporaryDirectory(prefix=f"othello-v46-{seed}-") as temp:
         d=Path(temp);shutil.copyfile(release,d/"OTHELLO.COM");shutil.copyfile(test,d/"OTHTEST.COM")
@@ -96,7 +96,8 @@ def check_one(release,test,seed,mode):
             raise AssertionError(f"seed {seed}: instrumented game winner marker {output[-100:]!r}, expected {expected!r}")
         raw=(d/"RESULT.DAT").read_bytes()
         if len(raw)!=102:raise AssertionError(f"seed {seed}: expected 102 dump bytes, got {len(raw)}")
-        if raw[101]!=0x0B:raise AssertionError(f"seed {seed}: terminal BX low byte {raw[101]:02x} != 0b")
+        expected_score=(0x0b+sum(raw[8:91]))&0xff if score_mode=="running" else 0x0b
+        if raw[101]!=expected_score:raise AssertionError(f"seed {seed}: terminal score byte {raw[101]:02x} != {expected_score:02x} ({score_mode})")
         got=[]
         for r in range(8):
             for col in range(8):
@@ -169,7 +170,7 @@ def check_find_return_zero_flag_contract():
         raise AssertionError(f"find return flags wrong: human ZF={human_zf}, CPU ZF={cpu_zf}")
     print("find-return ZF side dispatch: PASS")
 
-def main(release,test,mode="offset64"):
+def main(release,test,mode="offset64",score_mode="legacy"):
     release=Path(release).resolve();test=Path(test).resolve()
     check_single_character_map(mode)
     check_v46_direct_cp437_render_and_score()
@@ -182,13 +183,15 @@ def main(release,test,mode="offset64"):
         _,board,_=game(seed,mode);outcomes.add(marker(board))
         if seed==1 and "." in board:
             raise AssertionError("seed 1 must terminate with all 64 squares occupied")
-        check_one(release,test,seed,mode)
+        check_one(release,test,seed,mode,score_mode)
     if outcomes!={">","<","="}:
         raise AssertionError(f"test seeds did not cover wins and draw: {outcomes}")
     print(f"Othello full-game verification: PASS ({release.stat().st_size} bytes; both winners and draw; board and pass-count oracles)")
 
 if __name__=="__main__":
-    if len(sys.argv) not in (3,4):raise SystemExit("usage: othello-oracle RELEASE.COM TEST.COM [offset64|low6]")
-    mode=sys.argv[3] if len(sys.argv)==4 else "offset64"
+    if len(sys.argv) not in (3,4,5):raise SystemExit("usage: othello-oracle RELEASE.COM TEST.COM [offset64|low6] [legacy|running]")
+    mode=sys.argv[3] if len(sys.argv)>=4 else "offset64"
+    score_mode=sys.argv[4] if len(sys.argv)>=5 else "legacy"
     if mode not in ("offset64","low6"):raise SystemExit(f"unknown input mode: {mode}")
-    main(sys.argv[1],sys.argv[2],mode)
+    if score_mode not in ("legacy","running"):raise SystemExit(f"unknown score mode: {score_mode}")
+    main(sys.argv[1],sys.argv[2],mode,score_mode)
