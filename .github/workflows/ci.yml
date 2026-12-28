@@ -365,8 +365,8 @@ jobs:
           sh programs/othello/dos8086/build-game-v49-test.sh "${RUNNER_TEMP}/OTHELLO-v49-TEST.COM"
           nasm -Ox -f bin -o "${RUNNER_TEMP}/OTHELLO-v49-OX.COM" programs/othello/dos8086/othello_game_v49.asm
           nasm -Ox -DTEST_FILE_INPUT=1 -f bin -o "${RUNNER_TEMP}/OTHELLO-v49-OX-TEST.COM" programs/othello/dos8086/othello_game_v49.asm
-          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v49.COM" | tr -d ' ')" = 187
-          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v49-OX.COM" | tr -d ' ')" = 187
+          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v49.COM" | tr -d ' ')" = 188
+          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v49-OX.COM" | tr -d ' ')" = 188
           sha256sum "${RUNNER_TEMP}/OTHELLO-v49.COM" "${RUNNER_TEMP}/OTHELLO-v49-OX.COM"
       - name: Differential-test v49 default executable
         run: |
