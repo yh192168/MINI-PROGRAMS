@@ -772,3 +772,55 @@ case. It is still **not standard Shogi**: captured pieces are discarded
 rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
 king safety/check evasion, pawn-drop mate, checkmate adjudication, and
 repetition are not implemented.
+
+
+## 2026-12-28 — v62 rejected; v63 reaches 305 bytes
+
+### v62: signed-boundary scan, 305 B but invalid
+
+v62 removed the outer scan counter and the \`PUSH CX / POP CX\` pairs by
+placing the 130-byte mailbox at \`7F7Eh\` and using \`INC BP / JNS\` to stop
+when BP crossed 8000h. It assembled to 305 B, but the interaction test failed:
+the mailbox base's low byte was 7Eh, while move-coordinate comparisons and
+board offsets use the low byte as a zero-based mailbox offset. The shifted
+address representation broke move selection and no CPU replies were emitted.
+v62 is rejected; its 305-byte size must not be counted as a valid game.
+
+### v63: page-aligned 256-byte mailbox window, 305 B
+
+v63 keeps the signed-boundary technique but aligns the mailbox to \`7F00h\`.
+The actual 130-byte 10x13 mailbox begins at that address, so the low byte of
+each BP/BX address remains equal to the existing mailbox offset and the
+coordinate parser/output code does not need adjustment. Initialization fills
+256 bytes with FFh: the 130-byte board plus 126 bytes of sentinel padding.
+
+The outer scan visits offsets 0000h through 00FFh. After processing offset
+00FFh at BP=7FFFh, \`INC BP\` sets BP=8000h and SF=1, so \`JNS .scan\` falls
+through and the scan ends. The previous 130-iteration counter is removed;
+\`XOR CH,CH\` is sufficient to ensure that the inner ray \`LOOP\` uses the
+8-bit CL values. The old per-piece outer-counter \`PUSH CX / POP CX\` pairs
+are also unnecessary. The net reduction from v61 is four bytes.
+
+This version has an explicit runtime memory precondition: the DOS COM
+program's data segment must have writable offsets through 7FFFh, meaning at
+least 32 KiB of segment memory from the PSP segment base. The entire
+7F00h–7FFFh window is used. The first 130 bytes are the mailbox; bytes
+130–255 are sentinel padding. The targeted test checks that all 126 padding
+bytes remain FFh after human and computer move generation, including
+blocked-rook and direct-capture fixtures. This is a narrower loader/memory
+assumption than v61's 1000h mailbox and must be disclosed wherever v63 is
+described.
+
+- v63 size: **305 B** in NASM 3.01 default and \`-Ox\`.
+- The two executable images are byte-identical.
+- SHA-256: \`e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a\`.
+- GitHub Actions [run 52311985334](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52311985334)
+  passed exact-size checks, default/optimized comparison, general
+  interactions, long-input test, blocked and direct rook-capture tests, and
+  the 126-byte padding integrity assertion for both binaries.
+
+v63 is the current smallest verified 305-byte input-checked reduced-rule DOS
+interaction image, subject to the 32-KiB DOS segment-memory precondition. It
+is **not standard Shogi**: captured pieces are discarded rather than added
+to hands; promotion, drops, nifu, dead-rank restrictions, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
