@@ -4,6 +4,10 @@ org 100h
 
 board equ 80h
 
+; Full-board endings retain the 0Bh score baseline: the final legal move
+; exhausts all eight rays, leaving BX at the final +11 direction even when
+; subsequent find calls see no empty squares and skip try entirely.
+
 start:
 %ifdef TEST_FILE_INPUT
     call loadmoves
