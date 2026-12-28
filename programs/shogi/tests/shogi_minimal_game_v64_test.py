@@ -67,7 +67,7 @@ def check(path: str) -> None:
     edge[80] = ROOK       # 1g
     edge[88] = ENEMY_PAWN # 9g
     output, replies, edge_final = run(
-        path, b"1g9g\\r", bytes(edge), board_base=BOARD_BASE, board_span=256
+        path, b"1g9g\r", bytes(edge), board_base=BOARD_BASE, board_span=256
     )
     if replies or (edge_final[80], edge_final[88]) != (0, ROOK):
         raise AssertionError(
@@ -78,7 +78,7 @@ def check(path: str) -> None:
     edge_blocked = bytearray(edge)
     edge_blocked[84] = ENEMY_PAWN # 5g: blocker before 9g
     output, replies, edge_blocked_final = run(
-        path, b"1g9g\\rq\\r", bytes(edge_blocked), board_base=BOARD_BASE, board_span=256
+        path, b"1g9g\rq\r", bytes(edge_blocked), board_base=BOARD_BASE, board_span=256
     )
     if replies or tuple(edge_blocked_final[i] for i in (80, 84, 88)) != (
         ROOK, ENEMY_PAWN, ENEMY_PAWN
@@ -95,5 +95,5 @@ def check(path: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("usage: shogi_minimal_game_v62_test.py GAME.COM")
+        raise SystemExit("usage: shogi_minimal_game_v64_test.py GAME.COM")
     check(sys.argv[1])
