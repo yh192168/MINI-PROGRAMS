@@ -22,7 +22,8 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM side-checked prototype | **299 B** | v11; rejects empty sources and human attempts to move opponent-side pieces; reduced rules |
 | DOS COM multi-check prototype | **307 B** | v13; also rejects friendly-occupied destinations; reduced rules |
 | DOS COM movement-geometry prototype | **475 B** | v3 historical candidate; pseudo-legal movement vectors and sliding rays; reduced rules |
-| DOS COM current reduced-rule interaction profile | **336 B** | v46; mirrored mailbox columns and combined 16-bit coordinate conversion; pseudo-legal movement vectors and sliding rays; reduced rules |
+| DOS COM current reduced-rule interaction profile | **332 B** | v48; shared back-rank initialization, mirrored mailbox columns, combined 16-bit coordinate conversion; pseudo-legal movement vectors and sliding rays; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 336 B | v46; mirrored mailbox columns and combined 16-bit coordinate conversion; reduced rules |
 | DOS COM preceding reduced-rule interaction profile | 340 B | v45; mirrored mailbox columns; reduced rules |
 | DOS COM ASCII-board prototype | **583 B** | v3 plus 9×9 plain-text board, coordinate labels and side-coded pieces; reduced rules |
 
@@ -79,28 +80,29 @@ All Shogi implementation files are inside `programs/shogi/`. The project-wide we
 
 ## DOS COM reduced-rule interaction result
 
-The current minimum-size DOS profile is the **336-byte 8086 COM v46**. It was
-built with NASM 3.01; default and `-Ox` builds are byte-identical and both pass
-the DOS interaction suite in [CI run 52255035673](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52255035673).
+The current minimum-size DOS profile is the **332-byte 8086 COM v48**. It was
+built with NASM 3.01; default and `-Ox` builds are byte-identical and pass
+the DOS interaction suite in [CI run 52256556805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52256556805).
 Its SHA-256 is
-`967579b796b0c072517abbd0a06bdb48a3bb3ceeff26ae1440582b2453922086`.
+`35867b952b592093f33ccb6db8a93c66e086652d85a13aa29ccbecb6d1024485`.
 
-v46 inherits v45's mirrored internal mailbox file direction while preserving
-ordinary USI file/rank notation. It combines both coordinate-byte adjustments
-into 16-bit immediate arithmetic, saving another 4 bytes versus v45 and 8
-bytes versus v42. Regression tests cover pawn movement, edge files, king
-movement, initial rook/bishop placement, bishop diagonal movement, invalid
-file input, and mailbox boundaries.
+v48 inherits v46's mirrored internal mailbox file direction and combined
+16-bit coordinate arithmetic while preserving ordinary USI file/rank
+notation. It shares one loop to copy the lower back rank and generate the
+upper-side pieces with side bits set, saving another 4 bytes versus v46.
+Regression tests cover pawn movement, edge files, king movement, initial
+rook/bishop placement, bishop diagonal movement, invalid file input, and
+mailbox boundaries.
 
 This remains a reduced-rule human-input / deterministic-CPU-reply prototype:
 it validates pseudo-legal movement geometry and sliding rays, but discards
 captures and does not implement promotion, hands/drops, nifu, dead-rank
 restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication,
-or repetition. The 340-byte v45 and 406-byte v22 are historical milestones.
-None is equivalent to the 4,144-byte Linux terminal profile, which has a much
-broader standard-rule implementation. The 335-byte v47 size-only experiment
-was rejected because the CPU failed to make replies; it is excluded from the
-CI acceptance matrix.
+or repetition. The 336-byte v46, 340-byte v45 and 406-byte v22 are historical
+milestones. None is equivalent to the 4,144-byte Linux terminal profile,
+which has a much broader standard-rule implementation. The 335-byte v47
+size-only experiment was rejected because the CPU failed to make replies;
+it is excluded from the CI acceptance matrix.
 
 The chronological per-version changes and byte counts are recorded in the
 [DOS COM development log](dos8086/DEVELOPMENT-LOG.md).
