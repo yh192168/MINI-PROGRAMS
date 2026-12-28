@@ -828,14 +828,14 @@ evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
 
 ## 2026-12-28 — v64 rejected: 304-byte size-only candidate has illegal king sliding
 
-v64 replaced the v63 six-byte ray-count selection with \`MOV CL,1 / ADC CL,8\`
-and assembled to 304 B. Its default and \`-Ox\` outputs were byte-identical
-with SHA-256 \`25c86eb4224b9fcae2e71f19ad4b1277f17cfaa080aa6bb654d97beac5757f9e\`.
+v64 replaced the v63 six-byte ray-count selection with `MOV CL,1 / ADC CL,8`
+and assembled to 304 B. Its default and `-Ox` outputs were byte-identical
+with SHA-256 `25c86eb4224b9fcae2e71f19ad4b1277f17cfaa080aa6bb654d97beac5757f9e`.
 The candidate passed the ordinary tests and the new long rook-ray cases,
 but was not behaviorally equivalent.
 
-The carry after \`SHL AL,1\` is zero for a one-step direction and one for a
-sliding direction. \`MOV CL,1 / ADC CL,8\` therefore sets CL to **9** for a
+The carry after `SHL AL,1` is zero for a one-step direction and one for a
+sliding direction. `MOV CL,1 / ADC CL,8` therefore sets CL to **9** for a
 one-step direction and **10** for a sliding direction. The one-step case
 must be limited to CL=1. As a result, v64 can continue scanning a king's
 one-step direction and accept an illegal multi-square king move.
@@ -844,10 +844,57 @@ The dedicated regression fixture contains only a human king on 5i and asks
 it to move to 5a. The verified v63 rejects this input and leaves the board
 unchanged; v64 accepts the move. GitHub Actions
 [run 52314455631](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52314455631)
-reproduced the error for both default and \`-Ox\` binaries.
+reproduced the error for both default and `-Ox` binaries.
 
 v64 is therefore retained only as a rejected experiment. Its 304-byte file
 size is **not** a valid Shogi interaction result. The current accepted
 input-checked reduced-rule DOS COM interaction candidate remains v63 at
 **305 B**, with its 32-KiB DOS segment-memory precondition. Future work must
 preserve the distinction between one-step and sliding direction counts.
+
+
+## 2026-12-28 — v65: reuse DI after pawn initialization (303 bytes)
+
+v63 kept BP at the mailbox base throughout startup so it could write four
+special rook/bishop placements after the zero-fill and back-rank loops.
+This required \`MOV BP,board / MOV DI,BP\` at entry (five bytes). v65 instead
+starts with only \`MOV DI,board\` (three bytes), removes the early BP setup,
+and moves the four special placements until after the pawn-rank loop.
+
+After the paired pawn initialization, DI has advanced from \`board+80\`
+through nine \`STOSB\` writes, so its exact value is \`board+89\`. The four
+special board offsets can then be addressed from DI:
+
+- \`[DI-58]\` = \`board+31\`
+- \`[DI-52]\` = \`board+37\`
+- \`[DI+2]\` = \`board+91\`
+- \`[DI+8]\` = \`board+97\`
+
+All four use signed 8-bit displacements, so each store has the same encoding
+length as the previous BP-relative store. Replacing the five-byte BP/DI setup
+with the three-byte DI immediate load saves exactly **two bytes**. The move
+generator still initializes BP itself when it starts, so no later code
+depends on BP surviving startup.
+
+The relocated stores use DI-based addressing, which defaults to DS. DOS COM
+startup has DS equal to the PSP segment used by this program; the existing
+BP-relative writes used SS, which is also the COM segment. The complete
+initial-position regression checks both back ranks, both pawn rows, all
+four special rook/bishop squares, and the 126-byte FFh padding region. The
+ordinary interaction, long-input, blocked-rook, direct-capture, and
+signed-boundary tests also pass.
+
+- v65 size: **303 B** in NASM 3.01 default and \`-Ox\`.
+- The two executable images are byte-identical.
+- SHA-256: \`71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756\`.
+- GitHub Actions [run 52315468999](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52315468999)
+  passed exact-size checks, default/optimized comparison, initial-position
+  verification, normal interaction tests, and all targeted regressions for
+  both binaries.
+
+v65 retains v63's runtime memory precondition: the DOS COM data segment must
+provide writable offsets through 7FFFh (at least 32 KiB from the PSP segment
+base), including the 7F00h–7FFFh scan window. It remains a reduced-rule
+movement prototype, **not standard Shogi**: captured pieces are discarded;
+promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
+pawn-drop mate, checkmate adjudication and repetition are not implemented.
