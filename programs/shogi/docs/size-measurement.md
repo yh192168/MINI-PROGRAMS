@@ -442,3 +442,31 @@ v59 is the preceding 311-byte candidate and v58 is 315 bytes. This remains
 a reduced-rule game, not standard Shogi: capture-to-hand, promotion, drops,
 nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate,
 checkmate adjudication and repetition are not implemented.
+
+
+DOS 8086 reduced-rule interaction profile v61 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Text I/O, human move input capped at four characters, deterministic CPU reply, reduced-rule pseudo-legal movement | **309** | `b0758730d5924ec4323195da96e223027520d08ed52614db9fa2832831833a5e` |
+
+v61 retains v60's 309-byte complemented-side representation and moves the
+DOS AH=0Ah input buffer from `back+2` to `back+1`. The reused back-rank
+byte contains 5 after board initialization, which limits the input buffer to
+four typed characters plus the terminating carriage return. This keeps
+overlong input inside the already-consumed back-rank data and away from the
+direction table, without adding bytes to the executable.
+
+A regression test submits an eight-character line followed by a valid move;
+the first must not corrupt the direction table, and the later valid move
+must still execute normally.
+
+NASM 3.01 default and `-Ox` produce byte-identical 309-byte outputs.
+GitHub Actions [run #52309684246](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309684246)
+passed exact-size checks, the general interaction suite, and the bounded-input
+regression for both builds.
+
+v60 is a preceding 309-byte candidate. v59 is 311 B and v58 is 315 B.
+This remains a reduced-rule game, not standard Shogi: capture-to-hand,
+promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
+pawn-drop mate, checkmate adjudication and repetition are not implemented.
