@@ -266,10 +266,10 @@ jobs:
           cmp build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com
           test "$(wc -c < build/shogi-minimal-game-v54.com)" -lt 323
           test "$(wc -c < build/shogi-minimal-game-v54-opt.com)" -lt 323
-          cmp build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com
+          cmp build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com
           test "$(wc -c < build/shogi-minimal-game-v53.com)" -lt 324
           test "$(wc -c < build/shogi-minimal-game-v53-opt.com)" -lt 324
-          cmp build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com
+          cmp build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com
           cmp build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com
           cmp build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com
           test "$(wc -c < build/shogi-minimal-game-v50.com)" -eq 325
