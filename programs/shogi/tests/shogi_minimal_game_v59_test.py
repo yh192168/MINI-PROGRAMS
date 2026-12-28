@@ -30,7 +30,7 @@ def check(path: str) -> None:
     out, replies, final_board = run(path, b"7g5g\rq\r", bytes(blocked))
     if replies:
         raise AssertionError(f"blocked rook ray was accepted; replies={replies!r}, output={out!r}")
-    if tuple(final_board[i] for i in (86, 85, 84)) != (ROOK, ENEMY_PAWN, ENEMY_PAWN):
+    if tuple(blocked_final[i] for i in (86, 85, 84)) != (ROOK, ENEMY_PAWN, ENEMY_PAWN):
         raise AssertionError("blocked ray changed the source, blocker, or square beyond blocker")
 
     # With the intermediate square empty, the same rook capture is reachable.
@@ -46,7 +46,7 @@ def check(path: str) -> None:
         )
 
     # Verify that the mailbox sentinels remain intact in both test boards.
-    for label, board in (("blocked", final_board),):
+    for label, board in (("blocked", blocked_final), ("unblocked", final_board)):
         for offset, value in enumerate(board):
             row, column = divmod(offset, 10)
             if not (2 <= row <= 10 and column < 9) and value != SENTINEL:
