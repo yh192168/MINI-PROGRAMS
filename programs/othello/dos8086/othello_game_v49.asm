@@ -75,7 +75,9 @@ start:
 %ifdef TEST_FILE_INPUT
     push bx
     push di
+    push cx
     call saveresult
+    pop cx
     pop di
     pop bx
 %endif
