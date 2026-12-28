@@ -27,6 +27,8 @@ def run(path: str, keys: bytes):
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
     emu.mem_write(LOAD, image)
     emu.mem_write(0, b"\xcd\x20")
+    # DOS initializes the COM stack with a zero return word; RET reaches PSP:0000.
+    emu.mem_write(0xFFFE, b"\x00\x00")
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
