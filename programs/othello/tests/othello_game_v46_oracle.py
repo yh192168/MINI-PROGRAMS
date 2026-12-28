@@ -42,7 +42,15 @@ def play(board,side,s):
             for x in line:out[x]=side
     return out
 
-def game(seed):
+def encode_square(square,mode):
+    if mode=="low6":
+        return chr(0x40+square) if square<63 else "?"
+    return chr(ord("0")+square)
+
+def input_square(ch,mode):
+    return ch&63 if mode=="low6" else ((ch-ord("0"))&0xff)&63
+
+def game(seed,mode="offset64"):
     rng=random.Random(seed);board=initial();side="X";human=[];passes=0
     for _ in range(130):
         ms=legal(board,side)
@@ -51,7 +59,7 @@ def game(seed):
             if not legal(board,other):return human,board,passes
             side=other;passes+=1;continue
         if side=="X":
-            s=rng.choice(ms);human.append(chr(ord("0")+s))
+            s=rng.choice(ms);human.append(encode_square(s,mode))
         else:s=min(ms)
         board=play(board,side,s);side="O" if side=="X" else "X"
     raise AssertionError("oracle did not terminate")
@@ -68,8 +76,8 @@ def marker(board):
     x,o=board.count("X"),board.count("O")
     return ">" if o>x else "<" if x>o else "="
 
-def check_one(release,test,seed):
-    moves,want,passes=game(seed)
+def check_one(release,test,seed,mode):
+    moves,want,passes=game(seed,mode)
     with tempfile.TemporaryDirectory(prefix=f"othello-v46-{seed}-") as temp:
         d=Path(temp);shutil.copyfile(release,d/"OTHELLO.COM");shutil.copyfile(test,d/"OTHTEST.COM")
         # Exercise two aliases that decode to initially illegal squares
@@ -99,30 +107,32 @@ def check_one(release,test,seed):
         x,o=want.count("X"),want.count("O")
         print(f"seed {seed}: PASS ({x}-{o}, {passes} passes, winner {expected})")
 
-def check_single_character_map():
-    # The preferred printable range '0' through 'o' maps to 0..63.
-    # All other byte values alias modulo 64; board legality is still checked.
+def check_single_character_map(mode):
     preferred=[]
     for ch in range(256):
-        value=((ch-ord("0"))&0xff)&63
-        if ord("0")<=ch<=ord("o"):
-            preferred.append((ch,value))
-            if value!=ch-ord("0"):
-                raise AssertionError(f"preferred input mapping mismatch: {ch:02x}")
+        value=input_square(ch,mode)
+        if mode=="low6":
+            expected=(ch==ord("?") or 0x40<=ch<=0x7e)
+            if expected: preferred.append((ch,value))
+        else:
+            expected=0x30<=ch<=0x6f
+            if expected: preferred.append((ch,value))
         row,column=divmod(value,8)
         offset=row*10+column
         one_past=12+offset
         absolute=0x80+one_past
         if not 12<=one_past<=89 or not 0x8c<=absolute<=0xd9:
             raise AssertionError(f"absolute PSP board pointer out of range: {ch:02x}")
-    if len(preferred)!=64 or preferred[0]!=(ord("0"),0) or preferred[-1]!=(ord("o"),63):
-        raise AssertionError(f"unexpected preferred input map: {len(preferred)} entries")
-    print("single-character square map: PASS (256 input bytes; modulo-64 aliases; 64 preferred codes)")
+        if expected and value!=(ch&63 if mode=="low6" else ch-0x30):
+            raise AssertionError(f"preferred input mapping mismatch: {ch:02x}")
+    if len(preferred)!=64 or {value for _,value in preferred}!=set(range(64)):
+        raise AssertionError(f"preferred input alphabet is not a 64-square bijection: {len(preferred)} entries")
+    print(f"single-character square map: PASS (256 input bytes; {mode} aliases; 64 preferred keys)")
 
-def check_aam_aad_square_conversion():
+def check_aam_aad_square_conversion(mode):
     # AAM 8: AH=byte//8, AL=byte%8. AAD 10: AL=AH*10+AL.
     for ch in range(256):
-        normalized=((ch-ord("0"))&0xff)&63
+        normalized=input_square(ch,mode)
         aam_ah=normalized//8
         aam_al=normalized%8
         aad_result=aam_ah*10+aam_al
@@ -132,7 +142,7 @@ def check_aam_aad_square_conversion():
             raise AssertionError(
                 f"AAM/AAD mismatch at {ch:02x}: {aad_result} != {expected_offset}"
             )
-    print("AAM 8 + AAD 10 conversion: PASS (256 input bytes with modulo-64 aliases)")
+    print(f"AAM 8 + AAD 10 conversion: PASS (256 input bytes; {mode} aliases)")
 
 def check_v46_direct_cp437_render_and_score():
     # Verify the exact byte stream emitted by the 8086 renderer.
@@ -159,24 +169,26 @@ def check_find_return_zero_flag_contract():
         raise AssertionError(f"find return flags wrong: human ZF={human_zf}, CPU ZF={cpu_zf}")
     print("find-return ZF side dispatch: PASS")
 
-def main(release,test):
+def main(release,test,mode="offset64"):
     release=Path(release).resolve();test=Path(test).resolve()
-    check_single_character_map()
+    check_single_character_map(mode)
     check_v46_direct_cp437_render_and_score()
-    check_aam_aad_square_conversion()
+    check_aam_aad_square_conversion(mode)
     check_find_return_zero_flag_contract()
     # Seed 1 fills every square before neither side can move; this covers
     # the full-board terminal path as well as CPU wins, human wins and passes.
     outcomes=set()
     for seed in (0,1,11,13,25):
-        _,board,_=game(seed);outcomes.add(marker(board))
+        _,board,_=game(seed,mode);outcomes.add(marker(board))
         if seed==1 and "." in board:
             raise AssertionError("seed 1 must terminate with all 64 squares occupied")
-        check_one(release,test,seed)
+        check_one(release,test,seed,mode)
     if outcomes!={">","<","="}:
         raise AssertionError(f"test seeds did not cover wins and draw: {outcomes}")
     print(f"Othello full-game verification: PASS ({release.stat().st_size} bytes; both winners and draw; board and pass-count oracles)")
 
 if __name__=="__main__":
-    if len(sys.argv)!=3:raise SystemExit("usage: v46-oracle RELEASE.COM TEST.COM")
-    main(sys.argv[1],sys.argv[2])
+    if len(sys.argv) not in (3,4):raise SystemExit("usage: othello-oracle RELEASE.COM TEST.COM [offset64|low6]")
+    mode=sys.argv[3] if len(sys.argv)==4 else "offset64"
+    if mode not in ("offset64","low6"):raise SystemExit(f"unknown input mode: {mode}")
+    main(sys.argv[1],sys.argv[2],mode)
