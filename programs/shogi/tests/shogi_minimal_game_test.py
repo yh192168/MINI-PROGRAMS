@@ -18,7 +18,7 @@ INPUT = 0x1310
 OUTPUT = bytearray()
 
 
-def run(path: str, keys: bytes):
+def run(path: str, keys: bytes, board_setup: bytes | None = None):
     image = Path(path).read_bytes()
     if len(image) > BOARD - LOAD:
         raise AssertionError(f"COM image overlaps board RAM: {len(image)} bytes")
@@ -37,6 +37,7 @@ def run(path: str, keys: bytes):
     key_lines = iter(keys.splitlines(keepends=True))
     output = bytearray()
     exits = []
+    setup_applied = [False]
 
     def on_code(machine, address, size, _data):
         # The Shogi ray loop's unsegmented MOV AL,[BX] must always address the
@@ -68,6 +69,11 @@ def run(path: str, keys: bytes):
                 output.append(ch)
                 pos += 1
         elif ah == 0x0A:
+            if board_setup is not None and not setup_applied[0]:
+                if len(board_setup) != 130:
+                    raise AssertionError(f"board_setup must be 130 bytes, got {len(board_setup)}")
+                machine.mem_write(BOARD, board_setup)
+                setup_applied[0] = True
             try:
                 line = next(key_lines)
             except StopIteration:
