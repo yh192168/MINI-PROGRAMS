@@ -759,7 +759,7 @@ test submits an eight-character invalid line, then a valid pawn move; it
 checks that the first line is rejected safely and the second move still
 produces the expected board update and CPU reply.
 
-- v61 size: **309 B**** in NASM 3.01 default and `-Ox`.
+- v61 size: **309 B** in NASM 3.01 default and `-Ox`.
 - Default and `-Ox` images are byte-identical.
 - SHA-256: `b0758730d5924ec4323195da96e223027520d08ed52614db9fa2832831833a5e`.
 - GitHub Actions [run 52309684246](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309684246)
