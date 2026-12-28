@@ -616,5 +616,19 @@ For this program and NASM 3.01, `-Ox` produces a byte-identical image to the def
 - The oracle also checked every possible input byte for a valid 0–63 square mapping and checked the 64 preferred printable keys form a complete one-to-one map.
 - Instrumented test image: 434 bytes; excluded from the release measurement.
 - GitHub Actions [run 52409406100](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52409406100), Othello regression job 162117423230, passed every step.
-- Current complete-game minimum in this repository: **184 bytes**. The 30–47 byte selector fragments are separate components, not complete games.
+- At the v51 milestone, the complete-game minimum was **184 bytes**; v52 later reduced it to 183 bytes. The 30–47 byte selector fragments are separate components, not complete games.
+- Guinness title approval and certification are not claimed.
+
+## 2026-12-29 — Complete game v52: 183 bytes (current verified minimum)
+
+- Source: `dos8086/othello_game_v52.asm`; builders: `build-game-v52.sh` and `build-game-v52-test.sh`.
+- Change: accumulate the board score while the 80-byte text-board rendering loop is already visiting `board+11` through `board+90`. Initialize BL to `0x88` (the three fixed `0x7f` bytes at `board+8..10`, plus the historical `0x0b` bias), then add each rendered byte. This replaces the separate 83-byte terminal score scan.
+- The move search uses BL for ray deltas, so the accumulated BX is pushed before `find` and restored at the two exits (`.movehuman` and `.over`). POP preserves the flags from `find`, so the existing ZF-based human/CPU dispatch is retained.
+- The independent oracle now has a `running` score contract and checks the test image's saved byte against `(0x0b + sum(board[8:91])) & 0xff`, in addition to exact final board, pass count, and winner checks.
+- Release image: **183 bytes**, 1 byte below v51 and 7 bytes below v46.
+- SHA-256: `47f5575b5780ac2059c5b582024bb1f0e855d3b719f78b99cb7bd907b8d0009f`; NASM 3.01 default and `-Ox` are byte-identical.
+- Both release images passed five full DOSBox games in `low6` input mode and `running` score mode: CPU win, two human wins, draw, forced passes, and a full 64-disc ending. The score-byte, final-board, pass-count, and winner oracles all passed.
+- Instrumented test image: 433 bytes; excluded from release size.
+- GitHub Actions [run 52410383531](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52410383531), Othello regression job 162120689817, passed every step.
+- Current complete-game minimum in this repository: **183 bytes**. The 30–47 byte selector fragments remain separate components, not complete games.
 - Guinness title approval and certification are not claimed.
