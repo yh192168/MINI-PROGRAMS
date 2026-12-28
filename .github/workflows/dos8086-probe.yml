@@ -288,6 +288,7 @@ jobs:
           test "$(wc -c < build/shogi-minimal-game-v58.com)" -eq 315
           test "$(wc -c < build/shogi-minimal-game-v58-opt.com)" -eq 315
           cmp build/shogi-minimal-game-v57.com build/shogi-minimal-game-v57-opt.com
+          test "$(sha256sum build/shogi-minimal-game-v58.com | awk '{print $1}')" = "92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4"
           cmp build/shogi-minimal-game-v58.com build/shogi-minimal-game-v58-opt.com
           test "$(wc -c < build/shogi-minimal-game-v53.com)" -eq 323
           test "$(wc -c < build/shogi-minimal-game-v53-opt.com)" -eq 323
@@ -659,4 +660,6 @@ jobs:
             build/shogi-first-move-100-opt.com
             build/shogi-first-move-90.com
             build/shogi-first-move-90-opt.com
+            build/shogi-minimal-game-v58.com
+            build/shogi-minimal-game-v58-opt.com
           if-no-files-found: error
