@@ -620,3 +620,39 @@ still supplies the second coordinate. However, on the 8086 both
   experiment is retained as a measured no-gain candidate, not a new minimum.
 
 The accepted reduced-rule interaction minimum remains v56 at **316 B**.
+
+
+## 2026-12-28 — v58: return through the DOS COM startup stack (315 bytes)
+
+v58 replaces the two-byte `INT 20h` at the program's quit label with the
+one-byte near `RET`. This is valid for a DOS `.COM` program because DOS
+places a zero word on the initial stack for termination, while the PSP begins
+with the `INT 20h` instruction at offset 0000h. With CS still equal to the
+PSP segment, `RET` pops the startup zero word into IP and execution continues
+at PSP:0000, which invokes DOS termination. This saves exactly one byte.
+
+The stack is balanced at both paths to `.quit`: the user quit command is
+handled at the top-level input loop, and a failed computer move returns from
+`generate` after its per-piece `PUSH CX` has been paired with
+`POP CX`. The ordinary subroutine `CALL generate` has also returned before
+the quit branch is taken. The replacement therefore consumes the DOS-provided
+termination word rather than an internal return address.
+
+The emulator setup was corrected to model this COM startup contract. It now
+writes the zero termination word at the initial SP (FFFEh in the 64-KiB test
+layout) and retains `CD 20` at PSP:0000. The tests continue to start with DF
+set, so the existing `CLD` remains necessary for the string operations.
+
+- v58 size: **315 B** in NASM 3.01 default and `-Ox`.
+- The two executable images are byte-identical.
+- SHA-256: `92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4`.
+- GitHub Actions [run 52303935248](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52303935248)
+  passed the exact size assertions and the compact interaction suite for both
+  binaries, including two human moves, CPU replies, invalid move rejection,
+  quit handling, board-edge moves, and mailbox bounds.
+
+v58 is the current measured minimum for this reduced-rule DOS interaction
+profile. It remains **not standard Shogi**: captured pieces are discarded
+rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, and
+repetition are not implemented.
