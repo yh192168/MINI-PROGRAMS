@@ -656,3 +656,40 @@ profile. It remains **not standard Shogi**: captured pieces are discarded
 rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
 king safety/check evasion, pawn-drop mate, checkmate adjudication, and
 repetition are not implemented.
+
+
+## 2026-12-28 — v59: stop a sliding ray with its loop counter (311 bytes)
+
+When the generator encountered an enemy piece on a sliding ray, the v58
+implementation cleared DL, then tested DL and branched to the next direction
+before continuing the ray. v59 instead sets the active ray count CL to one
+when the square contains an enemy piece. The common `ADD BL,DL / LOOP .ray`
+then decrements that count to zero and falls through to the next direction.
+The ray therefore ends immediately after considering the first occupied
+square, without a separate DL test and conditional branch.
+
+This removes four bytes:
+- replace `XOR DL,DL` (2 B) with `MOV CL,1` (2 B);
+- remove `TEST DL,DL` (2 B) and `JZ .next_direction` (2 B).
+
+The change relies on the invariant that CH remains zero during a ray scan.
+The outer scan counter is initialized to 130 (0x0082) and saved before the
+direction loop; the ray setup changes only CL. Thus `LOOP` observes the
+intended 1- or 9-step count. A targeted emulator test injects a board fixture
+with a rook, an enemy blocker, and another enemy piece beyond it. It verifies
+that the farther piece cannot be captured through the blocker. A second
+fixture verifies that the same rook can capture the enemy when the
+intermediate square is empty. Both cases also check mailbox sentinels.
+
+- v59 size: **311 B** in NASM 3.01 default and `-Ox`.
+- The two executable images are byte-identical.
+- SHA-256: `6c445d6a7dce772308e9b47099dab7b8eb1a2647995ce05c12de4befda2237db`.
+- GitHub Actions [run 52305739229](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52305739229)
+  passed the exact-size checks, compact interaction suite, and targeted
+  capture-ray tests for both binaries.
+
+v59 is the current measured minimum for this reduced-rule DOS interaction
+profile. It remains **not standard Shogi**: captured pieces are discarded
+rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, and
+repetition are not implemented.
