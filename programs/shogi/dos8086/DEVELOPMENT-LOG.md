@@ -575,3 +575,28 @@ v54 saves six bytes over the prior v50 candidate and five over v52. It remains
 a reduced-rule pseudo-legal movement game rather than standard Shogi:
 capture-to-hand, promotion, drops, nifu, dead-rank rules, king safety/check
 evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-28 — v55/v56: 317 B / 316 B
+
+The v55 candidate replaces the two calls to `format_square` with one
+two-iteration output loop. It swaps DL and DH between iterations so the same
+conversion and output sequence prints the source and destination coordinates.
+The measured result is 317 bytes, two bytes smaller than v54's 319 bytes.
+
+v56 then changes `mov cx,2` to `mov cl,2`, saving one more byte. This relies
+on a control-flow/register invariant, not a guess: the successful return path
+in `generate` restores the scan counter saved by `push cx`. That counter
+was initialized as 130 decimal (0x0082), so CH is zero. The caller can safely
+replace only CL with 2, resulting in CX=2 for the LOOP instruction. The
+interaction test exercises both coordinate outputs and CPU replies.
+
+- v55: **317 B**, SHA-256
+  `09861bab666f2e6c2974e5118a65b243be9d0f07b803af79f46c95116a20798b`.
+- v56: **316 B**, SHA-256
+  `6ffe2413e6d8c575af86cad0491384640e3c659860800141e583f285d2b471ad`.
+- NASM 3.01 default and `-Ox` outputs are byte-identical for both.
+- CI [run 52286066705](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52286066705)
+  passed the compact interaction test for v55 and v56, both optimized and
+  unoptimized.
+
