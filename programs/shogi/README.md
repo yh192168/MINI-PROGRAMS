@@ -21,7 +21,8 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM input-checked prototype | **289 B** | v8; rejects empty source squares; reduced rules |
 | DOS COM side-checked prototype | **299 B** | v11; rejects empty sources and human attempts to move opponent-side pieces; reduced rules |
 | DOS COM multi-check prototype | **307 B** | v13; also rejects friendly-occupied destinations; reduced rules |
-| DOS COM movement-geometry prototype | **475 B** | v3; pseudo-legal movement vectors and sliding rays; no board display; reduced rules |
+| DOS COM movement-geometry prototype | **475 B** | v3 historical candidate; pseudo-legal movement vectors and sliding rays; reduced rules |
+| DOS COM current reduced-rule interaction profile | **340 B** | v45; mirrored mailbox columns, pseudo-legal movement vectors and sliding rays; reduced rules |
 | DOS COM ASCII-board prototype | **583 B** | v3 plus 9×9 plain-text board, coordinate labels and side-coded pieces; reduced rules |
 
 The freestanding 5,264 B Linux ELF is a separate playable-engine profile. It uses direct Linux x86-64 syscalls and has no libc or dynamic-loader dependency. It accepts the standard-start USI workflow and filters legal moves; it does not load arbitrary SFEN positions, maintain in-process repetition history, or track move numbers. Its 5,264-byte size is therefore not the same contract as a general-purpose full-SFEN USI engine. The 5,264 B candidate, SHA-256 `b76f0132746714904fd0315b06fccc57cb32df258a0d54c2a4fba2010990f548`, passed the freestanding protocol tests in [GitHub Actions run #51913014049](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913014049). It is 8 bytes smaller than the prior 5,272 B candidate.
@@ -77,18 +78,23 @@ All Shogi implementation files are inside `programs/shogi/`. The project-wide we
 
 ## DOS COM reduced-rule interaction result
 
-The current minimum-size DOS profile is the **406-byte 8086 COM v22**. It was
-built with NASM 3.01, and both default and `-Ox` builds are identical and pass
-the DOS interaction suite in [CI run 52094921752](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52094921752).
+The current minimum-size DOS profile is the **340-byte 8086 COM v45**. It was
+built with NASM 3.01; default and `-Ox` builds are byte-identical and both pass
+the DOS interaction suite in [CI run 52254394284](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52254394284).
 Its SHA-256 is
-`51a05d303106326cd8cbb58db00692d8351ae7973b8f7964a8469567e175e43e`.
+`2951411f4a5632d1b5a4cb1f7fd44533df30342f10ac11cef1e3e74cc5af7307`.
 
-This is a reduced-rule human-input / deterministic-CPU-reply prototype. It
-checks piece movement geometry and sliding rays, but discards captures and
-does not implement promotion, hands/drops, nifu, dead-rank restrictions, king
-safety/check evasion, pawn-drop mate, checkmate adjudication, or repetition.
-It is not equivalent to the 4,144-byte Linux terminal profile, which has a
-much broader standard-rule implementation.
+v45 reverses the internal mailbox file direction while preserving ordinary
+USI file/rank notation. This saves 4 bytes versus v42 by simplifying input
+and output coordinate conversion; its regression tests cover pawn movement,
+edge files, king movement, initial rook/bishop placement, and a bishop diagonal
+move. It remains a reduced-rule human-input / deterministic-CPU-reply
+prototype: it validates pseudo-legal movement geometry and sliding rays, but
+discards captures and does not implement promotion, hands/drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication, or repetition. The earlier 406-byte v22 is a historical
+milestone. Neither is equivalent to the 4,144-byte Linux terminal profile,
+which has a much broader standard-rule implementation.
 
 The chronological per-version changes and byte counts are recorded in the
 [DOS COM development log](dos8086/DEVELOPMENT-LOG.md).
