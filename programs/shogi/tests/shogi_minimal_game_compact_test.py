@@ -13,7 +13,7 @@ from shogi_minimal_game_test import run
 SENTINEL = 0xC0
 
 
-def check(path: str) -> None:
+def check(path: str, sentinel: int = SENTINEL) -> None:
     size = Path(path).stat().st_size
 
     # Two accepted human pawn moves and two computer replies.
@@ -31,9 +31,9 @@ def check(path: str) -> None:
 
     for offset, value in enumerate(board):
         row, column = divmod(offset, 10)
-        if not (2 <= row <= 10 and column < 9) and value != SENTINEL:
+        if not (2 <= row <= 10 and column < 9) and value != sentinel:
             raise AssertionError(
-                f"mailbox sentinel corrupted at offset {offset}: {value:#04x}"
+                f"mailbox sentinel corrupted at offset {offset}: {value:#04x} != {sentinel:#04x}"
             )
 
     # Reject a geometrically impossible pawn move, then accept a legal move.
@@ -56,6 +56,7 @@ def check(path: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: shogi_minimal_game_compact_test.py GAME.COM")
-    check(sys.argv[1])
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("usage: shogi_minimal_game_compact_test.py GAME.COM [SENTINEL]")
+    sentinel = int(sys.argv[2], 0) if len(sys.argv) == 3 else SENTINEL
+    check(sys.argv[1], sentinel)
