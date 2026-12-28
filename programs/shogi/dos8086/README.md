@@ -18,39 +18,47 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v61 (309 bytes)
+## Smallest verified reduced-rule interaction profile: v63 (305 bytes)
 
-- Source: `shogi_minimal_game_v61.asm`
+- Source: \`shogi_minimal_game_v63.asm\`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **309 bytes**
-- SHA-256: `b0758730d5924ec4323195da96e223027520d08ed52614db9fa2832831833a5e`
-- Verification: [GitHub Actions run 52309684246](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309684246)
+- Size: **305 bytes**
+- SHA-256: \`e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a\`
+- Verification: [GitHub Actions run 52311985334](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52311985334)
 
-v61 retains the 309-byte v60 complemented-piece encoding and additionally
-bounds DOS buffered input to four characters without adding instructions.
-The input buffer begins at `back+1`, where the initial back-rank table stores
-the value 5. DOS AH=0Ah counts the carriage return in its maximum, so this
-permits four typed characters. The back-rank table has already been consumed
-by board initialization before the first input; reusing it as the input
-buffer is therefore safe. Its maximum, count, four typed characters and
-carriage return remain inside the back-rank data area and do not reach the
-direction table.
+v63 uses a page-aligned 256-byte scan window beginning at \`7F00h\`. The
+actual 130-byte mailbox remains at the start of this window, preserving
+the low-byte coordinate offsets used by the existing parser and move
+generator. The remaining 126 bytes are initialized as FFh sentinels.
 
-v60 used `back+2`, whose value was 8, permitting a longer line that could
-overwrite the first direction bytes. The v61 regression test feeds an
-eight-character invalid line, then a valid pawn move; the latter must still
-be accepted and produce a CPU reply. The regression passes in both default
-and `-Ox` builds.
+The outer scan no longer needs a 130-step counter. It increments BP through
+\`7FFFh\`; after the final padded byte, \`INC BP\` reaches \`8000h\` and sets
+SF, so \`JNS .scan\` terminates the scan. This removes the outer-loop counter
+and its per-piece CX preservation, reducing v61 by four bytes.
 
-NASM 3.01 default and `-Ox` produce byte-identical 309-byte images.
-GitHub Actions [run 52309684246](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309684246)
-passed the exact-size check, general interaction suite, and bounded-input
-regression for both builds.
+**Runtime memory requirement:** the DOS COM program's data segment must have
+writable offsets through \`7FFFh\`, i.e. at least 32 KiB of memory from the
+PSP segment base. The window \`7F00h–7FFFh\` must be available. This is a
+stricter memory precondition than the earlier candidates and must be kept
+with the size claim. The test suite verifies that the 126 padding bytes
+remain FFh after ordinary interaction, long input, blocked rook, and direct
+capture tests.
 
-v60 is the preceding 309-byte candidate. Its complemented CPU-piece codes,
-FFh mailbox sentinel, and `XOR AL,DH / SUB AL,DH` direction reversal save
-two bytes relative to v59. v59 is 311 B; v58 is 315 B.
+NASM 3.01 default and \`-Ox\` produce byte-identical 305-byte files.
+GitHub Actions [run 52311985334](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52311985334)
+passed the exact-size assertion, default/optimized comparison, general
+interaction tests, bounded-input regression, capture-ray tests, and padding
+integrity assertion for both builds.
+
+v62 reached 305 B in assembly but was rejected because its \`7F7Eh\` base
+shifted the low-byte board coordinates; the independent interaction test
+found that no CPU replies were produced. v63 fixes this by page-aligning
+the base to \`7F00h\` and padding the scan through \`7FFFh\`.
+
+v61 is the preceding 309-byte input-bounded candidate. v60 is also 309 B
+and introduced complemented CPU-piece codes and branch-free direction
+reversal. v59 is 311 B; v58 is 315 B.
 
 This remains a reduced-rule movement prototype, not standard Shogi. Captures
 are discarded rather than added to hands; promotion, drops, nifu, dead-rank
