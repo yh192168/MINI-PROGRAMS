@@ -397,6 +397,8 @@ jobs:
           nasm -Ox -DTEST_FILE_INPUT=1 -f bin -o "${RUNNER_TEMP}/OTHELLO-v51-OX-TEST.COM" programs/othello/dos8086/othello_game_v51.asm
           test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v51.COM" | tr -d ' ')" = 184
           test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v51-OX.COM" | tr -d ' ')" = 184
+          test "$(sha256sum "${RUNNER_TEMP}/OTHELLO-v51.COM" | cut -d ' ' -f 1)" = 6b4a49a1e8ad816a0892e5b531f1e43b42e3142767f70b2b1002ea4f0786b917
+          test "$(sha256sum "${RUNNER_TEMP}/OTHELLO-v51-OX.COM" | cut -d ' ' -f 1)" = 6b4a49a1e8ad816a0892e5b531f1e43b42e3142767f70b2b1002ea4f0786b917
           sha256sum "${RUNNER_TEMP}/OTHELLO-v51.COM" "${RUNNER_TEMP}/OTHELLO-v51-OX.COM"
       - name: Differential-test v51 default executable
         run: |
