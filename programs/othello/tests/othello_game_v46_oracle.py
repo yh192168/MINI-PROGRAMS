@@ -72,9 +72,9 @@ def check_one(release,test,seed):
     moves,want,passes=game(seed)
     with tempfile.TemporaryDirectory(prefix=f"othello-v46-{seed}-") as temp:
         d=Path(temp);shutil.copyfile(release,d/"OTHELLO.COM");shutil.copyfile(test,d/"OTHTEST.COM")
-        # Exercise the single-character range checks before an in-range but
-        # illegal opening move. Each malformed byte must be rejected without
-        # changing the board; then the oracle's legal move sequence proceeds.
+        # Exercise two aliases that decode to initially illegal squares
+        # before a preferred-range but illegal opening move. They must not
+        # change the board; then the oracle's legal move sequence proceeds.
         invalid = "/p"
         (d/"PLAY.TXT").write_bytes((invalid+"0"+"".join(moves)).encode("ascii"))
         # The release writes its final marker through INT 29h, which is
@@ -100,50 +100,39 @@ def check_one(release,test,seed):
         print(f"seed {seed}: PASS ({x}-{o}, {passes} passes, winner {expected})")
 
 def check_single_character_map():
-    # Input bytes '0' through 'o' encode square indices 0..63. Dividing
-    # by eight yields row and column; AAD converts row*10+column.
-    accepted=[]
+    # The preferred printable range '0' through 'o' maps to 0..63.
+    # All other byte values alias modulo 64; board legality is still checked.
+    preferred=[]
     for ch in range(256):
-        value=(ch-ord("0"))&0xff
-        actual=value<=63
-        expected=ord("0")<=ch<=ord("o")
-        if actual!=expected:
-            raise AssertionError(f"single-character range mismatch: {ch:02x}")
-        if actual:
-            row,column=divmod(value,8)
-            offset=((row*10)+column)&0xff
-            if offset!=row*10+column:
-                raise AssertionError(f"mailbox offset mismatch: {ch:02x}")
-            one_past=12+offset
-            absolute=0x80+one_past
-            if not 12<=one_past<=89 or not 0x8c<=absolute<=0xd9:
-                raise AssertionError(f"absolute PSP board pointer out of range: {ch:02x}")
-            accepted.append((ch,value,offset,one_past,absolute))
-    if len(accepted)!=64 or accepted[0][1:]!=(0,0,12,0x8c) or accepted[-1][1:]!=(63,77,89,0xd9):
-        raise AssertionError(f"unexpected single-character map: {len(accepted)} entries")
-    if accepted[0][3]!=12 or accepted[-1][3]!=89:
-        raise AssertionError("one-past board pointer endpoints do not match")
-    print("single-character square map: PASS (256 input bytes; 64 legal codes)")
+        value=((ch-ord("0"))&0xff)&63
+        if ord("0")<=ch<=ord("o"):
+            preferred.append((ch,value))
+            if value!=ch-ord("0"):
+                raise AssertionError(f"preferred input mapping mismatch: {ch:02x}")
+        row,column=divmod(value,8)
+        offset=row*10+column
+        one_past=12+offset
+        absolute=0x80+one_past
+        if not 12<=one_past<=89 or not 0x8c<=absolute<=0xd9:
+            raise AssertionError(f"absolute PSP board pointer out of range: {ch:02x}")
+    if len(preferred)!=64 or preferred[0]!=(ord("0"),0) or preferred[-1]!=(ord("o"),63):
+        raise AssertionError(f"unexpected preferred input map: {len(preferred)} entries")
+    print("single-character square map: PASS (256 input bytes; modulo-64 aliases; 64 preferred codes)")
 
 def check_aam_aad_square_conversion():
     # AAM 8: AH=byte//8, AL=byte%8. AAD 10: AL=AH*10+AL.
     for ch in range(256):
-        normalized=(ch-ord("0"))&0xff
-        accepted=normalized<=63
-        expected=ord("0")<=ch<=ord("o")
-        if accepted!=expected:
-            raise AssertionError(f"one-byte range mismatch at {ch:02x}")
-        if accepted:
-            aam_ah=normalized//8
-            aam_al=normalized%8
-            aad_result=aam_ah*10+aam_al
-            row,column=divmod(normalized,8)
-            expected_offset=row*10+column
-            if aad_result!=expected_offset:
-                raise AssertionError(
-                    f"AAM/AAD mismatch at {ch:02x}: {aad_result} != {expected_offset}"
-                )
-    print("AAM 8 + AAD 10 conversion: PASS (256 input bytes)")
+        normalized=((ch-ord("0"))&0xff)&63
+        aam_ah=normalized//8
+        aam_al=normalized%8
+        aad_result=aam_ah*10+aam_al
+        row,column=divmod(normalized,8)
+        expected_offset=row*10+column
+        if aad_result!=expected_offset:
+            raise AssertionError(
+                f"AAM/AAD mismatch at {ch:02x}: {aad_result} != {expected_offset}"
+            )
+    print("AAM 8 + AAD 10 conversion: PASS (256 input bytes with modulo-64 aliases)")
 
 def check_v46_direct_cp437_render_and_score():
     # Verify the exact byte stream emitted by the 8086 renderer.
