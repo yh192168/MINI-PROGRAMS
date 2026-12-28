@@ -378,3 +378,40 @@ candidate still remains a reduced-rule prototype, not standard Shogi. Captured
 pieces are discarded; promotion, hands/drops, nifu, dead-rank restrictions,
 king safety/check evasion, pawn-drop mate, checkmate adjudication, and
 repetition remain unimplemented.
+
+
+## 2026-12-28 — v46 reaches 336 bytes; v47 size-only experiment rejected
+
+### v46: combine both coordinate bytes in one word operation
+
+Starting from the 340-byte mirrored-file v45, v46 uses 16-bit immediate arithmetic
+to adjust both characters loaded by `LODSW`:
+
+- Input: `SUB AX,0x5F31` replaces separate 8-bit subtraction instructions.
+- Output: `ADD AX,0x5F31` replaces separate additions to AL and AH.
+
+The ordinary NASM 3.01 build and `-Ox` both measure **336 B**, 4 bytes below v45
+and 8 bytes below v42. The two images are byte-identical.
+
+- v46 SHA-256: `967579b796b0c072517abbd0a06bdb48a3bb3ceeff26ae1440582b2453922086`.
+- v45 comparison: 340 B, SHA-256
+  `2951411f4a5632d1b5a4cb1f7fd44533df30342f10ac11cef1e3e74cc5af7307`.
+- v42 optimizer matrix: `-O0` 345 B; `-O1` 390 B; `-O2` and `-Ox` 344 B.
+- GitHub Actions [run 52255035673](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52255035673)
+  passed the full DOS assembly and interaction matrix, including mirrored
+  rook/bishop placement, bishop diagonal movement, invalid coordinate input,
+  edge-file moves, and king movement.
+
+### v47: 335-byte CPU-candidate comparison experiment rejected
+
+v47 removed the CPU-side branch that bypasses the human-input move comparison,
+and instead attempted to use an untouched mailbox sentinel as the comparison
+key. It assembled to **335 B** in both default and `-Ox` modes, but the CPU
+then produced no reply. The human-input and CPU-selection paths require
+different candidate acceptance behavior; the sentinel does not replace that
+conditional path.
+
+GitHub Actions [run 52255408621](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52255408621)
+failed the independent interaction test because the expected two CPU replies
+were absent. v47 is retained as a rejected experiment and removed from the
+active CI matrix. The accepted minimum remains **336 B, v46**.
