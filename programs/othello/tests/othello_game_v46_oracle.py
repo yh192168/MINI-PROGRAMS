@@ -186,7 +186,7 @@ def main(release,test):
         check_one(release,test,seed)
     if outcomes!={">","<","="}:
         raise AssertionError(f"test seeds did not cover wins and draw: {outcomes}")
-    print(f"Othello v46 full-game verification: PASS ({release.stat().st_size} bytes; both winners and draw; board and pass-count oracles)")
+    print(f"Othello full-game verification: PASS ({release.stat().st_size} bytes; both winners and draw; board and pass-count oracles)")
 
 if __name__=="__main__":
     if len(sys.argv)!=3:raise SystemExit("usage: v46-oracle RELEASE.COM TEST.COM")
