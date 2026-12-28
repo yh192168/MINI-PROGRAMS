@@ -1,7 +1,9 @@
 bits 16
 cpu 8086
 org 0x100
-; v47: use untouched board sentinel as the CPU move-comparison key
+; REJECTED v47: 335 B, but removing the CPU bypass branch prevents CPU moves.
+; This source is retained as a failed size-only experiment; do not use as a game.
+; v47 experiment: compare against an untouched board sentinel.
 
 board equ 0x1000
 state equ board+130
