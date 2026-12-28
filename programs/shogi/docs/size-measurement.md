@@ -417,24 +417,28 @@ or repetition. It is not functionally equivalent to the 4,144-byte Linux
 human-playable terminal profile.
 
 
-## DOS 8086 reduced-rule interaction profile v59 (2026-12-28)
+## DOS 8086 reduced-rule interaction profile v60 (2026-12-28)
 
 | Target | Scope | File bytes | SHA-256 |
 |---|---|---:|---|
-| DOS 8086 COM | Text I/O, human move input, deterministic CPU reply, reduced-rule pseudo-legal movement | **311** | `6c445d6a7dce772308e9b47099dab7b8eb1a2647995ce05c12de4befda2237db` |
+| DOS 8086 COM | Text I/O, human move input, deterministic CPU reply, reduced-rule pseudo-legal movement | **309** | `40c4ffc2cab278e1989e563416594034f5fbfa3430d8028d50d76f5117b4f1a3` |
 
-v59 replaces the capture-stop sequence `XOR DL,DL / TEST DL,DL /
-JZ .next_direction` with a single ray-counter change, `MOV CL,1`. The
-shared `ADD BL,DL / LOOP .ray` then finishes the ray after considering
-the first occupied square. This removes four bytes while retaining the
-sliding-piece blocker rule. Targeted emulator fixtures verify both a blocked
-rook ray and a direct rook capture with an empty intermediate square.
+v60 stores computer-side piece codes as bitwise complements, uses FFh as
+the mailbox sentinel, and sets DH to 00h/FFh for human/computer move
+generation. Direction reversal is performed by `XOR AL,DH / SUB AL,DH`:
+the zero mask leaves a human direction unchanged, while the FFh mask
+computes the two's-complement negation for the computer. This replaces the
+six-byte conditional branch plus NEG sequence with four bytes.
 
-NASM 3.01 default and `-Ox` produce byte-identical 311-byte outputs.
-GitHub Actions [run #52305739229](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52305739229)
-passed exact-size checks and both general and capture-ray interaction tests.
+The FFh sentinel and complemented piece codes are covered by the emulator
+tests. Both default and `-Ox` builds pass ordinary play, invalid move,
+quit, edge, king, blocked-rook, and direct-capture cases.
 
-v58 is the preceding 315-byte candidate. This remains a reduced-rule game,
-not standard Shogi: capture-to-hand, promotion, drops, nifu, dead-rank
-restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
-and repetition are not implemented.
+NASM 3.01 default and `-Ox` produce byte-identical 309-byte outputs.
+GitHub Actions [run #52308108772](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308108772)
+passed exact-size checks and all general and targeted tests for both builds.
+
+v59 is the preceding 311-byte candidate and v58 is 315 bytes. This remains
+a reduced-rule game, not standard Shogi: capture-to-hand, promotion, drops,
+nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate,
+checkmate adjudication and repetition are not implemented.
