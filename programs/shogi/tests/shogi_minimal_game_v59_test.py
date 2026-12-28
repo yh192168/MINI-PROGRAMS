@@ -27,7 +27,7 @@ def check(path: str) -> None:
     blocked = empty_board()
     blocked[85] = ENEMY_PAWN  # 6g: the first occupied square on the ray
     blocked[84] = ENEMY_PAWN  # 5g: must not be reachable through 6g
-    out, replies, final_board = run(path, b"7g5g\rq\r", bytes(blocked))
+    out, replies, blocked_final = run(path, b"7g5g\rq\r", bytes(blocked))
     if replies:
         raise AssertionError(f"blocked rook ray was accepted; replies={replies!r}, output={out!r}")
     if tuple(blocked_final[i] for i in (86, 85, 84)) != (ROOK, ENEMY_PAWN, ENEMY_PAWN):
