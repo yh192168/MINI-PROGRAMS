@@ -693,3 +693,43 @@ profile. It remains **not standard Shogi**: captured pieces are discarded
 rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
 king safety/check evasion, pawn-drop mate, checkmate adjudication, and
 repetition are not implemented.
+
+
+## 2026-12-28 — v60: complemented side encoding removes conditional negation (309 bytes)
+
+The v59 generator used `TEST DH,DH / JZ .oriented / NEG AL` to reverse a
+piece's direction when the computer side moved. v60 changes the board
+encoding for the computer side and uses DH as an all-zero or all-one mask:
+
+- Human-side pieces retain their positive piece-kind codes.
+- Computer-side pieces are stored as the bitwise complement of their
+  piece-kind code. The computer pawn is FEh; the computer back-rank pieces
+  are similarly complemented.
+- Empty squares remain 00h. Mailbox sentinels become FFh.
+- DH is 00h for human move generation and FFh for computer move generation.
+
+The direction conversion is now `XOR AL,DH / SUB AL,DH`. For DH=00h this
+leaves AL unchanged. For DH=FFh it computes `~AL - FFh`, which is
+`~AL + 1 = -AL` modulo 256. This replaces the six-byte conditional
+test/branch/NEG sequence with four bytes and saves **2 B**. The top-side
+piece initialization and sentinel comparisons are changed consistently;
+the move-vector table and mailbox geometry are unchanged.
+
+The test matrix uses the FFh sentinel and complemented computer pieces for
+v60. It verifies two human pawn moves and two computer replies, invalid move
+rejection, quit handling, both board edges, a king step, a rook blocked by
+an intervening enemy piece, and a direct rook capture when the intermediate
+square is empty. The general interaction test and targeted capture-ray test
+both pass in default and `-Ox` builds.
+
+- v60 size: **309 B** in NASM 3.01 default and `-Ox`.
+- The two executable images are byte-identical.
+- SHA-256: `40c4ffc2cab278e1989e563416594034f5fbfa3430d8028d50d76f5117b4f1a3`.
+- GitHub Actions [run 52308108772](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308108772)
+  passed exact-size checks and all general and targeted tests for both builds.
+
+v60 is the current measured minimum for this reduced-rule DOS interaction
+profile. It remains **not standard Shogi**: captured pieces are discarded
+rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, and
+repetition are not implemented.
