@@ -297,3 +297,20 @@ v22 SHA-256: `51a05d303106326cd8cbb58db00692d8351ae7973b8f7964a8469567e175e43e`.
 ### Current measured minimum and scope
 
 The smallest accepted DOS COM interaction candidate in this series is v22 at **406 bytes**. This is 33 bytes below v13 (439 B), 52 bytes below v6 (458 B), and 80 bytes below the earlier 486-byte movement-geometry baseline. It is a reduced-rule Shogi-like game, **not standard Shogi**: captured pieces are discarded instead of entering hands; promotion, drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition are not implemented. The more complete standard-rule-oriented terminal profile remains the separate 4,144-byte Linux x86-64 executable.
+
+
+## 2026-12-27 — DOS COM v40–v42: 344 bytes
+
+The v40–v42 candidates were assembled with NASM 3.01 for 8086 and tested in the DOS interaction harness. Both default and `-Ox` output were measured. Results are from [CI run 52102745371](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52102745371).
+
+| Candidate | Bytes | Delta | Change |
+|---|---:|---:|---|
+| v40 | 350 | — | Loads the direction-table base directly into SI, removing the AX/SI exchange |
+| v41 | 345 | −5 | Reuses the generator's BP/BX source/destination pointers during board update; removes coordinate-to-address recomputation |
+| v42 | **344** | **−1** | Skips preserving the human move coordinates in DX, because only the CPU reply is printed |
+
+For v41 and v42, the move generator returns with BP pointing to the source square and BX pointing to the destination square. Applying the move with `XCHG AL,[BP]` followed by `MOV [BX],AL` reuses those already-computed addresses. This is a real reduction in the assembled binary, not a source-line-count estimate.
+
+v42 SHA-256: `e0df06f9081a39d89ce04cb44aa0321eaac46daaab8890c6de4feafe1907efe3`.
+
+The accepted 344-byte profile remains a reduced-rule interaction prototype, not standard Shogi. Captured pieces are discarded; promotion, hands/drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition are not implemented. The v43 coordinate-parser experiment is being measured separately and is not included in this accepted result until its CI interaction tests complete.
