@@ -176,10 +176,13 @@ def main(release,test):
     check_v46_direct_cp437_render_and_score()
     check_aam_aad_square_conversion()
     check_find_return_zero_flag_contract()
-    # These fixed seeds exercise CPU wins, human wins, and forced-pass cases.
+    # Seed 1 fills every square before neither side can move; this covers
+    # the full-board terminal path as well as CPU wins, human wins and passes.
     outcomes=set()
-    for seed in (0,11,13,25):
+    for seed in (0,1,11,13,25):
         _,board,_=game(seed);outcomes.add(marker(board))
+        if seed==1 and "." in board:
+            raise AssertionError("seed 1 must terminate with all 64 squares occupied")
         check_one(release,test,seed)
     if outcomes!={">","<","="}:
         raise AssertionError(f"test seeds did not cover wins and draw: {outcomes}")
