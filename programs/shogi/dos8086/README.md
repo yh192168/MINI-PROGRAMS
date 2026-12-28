@@ -18,32 +18,38 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v59 (311 bytes)
+## Smallest verified reduced-rule interaction profile: v60 (309 bytes)
 
-- Source: `shogi_minimal_game_v59.asm`
+- Source: `shogi_minimal_game_v60.asm`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **311 bytes**
-- SHA-256: `6c445d6a7dce772308e9b47099dab7b8eb1a2647995ce05c12de4befda2237db`
-- Verification: [GitHub Actions run 52305739229](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52305739229)
+- Size: **309 bytes**
+- SHA-256: `40c4ffc2cab278e1989e563416594034f5fbfa3430d8028d50d76f5117b4f1a3`
+- Verification: [GitHub Actions run 52308108772](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308108772)
 
-v59 starts from v58 (315 B) and simplifies the ray-stop logic. When an enemy
-piece is encountered along a sliding move, it sets the active ray counter
-CL to one. The shared `ADD BL,DL / LOOP .ray` then reaches zero and leaves
-the ray after considering that occupied square. The previous implementation
-cleared DL and separately tested DL with a conditional branch. Replacing
-that sequence removes four bytes while preserving the rule that a sliding
-piece cannot move through an occupied square.
+v60 reduces the direction-reversal logic from six bytes to four. The
+computer-side board pieces are now stored as the bitwise complement of
+their piece-kind codes; the mailbox sentinel is FFh. DH is 00h while
+generating the human move and FFh while generating the computer move.
+The direction offset is converted by `XOR AL,DH / SUB AL,DH`: the human
+direction remains unchanged, while the computer direction becomes the
+two's-complement negation. This replaces `TEST DH,DH / JZ / NEG AL`
+and saves two bytes without adding a branch.
 
-The CI includes specific board fixtures: a rook cannot capture an enemy
-piece beyond an intervening enemy blocker, but can capture the same target
-when the intervening square is empty. Both fixtures check mailbox borders.
-NASM 3.01 default and `-Ox` produce byte-identical 311-byte files, and both
-pass the ordinary compact interaction tests and the targeted capture-ray
-tests.
+The board initializer, sentinel comparison, top-side rook/bishop values,
+and computer pawn code were adjusted to the complementary representation.
+The movement-vector table and mailbox geometry are unchanged.
 
-v58 is the preceding 315-byte candidate. It uses the DOS COM initial stack
-termination word with a one-byte `RET` instead of `INT 20h`.
+The v60 test matrix verifies two human moves and two computer replies,
+illegal-move handling, quit handling, edge moves, king movement, the FFh
+mailbox sentinels, a rook blocked by an intervening enemy, and direct capture
+with an empty intermediate square. NASM 3.01 default and `-Ox` produce
+byte-identical 309-byte files. Both passed the general and targeted tests.
+
+v59 is the preceding 311-byte candidate, which saves four bytes by using
+the ray counter to terminate a sliding move after the first occupied square.
+v58 is the preceding 315-byte candidate, which uses the DOS COM initial
+stack termination word with a one-byte `RET` instead of `INT 20h`.
 
 This remains a reduced-rule movement prototype, not standard Shogi. Captures
 are discarded rather than added to hands; promotion, drops, nifu, dead-rank
