@@ -18,38 +18,39 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v60 (309 bytes)
+## Smallest verified reduced-rule interaction profile: v61 (309 bytes)
 
-- Source: `shogi_minimal_game_v60.asm`
+- Source: `shogi_minimal_game_v61.asm`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
 - Size: **309 bytes**
-- SHA-256: `40c4ffc2cab278e1989e563416594034f5fbfa3430d8028d50d76f5117b4f1a3`
-- Verification: [GitHub Actions run 52308108772](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308108772)
+- SHA-256: `b0758730d5924ec4323195da96e223027520d08ed52614db9fa2832831833a5e`
+- Verification: [GitHub Actions run 52309684246](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309684246)
 
-v60 reduces the direction-reversal logic from six bytes to four. The
-computer-side board pieces are now stored as the bitwise complement of
-their piece-kind codes; the mailbox sentinel is FFh. DH is 00h while
-generating the human move and FFh while generating the computer move.
-The direction offset is converted by `XOR AL,DH / SUB AL,DH`: the human
-direction remains unchanged, while the computer direction becomes the
-two's-complement negation. This replaces `TEST DH,DH / JZ / NEG AL`
-and saves two bytes without adding a branch.
+v61 retains the 309-byte v60 complemented-piece encoding and additionally
+bounds DOS buffered input to four characters without adding instructions.
+The input buffer begins at `back+1`, where the initial back-rank table stores
+the value 5. DOS AH=0Ah counts the carriage return in its maximum, so this
+permits four typed characters. The back-rank table has already been consumed
+by board initialization before the first input; reusing it as the input
+buffer is therefore safe. Its maximum, count, four typed characters and
+carriage return remain inside the back-rank data area and do not reach the
+direction table.
 
-The board initializer, sentinel comparison, top-side rook/bishop values,
-and computer pawn code were adjusted to the complementary representation.
-The movement-vector table and mailbox geometry are unchanged.
+v60 used `back+2`, whose value was 8, permitting a longer line that could
+overwrite the first direction bytes. The v61 regression test feeds an
+eight-character invalid line, then a valid pawn move; the latter must still
+be accepted and produce a CPU reply. The regression passes in both default
+and `-Ox` builds.
 
-The v60 test matrix verifies two human moves and two computer replies,
-illegal-move handling, quit handling, edge moves, king movement, the FFh
-mailbox sentinels, a rook blocked by an intervening enemy, and direct capture
-with an empty intermediate square. NASM 3.01 default and `-Ox` produce
-byte-identical 309-byte files. Both passed the general and targeted tests.
+NASM 3.01 default and `-Ox` produce byte-identical 309-byte images.
+GitHub Actions [run 52309684246](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309684246)
+passed the exact-size check, general interaction suite, and bounded-input
+regression for both builds.
 
-v59 is the preceding 311-byte candidate, which saves four bytes by using
-the ray counter to terminate a sliding move after the first occupied square.
-v58 is the preceding 315-byte candidate, which uses the DOS COM initial
-stack termination word with a one-byte `RET` instead of `INT 20h`.
+v60 is the preceding 309-byte candidate. Its complemented CPU-piece codes,
+FFh mailbox sentinel, and `XOR AL,DH / SUB AL,DH` direction reversal save
+two bytes relative to v59. v59 is 311 B; v58 is 315 B.
 
 This remains a reduced-rule movement prototype, not standard Shogi. Captures
 are discarded rather than added to hands; promotion, drops, nifu, dead-rank
