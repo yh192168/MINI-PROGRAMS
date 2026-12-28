@@ -123,22 +123,21 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "verified-complete-game-190B-v46; human-one-byte-square-input; DOS-COM-runtime; selector-components-excluded",
+      "status": "verified-complete-game-188B-v47; human-one-byte-square-input; DOS-COM-runtime; selector-components-excluded",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
       "path": "programs/othello",
       "verified_candidate": {
-        "bytes": 47,
+        "bytes": 188,
         "platform": "Intel 8086 real mode / DOS COM",
         "format": "flat DOS COM",
-        "profile": "caller-supplied normalized Othello 10x10 mailbox; first legal move selector",
-        "sha256": "25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b",
-        "toolchain": "NASM 3.01; flat COM; default and -Ox outputs byte-identical",
-        "verification": "737 deterministic game positions and 19 directional/ray-length cases passed for NASM default and -Ox builds using dependency-free Python 8086 subset emulator and independent Othello rules oracle; GitHub Actions run 51947604561",
-        "preconditions": "ES=DS, DF=0; normalized 10x10 mailbox at DS:1000h; empty=1, own=0, opponent=0x80, border=2",
-        "result": "DI points one byte past first legal square; 1064h means NO_MOVE",
-        "scope": "Position selector only; does not apply flips, retain match history, or render a game"
+        "profile": "v47 complete standard 8x8 human-vs-CPU Othello game; one-byte square input; text-only board output; all flips, forced passes, terminal detection, and winner/draw output",
+        "sha256": "8991b8336dd489455297b7367c8475153c41f28933834c93cb84597ec4b7a610",
+        "toolchain": "NASM 3.01; strict 8086; default and -Ox outputs byte-identical",
+        "verification": "Both default and -Ox 188-byte COM builds passed five complete DOSBox games against independent Python Othello rules oracle, including full 64-disc terminal board; release image hash pinned in CI; GitHub Actions run 52308668106 job 161773398623",
+        "runtime": "DOS COM PSP startup and DOS keyboard/console services; no C runtime or dynamic loader",
+        "scope": "Complete playable game; test-only 438-byte image is excluded from measurement"
       },
       "other_verified_candidates": [
         {
