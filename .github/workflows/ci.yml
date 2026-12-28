@@ -374,3 +374,18 @@ jobs:
       - name: Differential-test v49 -Ox executable
         run: |
           python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v49-OX.COM" "${RUNNER_TEMP}/OTHELLO-v49-OX-TEST.COM"
+      - name: Assemble v50 modulo-64 input candidate (default and -Ox)
+        run: |
+          sh programs/othello/dos8086/build-game-v50.sh "${RUNNER_TEMP}/OTHELLO-v50.COM"
+          sh programs/othello/dos8086/build-game-v50-test.sh "${RUNNER_TEMP}/OTHELLO-v50-TEST.COM"
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/OTHELLO-v50-OX.COM" programs/othello/dos8086/othello_game_v50.asm
+          nasm -Ox -DTEST_FILE_INPUT=1 -f bin -o "${RUNNER_TEMP}/OTHELLO-v50-OX-TEST.COM" programs/othello/dos8086/othello_game_v50.asm
+          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v50.COM" | tr -d ' ')" = 186
+          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v50-OX.COM" | tr -d ' ')" = 186
+          sha256sum "${RUNNER_TEMP}/OTHELLO-v50.COM" "${RUNNER_TEMP}/OTHELLO-v50-OX.COM"
+      - name: Differential-test v50 default executable
+        run: |
+          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v50.COM" "${RUNNER_TEMP}/OTHELLO-v50-TEST.COM"
+      - name: Differential-test v50 -Ox executable
+        run: |
+          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v50-OX.COM" "${RUNNER_TEMP}/OTHELLO-v50-OX-TEST.COM"
