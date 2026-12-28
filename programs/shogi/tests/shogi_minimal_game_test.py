@@ -108,7 +108,7 @@ def main(path: str, sentinel: int = 0x0F, mirrored_files: bool = False):
 
     # Open the bishop diagonal with a pawn move, then move the bishop one
     # square diagonally. This verifies the initial rook/bishop mirror mapping.
-    out, replies, board = run(path, b"7g7f\\r8h7g\\rq\\r")
+    out, replies, board = run(path, b"7g7f\r8h7g\rq\r")
     if len(replies) != 2:
         raise AssertionError(f"bishop diagonal move failed: {replies!r}; output={out!r}")
     bishop_source, bishop_target = (97, 86) if mirrored_files else (91, 82)
