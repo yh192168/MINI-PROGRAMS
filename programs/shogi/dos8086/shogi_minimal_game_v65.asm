@@ -1,0 +1,169 @@
+bits 16
+cpu 8086
+org 0x100
+; v65: reuse DI after pawn initialization as the base for the four remaining pieces
+
+board equ 0x7f00
+state equ board+130
+moves equ 0x1200
+start:
+    cld
+    mov di,board
+    mov al,0xff
+    mov cx,256
+    rep stosb
+    xor ax,ax
+    mov di,board+20
+    mov dl,9
+.zero:
+    mov cl,9
+    rep stosb
+    inc di
+    dec dl
+    jnz .zero
+    mov si,back
+    mov di,board+100
+    mov cl,9
+.top:
+    lodsb
+    stosb
+    not al
+    mov [di-81],al
+    loop .top
+    mov ax,0xfe01
+    mov di,board+80
+    mov cl,9
+.pawns:
+    stosb
+    mov [di-41],ah
+    loop .pawns
+    ; DI is board+89 after nine paired STOSB writes.
+    mov byte [di-58],228
+    mov byte [di-52],219
+    mov byte [di+2],36
+    mov byte [di+8],27
+.loop:
+    mov dx,input_buf
+    mov ah,0x0a
+    int 0x21
+    mov si,input_buf+1
+    lodsw
+    cmp ax,0x7101
+    je .quit
+    cmp al,4
+    jne .loop
+    dec si
+    mov di,si
+    lodsw
+    sub ax,0x5f31
+    aad
+    stosb
+    lodsw
+    sub ax,0x5f31
+    aad
+    stosb
+
+    xor dh,dh
+    call generate
+    jc .loop
+    xor al,al
+    xchg al,[bp]
+    mov [bx],al
+    mov dh,0xff
+    call generate
+    jc .quit
+    xchg ax,dx
+    xor al,al
+    xchg al,[bp]
+    mov [bx],al
+    mov cl,2
+.print_coordinate:
+    mov al,dl
+    aam
+    add ax,0x5f31
+    int 0x29
+    xchg al,ah
+    int 0x29
+    xchg dl,dh
+    loop .print_coordinate
+    mov al,13
+    int 0x29
+    mov al,10
+    int 0x29
+    jmp .loop
+
+.quit:
+    ret
+
+generate:
+    mov bp,board
+    xor ch,ch
+.scan:
+    mov si,bp
+    lodsb
+    xor al,dh
+    js .scan_next
+    mov si,directions-1
+    cbw
+    add si,ax
+.direction:
+    lodsb
+    shl al,1
+    jz .finished
+    mov cl,1
+    jnc .step
+    mov cl,9
+.step:
+    sar al,1
+    mov bx,bp
+    xor al,dh
+    sub al,dh
+.oriented:
+    xchg al,dl
+    add bl,dl
+.ray:
+    mov al,[bx]
+    cmp al,0xff
+    je .next_direction
+    test al,al
+    jz .candidate
+    xor al,[bp]
+    jns .next_direction
+    mov cl,1
+.candidate:
+    mov ax,bp
+    mov ah,bl
+    test dh,dh
+    jnz .found
+    cmp ax,[di-2]
+    je .found
+.continue:
+    add bl,dl
+    loop .ray
+.next_direction:
+    jmp short .direction
+.finished:
+.scan_next:
+    inc bp
+    jns .scan
+    stc
+    ret
+.found:
+    ret
+
+back:
+    db 3,5,8,16,14,16,8,5,3
+input_buf equ back+1
+
+db 0
+directions:
+    db 0x76,0
+    db 0xf6,0
+    db 0x6b,0x6d,0
+    db 0x75,0x76,0x77,0x09,0x0b,0
+    db 0x09,0x0b
+    db 0x75,0x76,0x77,0x7f,0x01,0x0a,0
+    db 0x76,0x7f,0x01,0x0a
+    db 0xf5,0xf7,0x89,0x8b,0
+    db 0x75,0x77,0x09,0x0b
+    db 0xf6,0xff,0x81,0x8a,0
