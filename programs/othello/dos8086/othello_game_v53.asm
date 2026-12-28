@@ -4,6 +4,10 @@ org 100h
 
 board equ 80h
 
+; Rejected experiment: CL is also the remaining SCASB mailbox count in find.
+; This per-ray DEC CL exhausts that count after the first invalid empty square.
+; Keep this file as a measured failed experiment, not as a playable release.
+
 ; Input: @ through ~ map to squares 0..62; ? maps to square 63.
 ; AND AL,63 makes every other byte alias to one of those 64 squares.
 ; The running score starts with 3 leading 0x7f cells plus the 0x0b bias.
