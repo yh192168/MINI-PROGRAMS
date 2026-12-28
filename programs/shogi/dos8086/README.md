@@ -146,7 +146,7 @@ compressed payload, extra executable header, GUI, or external game engine is
 included. It still uses DOS console/keyboard services at runtime.
 
 
-## Current smallest interaction executable: v48 at 332 bytes
+## Current smallest interaction executable: v50 at 325 bytes
 
 | Source | Size | Change |
 |---|---:|---|
@@ -155,7 +155,9 @@ included. It still uses DOS console/keyboard services at runtime.
 | `shogi_minimal_game_v42.asm` | 344 B | Removes unnecessary preservation of the human move coordinates |
 | `shogi_minimal_game_v45.asm` | 340 B | Mirrors mailbox columns to shorten input and output file-coordinate conversion |
 | `shogi_minimal_game_v46.asm` | 336 B | Combines both coordinate-byte adjustments into 16-bit immediate arithmetic |
-| `shogi_minimal_game_v48.asm` | **332 B** | Copies both back ranks in one shared pass, generating the upper-side flags on the fly |
+| `shogi_minimal_game_v48.asm` | 332 B | Copies both back ranks in one shared pass, generating the upper-side flags on the fly |
+| `shogi_minimal_game_v49.asm` | 331 B | Copies both pawn ranks in one shared pass using AL/AH |
+| `shogi_minimal_game_v50.asm` | **325 B** | Uses post-STOSB DI offsets to write paired rows without a second pointer register |
 
 v45 keeps standard USI file/rank coordinates at the interface. Its internal
 mailbox columns run in the opposite direction from the earlier versions.
@@ -188,6 +190,24 @@ GitHub Actions [run 52256556805](https://github.com/yh192168/MINI-PROGRAMS/actio
 passed the assembly, size checks, and full mirrored-file interaction tests.
 v48 is 12 B smaller than v42.
 
+v49 combines both pawn-row fills into one pass. It holds the lower-side pawn
+byte in AL and the upper-side pawn byte in AH, writing the two rows through
+STOSB and [BX]. The default and `-Ox` builds are byte-identical at **331 B**.
+SHA-256: `1f3881b69e674a9f80f05838f203b2a22d047bd7151613bbe40517153a3f8ad4`.
+See [CI run 52257129606](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52257129606).
+
+v50 removes the BX pointer from both paired-row loops. After STOSB advances
+DI, `[DI-81]` addresses the corresponding upper-side back-rank square and
+`[DI-41]` addresses the upper-side pawn square. This saves 6 B over v49.
+NASM 3.01 default and `-Ox` both produce **325 B**, byte-identically.
+SHA-256: `0c7f67a3b165447db7d9b03c9bad1dcca784732a1e3d37de0eb1c5b233c75ce4`.
+[CI run 52257518527](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52257518527)
+passed all v48–v50 interaction tests. The CI workflow now pins the exact
+v50 size and hash.
+
+The 335-byte v47 experiment remains rejected because it removed a CPU-selection
+branch needed for computer replies; it stays outside the active CI matrix.
+
 The 335-byte v47 size-only experiment is retained as a rejected source file:
 it removed a branch required for CPU move selection and failed the interaction
 oracle. It is excluded from the active CI matrix.
@@ -211,7 +231,7 @@ All 288–583-byte and 336-/340-/406-byte DOS COM interaction candidates in this
 are reduced-rule prototypes, not complete standard Shogi. They discard
 captured pieces and do not implement promotion, hands/drops, nifu, dead-rank
 restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication,
-or repetition. The 332-byte v48, 336-byte v46, 340-byte v45, and 406-byte v22 validate movement geometry and sliding rays,
+or repetition. The 325-byte v50, 331-byte v49, 332-byte v48, 336-byte v46, 340-byte v45, and 406-byte v22 validate movement geometry and sliding rays,
 but it must not be presented as a standard-rule Shogi game.
 
 The separate 4,144-byte freestanding Linux x86-64 terminal executable remains
