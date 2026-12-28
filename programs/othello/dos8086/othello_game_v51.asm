@@ -4,6 +4,8 @@ org 100h
 
 board equ 80h
 
+; Input: @ through ~ map to squares 0..62; ? maps to square 63.
+; AND AL,63 makes every other byte alias to one of those 64 squares.
 ; Full-board endings retain the 0Bh score baseline: the final legal move
 ; exhausts all eight rays, leaving BX at the final +11 direction even when
 ; subsequent find calls see no empty squares and skip try entirely.
