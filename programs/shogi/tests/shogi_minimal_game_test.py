@@ -90,7 +90,7 @@ def run(path: str, keys: bytes):
     return bytes(output), replies, bytes(emu.mem_read(BOARD, 130))
 
 
-def main(path: str, sentinel: int = 0x0F):
+def main(path: str, sentinel: int = 0x0F, mirrored_files: bool = False):
     out, replies, board = run(path, b"7g7f\r2g2f\rq\r")
     if len(replies) != 2:
         raise AssertionError(f"expected two computer replies, got {replies!r}; output={out!r}")
@@ -100,7 +100,8 @@ def main(path: str, sentinel: int = 0x0F):
             raise AssertionError(
                 f"mailbox sentinel corrupted at offset {offset}: {value:#04x} != {sentinel:#04x}"
             )
-    if board[82] != 0 or board[72] != 1 or board[87] != 0 or board[77] != 1:
+    human_squares = (86, 76, 81, 71) if mirrored_files else (82, 72, 87, 77)
+    if tuple(board[i] for i in human_squares) != (0, 1, 0, 1):
         # The test does not assume the computer's chosen reply, but both human
         # pawn moves must have changed the human's original squares.
         raise AssertionError("human pawn moves were not applied to the internal board")
@@ -126,7 +127,10 @@ def main(path: str, sentinel: int = 0x0F):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: shogi_minimal_game_test.py GAME.COM [SENTINEL]")
-    expected_sentinel = int(sys.argv[2], 0) if len(sys.argv) == 3 else 0x0F
-    main(sys.argv[1], expected_sentinel)
+    if len(sys.argv) not in (2, 3, 4):
+        raise SystemExit("usage: shogi_minimal_game_test.py GAME.COM [SENTINEL] [mirror]")
+    expected_sentinel = int(sys.argv[2], 0) if len(sys.argv) >= 3 else 0x0F
+    mirrored_files = len(sys.argv) == 4 and sys.argv[3] == "mirror"
+    if len(sys.argv) == 4 and not mirrored_files:
+        raise SystemExit("fourth argument must be mirror")
+    main(sys.argv[1], expected_sentinel, mirrored_files)
