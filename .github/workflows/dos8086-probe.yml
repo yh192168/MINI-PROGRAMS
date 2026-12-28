@@ -236,8 +236,6 @@ jobs:
           test "$(wc -c < build/shogi-minimal-game-v42-opt.com)" -eq 344
           test "$(wc -c < build/shogi-minimal-game-v45.com)" -lt 344
           test "$(wc -c < build/shogi-minimal-game-v45-opt.com)" -lt 344
-          test "$(wc -c < build/shogi-minimal-game-v42.com)" -eq 344
-          test "$(wc -c < build/shogi-minimal-game-v42-opt.com)" -eq 344
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
