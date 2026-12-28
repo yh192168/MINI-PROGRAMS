@@ -2,7 +2,7 @@ name: Shogi DOS COM assembly probes
 
 on:
   push:
-    branches: [main]
+    branches: [main, minimize-shogi-othello-20261227]
     paths:
       - "programs/shogi/dos8086/*.asm"
       - "programs/shogi/dos8086/shogi_sfx_pack.py"
