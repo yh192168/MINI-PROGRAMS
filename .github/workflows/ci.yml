@@ -326,3 +326,6 @@ jobs:
       - name: Verify complete games including a full 64-disc ending
         run: |
           python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v46.COM" "${RUNNER_TEMP}/OTHELLO-v46-TEST.COM"
+      - name: Compare NASM optimizer modes with all five game fixtures
+        run: |
+          bash programs/othello/dos8086/assembler-matrix-v46.sh
