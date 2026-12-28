@@ -113,7 +113,7 @@ def main(path: str, sentinel: int = 0x0F, mirrored_files: bool = False):
         raise AssertionError(f"bishop diagonal move failed: {replies!r}; output={out!r}")
     bishop_source, bishop_target = (97, 86) if mirrored_files else (91, 82)
     if board[bishop_source] != 0 or board[bishop_target] != 27:
-        raise AssertionError("bishop was not relocated from its correctly mirrored initial square")
+        raise AssertionError(f"bishop relocation mismatch: src={board[bishop_source]:#04x} dst={board[bishop_target]:#04x} source_index={bishop_source} target_index={bishop_target} output={out!r} replies={replies!r}")
     top_bishop, top_rook = (31, 37) if mirrored_files else (37, 31)
     if board[top_bishop] != 219 or board[top_rook] != 228:
         raise AssertionError("opponent rook/bishop initial squares are incorrect")
