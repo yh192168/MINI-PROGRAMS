@@ -733,3 +733,42 @@ profile. It remains **not standard Shogi**: captured pieces are discarded
 rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
 king safety/check evasion, pawn-drop mate, checkmate adjudication, and
 repetition are not implemented.
+
+
+## 2026-12-28 — v61: bound buffered input without increasing the binary (309 bytes)
+
+v60 pointed the DOS buffered-input structure at `back+2`. That byte held
+the value 8, so DOS function AH=0Ah could accept up to seven typed
+characters plus carriage return. A line longer than the four-character move
+notation could therefore overwrite the first bytes of the direction table
+that follows the back-rank data.
+
+v61 moves the input buffer start one byte earlier, to `back+1`. That byte
+contains 5 in the back-rank initialization table and is already used before
+the first input operation. Once the starting board is initialized, the
+back-rank table is dead data and can safely be reused as the DOS input
+buffer. DOS AH=0Ah interprets the maximum count as including the carriage
+return, so a value of 5 permits at most four typed move characters. The
+buffer's count, four characters, and carriage return all fit within the
+back-rank data area and do not overlap the direction table.
+
+The assembly instructions and all addresses used by the code remain the
+same size: both v60 and v61 are **309 B**. The changed equate alters only
+the immediate buffer address in the executable. A dedicated regression
+test submits an eight-character invalid line, then a valid pawn move; it
+checks that the first line is rejected safely and the second move still
+produces the expected board update and CPU reply.
+
+- v61 size: **309 B**** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` images are byte-identical.
+- SHA-256: `b0758730d5924ec4323195da96e223027520d08ed52614db9fa2832831833a5e`.
+- GitHub Actions [run 52309684246](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309684246)
+  passed exact-size checks, ordinary interaction tests, and the bounded-input
+  regression in both builds.
+
+v61 is the current preferred 309-byte reduced-rule interaction image because
+it retains v60's size and behavior while closing the input-buffer overwrite
+case. It is still **not standard Shogi**: captured pieces are discarded
+rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, and
+repetition are not implemented.
