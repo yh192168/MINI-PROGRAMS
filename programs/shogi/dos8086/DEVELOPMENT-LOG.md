@@ -331,3 +331,50 @@ The candidate is rejected and must not be treated as a valid size improvement.
 The v42 image remains the accepted minimum at **344 bytes**. This is a useful
 regression result: byte count alone is not sufficient; coordinate semantics
 must remain identical.
+
+
+## 2026-12-28 — v44 rejected; v45 reduces the DOS COM image to 340 bytes
+
+### v44: paired-word initialization rejected
+
+The first attempt changed the top back-rank setup from a byte loop to four
+word operations plus a final byte. It looked attractive when counting executed
+iterations, but executable size counts the loop body only once. NASM 3.01
+measured **349 B** for both default and `-Ox`, 5 B larger than v42. SHA-256:
+`9d992c45114410553bf244b27955b9510e5516491574bd01a1115162c511edcf`.
+The candidate was rejected; it was not promoted into the passing test matrix.
+
+### v45: mirrored file indexing
+
+The mailbox columns were reflected horizontally. The legal-move vectors are
+left/right symmetric, so the direction table did not need to change. The
+initial rook and bishop placements were swapped on both sides to preserve the
+standard USI coordinates and starting position.
+
+This changed the coordinate transforms:
+
+- Input file: `9 - file` (subtract then negate) became `file - 1` (one
+  subtraction), saving 2 bytes in `parse_square`.
+- Output file: `NOT remainder; ADD ':'` became `ADD '1'`, saving 2 bytes
+  in `format_square`.
+- The mirrored file mapping retains the same USI-facing notation; only the
+  internal mailbox column numbering changes.
+
+NASM 3.01 measured **340 B** for both the default build and `-Ox`, a 4-byte
+reduction from v42's 344 B. Both outputs are byte-identical.
+
+- v45 SHA-256:
+  `2951411f4a5632d1b5a4cb1f7fd44533df30342f10ac11cef1e3e74cc5af7307`
+- v42 default and `-Ox`: 344 B, SHA-256
+  `e0df06f9081a39d89ce04cb44aa0321eaac46daaab8890c6de4feafe1907efe3`.
+- v42 optimizer matrix: `-O0` 345 B, `-O1` 390 B, `-O2` 344 B,
+  `-Ox` 344 B. Each variant passed the existing interaction tests.
+- GitHub Actions [run 52254394284](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52254394284)
+  passed the DOS 8086 assembly, size checks, and all interaction tests.
+
+The v45 test additionally checks the mirrored rook/bishop starting squares
+and opens the bishop diagonal with `7g7f` before testing `8h7g`. The 340-byte
+candidate still remains a reduced-rule prototype, not standard Shogi. Captured
+pieces are discarded; promotion, hands/drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, and
+repetition remain unimplemented.
