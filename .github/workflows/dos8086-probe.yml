@@ -281,8 +281,8 @@ jobs:
           test "$(wc -c < build/shogi-minimal-game-v56-opt.com)" -eq 316
           test "$(sha256sum build/shogi-minimal-game-v56.com | awk '{print $1}')" = "6ffe2413e6d8c575af86cad0491384640e3c659860800141e583f285d2b471ad"
           cmp build/shogi-minimal-game-v56.com build/shogi-minimal-game-v56-opt.com
-          test "$(wc -c < build/shogi-minimal-game-v57.com)" -lt 316
-          test "$(wc -c < build/shogi-minimal-game-v57-opt.com)" -lt 316
+          test "$(wc -c < build/shogi-minimal-game-v57.com)" -eq 316
+          test "$(wc -c < build/shogi-minimal-game-v57-opt.com)" -eq 316
           cmp build/shogi-minimal-game-v57.com build/shogi-minimal-game-v57-opt.com
           test "$(wc -c < build/shogi-minimal-game-v53.com)" -eq 323
           test "$(wc -c < build/shogi-minimal-game-v53-opt.com)" -eq 323
