@@ -180,8 +180,8 @@ jobs:
           nasm -O0 -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42-O0.com
           nasm -O1 -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42-O1.com
           nasm -O2 -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42-O2.com
-          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42.com
-          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v44.asm -o build/shogi-minimal-game-v44.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v44.asm -o build/shogi-minimal-game-v44-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v32.asm -o build/shogi-minimal-game-v32.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v32.asm -o build/shogi-minimal-game-v32-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v31.asm -o build/shogi-minimal-game-v31.com
@@ -230,6 +230,12 @@ jobs:
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
+          wc -c build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v44.com build/shogi-minimal-game-v44-opt.com
+          sha256sum build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v44.com build/shogi-minimal-game-v44-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v42.com)" -eq 344
+          test "$(wc -c < build/shogi-minimal-game-v42-opt.com)" -eq 344
+          test "$(wc -c < build/shogi-minimal-game-v44.com)" -le 344
+          test "$(wc -c < build/shogi-minimal-game-v44-opt.com)" -le 344
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
@@ -354,11 +360,11 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v41-opt.com 0xc0
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42.com 0xc0
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-opt.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v44.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v44-opt.com 0xc0
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-O0.com 0xc0
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-O1.com 0xc0
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-O2.com 0xc0
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42.com 0xc0
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-opt.com 0xc0
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v32.com 0x09
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v32-opt.com 0x09
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v31.com 0x09
@@ -493,13 +499,13 @@ jobs:
             build/shogi-minimal-game-v40-opt.com
             build/shogi-minimal-game-v41.com
             build/shogi-minimal-game-v41-opt.com
-            build/shogi-minimal-game-v42.com
-            build/shogi-minimal-game-v42-opt.com
+             build/shogi-minimal-game-v42.com
+             build/shogi-minimal-game-v42-opt.com
              build/shogi-minimal-game-v42-O0.com
              build/shogi-minimal-game-v42-O1.com
              build/shogi-minimal-game-v42-O2.com
-            build/shogi-minimal-game-v42.com
-            build/shogi-minimal-game-v42-opt.com
+             build/shogi-minimal-game-v44.com
+             build/shogi-minimal-game-v44-opt.com
             build/shogi-minimal-game-v32.com
             build/shogi-minimal-game-v32-opt.com
             build/shogi-minimal-game-v31.com
