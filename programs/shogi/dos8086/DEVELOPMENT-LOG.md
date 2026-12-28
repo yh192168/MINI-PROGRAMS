@@ -443,3 +443,46 @@ v48 is the current accepted minimum for this reduced-rule DOS interaction
 profile. It remains **not standard Shogi**: captured pieces are discarded;
 promotion, hands/drops, nifu, dead-rank restrictions, king safety/check
 evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-28 — v49: 331 bytes; v50: 325 bytes
+
+### v49: combine both pawn ranks in one pass
+
+v49 replaces the separate top-side and bottom-side pawn-row fills with one
+loop. It keeps the lower-side pawn byte in AL and the upper-side pawn byte in
+AH, writes the lower row with `STOSB`, and copies AH to the upper row through
+`[BX]`. The ordinary and `-Ox` binaries both measure **331 B** and are
+byte-identical.
+
+- v49 SHA-256:
+  `1f3881b69e674a9f80f05838f203b2a22d047bd7151613bbe40517153a3f8ad4`.
+- GitHub Actions [run 52257129606](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52257129606)
+  passed both v49 interaction tests.
+
+### v50: use DI's post-STOSB position for the opposite row
+
+v50 removes the independent BX pointers from both paired-row initialization
+loops. `STOSB` automatically advances DI, so after writing a lower-side byte,
+the upper-side location is reached with a fixed negative displacement:
+
+- Back rank: `MOV [DI-81],AL` writes the upper-side back-rank byte.
+- Pawn rank: `MOV [DI-41],AH` writes the upper-side pawn byte.
+
+This removes the two BX initializations and the repeated BX increments, saving
+6 B versus v49. The negative displacements are signed 8-bit offsets and remain
+valid in the strict 8086 instruction set.
+
+- v50 size: **325 B** in both NASM 3.01 default and `-Ox`.
+- v50 SHA-256:
+  `0c7f67a3b165447db7d9b03c9bad1dcca784732a1e3d37de0eb1c5b233c75ce4`.
+- v49 comparison: 331 B, SHA-256
+  `1f3881b69e674a9f80f05838f203b2a22d047bd7151613bbe40517153a3f8ad4`.
+- GitHub Actions [run 52257518527](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52257518527)
+  passed assembly, size measurements, and the default/`-Ox` interaction
+  tests for v48, v49, and v50.
+
+v50 is the current accepted minimum for this reduced-rule DOS interaction
+profile. It remains **not standard Shogi**: captured pieces are discarded;
+promotion, hands/drops, nifu, dead-rank restrictions, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
