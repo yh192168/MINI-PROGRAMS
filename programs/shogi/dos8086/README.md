@@ -18,35 +18,35 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v58 (315 bytes)
+## Smallest verified reduced-rule interaction profile: v59 (311 bytes)
 
-- Source: `shogi_minimal_game_v58.asm`
+- Source: `shogi_minimal_game_v59.asm`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **315 bytes**
-- SHA-256: `92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4`
-- Verification: [GitHub Actions run 52303935248](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52303935248)
+- Size: **311 bytes**
+- SHA-256: `6c445d6a7dce772308e9b47099dab7b8eb1a2647995ce05c12de4befda2237db`
+- Verification: [GitHub Actions run 52305739229](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52305739229)
 
-v58 starts from the verified 316-byte v56 candidate and replaces the
-two-byte `INT 20h` quit instruction with a one-byte near `RET`. DOS COM
-startup places a zero word on the stack for termination; the PSP at offset
-0000h contains `INT 20h`. Returning through that zero word therefore lands
-at PSP:0000 and terminates the process, saving one byte. This is safe because
-both quit paths have returned from the move generator and leave the internal
-stack balanced.
+v59 starts from v58 (315 B) and simplifies the ray-stop logic. When an enemy
+piece is encountered along a sliding move, it sets the active ray counter
+CL to one. The shared `ADD BL,DL / LOOP .ray` then reaches zero and leaves
+the ray after considering that occupied square. The previous implementation
+cleared DL and separately tested DL with a conditional branch. Replacing
+that sequence removes four bytes while preserving the rule that a sliding
+piece cannot move through an occupied square.
 
-The emulator now models the actual COM termination word at the initial stack
-pointer and executes the PSP's `INT 20h` after `RET`. NASM 3.01 default and
-`-Ox` produce byte-identical 315-byte files. Both passed the independent
-interaction suite.
+The CI includes specific board fixtures: a rook cannot capture an enemy
+piece beyond an intervening enemy blocker, but can capture the same target
+when the intervening square is empty. Both fixtures check mailbox borders.
+NASM 3.01 default and `-Ox` produce byte-identical 311-byte files, and both
+pass the ordinary compact interaction tests and the targeted capture-ray
+tests.
 
-v56 remains the preceding 316-byte candidate. v57 tried exchanging AL and DL
-in the coordinate-output loop, but 8086 encodes both `MOV r8,r8` and
-`XCHG r8,r8` in two bytes, so v57 remained 316 bytes and was not an
-improvement.
+v58 is the preceding 315-byte candidate. It uses the DOS COM initial stack
+termination word with a one-byte `RET` instead of `INT 20h`.
 
-This is a reduced-rule movement prototype, not standard Shogi. Captures are
-discarded rather than added to hands; promotion, drops, nifu, dead-rank
+This remains a reduced-rule movement prototype, not standard Shogi. Captures
+are discarded rather than added to hands; promotion, drops, nifu, dead-rank
 restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
 and repetition are absent. The 288-byte v4 listed above is smaller but has a
 different, trusted-input scope and is not the same input-checked interaction
