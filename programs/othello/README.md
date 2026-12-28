@@ -8,14 +8,17 @@ Status: playable human-vs-CPU terminal game, readable reference engine, and inde
 
 | Version | Bytes | Change | SHA-256 |
 |---|---:|---|---|
-| v46 | **190** | One-byte square code, direct CP437 board output; complete game and oracle-tested | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` |
+| v47 | **188** | Reorders ray comparisons so a successful bracket falls through to flip handling; removes unconditional jump | `8991b8336dd489455297b7367c8475153c41f28933834c93cb84597ec4b7a610` |
+| v46 | 190 | One-byte square code, direct CP437 board output; complete game and oracle-tested | `859424204e74e5b5f050910c643fca10a37fe8f5f395c3cbef47974072250b18` |
 | v32 | 224 | Shares failed-move and end-of-scan carry-return code; full game CI passed | `29d3fad86e51f15f7abd9c898a7617a7c61528348ef3b2015bd6d4462b3cafa3` |
 | v31 | 226 | Moves scan pointer advance into the shared invalid path; full game CI passed | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | v30 | 228 | Replaces two-byte INT 20h with one-byte RET to DOS COM PSP termination stub; full game CI passed | `d7b1258d9c275f59eb2094a8b76e7324bd4e6e025c2f6a07c5db9e28761678fd` |
 | v29 | 229 | Removes redundant fall-through jump; verified in full game CI | `677debbc8fbfda31f9049d517bc470c0611925a5322f727973a6deefe284f61c` |
 | v28 | 231 | Previous verified release | `625d8db1b64f5b724846edc7cda2f3a4cd5f01737226ae8cc4e7fd7d86e7ce89` |
 
-v47 verification: NASM 3.01 default and `-Ox` both produced the same 188-byte executable and SHA-256. Both binaries passed five complete DOSBox games against the independent Python rules oracle, including a full 64-disc terminal board. GitHub Actions [run 52308668106](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308668106), job 161773398623. Release SHA-256: `8991b8336dd489455297b7367c8475153c41f28933834c93cb84597ec4b7a610`; instrumented test image: 438 bytes.\n\nv46 verification: original candidate and full-game oracle passed in [run 52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467). The current dedicated workflow `.github/workflows/othello-game-8086-v46.yml` rebuilds the 190-byte release and 440-byte instrumented test image. The oracle checks all 256 input byte values, 64 square encodings, AAM/AAD conversion, CP437 output assumptions, and five complete games including a zero-empty-square ending (both winners and draw), final boards and pass counts. v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) remain historical releases.
+v47 verification: NASM 3.01 default and `-Ox` both produced the same 188-byte executable and SHA-256. Both binaries passed five complete DOSBox games against the independent Python rules oracle, including a full 64-disc terminal board. GitHub Actions [run 52308668106](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308668106), job 161773398623. Release SHA-256: `8991b8336dd489455297b7367c8475153c41f28933834c93cb84597ec4b7a610`; instrumented test image: 438 bytes.
+
+v46 verification: original candidate and full-game oracle passed in [run 52056993467](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52056993467). The current dedicated workflow `.github/workflows/othello-game-8086-v46.yml` rebuilds the 190-byte release and 440-byte instrumented test image. The oracle checks all 256 input byte values, 64 square encodings, AAM/AAD conversion, CP437 output assumptions, and five complete games including a zero-empty-square ending (both winners and draw), final boards and pass counts. v32 (224 B), v31 (226 B), v30 (228 B), v29 (229 B) and v28 (231 B) remain historical releases.
 
 ### NASM optimizer matrix (v46, verified)
 
@@ -74,16 +77,16 @@ The 424-byte Linux ELF and DOS COM candidates use different architectures, execu
 
 **Target: 100 bytes total for the complete game executable.** This is an engineering goal, not a current size or a Guinness rule. The code must remain one runnable game with human input, CPU replies, flips, pass handling, and end-game result; move-selection fragments do not qualify.
 
-The complete-game candidate is `dos8086/othello_game_v28.asm`. Unlike the byte-count selector fragments above, it is one complete executable that starts a match, accepts human moves, plays the CPU side, flips discs, handles passes, and reports the result. The interface is text-only.
+The current complete-game candidate is `dos8086/othello_game_v47.asm`. Unlike the byte-count selector fragments above, it is one complete executable that starts a match, accepts human moves, plays the CPU side, flips discs, handles passes, and reports the result. The interface is text-only.
 
 The target is an Intel 8086 DOS COM file assembled directly by NASM. The full `.COM` file is the measurement unit; code, messages, and embedded tables are included. Runtime board memory is not stored as a separate data file. The CPU strategy is deliberately basic: it chooses the first legal move in row-major order.
 
 Build and test:
 
 ```sh
-sh programs/othello/dos8086/build-game-v46.sh /tmp/othello-v46.com
-sh programs/othello/dos8086/build-game-v46-test.sh /tmp/othello-v46-test.com
-python3 programs/othello/tests/othello_game_v46_oracle.py /tmp/othello-v46.com /tmp/othello-v46-test.com
+sh programs/othello/dos8086/build-game-v47.sh /tmp/othello-v47.com
+sh programs/othello/dos8086/build-game-v47-test.sh /tmp/othello-v47-test.com
+python3 programs/othello/tests/othello_game_v46_oracle.py /tmp/othello-v47.com /tmp/othello-v47-test.com
 ```
 
 The test runs the assembled COM in DOSBox and compares a complete human-vs-CPU match against an independent Python rules oracle, including the final board, passes, and winner. NASM, DOSBox, and Xvfb are needed for this test target; they are not part of the distributed COM file.
@@ -101,7 +104,7 @@ make -C programs othello-play-build
 ./programs/othello/reference/othello-play
 ```
 
-You play X (Black); the CPU plays O (White) and selects the lowest-index legal move. Enter coordinates such as `d3`; enter `q` to quit. The game renders the 8×8 board and score, applies all bracketed flips through the reference rules engine, handles forced passes, and reports the final score and winner. The 231-byte v28 DOS COM is the compact complete-game candidate; the 30-byte v37 fragment and 47-byte v30 COM are only move-selection components.
+You play X (Black); the CPU plays O (White) and selects the lowest-index legal move. Enter coordinates such as `d3`; enter `q` to quit. The game renders the 8×8 board and score, applies all bracketed flips through the reference rules engine, handles forced passes, and reports the final score and winner. The 188-byte v47 DOS COM is the compact complete-game candidate; the 30-byte v37 fragment and 47-byte v30 COM are only move-selection components.
 
 Run the scripted interactive smoke test with `make -C programs othello-play-test`. CI first checks illegal-move rejection and clean quitting, then plays a complete deterministic match against the CPU. An independent Python rules oracle supplies the human moves and checks the final score and winner. This verifies one complete match path, not every possible game tree.
 
