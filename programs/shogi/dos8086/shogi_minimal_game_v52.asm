@@ -168,6 +168,7 @@ back:
     db 3,5,8,16,14,16,8,5,3
 input_buf equ back+2
 
+db 0
 directions:
     db 0x76,0
     db 0xf6,0
