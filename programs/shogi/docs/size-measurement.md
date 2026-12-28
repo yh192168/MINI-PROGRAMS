@@ -476,34 +476,49 @@ DOS 8086 reduced-rule interaction profile v63 (2026-12-28)
 
 | Target | Scope | File bytes | SHA-256 |
 |---|---|---:|---|
-| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **305** | \`e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a\` |
+| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **305** | `e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a` |
 
-v63 page-aligns the mailbox at \`7F00h\` and initializes a 256-byte window.
+v63 page-aligns the mailbox at `7F00h` and initializes a 256-byte window.
 The first 130 bytes are the 10x13 mailbox; the remaining 126 bytes are FFh
 padding. Because the mailbox base low byte is zero, existing coordinate and
 mailbox offsets remain unchanged.
 
-The outer scan uses \`INC BP / JNS .scan\` to stop after BP advances from
-\`7FFFh\` to \`8000h\`, eliminating the 130-step counter and per-piece CX
+The outer scan uses `INC BP / JNS .scan` to stop after BP advances from
+`7FFFh` to `8000h`, eliminating the 130-step counter and per-piece CX
 push/pop. This reduces v61 from 309 B to 305 B.
 
 Runtime precondition: the DOS COM data segment must provide writable offsets
-through \`7FFFh\` (at least 32 KiB from the PSP segment base). The full
-\`7F00h–7FFFh\` window must be available. This is stricter than the earlier
+through `7FFFh` (at least 32 KiB from the PSP segment base). The full
+`7F00h–7FFFh` window must be available. This is stricter than the earlier
 1000h mailbox candidates and must be stated with the result. The emulator
 checks that the 126 padding bytes remain FFh after play, input, blocked-rook,
 and direct-capture cases.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 305-byte outputs.
-SHA-256: \`e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a\`.
+NASM 3.01 default and `-Ox` produce byte-identical 305-byte outputs.
+SHA-256: `e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a`.
 GitHub Actions [run #52311985334](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52311985334)
 passed exact-size checks, byte comparison, general interaction, long-input,
 capture-ray, and padding-integrity tests for both builds.
 
 v62 was rejected: although it assembled to 305 B, placing the mailbox at
-\`7F7Eh\` shifted the low-byte coordinate offsets and caused the interaction
+`7F7Eh` shifted the low-byte coordinate offsets and caused the interaction
 test to fail. v63 page-aligns the mailbox to avoid that mismatch.
 
 This remains a reduced-rule game, not standard Shogi: capture-to-hand,
 promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
 pawn-drop mate, checkmate adjudication and repetition are not implemented.
+
+
+DOS 8086 rejected experiment v64 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| DOS 8086 COM | Reduced-rule interaction candidate; branchless ray-count experiment | 304 | \`25c86eb4224b9fcae2e71f19ad4b1277f17cfaa080aa6bb654d97beac5757f9e\` | Rejected: allows an illegal 5i-to-5a king move |
+
+The \`MOV CL,1 / ADC CL,8\` expression sets CL=9 when CF=0 and CL=10 when
+CF=1. CF=0 denotes a one-step direction, which needs CL=1. A fixture with
+only a king at 5i proves the error: v63 rejects the attempted move to 5a,
+but v64 applies it. [CI run #52314455631](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52314455631)
+reproduces the problem in default and \`-Ox\` binaries. The measured 304 B
+file is not a valid result and is excluded from the accepted minimum.
+
