@@ -216,3 +216,443 @@ A second file, `shogi_first_move_90.asm`, removes the packed AX return sequence.
 ### Boundary of the 100-byte claim
 
 The component depends on the caller to create and populate the mailbox and to interpret the return ABI. It is not a standalone executable game and must not be described as one. The 288-byte DOS COM interaction prototype and the 4,816-byte Linux terminal game remain separately measured artifacts with different behavior contracts. The new 100-byte target and these playable profiles are not interchangeable.
+
+
+## 2026-12-27 — Reduced-rule interaction candidate v3: 475 bytes (verified)
+
+This experiment targets the existing 486-byte reduced-rule DOS COM interaction prototype. It does not claim standard Shogi; its rule omissions are listed below.
+
+- Baseline: `shogi_minimal_game.asm`, 486 B.
+- v2 removes the materialized pseudo-legal move list and checks/returns candidates in one pass. It assembles to 488 B in both NASM default and `-Ox), and the existing interaction test passes. It is **not selected** because it is 2 B larger than the baseline.
+- v3 retains the single-pass candidate check and shortens coordinate conversion using 8086 `AAD`/`AAM` instructions. `LODSW` advances the input pointer over the two coordinate characters, so the old extra `ADD SI,2` is removed.
+- v3 release: **475 B** in both NASM default and `-Ox), a reduction of 11 B (2.26%) from the 486 B baseline.
+- v3 SHA-256: `4b5b11bd6c8c3ec99f267d5a68b830cf59ec4199c683cbac378057d01f3a4109`.
+- Both v3 images passed the same Unicorn DOS interaction test as the baseline in GitHub Actions [run 52087230959](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52087230959), job 161057397918. That workflow later stopped at the separate display candidate's test harness; the v3 test steps themselves completed successfully.
+
+### Contract and limitations
+
+v3 accepts four-character USI-style source/destination coordinates and returns a deterministic first pseudo-legal CPU reply. It implements piece movement vectors and sliding rays, but captured pieces are discarded rather than added to hands. It has no promotion, drops, nifu, dead-rank restrictions, king-safety/check evasion, pawn-drop mate, checkmate adjudication, or repetition. The compact executable also does not print the board. It is a reduced-rule interaction prototype, not a complete standard-Shogi game.
+
+A separate 583-byte display variant was assembled and verified in the follow-up [CI run 52087554978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52087554978), job 161058466719. The test checks the initial ASCII 9×9 board, rank/file labels, piece-side case, board redraw after two legal human moves and CPU replies, and successful exit. The first display test attempt found a test-harness bug: the register constants for `INT 29h` were imported inside the later `INT 21h` branch, making them local variables before assignment. The constants were moved to module scope, and the complete DOS COM probe workflow then passed. The 583-byte file remains a reduced-rule Shogi-like game, not standard Shogi.
+
+
+## 2026-12-27 — Reduced-rule COM v4–v6 and self-extractor measurement
+
+### Direct 8086 size reductions
+
+- v4 combines the source and destination comparison into one 16-bit compare. The move generator already forms the candidate as `AX = source | (destination << 8)`, and the two human input bytes are adjacent at `src`. Therefore `cmp ax,[src]` replaces separate low-byte and high-byte comparisons.
+- v4 measures **469 B**, down from v3's 475 B. NASM default and `-Ox` are byte-identical. SHA-256: `07c0940837b773454b7e7aa1462faf82fd0a8dec1e886cd13115e3516b1ea366`.
+- v5 stores the CPU's packed move in one word with `mov [src],ax` instead of two byte writes. It measures **465 B**, 4 B less than v4. SHA-256: `87e017907e803bc6e17ef5b2c82a05440886a135ba1101c627ba6755507d3892`.
+- v6 removes the 7-byte output buffer and changes move output to direct DOS character writes with `INT 29h`. This avoids formatting the entire move in RAM and then issuing DOS string output; it measures **458 B**, 7 B less than v5. SHA-256: `bc7e5fed9226ba792f6f551012603026412aa2c75d5fddaf360b82b141ceb970`.
+- For each v4, v5 and v6 build, both normal NASM 3.01 and `-Ox` variants are the same size and pass the same Unicorn interaction test. v6 passed in [CI run 52091598454](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52091598454), job 161071471423.
+
+### Self-extracting / self-decompressing experiment
+
+The request to test a self-extracting executable was evaluated against v6, counting the loader, compressed stream, and dictionary in the final COM image.
+
+- Payload: v6 reassembled with `ORG 0x2000` so its absolute data references remain correct after it is expanded to offset 2000h in the COM program's segment.
+- Compressor: a deterministic one-level byte-pair encoder reserves six unused byte values as dictionary tokens. It replaces repeated two-byte sequences with one-byte tokens and appends a one-byte end marker.
+- Compressed stream: **425 B**.
+- Dictionary: **12 B** (six first-byte entries followed by six second-byte entries).
+- 8086 loader plus decompressor and transfer: **47 B**.
+- Total self-extracting COM: **484 B**, SHA-256 `6d1dafc62d8cfb6adf36dfbc434c39442fea1dadbd653d185d5b8b084b2cc4b7`.
+- The 484-byte package is **26 B (5.68%) larger** than the 458-byte direct executable. The pair substitutions save 21 B after the dictionary is counted, but the 47-byte loader costs more than that saving. Therefore this self-extracting image is retained as a measured experiment, **not selected as the size winner**.
+- The first loader test exposed a direction-flag issue: the COM test starts with DF set, while the decompressor uses `LODSB` and `STOSB`. Adding `CLD` before expansion fixed it. The CI test now verifies the expanded 458-byte payload byte-for-byte before the normal interaction test runs.
+- Both the exact-payload reconstruction test and the normal game interaction test pass in [CI run 52091598454](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52091598454).
+
+The smallest accepted standalone candidate in this reduced-rule interaction series is therefore v6 at **458 bytes**, not the 484-byte self-extractor. Neither version implements full standard Shogi rules; captured pieces are discarded, with no promotion, hands/drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, or repetition.
+
+
+## 2026-12-27 — DOS COM reduced-rule candidate v13–v22: 406 bytes
+
+All sizes below are complete flat DOS COM images built with NASM 3.01 for 8086. The exact default and `-Ox` outputs are byte-identical for every listed candidate; every candidate passed the DOS Unicorn interaction suite. The final run is [CI 52094921752](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52094921752), job 161082178831.
+
+| Candidate | Bytes | Delta | Main change |
+|---|---:|---:|---|
+| v13 | 439 | — | 8-bit mailbox stepping; explicit mailbox-boundary test |
+| v14 | 436 | −3 | `XCHG AL,[board+BX]` reads and clears the source square together |
+| v15 | 435 | −1 | Stores adjacent input coordinates with `STOSB` |
+| v16 | 429 | −6 | Moves both output characters into the shared coordinate formatter |
+| v17 | 429 | 0 | Uses a byte row counter; the narrower counter load saves the same byte that the byte-sized DEC costs back |
+| v18 | 425 | −4 | Folds the coordinate base offset into the AAD/AAM arithmetic |
+| v19 | 415 | −10 | Replaces the long prompt string and DOS string call with a one-character `>` prompt via `INT 29h` |
+| v20 | 411 | −4 | Sets `BH=10h` once and accesses mailbox cells through `[BX]`, avoiding repeated `board+` displacements |
+| v21 | 411 | 0 | Replaces `LEA SI,[BX+SI]` with `ADD SI,BX`; encoded length is equal, so rejected as a size improvement |
+| v22 | **406** | **−5** | Uses `DI` as the CPU-move mode flag instead of testing the memory sentinel `src=FFh` |
+
+### Why v18 saves four bytes
+
+The mailbox index for a coordinate is `20 + 10*(rank-'a') + ('9'-file)`. By subtracting `'_' = 'a'-2` from the rank character, `AAD` directly creates the final mailbox index and the separate `ADD AL,20` disappears. In the reverse conversion, `AAM` on the full mailbox index yields a rank quotient two too large; adding `'_' ` to that quotient produces the rank character directly, eliminating the prior `SUB AL,20` and replacing the later rank-base addition with one adjusted constant. The 8086 byte-level tests include both edge files and a king move, in addition to the two-move interaction and illegal-move rejection cases.
+
+### Why v20 saves four bytes
+
+The mailbox starts at offset 1000h. Setting `BH=10h` and loading the square offset into `BL` makes `BX` the exact DS offset of a mailbox cell. Therefore `XCHG AL,[BX]` and `MOV [BX],AL` replace the longer `[board+BX]` forms at both source and destination. This is valid for the documented DOS COM memory layout, where DS addresses the COM segment and the mailbox remains at 1000h.
+
+### Why v22 saves five bytes
+
+The move generator does not otherwise use `DI`. It is set to zero before human-move validation and incremented to one before CPU move selection. The candidate test uses `TEST DI,DI / JNZ` instead of comparing the absolute `src` byte with FFh. This removes the stored sentinel write and shortens the candidate check. The human-side exact source/destination comparison remains in place.
+
+v22 SHA-256: `51a05d303106326cd8cbb58db00692d8351ae7973b8f7964a8469567e175e43e`.
+
+### Current measured minimum and scope
+
+The smallest accepted DOS COM interaction candidate in this series is v22 at **406 bytes**. This is 33 bytes below v13 (439 B), 52 bytes below v6 (458 B), and 80 bytes below the earlier 486-byte movement-geometry baseline. It is a reduced-rule Shogi-like game, **not standard Shogi**: captured pieces are discarded instead of entering hands; promotion, drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition are not implemented. The more complete standard-rule-oriented terminal profile remains the separate 4,144-byte Linux x86-64 executable.
+
+
+## 2026-12-27 — DOS COM v40–v42: 344 bytes
+
+The v40–v42 candidates were assembled with NASM 3.01 for 8086 and tested in the DOS interaction harness. Both default and `-Ox` output were measured. Results are from [CI run 52102745371](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52102745371).
+
+| Candidate | Bytes | Delta | Change |
+|---|---:|---:|---|
+| v40 | 350 | — | Loads the direction-table base directly into SI, removing the AX/SI exchange |
+| v41 | 345 | −5 | Reuses the generator's BP/BX source/destination pointers during board update; removes coordinate-to-address recomputation |
+| v42 | **344** | **−1** | Skips preserving the human move coordinates in DX, because only the CPU reply is printed |
+
+For v41 and v42, the move generator returns with BP pointing to the source square and BX pointing to the destination square. Applying the move with `XCHG AL,[BP]` followed by `MOV [BX],AL` reuses those already-computed addresses. This is a real reduction in the assembled binary, not a source-line-count estimate.
+
+v42 SHA-256: `e0df06f9081a39d89ce04cb44aa0321eaac46daaab8890c6de4feafe1907efe3`.
+
+The accepted 344-byte profile remains a reduced-rule interaction prototype, not standard Shogi. Captured pieces are discarded; promotion, hands/drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition are not implemented. The v43 coordinate-parser experiment is being measured separately and is not included in this accepted result until its CI interaction tests complete.
+
+
+## 2026-12-28 — v43 coordinate-parser experiment rejected
+
+The v43 experiment replaced the two-instruction file-coordinate conversion
+`sub al,'9' / neg al` with `sub al,'0' / dec al`, expecting a shorter
+equivalent mapping. The assumption was incorrect: the original mapping is
+`'9' - input`, while the replacement computes `input - '0' - 1`. It reverses
+the coordinate direction and therefore changes the selected mailbox column.
+
+GitHub Actions [run 52251360846](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52251360846)
+assembled the candidates but failed the independent interaction test:
+the two human pawn moves were not applied to the expected source squares.
+The candidate is rejected and must not be treated as a valid size improvement.
+The v42 image remains the accepted minimum at **344 bytes**. This is a useful
+regression result: byte count alone is not sufficient; coordinate semantics
+must remain identical.
+
+
+## 2026-12-28 — v44 rejected; v45 reduces the DOS COM image to 340 bytes
+
+### v44: paired-word initialization rejected
+
+The first attempt changed the top back-rank setup from a byte loop to four
+word operations plus a final byte. It looked attractive when counting executed
+iterations, but executable size counts the loop body only once. NASM 3.01
+measured **349 B** for both default and `-Ox`, 5 B larger than v42. SHA-256:
+`9d992c45114410553bf244b27955b9510e5516491574bd01a1115162c511edcf`.
+The candidate was rejected; it was not promoted into the passing test matrix.
+
+### v45: mirrored file indexing
+
+The mailbox columns were reflected horizontally. The legal-move vectors are
+left/right symmetric, so the direction table did not need to change. The
+initial rook and bishop placements were swapped on both sides to preserve the
+standard USI coordinates and starting position.
+
+This changed the coordinate transforms:
+
+- Input file: `9 - file` (subtract then negate) became `file - 1` (one
+  subtraction), saving 2 bytes in `parse_square`.
+- Output file: `NOT remainder; ADD ':'` became `ADD '1'`, saving 2 bytes
+  in `format_square`.
+- The mirrored file mapping retains the same USI-facing notation; only the
+  internal mailbox column numbering changes.
+
+NASM 3.01 measured **340 B** for both the default build and `-Ox`, a 4-byte
+reduction from v42's 344 B. Both outputs are byte-identical.
+
+- v45 SHA-256:
+  `2951411f4a5632d1b5a4cb1f7fd44533df30342f10ac11cef1e3e74cc5af7307`
+- v42 default and `-Ox`: 344 B, SHA-256
+  `e0df06f9081a39d89ce04cb44aa0321eaac46daaab8890c6de4feafe1907efe3`.
+- v42 optimizer matrix: `-O0` 345 B, `-O1` 390 B, `-O2` 344 B,
+  `-Ox` 344 B. Each variant passed the existing interaction tests.
+- GitHub Actions [run 52254394284](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52254394284)
+  passed the DOS 8086 assembly, size checks, and all interaction tests.
+
+The v45 test additionally checks the mirrored rook/bishop starting squares
+and opens the bishop diagonal with `7g7f` before testing `8h7g`. The 340-byte
+candidate still remains a reduced-rule prototype, not standard Shogi. Captured
+pieces are discarded; promotion, hands/drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, and
+repetition remain unimplemented.
+
+
+## 2026-12-28 — v46 reaches 336 bytes; v47 size-only experiment rejected
+
+### v46: combine both coordinate bytes in one word operation
+
+Starting from the 340-byte mirrored-file v45, v46 uses 16-bit immediate arithmetic
+to adjust both characters loaded by `LODSW`:
+
+- Input: `SUB AX,0x5F31` replaces separate 8-bit subtraction instructions.
+- Output: `ADD AX,0x5F31` replaces separate additions to AL and AH.
+
+The ordinary NASM 3.01 build and `-Ox` both measure **336 B**, 4 bytes below v45
+and 8 bytes below v42. The two images are byte-identical.
+
+- v46 SHA-256: `967579b796b0c072517abbd0a06bdb48a3bb3ceeff26ae1440582b2453922086`.
+- v45 comparison: 340 B, SHA-256
+  `2951411f4a5632d1b5a4cb1f7fd44533df30342f10ac11cef1e3e74cc5af7307`.
+- v42 optimizer matrix: `-O0` 345 B; `-O1` 390 B; `-O2` and `-Ox` 344 B.
+- GitHub Actions [run 52255035673](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52255035673)
+  passed the full DOS assembly and interaction matrix, including mirrored
+  rook/bishop placement, bishop diagonal movement, invalid coordinate input,
+  edge-file moves, and king movement.
+
+### v47: 335-byte CPU-candidate comparison experiment rejected
+
+v47 removed the CPU-side branch that bypasses the human-input move comparison,
+and instead attempted to use an untouched mailbox sentinel as the comparison
+key. It assembled to **335 B** in both default and `-Ox` modes, but the CPU
+then produced no reply. The human-input and CPU-selection paths require
+different candidate acceptance behavior; the sentinel does not replace that
+conditional path.
+
+GitHub Actions [run 52255408621](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52255408621)
+failed the independent interaction test because the expected two CPU replies
+were absent. v47 is retained as a rejected experiment and removed from the
+active CI matrix. The accepted minimum remains **336 B, v46**.
+
+
+## 2026-12-28 — v48 reduces the verified Shogi COM image to 332 bytes
+
+v48 merges the two back-rank initialization passes. The prior implementation
+read the common nine-byte `back` table once to write the upper side after
+OR-ing each piece with `0xC0`, then reset SI and copied the same table to the
+lower side. v48 instead copies the lower-side byte with `STOSB`, ORs the
+same value with `0xC0`, and writes the upper-side byte through `[BX]` in
+the same loop.
+
+This shares the common source traversal and removes four bytes from the
+complete executable. It does not change the move engine or coordinate
+mapping.
+
+- v48 size: **332 B** in both NASM 3.01 default and `-Ox` builds.
+- v48 SHA-256:
+  `35867b952b592093f33ccb6db8a93c66e086652d85a13aa29ccbecb6d1024485`.
+- v46 comparison: 336 B, SHA-256
+  `967579b796b0c072517abbd0a06bdb48a3bb3ceeff26ae1440582b2453922086`.
+- GitHub Actions [run 52256556805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52256556805)
+  passed assembly, size assertions, default/`-Ox` interaction tests, and
+  the extended mirrored-file test suite.
+
+v48 is the current accepted minimum for this reduced-rule DOS interaction
+profile. It remains **not standard Shogi**: captured pieces are discarded;
+promotion, hands/drops, nifu, dead-rank restrictions, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-28 — v49: 331 bytes; v50: 325 bytes
+
+### v49: combine both pawn ranks in one pass
+
+v49 replaces the separate top-side and bottom-side pawn-row fills with one
+loop. It keeps the lower-side pawn byte in AL and the upper-side pawn byte in
+AH, writes the lower row with `STOSB`, and copies AH to the upper row through
+`[BX]`. The ordinary and `-Ox` binaries both measure **331 B** and are
+byte-identical.
+
+- v49 SHA-256:
+  `1f3881b69e674a9f80f05838f203b2a22d047bd7151613bbe40517153a3f8ad4`.
+- GitHub Actions [run 52257129606](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52257129606)
+  passed both v49 interaction tests.
+
+### v50: use DI's post-STOSB position for the opposite row
+
+v50 removes the independent BX pointers from both paired-row initialization
+loops. `STOSB` automatically advances DI, so after writing a lower-side byte,
+the upper-side location is reached with a fixed negative displacement:
+
+- Back rank: `MOV [DI-81],AL` writes the upper-side back-rank byte.
+- Pawn rank: `MOV [DI-41],AH` writes the upper-side pawn byte.
+
+This removes the two BX initializations and the repeated BX increments, saving
+6 B versus v49. The negative displacements are signed 8-bit offsets and remain
+valid in the strict 8086 instruction set.
+
+- v50 size: **325 B** in both NASM 3.01 default and `-Ox`.
+- v50 SHA-256:
+  `0c7f67a3b165447db7d9b03c9bad1dcca784732a1e3d37de0eb1c5b233c75ce4`.
+- v49 comparison: 331 B, SHA-256
+  `1f3881b69e674a9f80f05838f203b2a22d047bd7151613bbe40517153a3f8ad4`.
+- GitHub Actions [run 52257518527](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52257518527)
+  passed assembly, size measurements, and the default/`-Ox` interaction
+  tests for v48, v49, and v50.
+
+v50 is the current accepted minimum for this reduced-rule DOS interaction
+profile. It remains **not standard Shogi**: captured pieces are discarded;
+promotion, hands/drops, nifu, dead-rank restrictions, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-28 — v51 rejected; v52 verifies a 324-byte interaction image
+
+### v51: size assertion corrected; candidate rejected
+
+v51 replaced the exact buffered-input comparison `cmp ax,0x7101` with a
+first-character comparison `cmp ah,'q'`. The ordinary NASM 3.01 build and
+`-Ox` both remained **325 B**, so the candidate did not improve on v50.
+The change also broadened the quit condition to any input beginning with
+`q`; it is not behavior-equivalent to the one-character quit command.
+
+- v51 size: **325 B** in both builds.
+- v51 SHA-256: `e694f729934321869995c98e7f2902776fcdf1956df975e40fffeac90b4b91fc`.
+- The CI assertion now records this as a rejected size-only experiment rather
+  than incorrectly requiring a result below 325 B.
+
+### v52: inline short helpers
+
+v52 tests removing the call/return overhead for the coordinate parser and the
+board-update helper. Their short instruction bodies are inlined at the two
+call sites each. The coordinate conversion remains the same 16-bit
+`SUB AX,0x5F31` plus `AAD` mapping; move generation and the exact quit test
+are otherwise retained.
+
+The lookup table must keep its leading zero byte: `generate` initializes
+`SI` to `directions-1`, then adds the encoded piece-kind offset. Removing
+that byte changes the table base and makes the ray loop read invalid board
+addresses. The final v52 source preserves the sentinel, and the emulator
+checks that all mailbox accesses remain inside the allocated 130-byte board.
+
+The old generic reduced-game test assumed a different mailbox coordinate
+indexing scheme. A new dedicated compact-game test derives the mailbox
+indices directly from the parser (`7g` = 86, `7f` = 76, `2g` = 81,
+`2f` = 71), then verifies the board updates and interaction paths.
+
+- v52 size: **324 B** in NASM 3.01 default and `-Ox`.
+- Both executable images are byte-identical.
+- v52 SHA-256: `8ca9a1553d94ce197750d33c9af972bd711db9bdfa2e28e412dcef60347c331b`.
+- v50 comparison: 325 B; SHA-256
+  `0c7f67a3b165447db7d9b03c9bad1dcca784732a1e3d37de0eb1c5b233c75ce4`.
+- GitHub Actions [run 52284274643](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52284274643)
+  passed assembly, exact size assertions, byte comparison, and the dedicated
+  emulator interaction matrix for v50, v52, and v52-`-Ox`.
+
+v52 is the current accepted minimum for this reduced-rule DOS interaction
+profile. It is **not standard Shogi**: captures are discarded rather than
+added to hands; promotion, drops, nifu, dead-rank restrictions, king
+safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
+are absent.
+
+
+## 2026-12-28 — v53: 323 bytes; v54: 319 bytes
+
+### v53: eliminate the redundant CLC
+
+The success label of the move generator has two predecessors. The computer
+path branches after `TEST DH,DH`, which guarantees CF=0. The human path
+branches on equality after `CMP AX,[DI-2]`, which also guarantees CF=0.
+Neither `POP CX` nor `RET` modifies flags. Therefore the `CLC` immediately
+before the return was redundant and could be removed without changing the
+carry-flag result observed by the caller.
+
+- v53 size: **323 B**, both NASM 3.01 default and `-Ox`.
+- SHA-256: `4b84c89799457263b5a396f85ae8d9391ce52b660ba9cf31457cea48ede30f84`.
+- The two assembled files are byte-identical.
+- CI [run 52285424723](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52285424723)
+  passed the emulator interaction tests for v53.
+
+### v54: inline the one-use output routine
+
+The `print_move` routine had exactly one caller. Its implementation was
+copied into that call site, and the now-unused routine and return were
+removed. The two calls to `format_square` remain, since that formatter is
+used once for each coordinate. The size saving is therefore the exact
+3-byte near `CALL` plus 1-byte `RET`: four bytes, from 323 B to 319 B.
+
+- v54 size: **319 B**, both NASM 3.01 default and `-Ox`.
+- SHA-256: `e96f848373bf7d29ce54ecc33add2919b7cb6d02741f3f59c23f4283424e25c9`.
+- The two assembled files are byte-identical.
+- CI [run 52285424723](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52285424723)
+  passed tests for standard input handling, two human pawn moves, two CPU
+  replies, invalid pawn movement, quit handling, edge-file moves, and mailbox
+  bounds for v50/v52/v53/v54.
+
+v54 saves six bytes over the prior v50 candidate and five over v52. It remains
+a reduced-rule pseudo-legal movement game rather than standard Shogi:
+capture-to-hand, promotion, drops, nifu, dead-rank rules, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-28 — v55/v56: 317 B / 316 B
+
+The v55 candidate replaces the two calls to `format_square` with one
+two-iteration output loop. It swaps DL and DH between iterations so the same
+conversion and output sequence prints the source and destination coordinates.
+The measured result is 317 bytes, two bytes smaller than v54's 319 bytes.
+
+v56 then changes `mov cx,2` to `mov cl,2`, saving one more byte. This relies
+on a control-flow/register invariant, not a guess: the successful return path
+in `generate` restores the scan counter saved by `push cx`. That counter
+was initialized as 130 decimal (0x0082), so CH is zero. The caller can safely
+replace only CL with 2, resulting in CX=2 for the LOOP instruction. The
+interaction test exercises both coordinate outputs and CPU replies.
+
+- v55: **317 B**, SHA-256
+  `09861bab666f2e6c2974e5118a65b243be9d0f07b803af79f46c95116a20798b`.
+- v56: **316 B**, SHA-256
+  `6ffe2413e6d8c575af86cad0491384640e3c659860800141e583f285d2b471ad`.
+- NASM 3.01 default and `-Ox` outputs are byte-identical for both.
+- CI [run 52286066705](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52286066705)
+  passed the compact interaction test for v55 and v56, both optimized and
+  unoptimized.
+
+
+
+## 2026-12-28 — v57: register exchange experiment rejected (316 B)
+
+v57 replaces the two-byte `MOV AL,DL` at the start of the coordinate
+printing loop with `XCHG AL,DL`, based on the observation that the old AL
+value is dead and the first coordinate is in DL. The register dataflow is
+valid: the exchange moves the coordinate into AL, and the later DL/DH swap
+still supplies the second coordinate. However, on the 8086 both
+`MOV r8,r8` and `XCHG r8,r8` encode in two bytes. NASM 3.01 therefore emits
+316 B, exactly the same as v56, in both default and `-Ox` modes.
+
+- v57 size: **316 B** in both modes; no reduction.
+- SHA-256: `f2a915ab8e4f0d7703378e2ece57811f25c5ab0c165a2907e4c4afb976edfb0b`.
+- CI [run 52297291873](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52297291873)
+  assembled v57 and confirmed identical default/optimized output, but the
+  initial strict “less than 316 B” size assertion failed as expected. The
+  experiment is retained as a measured no-gain candidate, not a new minimum.
+
+The accepted reduced-rule interaction minimum remains v56 at **316 B**.
+
+
+## 2026-12-28 — v58: return through the DOS COM startup stack (315 bytes)
+
+v58 replaces the two-byte `INT 20h` at the program's quit label with the
+one-byte near `RET`. This is valid for a DOS `.COM` program because DOS
+places a zero word on the initial stack for termination, while the PSP begins
+with the `INT 20h` instruction at offset 0000h. With CS still equal to the
+PSP segment, `RET` pops the startup zero word into IP and execution continues
+at PSP:0000, which invokes DOS termination. This saves exactly one byte.
+
+The stack is balanced at both paths to `.quit`: the user quit command is
+handled at the top-level input loop, and a failed computer move returns from
+`generate` after its per-piece `PUSH CX` has been paired with
+`POP CX`. The ordinary subroutine `CALL generate` has also returned before
+the quit branch is taken. The replacement therefore consumes the DOS-provided
+termination word rather than an internal return address.
+
+The emulator setup was corrected to model this COM startup contract. It now
+writes the zero termination word at the initial SP (FFFEh in the 64-KiB test
+layout) and retains `CD 20` at PSP:0000. The tests continue to start with DF
+set, so the existing `CLD` remains necessary for the string operations.
+
+- v58 size: **315 B** in NASM 3.01 default and `-Ox`.
+- The two executable images are byte-identical.
+- SHA-256: `92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4`.
+- GitHub Actions [run 52303935248](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52303935248)
+  passed the exact size assertions and the compact interaction suite for both
+  binaries, including two human moves, CPU replies, invalid move rejection,
+  quit handling, board-edge moves, and mailbox bounds.
+
+v58 is the current measured minimum for this reduced-rule DOS interaction
+profile. It remains **not standard Shogi**: captured pieces are discarded
+rather than added to hands; promotion, drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, and
+repetition are not implemented.

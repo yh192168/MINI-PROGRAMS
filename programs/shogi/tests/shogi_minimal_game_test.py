@@ -4,10 +4,11 @@ from pathlib import Path
 import re
 import sys
 
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR, UC_HOOK_CODE
 from unicorn.x86_const import (
-    UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS,
-    UC_X86_REG_SP, UC_X86_REG_IP, UC_X86_REG_EFLAGS,
+    UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_DX, UC_X86_REG_CS, UC_X86_REG_DS,
+    UC_X86_REG_ES, UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP,
+    UC_X86_REG_EFLAGS,
 )
 
 LOAD = 0x100
@@ -17,7 +18,7 @@ INPUT = 0x1310
 OUTPUT = bytearray()
 
 
-def run(path: str, keys: bytes):
+def run(path: str, keys: bytes, board_setup: bytes | None = None):
     image = Path(path).read_bytes()
     if len(image) > BOARD - LOAD:
         raise AssertionError(f"COM image overlaps board RAM: {len(image)} bytes")
@@ -26,6 +27,8 @@ def run(path: str, keys: bytes):
     emu.mem_write(0, bytes([0xA5]) * MEMORY_SIZE)
     emu.mem_write(LOAD, image)
     emu.mem_write(0, b"\xcd\x20")
+    # DOS initializes the COM stack with a zero return word; RET reaches PSP:0000.
+    emu.mem_write(0xFFFE, b"\x00\x00")
     for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xFFFE)
@@ -34,17 +37,27 @@ def run(path: str, keys: bytes):
     key_lines = iter(keys.splitlines(keepends=True))
     output = bytearray()
     exits = []
+    setup_applied = [False]
+
+    def on_code(machine, address, size, _data):
+        # The Shogi ray loop's unsegmented MOV AL,[BX] must always address the
+        # 10x13 mailbox, including its sentinel border. This catches 8-bit
+        # offset wraparound in the v13 low-byte stepping experiment.
+        if bytes(machine.mem_read(address, size)) == b"\x8a\x07":
+            bx = machine.reg_read(UC_X86_REG_BX)
+            if not BOARD <= bx < BOARD + 130:
+                raise AssertionError(f"ray escaped mailbox: BX={bx:#06x}, IP={address:#06x}")
 
     def on_interrupt(machine, number, _data):
         if number == 0x20:
             exits.append("int20")
             machine.emu_stop()
             return
+        if number == 0x29:
+            output.append(machine.reg_read(UC_X86_REG_AX) & 0xFF)
+            return
         if number != 0x21:
             raise AssertionError(f"unexpected interrupt {number:#x}")
-        ax = machine.reg_read(UC_X86_REG_EFLAGS)  # not the function number
-        del ax
-        from unicorn.x86_const import UC_X86_REG_AX, UC_X86_REG_DX
         ah = (machine.reg_read(UC_X86_REG_AX) >> 8) & 0xFF
         dx = machine.reg_read(UC_X86_REG_DX)
         if ah == 0x09:
@@ -56,6 +69,11 @@ def run(path: str, keys: bytes):
                 output.append(ch)
                 pos += 1
         elif ah == 0x0A:
+            if board_setup is not None and not setup_applied[0]:
+                if len(board_setup) != 130:
+                    raise AssertionError(f"board_setup must be 130 bytes, got {len(board_setup)}")
+                machine.mem_write(BOARD, board_setup)
+                setup_applied[0] = True
             try:
                 line = next(key_lines)
             except StopIteration:
@@ -70,6 +88,7 @@ def run(path: str, keys: bytes):
         else:
             raise AssertionError(f"unsupported DOS function AH={ah:02x}")
 
+    emu.hook_add(UC_HOOK_CODE, on_code)
     emu.hook_add(UC_HOOK_INTR, on_interrupt)
     emu.emu_start(LOAD, MEMORY_SIZE, timeout=2_000_000, count=2_000_000)
     if exits != ["int20"]:
@@ -79,24 +98,63 @@ def run(path: str, keys: bytes):
     return bytes(output), replies, bytes(emu.mem_read(BOARD, 130))
 
 
-def main(path: str):
+def main(path: str, sentinel: int = 0x0F, mirrored_files: bool = False):
     out, replies, board = run(path, b"7g7f\r2g2f\rq\r")
     if len(replies) != 2:
         raise AssertionError(f"expected two computer replies, got {replies!r}; output={out!r}")
-    if board[82] != 0 or board[72] != 1 or board[87] != 0 or board[77] != 1:
+    for offset, value in enumerate(board):
+        row, column = divmod(offset, 10)
+        if not (2 <= row <= 10 and column < 9) and value != sentinel:
+            raise AssertionError(
+                f"mailbox sentinel corrupted at offset {offset}: {value:#04x} != {sentinel:#04x}"
+            )
+    human_squares = (86, 76, 81, 71) if mirrored_files else (82, 72, 87, 77)
+    if tuple(board[i] for i in human_squares) != (0, 1, 0, 1):
         # The test does not assume the computer's chosen reply, but both human
         # pawn moves must have changed the human's original squares.
         raise AssertionError("human pawn moves were not applied to the internal board")
 
+    if mirrored_files:
+        # Open the bishop diagonal with a pawn move, then move the bishop one
+        # square diagonally. This verifies the initial rook/bishop mirror mapping.
+        out, replies, board = run(path, b"7g7f\r8h7g\rq\r")
+        if len(replies) != 2:
+            raise AssertionError(f"bishop diagonal move failed: {replies!r}; output={out!r}")
+        bishop_source, bishop_target = (97, 86) if mirrored_files else (91, 82)
+        if board[bishop_source] != 0 or board[bishop_target] != 27:
+            raise AssertionError(f"bishop relocation mismatch: src={board[bishop_source]:#04x} dst={board[bishop_target]:#04x} source_index={bishop_source} target_index={bishop_target} output={out!r} replies={replies!r}")
+        top_bishop, top_rook = (31, 37) if mirrored_files else (37, 31)
+        if board[top_bishop] != 219 or board[top_rook] != 228:
+            raise AssertionError("opponent rook/bishop initial squares are incorrect")
+        out, replies, _ = run(path, b"0g1f\r7g7f\rq\r")
+        if len(replies) != 1:
+            raise AssertionError(f"out-of-range file coordinate was accepted: {replies!r}; output={out!r}")
+    
     out, replies, _ = run(path, b"7g7e\r7g7f\rq\r")
     if len(replies) != 1:
         raise AssertionError(f"illegal human move was not rejected: {replies!r}; output={out!r}")
 
+    out, replies, _ = run(path, b"q\r")
+    if replies:
+        raise AssertionError(f"single-character quit did not exit immediately: {replies!r}; output={out!r}")
+
     print(f"Reduced-rule DOS Shogi interaction tests passed; COM size={Path(path).stat().st_size} bytes")
     print("Scope limitation: no promotion, drops, hand pieces, king-safety, or checkmate rules.")
 
+    # Exercise legal moves along both board edges and a king step. These cases
+    # force the movement engine close to mailbox sentinels and guard against
+    # 8-bit address wrap in the compact direction-step implementation.
+    for move in (b"9g9f", b"1g1f", b"5i5h"):
+        out, replies, _ = run(path, move + b"\rq\r")
+        if len(replies) != 1:
+            raise AssertionError(f"edge move {move!r} did not produce a computer reply: {out!r}")
+
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: shogi_minimal_game_test.py GAME.COM")
-    main(sys.argv[1])
+    if len(sys.argv) not in (2, 3, 4):
+        raise SystemExit("usage: shogi_minimal_game_test.py GAME.COM [SENTINEL] [mirror]")
+    expected_sentinel = int(sys.argv[2], 0) if len(sys.argv) >= 3 else 0x0F
+    mirrored_files = len(sys.argv) == 4 and sys.argv[3] == "mirror"
+    if len(sys.argv) == 4 and not mirrored_files:
+        raise SystemExit("fourth argument must be mirror")
+    main(sys.argv[1], expected_sentinel, mirrored_files)

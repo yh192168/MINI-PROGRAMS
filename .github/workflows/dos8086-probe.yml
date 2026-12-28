@@ -4,9 +4,15 @@ on:
   push:
     branches: [main]
     paths:
-      - "programs/shogi/dos8086/**"
+      - "programs/shogi/dos8086/*.asm"
+      - "programs/shogi/dos8086/shogi_sfx_pack.py"
+      - "programs/shogi/tests/shogi_sfx_loader_test.py"
       - "programs/shogi/tests/dos8086_movegen_test.py"
       - "programs/shogi/tests/shogi_minimal_game_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_compact_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_v59_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_compact_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_display_test.py"
       - "programs/shogi/tests/shogi_tiny_game_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v2_test.py"
       - "programs/shogi/dos8086/shogi_tiny_game_v2.asm"
@@ -32,9 +38,13 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "programs/shogi/dos8086/**"
+      - "programs/shogi/dos8086/*.asm"
+      - "programs/shogi/dos8086/shogi_sfx_pack.py"
+      - "programs/shogi/tests/shogi_sfx_loader_test.py"
       - "programs/shogi/tests/dos8086_movegen_test.py"
       - "programs/shogi/tests/shogi_minimal_game_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_compact_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_display_test.py"
       - "programs/shogi/tests/shogi_tiny_game_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v2_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v3_test.py"
@@ -89,6 +99,132 @@ jobs:
           nasm -Ox -f bin programs/shogi/dos8086/shogi_movegen.asm -o build/shogi-movegen-opt.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_ram_movegen.asm -o build/shogi-ram-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game.asm -o build/shogi-minimal-game.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v2.asm -o build/shogi-minimal-game-v2.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v2.asm -o build/shogi-minimal-game-v2-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v3.asm -o build/shogi-minimal-game-v3.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v3.asm -o build/shogi-minimal-game-v3-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v4.asm -o build/shogi-minimal-game-v4.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v4.asm -o build/shogi-minimal-game-v4-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v5.asm -o build/shogi-minimal-game-v5.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v5.asm -o build/shogi-minimal-game-v5-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v6.asm -o build/shogi-minimal-game-v6.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v6.asm -o build/shogi-minimal-game-v6-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v7.asm -o build/shogi-minimal-game-v7.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v7.asm -o build/shogi-minimal-game-v7-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v8.asm -o build/shogi-minimal-game-v8.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v8.asm -o build/shogi-minimal-game-v8-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v9.asm -o build/shogi-minimal-game-v9.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v9.asm -o build/shogi-minimal-game-v9-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v10.asm -o build/shogi-minimal-game-v10.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v10.asm -o build/shogi-minimal-game-v10-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v11.asm -o build/shogi-minimal-game-v11.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v11.asm -o build/shogi-minimal-game-v11-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v12.asm -o build/shogi-minimal-game-v12.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v12.asm -o build/shogi-minimal-game-v12-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v13.asm -o build/shogi-minimal-game-v13.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v13.asm -o build/shogi-minimal-game-v13-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v14.asm -o build/shogi-minimal-game-v14.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v14.asm -o build/shogi-minimal-game-v14-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v15.asm -o build/shogi-minimal-game-v15.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v15.asm -o build/shogi-minimal-game-v15-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v16.asm -o build/shogi-minimal-game-v16.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v16.asm -o build/shogi-minimal-game-v16-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v17.asm -o build/shogi-minimal-game-v17.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v17.asm -o build/shogi-minimal-game-v17-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v18.asm -o build/shogi-minimal-game-v18.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v18.asm -o build/shogi-minimal-game-v18-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v19.asm -o build/shogi-minimal-game-v19.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v19.asm -o build/shogi-minimal-game-v19-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v20.asm -o build/shogi-minimal-game-v20.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v20.asm -o build/shogi-minimal-game-v20-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v21.asm -o build/shogi-minimal-game-v21.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v21.asm -o build/shogi-minimal-game-v21-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v22.asm -o build/shogi-minimal-game-v22.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v22.asm -o build/shogi-minimal-game-v22-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v23.asm -o build/shogi-minimal-game-v23.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v23.asm -o build/shogi-minimal-game-v23-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v24.asm -o build/shogi-minimal-game-v24.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v24.asm -o build/shogi-minimal-game-v24-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v25.asm -o build/shogi-minimal-game-v25.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v25.asm -o build/shogi-minimal-game-v25-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v26.asm -o build/shogi-minimal-game-v26.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v26.asm -o build/shogi-minimal-game-v26-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v27.asm -o build/shogi-minimal-game-v27.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v27.asm -o build/shogi-minimal-game-v27-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v28.asm -o build/shogi-minimal-game-v28.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v28.asm -o build/shogi-minimal-game-v28-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v29.asm -o build/shogi-minimal-game-v29.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v29.asm -o build/shogi-minimal-game-v29-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v30.asm -o build/shogi-minimal-game-v30.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v30.asm -o build/shogi-minimal-game-v30-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v31.asm -o build/shogi-minimal-game-v31.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v31.asm -o build/shogi-minimal-game-v31-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v32.asm -o build/shogi-minimal-game-v32.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v32.asm -o build/shogi-minimal-game-v32-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v33.asm -o build/shogi-minimal-game-v33.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v33.asm -o build/shogi-minimal-game-v33-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v34.asm -o build/shogi-minimal-game-v34.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v34.asm -o build/shogi-minimal-game-v34-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v35.asm -o build/shogi-minimal-game-v35.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v35.asm -o build/shogi-minimal-game-v35-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v36.asm -o build/shogi-minimal-game-v36.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v36.asm -o build/shogi-minimal-game-v36-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v37.asm -o build/shogi-minimal-game-v37.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v37.asm -o build/shogi-minimal-game-v37-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v38.asm -o build/shogi-minimal-game-v38.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v38.asm -o build/shogi-minimal-game-v38-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v39.asm -o build/shogi-minimal-game-v39.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v39.asm -o build/shogi-minimal-game-v39-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v40.asm -o build/shogi-minimal-game-v40.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v40.asm -o build/shogi-minimal-game-v40-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v41.asm -o build/shogi-minimal-game-v41.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v41.asm -o build/shogi-minimal-game-v41-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42-opt.com
+          nasm -O0 -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42-O0.com
+          nasm -O1 -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42-O1.com
+          nasm -O2 -f bin programs/shogi/dos8086/shogi_minimal_game_v42.asm -o build/shogi-minimal-game-v42-O2.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v45.asm -o build/shogi-minimal-game-v45.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v45.asm -o build/shogi-minimal-game-v45-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v46.asm -o build/shogi-minimal-game-v46.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v46.asm -o build/shogi-minimal-game-v46-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v48.asm -o build/shogi-minimal-game-v48.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v48.asm -o build/shogi-minimal-game-v48-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v49.asm -o build/shogi-minimal-game-v49.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v49.asm -o build/shogi-minimal-game-v49-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v50.asm -o build/shogi-minimal-game-v50.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v50.asm -o build/shogi-minimal-game-v50-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v51.asm -o build/shogi-minimal-game-v51.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v51.asm -o build/shogi-minimal-game-v51-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v52.asm -o build/shogi-minimal-game-v52.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v52.asm -o build/shogi-minimal-game-v52-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v53.asm -o build/shogi-minimal-game-v53.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v53.asm -o build/shogi-minimal-game-v53-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v54.asm -o build/shogi-minimal-game-v54.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v54.asm -o build/shogi-minimal-game-v54-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v55.asm -o build/shogi-minimal-game-v55.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v55.asm -o build/shogi-minimal-game-v55-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v56.asm -o build/shogi-minimal-game-v56.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v56.asm -o build/shogi-minimal-game-v56-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v57.asm -o build/shogi-minimal-game-v57.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v57.asm -o build/shogi-minimal-game-v57-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v58.asm -o build/shogi-minimal-game-v58.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v58.asm -o build/shogi-minimal-game-v58-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v59.asm -o build/shogi-minimal-game-v59.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v59.asm -o build/shogi-minimal-game-v59-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v32.asm -o build/shogi-minimal-game-v32.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v32.asm -o build/shogi-minimal-game-v32-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v31.asm -o build/shogi-minimal-game-v31.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v31.asm -o build/shogi-minimal-game-v31-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v28.asm -o build/shogi-minimal-game-v28.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v28.asm -o build/shogi-minimal-game-v28-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v14.asm -o build/shogi-minimal-game-v14.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v14.asm -o build/shogi-minimal-game-v14-opt.com
+          sed 's/^org 0x100$/org 0x2000/' programs/shogi/dos8086/shogi_minimal_game_v6.asm > build/shogi-minimal-game-v6-sfx-payload.asm
+          nasm -f bin build/shogi-minimal-game-v6-sfx-payload.asm -o build/shogi-minimal-game-v6-sfx-payload.bin
+          python3 programs/shogi/dos8086/shogi_sfx_pack.py build/shogi-minimal-game-v6-sfx-payload.bin build/shogi-minimal-game-v6-sfx-stream.bin build/shogi-minimal-game-v6-sfx-dict.bin build/shogi-minimal-game-v6-sfx.inc
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_sfx_loader.asm -o build/shogi-minimal-game-v6-sfx.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_display.asm -o build/shogi-minimal-game-display.com
           nasm -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o build/shogi-tiny-game.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_tiny_game.asm -o build/shogi-tiny-game-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_tiny_game_v2.asm -o build/shogi-tiny-game-v2.com
@@ -124,8 +260,62 @@ jobs:
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
-          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com build/shogi-tiny-game-v7.com build/shogi-tiny-game-v7-opt.com build/shogi-tiny-game-v8.com build/shogi-tiny-game-v8-opt.com build/shogi-tiny-game-v9.com build/shogi-tiny-game-v9-opt.com build/shogi-tiny-game-v10.com build/shogi-tiny-game-v10-opt.com build/shogi-tiny-game-v11.com build/shogi-tiny-game-v11-opt.com build/shogi-tiny-game-v12.com build/shogi-tiny-game-v12-opt.com build/shogi-tiny-game-v13.com build/shogi-tiny-game-v13-opt.com build/shogi-tiny-game-v14.com build/shogi-tiny-game-v14-opt.com build/shogi-first-move-100.com build/shogi-first-move-100-opt.com build/shogi-first-move-90.com build/shogi-first-move-90-opt.com
-          sha256sum build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com build/shogi-tiny-game-v7.com build/shogi-tiny-game-v7-opt.com build/shogi-tiny-game-v8.com build/shogi-tiny-game-v8-opt.com build/shogi-tiny-game-v9.com build/shogi-tiny-game-v9-opt.com build/shogi-tiny-game-v10.com build/shogi-tiny-game-v10-opt.com build/shogi-tiny-game-v11.com build/shogi-tiny-game-v11-opt.com build/shogi-tiny-game-v12.com build/shogi-tiny-game-v12-opt.com build/shogi-tiny-game-v13.com build/shogi-tiny-game-v13-opt.com build/shogi-first-move-100.com build/shogi-first-move-100-opt.com build/shogi-first-move-90.com build/shogi-first-move-90-opt.com
+          wc -c build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v45.com build/shogi-minimal-game-v45-opt.com build/shogi-minimal-game-v46.com build/shogi-minimal-game-v46-opt.com build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com build/shogi-minimal-game-v51.com build/shogi-minimal-game-v51-opt.com build/shogi-minimal-game-v52.com build/shogi-minimal-game-v52-opt.com build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com build/shogi-minimal-game-v55.com build/shogi-minimal-game-v55-opt.com build/shogi-minimal-game-v56.com build/shogi-minimal-game-v56-opt.com build/shogi-minimal-game-v57.com build/shogi-minimal-game-v57-opt.com build/shogi-minimal-game-v58.com build/shogi-minimal-game-v58-opt.com build/shogi-minimal-game-v59.com build/shogi-minimal-game-v59-opt.com
+          sha256sum build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v45.com build/shogi-minimal-game-v45-opt.com build/shogi-minimal-game-v46.com build/shogi-minimal-game-v46-opt.com build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com build/shogi-minimal-game-v51.com build/shogi-minimal-game-v51-opt.com build/shogi-minimal-game-v52.com build/shogi-minimal-game-v52-opt.com build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com build/shogi-minimal-game-v55.com build/shogi-minimal-game-v55-opt.com build/shogi-minimal-game-v56.com build/shogi-minimal-game-v56-opt.com build/shogi-minimal-game-v57.com build/shogi-minimal-game-v57-opt.com build/shogi-minimal-game-v58.com build/shogi-minimal-game-v58-opt.com build/shogi-minimal-game-v59.com build/shogi-minimal-game-v59-opt.com
+          test "$(sha256sum build/shogi-minimal-game-v48.com | awk '{print $1}')" = "35867b952b592093f33ccb6db8a93c66e086652d85a13aa29ccbecb6d1024485"
+          test "$(wc -c < build/shogi-minimal-game-v49.com)" -eq 331
+          test "$(wc -c < build/shogi-minimal-game-v49-opt.com)" -eq 331
+          test "$(sha256sum build/shogi-minimal-game-v49.com | awk '{print $1}')" = "1f3881b69e674a9f80f05838f203b2a22d047bd7151613bbe40517153a3f8ad4"
+          test "$(sha256sum build/shogi-minimal-game-v50.com | awk '{print $1}')" = "0c7f67a3b165447db7d9b03c9bad1dcca784732a1e3d37de0eb1c5b233c75ce4"
+          test "$(wc -c < build/shogi-minimal-game-v51.com)" -eq 325
+          test "$(wc -c < build/shogi-minimal-game-v51-opt.com)" -eq 325
+          test "$(sha256sum build/shogi-minimal-game-v51.com | awk '{print $1}')" = "e694f729934321869995c98e7f2902776fcdf1956df975e40fffeac90b4b91fc"
+          test "$(wc -c < build/shogi-minimal-game-v52.com)" -eq 324
+          test "$(wc -c < build/shogi-minimal-game-v52-opt.com)" -eq 324
+          test "$(sha256sum build/shogi-minimal-game-v52.com | awk '{print $1}')" = "8ca9a1553d94ce197750d33c9af972bd711db9bdfa2e28e412dcef60347c331b"
+          cmp build/shogi-minimal-game-v52.com build/shogi-minimal-game-v52-opt.com
+          cmp build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v54.com)" -eq 319
+          test "$(wc -c < build/shogi-minimal-game-v54-opt.com)" -eq 319
+          test "$(sha256sum build/shogi-minimal-game-v54.com | awk '{print $1}')" = "e96f848373bf7d29ce54ecc33add2919b7cb6d02741f3f59c23f4283424e25c9"
+          cmp build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v55.com)" -lt 319
+          test "$(wc -c < build/shogi-minimal-game-v55-opt.com)" -lt 319
+          cmp build/shogi-minimal-game-v55.com build/shogi-minimal-game-v55-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v56.com)" -eq 316
+          test "$(wc -c < build/shogi-minimal-game-v56-opt.com)" -eq 316
+          test "$(sha256sum build/shogi-minimal-game-v56.com | awk '{print $1}')" = "6ffe2413e6d8c575af86cad0491384640e3c659860800141e583f285d2b471ad"
+          cmp build/shogi-minimal-game-v56.com build/shogi-minimal-game-v56-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v57.com)" -eq 316
+          test "$(wc -c < build/shogi-minimal-game-v57-opt.com)" -eq 316
+          test "$(wc -c < build/shogi-minimal-game-v58.com)" -eq 315
+          test "$(wc -c < build/shogi-minimal-game-v58-opt.com)" -eq 315
+          cmp build/shogi-minimal-game-v57.com build/shogi-minimal-game-v57-opt.com
+          test "$(sha256sum build/shogi-minimal-game-v58.com | awk '{print $1}')" = "92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4"
+          cmp build/shogi-minimal-game-v58.com build/shogi-minimal-game-v58-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v59.com)" -eq 311
+          test "$(wc -c < build/shogi-minimal-game-v59-opt.com)" -eq 311
+          cmp build/shogi-minimal-game-v59.com build/shogi-minimal-game-v59-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v53.com)" -eq 323
+          test "$(wc -c < build/shogi-minimal-game-v53-opt.com)" -eq 323
+          test "$(sha256sum build/shogi-minimal-game-v53.com | awk '{print $1}')" = "4b84c89799457263b5a396f85ae8d9391ce52b660ba9cf31457cea48ede30f84"
+          cmp build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com
+          cmp build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com
+          cmp build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v50.com)" -eq 325
+          test "$(wc -c < build/shogi-minimal-game-v50-opt.com)" -eq 325
+          cmp build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v49.com)" -lt 332
+          test "$(wc -c < build/shogi-minimal-game-v49-opt.com)" -lt 332
+          cmp build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v42.com)" -eq 344
+          test "$(wc -c < build/shogi-minimal-game-v42-opt.com)" -eq 344
+          test "$(wc -c < build/shogi-minimal-game-v45.com)" -eq 340
+          test "$(wc -c < build/shogi-minimal-game-v45-opt.com)" -eq 340
+          test "$(wc -c < build/shogi-minimal-game-v46.com)" -eq 336
+          test "$(wc -c < build/shogi-minimal-game-v46-opt.com)" -eq 336
+          test "$(wc -c < build/shogi-minimal-game-v48.com)" -eq 332
+          test "$(wc -c < build/shogi-minimal-game-v48-opt.com)" -eq 332
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
@@ -168,6 +358,114 @@ jobs:
           build/venv/bin/python programs/shogi/tests/dos8086_movegen_test.py build/shogi-movegen.com build/shogi-ram.com
           build/venv/bin/python programs/shogi/tests/dos8086_movegen_test.py build/shogi-movegen-opt.com build/shogi-ram-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v2.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v2-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v3.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v3-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v4.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v4-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v5.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v5-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v6.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v6-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v7.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v7-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v8.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v8-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v9.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v9-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v10.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v10-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v11.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v11-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v12.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v12-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v13.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v13-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v14.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v14-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v15.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v15-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v16.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v16-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v17.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v17-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v18.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v18-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v19.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v19-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v20.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v20-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v21.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v21-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v22.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v22-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v23.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v23-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v24.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v24-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v25.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v25-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v26.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v26-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v27.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v27-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v28.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v28-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v29.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v29-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v30.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v30-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v31.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v31-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v32.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v32-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v33.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v33-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v34.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v34-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v35.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v35-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v36.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v36-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v37.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v37-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v38.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v38-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v39.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v39-opt.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v40.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v40-opt.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v41.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v41-opt.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-opt.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-O0.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-O1.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v45.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v45-opt.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v46.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v46-opt.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v48.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v48-opt.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v49.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v49-opt.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v50.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v50-opt.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v51.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v51-opt.com 0xc0 mirror
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v42-O2.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v32.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v32-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v31.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v31-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v28.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v28-opt.com 0x09
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v14.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v14-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_sfx_loader_test.py build/shogi-minimal-game-v6-sfx.com build/shogi-minimal-game-v6-sfx-payload.bin
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v6-sfx.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_display_test.py build/shogi-minimal-game-display.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_test.py build/shogi-tiny-game.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_test.py build/shogi-tiny-game-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_tiny_game_v2_test.py build/shogi-tiny-game-v2.com
@@ -200,7 +498,25 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_first_move_100_test.py build/shogi-first-move-100-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_90_test.py build/shogi-first-move-90.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_90_test.py build/shogi-first-move-90-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v50.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v52.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v52-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v53.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v53-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v54.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v54-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v55.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v55-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v56.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v56-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v57.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v57-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v58.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v58-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v59_test.py build/shogi-minimal-game-v59.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v59_test.py build/shogi-minimal-game-v59-opt.com
       - name: Upload measured binaries
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dos8086-shogi-candidates
@@ -210,6 +526,116 @@ jobs:
             build/shogi-movegen-opt.com
             build/shogi-ram-opt.com
             build/shogi-minimal-game.com
+            build/shogi-minimal-game-v2.com
+            build/shogi-minimal-game-v2-opt.com
+            build/shogi-minimal-game-v3.com
+            build/shogi-minimal-game-v3-opt.com
+            build/shogi-minimal-game-v4.com
+            build/shogi-minimal-game-v4-opt.com
+            build/shogi-minimal-game-v5.com
+            build/shogi-minimal-game-v5-opt.com
+            build/shogi-minimal-game-v6.com
+            build/shogi-minimal-game-v6-opt.com
+            build/shogi-minimal-game-v7.com
+            build/shogi-minimal-game-v7-opt.com
+            build/shogi-minimal-game-v8.com
+            build/shogi-minimal-game-v8-opt.com
+            build/shogi-minimal-game-v9.com
+            build/shogi-minimal-game-v9-opt.com
+            build/shogi-minimal-game-v10.com
+            build/shogi-minimal-game-v10-opt.com
+            build/shogi-minimal-game-v11.com
+            build/shogi-minimal-game-v11-opt.com
+            build/shogi-minimal-game-v12.com
+            build/shogi-minimal-game-v12-opt.com
+            build/shogi-minimal-game-v13.com
+            build/shogi-minimal-game-v13-opt.com
+            build/shogi-minimal-game-v14.com
+            build/shogi-minimal-game-v14-opt.com
+            build/shogi-minimal-game-v15.com
+            build/shogi-minimal-game-v15-opt.com
+            build/shogi-minimal-game-v16.com
+            build/shogi-minimal-game-v16-opt.com
+            build/shogi-minimal-game-v17.com
+            build/shogi-minimal-game-v17-opt.com
+            build/shogi-minimal-game-v18.com
+            build/shogi-minimal-game-v18-opt.com
+            build/shogi-minimal-game-v19.com
+            build/shogi-minimal-game-v19-opt.com
+            build/shogi-minimal-game-v20.com
+            build/shogi-minimal-game-v20-opt.com
+            build/shogi-minimal-game-v21.com
+            build/shogi-minimal-game-v21-opt.com
+            build/shogi-minimal-game-v22.com
+            build/shogi-minimal-game-v22-opt.com
+            build/shogi-minimal-game-v23.com
+            build/shogi-minimal-game-v23-opt.com
+            build/shogi-minimal-game-v24.com
+            build/shogi-minimal-game-v24-opt.com
+            build/shogi-minimal-game-v25.com
+            build/shogi-minimal-game-v25-opt.com
+            build/shogi-minimal-game-v26.com
+            build/shogi-minimal-game-v26-opt.com
+            build/shogi-minimal-game-v27.com
+            build/shogi-minimal-game-v27-opt.com
+            build/shogi-minimal-game-v28.com
+            build/shogi-minimal-game-v28-opt.com
+            build/shogi-minimal-game-v29.com
+            build/shogi-minimal-game-v29-opt.com
+            build/shogi-minimal-game-v30.com
+            build/shogi-minimal-game-v30-opt.com
+            build/shogi-minimal-game-v31.com
+            build/shogi-minimal-game-v31-opt.com
+            build/shogi-minimal-game-v32.com
+            build/shogi-minimal-game-v32-opt.com
+            build/shogi-minimal-game-v33.com
+            build/shogi-minimal-game-v33-opt.com
+            build/shogi-minimal-game-v34.com
+            build/shogi-minimal-game-v34-opt.com
+            build/shogi-minimal-game-v35.com
+            build/shogi-minimal-game-v35-opt.com
+            build/shogi-minimal-game-v36.com
+            build/shogi-minimal-game-v36-opt.com
+            build/shogi-minimal-game-v37.com
+            build/shogi-minimal-game-v37-opt.com
+            build/shogi-minimal-game-v38.com
+            build/shogi-minimal-game-v38-opt.com
+            build/shogi-minimal-game-v39.com
+            build/shogi-minimal-game-v39-opt.com
+            build/shogi-minimal-game-v40.com
+            build/shogi-minimal-game-v40-opt.com
+            build/shogi-minimal-game-v41.com
+            build/shogi-minimal-game-v41-opt.com
+            build/shogi-minimal-game-v42.com
+            build/shogi-minimal-game-v42-opt.com
+            build/shogi-minimal-game-v42-O0.com
+            build/shogi-minimal-game-v42-O1.com
+            build/shogi-minimal-game-v42-O2.com
+            build/shogi-minimal-game-v45.com
+            build/shogi-minimal-game-v45-opt.com
+            build/shogi-minimal-game-v46.com
+            build/shogi-minimal-game-v46-opt.com
+            build/shogi-minimal-game-v48.com
+            build/shogi-minimal-game-v48-opt.com
+            build/shogi-minimal-game-v49.com
+            build/shogi-minimal-game-v49-opt.com
+            build/shogi-minimal-game-v50.com
+            build/shogi-minimal-game-v50-opt.com
+            build/shogi-minimal-game-v51.com
+            build/shogi-minimal-game-v51-opt.com
+            build/shogi-minimal-game-v32.com
+            build/shogi-minimal-game-v32-opt.com
+            build/shogi-minimal-game-v31.com
+            build/shogi-minimal-game-v31-opt.com
+            build/shogi-minimal-game-v28.com
+            build/shogi-minimal-game-v28-opt.com
+            build/shogi-minimal-game-v14.com
+            build/shogi-minimal-game-v14-opt.com
+            build/shogi-minimal-game-v6-sfx.com
+            build/shogi-minimal-game-v6-sfx-payload.bin
+            build/shogi-minimal-game-v6-sfx-stream.bin
+            build/shogi-minimal-game-v6-sfx-dict.bin
+            build/shogi-minimal-game-display.com
             build/shogi-tiny-game.com
             build/shogi-tiny-game-opt.com
             build/shogi-tiny-game-v2.com
@@ -242,4 +668,8 @@ jobs:
             build/shogi-first-move-100-opt.com
             build/shogi-first-move-90.com
             build/shogi-first-move-90-opt.com
+            build/shogi-minimal-game-v58.com
+            build/shogi-minimal-game-v58-opt.com
+            build/shogi-minimal-game-v59.com
+            build/shogi-minimal-game-v59-opt.com
           if-no-files-found: error

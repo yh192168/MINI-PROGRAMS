@@ -8,6 +8,7 @@ on:
       - "programs/othello/dos8086/build-game-v46.sh"
       - "programs/othello/dos8086/build-game-v46-test.sh"
       - "programs/othello/tests/othello_game_v46_oracle.py"
+      - "programs/othello/dos8086/assembler-matrix-v46.sh"
       - ".github/workflows/othello-game-8086-v46.yml"
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - "programs/othello/dos8086/build-game-v46.sh"
       - "programs/othello/dos8086/build-game-v46-test.sh"
       - "programs/othello/tests/othello_game_v46_oracle.py"
+      - "programs/othello/dos8086/assembler-matrix-v46.sh"
       - ".github/workflows/othello-game-8086-v46.yml"
 
 permissions:
@@ -29,8 +31,8 @@ jobs:
       - name: Install NASM and DOSBox
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm dosbox xvfb
-          nasm -v
+          sudo apt-get install -y nasm=3.01-1 dosbox xvfb
+          test "$(nasm -v)" = "NASM version 3.01"
 
       - name: Assemble and assert exact release size
         run: |
@@ -44,6 +46,9 @@ jobs:
       - name: Verify all input bytes, board mapping, wins, draws, and passes
         run: |
           python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v46.COM" "${RUNNER_TEMP}/OTHELLO-v46-TEST.COM"
+
+      - name: Compare NASM optimizer modes with complete-game oracle
+        run: bash programs/othello/dos8086/assembler-matrix-v46.sh
 
       - name: Upload the tested release and test images
         uses: actions/upload-artifact@v4

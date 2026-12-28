@@ -374,3 +374,70 @@ GitHub Actions run #51913014049 completed successfully on 2026-12-26. This profi
 The profile uses the standard initial position and the USI-facing legal-move replay workflow. It omits arbitrary SFEN position loading, in-process repetition/perpetual-check history, and move-number tracking. These are explicit input/state-contract reductions; the result must not be described as a full-SFEN, tournament-adjudicating Shogi engine. Its purpose is to provide a compact freestanding executable for standard-start play. The build passed `tests/freestanding_test.sh` both before and after stripping, and `nm -u` found no undefined external symbols. The benchmark tested additional compiler profiles; `-fno-tree-dominator-opts` produced the smallest 5,264-byte candidate.
 
 The 5,264-byte result is 8 bytes below the earlier 5,272-byte freestanding candidate. It is not directly comparable to the 145-byte or 209-byte DOS COM move generators, which are pseudo-legal move-generation components rather than playable engines. It is an engineering measurement, not an official Guinness record.
+
+
+## DOS 8086 reduced-rule interaction profile v52 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Human-input / computer-reply geometry prototype; 8086; exact compact input/output path; reduced rules | **324** | `8ca9a1553d94ce197750d33c9af972bd711db9bdfa2e28e412dcef60347c331b` |
+
+v52 inlines the short coordinate parser and board-update helper rather than
+paying for their call/return sequences. NASM 3.01 default and `-Ox` both
+produced 324-byte, byte-identical images. GitHub Actions run
+[#52284274643](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52284274643)
+passed the dedicated emulator tests for legal pawn moves, computer replies,
+illegal pawn movement, quit handling, edge moves, and mailbox bounds.
+
+This is a reduced-rule geometry prototype, not standard Shogi. It does not
+implement capture-to-hand, promotion, drops, nifu, dead-rank restrictions,
+king safety/check evasion, pawn-drop mate, checkmate adjudication, or
+repetition. Its size is not comparable as a full-game implementation to the
+4,144-byte Linux human-playable terminal profile.
+
+
+## DOS 8086 reduced-rule interaction profile v54 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Text-only input/output and reduced-rule board-movement prototype; 8086 | **319** | `e96f848373bf7d29ce54ecc33add2919b7cb6d02741f3f59c23f4283424e25c9` |
+
+v54 inlines the one-use move-output routine. This removes a 3-byte near
+`CALL` and its 1-byte `RET`, while retaining the shared coordinate formatter.
+The previous v53 removed a provably redundant carry-clear instruction after
+two branches whose flags already established CF=0. NASM 3.01 default and
+`-Ox` both produce byte-identical 319-byte images. GitHub Actions run
+[#52285424723](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52285424723)
+passed emulator interaction tests on v50, v52, v53, and v54.
+
+This 319-byte DOS COM is a reduced-rule prototype, not standard Shogi. It
+does not implement capture-to-hand, promotion, drops, nifu, dead-rank
+restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication,
+or repetition. It is not functionally equivalent to the 4,144-byte Linux
+human-playable terminal profile.
+
+
+## DOS 8086 reduced-rule interaction profile v58 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Text I/O, human move input, deterministic CPU reply, reduced-rule pseudo-legal movement | **315** | `92f6982bdfbe93ae2911105abc6d13860871953e85acb1b98da90f9d8c9434e4` |
+
+v58 replaces the two-byte `INT 20h` quit instruction with the one-byte
+near `RET`. DOS initializes the COM stack with a zero termination word and
+the PSP's first instruction is `INT 20h`; returning through the initial word
+therefore transfers control to PSP:0000 and exits. The emulator was updated
+to model that startup stack word, and both quit paths are verified to have
+balanced internal stack use.
+
+NASM 3.01 default and `-Ox` produce byte-identical 315-byte outputs.
+GitHub Actions [run #52303935248](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52303935248)
+passed exact-size checks and interaction tests for both builds.
+
+The preceding versions are v56 (316 B) and v55 (317 B). v57 was a measured
+no-gain experiment at 316 B because `XCHG r8,r8` and `MOV r8,r8` are both
+two-byte encodings on the 8086.
+
+This is not standard Shogi: capture-to-hand, promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication and repetition are not implemented.

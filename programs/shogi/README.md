@@ -21,10 +21,23 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM input-checked prototype | **289 B** | v8; rejects empty source squares; reduced rules |
 | DOS COM side-checked prototype | **299 B** | v11; rejects empty sources and human attempts to move opponent-side pieces; reduced rules |
 | DOS COM multi-check prototype | **307 B** | v13; also rejects friendly-occupied destinations; reduced rules |
+| DOS COM movement-geometry prototype | **475 B** | v3 historical candidate; pseudo-legal movement vectors and sliding rays; reduced rules |
+| DOS COM current reduced-rule interaction profile | **315 B** | v58; one-byte RET through DOS COM startup termination word; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 316 B | v56; two-coordinate output loop and proven zero-CH counter setup; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 317 B | v55; shared coordinate-output loop; reduced rules |
+| DOS COM current reduced-rule interaction profile | **319 B** | v54; inline one-use output routine; reduced-rule movement game |
+| DOS COM preceding reduced-rule interaction profile | 323 B | v53; redundant carry-clear removal; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 324 B | v52; inline coordinate-parser and board-update helpers; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 325 B | v50; paired-rank initialization using post-STOSB DI offsets; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 331 B | v49; shared pawn-rank initialization; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 332 B | v48; shared back-rank initialization; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 336 B | v46; mirrored mailbox columns and combined 16-bit coordinate conversion; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 340 B | v45; mirrored mailbox columns; reduced rules |
+| DOS COM ASCII-board prototype | **583 B** | v3 plus 9×9 plain-text board, coordinate labels and side-coded pieces; reduced rules |
 
 The freestanding 5,264 B Linux ELF is a separate playable-engine profile. It uses direct Linux x86-64 syscalls and has no libc or dynamic-loader dependency. It accepts the standard-start USI workflow and filters legal moves; it does not load arbitrary SFEN positions, maintain in-process repetition history, or track move numbers. Its 5,264-byte size is therefore not the same contract as a general-purpose full-SFEN USI engine. The 5,264 B candidate, SHA-256 `b76f0132746714904fd0315b06fccc57cb32df258a0d54c2a4fba2010990f548`, passed the freestanding protocol tests in [GitHub Actions run #51913014049](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913014049). It is 8 bytes smaller than the prior 5,272 B candidate.
 
-The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi programs**. The 288 B v4 file is the smallest interaction prototype. The 289 B v8 adds empty-source rejection, the 299 B v11 also rejects human attempts to move opponent-side pieces, and the 307 B v13 additionally rejects friendly-occupied destinations. All passed their recorded interaction tests in [DOS CI run 52043824001](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52043824001). None is **standard Shogi**: captures are discarded and movement geometry, promotion, drops, hands, sliding-piece range, king safety, checkmate, and repetition are omitted. Do not compare these byte counts with the 4,656 B human-playable terminal engine as equivalent functionality. Details, hashes and per-version contracts are in [the DOS COM experiment notes](dos8086/README.md).
+The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi programs**. The 288 B v4 file is the smallest reduced-rule interaction prototype; it trusts the human move and does not validate movement geometry. The 289 B v8 adds empty-source rejection, the 299 B v11 also rejects human attempts to move opponent-side pieces, and the 307 B v13 additionally rejects friendly-occupied destinations. These candidates passed their recorded interaction tests in [DOS CI run 52043824001](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52043824001). The 475 B v3 prototype validates pseudo-legal piece movement and sliding rays and is 11 B smaller than the previous 486 B movement-geometry baseline; both the default NASM build and `-Ox` build pass the fixed interaction test. The 583 B display variant adds a 9×9 ASCII board and coordinate labels and also passed its display/interaction test in [DOS CI run 52087554978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52087554978). Both discard captures instead of adding pieces to hands, and do not implement promotion, drops, nifu, dead-rank restrictions, king safety, checkmate or repetition. None of these DOS prototypes is **standard Shogi**. Do not compare their byte counts with the 4,144 B Linux human-playable standard-start profile as equivalent functionality. Details, hashes and per-version contracts are in [the DOS COM experiment notes](dos8086/README.md).
 
 An earlier build of the unchanged RAM-input source measured 152 B with a different NASM toolchain. The current CI pins NASM 3.01 and reproduces 145 B. The 152-byte result remains in the chronological log as a historical measurement, not the current best. Its SHA-256 is `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`. The standard-start 209 B image hash is `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
 
@@ -72,6 +85,43 @@ The normal C build needs a C11 compiler. The DOS COM experiment additionally use
 - `terminal/` — minimal human game and executable-size experiments
 
 All Shogi implementation files are inside `programs/shogi/`. The project-wide website and shared Guinness strategy remain at repository level.
+
+## DOS COM reduced-rule interaction result
+
+The current minimum-size DOS profile is the **325-byte 8086 COM v50**. It was
+built with NASM 3.01; default and `-Ox` builds are byte-identical and pass
+the DOS interaction suite in [CI run 52257518527](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52257518527).
+Its SHA-256 is
+`0c7f67a3b165447db7d9b03c9bad1dcca784732a1e3d37de0eb1c5b233c75ce4`.
+
+v50 inherits v48's shared back-rank initialization, v49's combined pawn-rank
+initialization, v46's mirrored internal mailbox file direction, and its
+combined 16-bit coordinate arithmetic. Instead of maintaining independent
+BX pointers to the upper-side rows, it uses the automatically advanced DI
+pointer after STOSB: `[DI-81]` reaches the upper-side back rank and `[DI-41]`
+reaches the upper-side pawn rank. This saves six bytes versus v49 and seven
+versus v48 while retaining standard USI coordinates.
+
+Regression tests cover pawn movement, edge files, king movement, initial
+rook/bishop placement, bishop diagonal movement, invalid file input, and
+mailbox boundaries.
+
+This remains a reduced-rule human-input / deterministic-CPU-reply prototype:
+it validates pseudo-legal movement geometry and sliding rays, but discards
+captures and does not implement promotion, hands/drops, nifu, dead-rank
+restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication,
+or repetition. The 331-byte v49, 332-byte v48, 336-byte v46, 340-byte v45
+and 406-byte v22 are historical milestones. None is equivalent to the
+4,144-byte Linux terminal profile, which has a much broader standard-rule
+implementation. The 335-byte v47 size-only experiment was rejected because
+the CPU failed to make replies; it is excluded from the CI acceptance matrix.
+
+The chronological per-version changes and byte counts are recorded in the
+[DOS COM development log](dos8086/DEVELOPMENT-LOG.md).
+
+## Minimum-size executable platform
+
+The current size-optimization priority is flat DOS COM, starting with strict 8086 assembly and NASM. The platform choice and measurement rules are documented in [executable platform selection](docs/executable-platform.md). Linux ELF remains a separate portability/playability profile; it is not the primary target for the current minimum-byte experiments.
 
 ## Guinness objective
 
