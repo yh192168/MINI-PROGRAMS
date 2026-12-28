@@ -10,6 +10,7 @@ on:
       - "programs/shogi/tests/dos8086_movegen_test.py"
       - "programs/shogi/tests/shogi_minimal_game_test.py"
       - "programs/shogi/tests/shogi_minimal_game_compact_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_compact_test.py"
       - "programs/shogi/tests/shogi_minimal_game_display_test.py"
       - "programs/shogi/tests/shogi_tiny_game_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v2_test.py"
@@ -41,6 +42,7 @@ on:
       - "programs/shogi/tests/shogi_sfx_loader_test.py"
       - "programs/shogi/tests/dos8086_movegen_test.py"
       - "programs/shogi/tests/shogi_minimal_game_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_compact_test.py"
       - "programs/shogi/tests/shogi_minimal_game_display_test.py"
       - "programs/shogi/tests/shogi_tiny_game_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v2_test.py"
@@ -253,8 +255,9 @@ jobs:
           test "$(wc -c < build/shogi-minimal-game-v51.com)" -eq 325
           test "$(wc -c < build/shogi-minimal-game-v51-opt.com)" -eq 325
           test "$(sha256sum build/shogi-minimal-game-v51.com | awk '{print $1}')" = "e694f729934321869995c98e7f2902776fcdf1956df975e40fffeac90b4b91fc"
-          test "$(wc -c < build/shogi-minimal-game-v52.com)" -lt 325
-          test "$(wc -c < build/shogi-minimal-game-v52-opt.com)" -lt 325
+          test "$(wc -c < build/shogi-minimal-game-v52.com)" -eq 324
+          test "$(wc -c < build/shogi-minimal-game-v52-opt.com)" -eq 324
+          test "$(sha256sum build/shogi-minimal-game-v52.com | awk '{print $1}')" = "8ca9a1553d94ce197750d33c9af972bd711db9bdfa2e28e412dcef60347c331b"
           cmp build/shogi-minimal-game-v52.com build/shogi-minimal-game-v52-opt.com
           cmp build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com
           cmp build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com
