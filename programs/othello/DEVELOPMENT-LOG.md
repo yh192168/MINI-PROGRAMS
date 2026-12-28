@@ -574,7 +574,7 @@ For this program and NASM 3.01, `-Ox` produces a byte-identical image to the def
 - NASM 3.01 default and `-Ox` produced byte-identical 188-byte release images and matching SHA-256.
 - Both default and `-Ox` release images passed five full DOSBox games against the independent Python Othello oracle: CPU win, two human-win outcomes, draw, forced-pass cases, and a full 64-disc terminal board. All final boards, winner markers, and pass counts matched.
 - GitHub Actions [run 52309644858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309644858), Othello regression job 161776703195, reran the v47 release/default/-Ox and all five complete-game fixtures successfully.
-- Current complete-game minimum in this project: **188 bytes**. The 30–47 byte fragments remain move selectors and are not complete games.
+- At the v47 milestone, the complete-game minimum was **188 bytes**; v51 later superseded it at 184 bytes. The 30–47 byte fragments remain move selectors and are not complete games.
 - No Guinness title or record is claimed; formal title approval and evidence rules remain pending.
 
 ## 2026-12-28 — v48 direction-register alternate: no size reduction
@@ -585,4 +585,36 @@ For this program and NASM 3.01, `-Ox` produces a byte-identical image to the def
 - Reason: on 8086, both `xchg ax,bp` and `xchg ax,bx` use one-byte accumulator-register opcodes. The replacement has the same total instruction length after accounting for the increment and register copy.
 - v48 SHA-256: `a0e684a8eb3a2480dd3b8bcee1790c33324755b01c3e3f997d1b5d23806ed61e`; default and `-Ox` outputs are byte-identical.
 - The default and `-Ox` 188-byte v48 images both passed the same five complete DOSBox/Python oracle games, including the full-board ending. GitHub Actions [run 52309644858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309644858), Othello regression job 161776703195, succeeded.
-- v48 is retained as a verified same-size alternative, not promoted over v47. The complete-game minimum remains **188 bytes**.
+- v48 is retained as a verified same-size alternative, not promoted over v47. At that point the complete-game minimum remained **188 bytes**; v51 later reduced it to 184 bytes.
+
+## 2026-12-29 — Complete game v49: 188-byte alternate (no reduction)
+
+- Source: `dos8086/othello_game_v49.asm`; built from v47.
+- Experiment: use the terminal DI pointer for a reverse score scan via `XCHG SI,DI; STD; MOV CL,83` instead of loading the immediate start address.
+- Measured release size: **188 bytes**, equal to v47. The replacement is not shorter: `XCHG SI,DI` is 2 bytes and `STD` is 1 byte, matching the 3-byte `MOV SI,imm16` it replaces.
+- The change also leaves the direction flag set after the score loop, so it is not preferable to v47 even though the two builds passed the five-game oracle.
+- SHA-256: `1411906f4a6fb6ebdc40be06abc1d61590b8fbf6009674e46a697f1e05b436db`; default and `-Ox` outputs are byte-identical.
+- Five full DOSBox games passed for both default and `-Ox`, including the full-board ending; CI run [52409406100](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52409406100), job 162117423230.
+- v49 is retained as a measured no-win experiment and is not promoted.
+
+## 2026-12-29 — Complete game v50: 186 bytes (verified)
+
+- Source: `dos8086/othello_game_v50.asm`; builders: `build-game-v50.sh` and `build-game-v50-test.sh`.
+- Change: replace the 4-byte `CMP AL,63 / JA` range branch with `AND AL,63` after the existing `SUB AL,'0'`. The preferred existing printable square keys `0`–`o` keep their mapping; other bytes alias modulo 64. The move validator still rejects occupied squares and moves with no bracketed ray.
+- Release image: **186 bytes**, 2 bytes below v47 and 4 bytes below v46.
+- SHA-256: `2428a0d3ad224e863244c908433df8fb4c2234e07ad00581ccb9f78ed14066c0`; default and `-Ox` builds are byte-identical.
+- Both variants passed five complete DOSBox games against the independent Python Othello oracle, including both winners, forced passes, draw, and a full 64-disc ending. The oracle checks all 256 possible input-byte aliases and board-pointer bounds.
+- Instrumented test image: 438 bytes; excluded from the release measurement.
+
+## 2026-12-29 — Complete game v51: 184 bytes (current verified minimum)
+
+- Source: `dos8086/othello_game_v51.asm`; builders: `build-game-v51.sh` and `build-game-v51-test.sh`.
+- Change: replace `SUB AL,'0' / AND AL,63` with the single `AND AL,63`. The preferred printable alphabet is `@`–`~` for squares 0–62 and `?` for square 63. All other input bytes alias by their low six bits; standard Othello move legality remains enforced.
+- Release image: **184 bytes**, 2 bytes below v50, 4 bytes below v47, and 6 bytes below v46.
+- SHA-256: `6b4a49a1e8ad816a0892e5b531f1e43b42e3142767f70b2b1002ea4f0786b917`; NASM 3.01 default and `-Ox` produced byte-identical outputs.
+- Both release images passed five full DOSBox games against the independent Python rules oracle in `low6` mode. All final boards, pass counts, winner markers, forced passes, draw, and the full-board terminal case matched.
+- The oracle also checked every possible input byte for a valid 0–63 square mapping and checked the 64 preferred printable keys form a complete one-to-one map.
+- Instrumented test image: 434 bytes; excluded from the release measurement.
+- GitHub Actions [run 52409406100](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52409406100), Othello regression job 162117423230, passed every step.
+- Current complete-game minimum in this repository: **184 bytes**. The 30–47 byte selector fragments are separate components, not complete games.
+- Guinness title approval and certification are not claimed.
