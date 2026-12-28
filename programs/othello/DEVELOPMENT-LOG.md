@@ -573,7 +573,7 @@ For this program and NASM 3.01, `-Ox` produces a byte-identical image to the def
 - Instrumented test image: 438 bytes; not counted as the release.
 - NASM 3.01 default and `-Ox` produced byte-identical 188-byte release images and matching SHA-256.
 - Both default and `-Ox` release images passed five full DOSBox games against the independent Python Othello oracle: CPU win, two human-win outcomes, draw, forced-pass cases, and a full 64-disc terminal board. All final boards, winner markers, and pass counts matched.
-- GitHub Actions [run 52308668106](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52308668106), Othello regression job 161773398623, succeeded.
+- GitHub Actions [run 52309644858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52309644858), Othello regression job 161776703195, reran the v47 release/default/-Ox and all five complete-game fixtures successfully.
 - Current complete-game minimum in this project: **188 bytes**. The 30–47 byte fragments remain move selectors and are not complete games.
 - No Guinness title or record is claimed; formal title approval and evidence rules remain pending.
 
