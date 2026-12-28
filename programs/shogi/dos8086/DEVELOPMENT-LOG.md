@@ -81,23 +81,23 @@ standard-Shogi target has been achieved.
 
 ## 2026-12-27 — 288-byte coordinate/occupancy variant
 
-Added \`shogi_tiny_game_v4.asm\` from the 293-byte v3 candidate.
+Added `shogi_tiny_game_v4.asm` from the 293-byte v3 candidate.
 
 - Switched the text coordinate order to file-row so the parsed byte order
   matches the mailbox square calculation and output conversion.
-- Removed the two \`xchg al,ah\` operations from coordinate parsing/formatting.
+- Removed the two `xchg al,ah` operations from coordinate parsing/formatting.
 - Replaced the load/or/conditional-sign move-target test with a direct
   high-bit test.
 - Kept the same two-turn input/reply/internal-board verification contract.
 
 GitHub Actions [run 52041176135](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041176135)
-passed both regular and NASM \`-Ox\` builds and tests.
+passed both regular and NASM `-Ox` builds and tests.
 
 | Candidate | NASM flags | Size | SHA-256 |
 |---|---|---:|---|
-| \`shogi_tiny_game_v3.asm\` | \`-f bin\` | 293 B | \`5adba2145fcdd55dde2d336fa2759daef8a40e06b57d815f6c42ca027e25d88f\` |
-| \`shogi_tiny_game_v4.asm\` | \`-f bin\` | **288 B** | \`5ccba47c3d01b914533ef136409b58f06868fbda7f9183882ac7e586ef24fd73\` |
-| \`shogi_tiny_game_v4.asm\` | \`-Ox -f bin\` | **288 B** | same |
+| `shogi_tiny_game_v3.asm` | `-f bin` | 293 B | `5adba2145fcdd55dde2d336fa2759daef8a40e06b57d815f6c42ca027e25d88f` |
+| `shogi_tiny_game_v4.asm` | `-f bin` | **288 B** | `5ccba47c3d01b914533ef136409b58f06868fbda7f9183882ac7e586ef24fd73` |
+| `shogi_tiny_game_v4.asm` | `-Ox -f bin` | **288 B** | same |
 
 This is a 5-byte reduction over v3 and 12 bytes below the 300-byte threshold.
 The behavior limitations remain unchanged: it is a trusted-input, one-step,
@@ -107,13 +107,13 @@ reduced-rule Shogi-like experiment, not a standard-Shogi game. The standard
 
 ## 2026-12-27 — 292-byte empty-source rejection variant
 
-Added \`shogi_tiny_game_v5.asm\` on top of v4. The shared move-application
+Added `shogi_tiny_game_v5.asm` on top of v4. The shared move-application
 routine now checks that the source square contains a piece and reports failure
 through carry. The human input loop re-prompts on that failure, so an empty
 source square does not trigger a computer response or alter the position.
 
 GitHub Actions [run 52041374858](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52041374858)
-passed both NASM regular and \`-Ox\` builds and both emulator tests.
+passed both NASM regular and `-Ox` builds and both emulator tests.
 
 - v5 size: **292 bytes** in both builds.
 - The test first attempts an empty source square, then performs two normal
@@ -129,32 +129,32 @@ slightly larger input-sanity variant; neither is standard Shogi.
 ## 2026-12-27 — v7 to v13 size and input-check matrix
 
 GitHub Actions [run 52043824001](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52043824001)
-assembled every DOS candidate with NASM 3.01, compared ordinary and \`-Ox\`
+assembled every DOS candidate with NASM 3.01, compared ordinary and `-Ox`
 builds, ran the independent move-generator tests, then ran each interaction
 candidate under Unicorn. All assembly, size assertions, interaction tests and
-artifact uploads passed. Every ordinary/\`-Ox\` pair had the same size and
+artifact uploads passed. Every ordinary/`-Ox` pair had the same size and
 SHA-256.
 
 ### Size measurements
 
 | Source | Size | SHA-256 | Result |
 |---|---:|---|---|
-| \`shogi_tiny_game_v4.asm\` | 288 B | \`5ccba47c3d01b914533ef136409b58f06868fbda7f9183882ac7e586ef24fd73\` | Smallest candidate |
-| \`shogi_tiny_game_v5.asm\` | 292 B | \`7a747add61e84205cf3ae56ebacc957260ee739f2d49e386b351187602955bff\` | Empty-source rejection |
-| \`shogi_tiny_game_v6.asm\` | 292 B | \`3442f4e13998fcbf77bf4e42ea9fa01f42ccc0d0fff69178f75332e783e78a49\` | Register reuse; same size |
-| \`shogi_tiny_game_v7.asm\` | 292 B | \`caa1604ef865b1a9a5e9feff962b43a06f2fd47b3981f8911591ad1c194d7a2c\` | Direct-memory scan; same size |
-| \`shogi_tiny_game_v8.asm\` | **289 B** | \`618dea5239cdc89bbead4641e5838cf6b0e312ba0d00bdd97bde4b82afe94605\` | Compact AAD parser; rejects empty sources |
-| \`shogi_tiny_game_v9.asm\` | 303 B | \`025b2de6a589b8e43256c2d2b30b73e36b224698fd4f7da18b7ac1f678a38515\` | Also rejects friendly-occupied destinations |
-| \`shogi_tiny_game_v10.asm\` | 300 B | \`1a166bbaddafed0b8959ed824cbd8595a6d4d02d81bd425125351de6cbf3acc9\` | Rejects human attempts to move opponent-side pieces |
-| \`shogi_tiny_game_v11.asm\` | **299 B** | \`885e15f1d7fac523325f4731fd1da91a78903257a5eb8fceb3238be0bb53224d\` | Same checks as v10, one byte smaller |
-| \`shogi_tiny_game_v12.asm\` | 314 B | \`e7183820efeb514a6c3b4ce66c4a55472742d15cdda02c0c460618d85bf5bfc8\` | Combines empty-source, side and friendly-destination checks |
-| \`shogi_tiny_game_v13.asm\` | 307 B | \`8d56b571cdc086fbee1039faf25dd413d8044e9e0df4a69b983d3de260d1e28a\` | Same combined checks, AH-based colour/source handling |
+| `shogi_tiny_game_v4.asm` | 288 B | `5ccba47c3d01b914533ef136409b58f06868fbda7f9183882ac7e586ef24fd73` | Smallest candidate |
+| `shogi_tiny_game_v5.asm` | 292 B | `7a747add61e84205cf3ae56ebacc957260ee739f2d49e386b351187602955bff` | Empty-source rejection |
+| `shogi_tiny_game_v6.asm` | 292 B | `3442f4e13998fcbf77bf4e42ea9fa01f42ccc0d0fff69178f75332e783e78a49` | Register reuse; same size |
+| `shogi_tiny_game_v7.asm` | 292 B | `caa1604ef865b1a9a5e9feff962b43a06f2fd47b3981f8911591ad1c194d7a2c` | Direct-memory scan; same size |
+| `shogi_tiny_game_v8.asm` | **289 B** | `618dea5239cdc89bbead4641e5838cf6b0e312ba0d00bdd97bde4b82afe94605` | Compact AAD parser; rejects empty sources |
+| `shogi_tiny_game_v9.asm` | 303 B | `025b2de6a589b8e43256c2d2b30b73e36b224698fd4f7da18b7ac1f678a38515` | Also rejects friendly-occupied destinations |
+| `shogi_tiny_game_v10.asm` | 300 B | `1a166bbaddafed0b8959ed824cbd8595a6d4d02d81bd425125351de6cbf3acc9` | Rejects human attempts to move opponent-side pieces |
+| `shogi_tiny_game_v11.asm` | **299 B** | `885e15f1d7fac523325f4731fd1da91a78903257a5eb8fceb3238be0bb53224d` | Same checks as v10, one byte smaller |
+| `shogi_tiny_game_v12.asm` | 314 B | `e7183820efeb514a6c3b4ce66c4a55472742d15cdda02c0c460618d85bf5bfc8` | Combines empty-source, side and friendly-destination checks |
+| `shogi_tiny_game_v13.asm` | 307 B | `8d56b571cdc086fbee1039faf25dd413d8044e9e0df4a69b983d3de260d1e28a` | Same combined checks, AH-based colour/source handling |
 
 ### Implementation details
 
-- v7 replaced the source-square \`mov si,bp; lodsb\` sequence with a direct
-  \`mov al,[bp]\`. The test suite passed, but the image remained 292 bytes.
-- v8 changed the coordinate parser to use \`aad\` directly on ASCII digits and
+- v7 replaced the source-square `mov si,bp; lodsb` sequence with a direct
+  `mov al,[bp]`. The test suite passed, but the image remained 292 bytes.
+- v8 changed the coordinate parser to use `aad` directly on ASCII digits and
   adjust the resulting byte with a constant. It saved three bytes versus v7
   while retaining the empty-source check.
 - v9 checks the destination side before applying a move. A same-side occupied
@@ -778,8 +778,8 @@ repetition are not implemented.
 
 ### v62: signed-boundary scan, 305 B but invalid
 
-v62 removed the outer scan counter and the \`PUSH CX / POP CX\` pairs by
-placing the 130-byte mailbox at \`7F7Eh\` and using \`INC BP / JNS\` to stop
+v62 removed the outer scan counter and the `PUSH CX / POP CX` pairs by
+placing the 130-byte mailbox at `7F7Eh` and using `INC BP / JNS` to stop
 when BP crossed 8000h. It assembled to 305 B, but the interaction test failed:
 the mailbox base's low byte was 7Eh, while move-coordinate comparisons and
 board offsets use the low byte as a zero-based mailbox offset. The shifted
@@ -788,17 +788,17 @@ v62 is rejected; its 305-byte size must not be counted as a valid game.
 
 ### v63: page-aligned 256-byte mailbox window, 305 B
 
-v63 keeps the signed-boundary technique but aligns the mailbox to \`7F00h\`.
+v63 keeps the signed-boundary technique but aligns the mailbox to `7F00h`.
 The actual 130-byte 10x13 mailbox begins at that address, so the low byte of
 each BP/BX address remains equal to the existing mailbox offset and the
 coordinate parser/output code does not need adjustment. Initialization fills
 256 bytes with FFh: the 130-byte board plus 126 bytes of sentinel padding.
 
 The outer scan visits offsets 0000h through 00FFh. After processing offset
-00FFh at BP=7FFFh, \`INC BP\` sets BP=8000h and SF=1, so \`JNS .scan\` falls
+00FFh at BP=7FFFh, `INC BP` sets BP=8000h and SF=1, so `JNS .scan` falls
 through and the scan ends. The previous 130-iteration counter is removed;
-\`XOR CH,CH\` is sufficient to ensure that the inner ray \`LOOP\` uses the
-8-bit CL values. The old per-piece outer-counter \`PUSH CX / POP CX\` pairs
+`XOR CH,CH` is sufficient to ensure that the inner ray `LOOP` uses the
+8-bit CL values. The old per-piece outer-counter `PUSH CX / POP CX` pairs
 are also unnecessary. The net reduction from v61 is four bytes.
 
 This version has an explicit runtime memory precondition: the DOS COM
@@ -811,9 +811,9 @@ blocked-rook and direct-capture fixtures. This is a narrower loader/memory
 assumption than v61's 1000h mailbox and must be disclosed wherever v63 is
 described.
 
-- v63 size: **305 B** in NASM 3.01 default and \`-Ox\`.
+- v63 size: **305 B** in NASM 3.01 default and `-Ox`.
 - The two executable images are byte-identical.
-- SHA-256: \`e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a\`.
+- SHA-256: `e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a`.
 - GitHub Actions [run 52311985334](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52311985334)
   passed exact-size checks, default/optimized comparison, general
   interactions, long-input test, blocked and direct rook-capture tests, and
@@ -824,3 +824,30 @@ interaction image, subject to the 32-KiB DOS segment-memory precondition. It
 is **not standard Shogi**: captured pieces are discarded rather than added
 to hands; promotion, drops, nifu, dead-rank restrictions, king safety/check
 evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-28 — v64 rejected: 304-byte size-only candidate has illegal king sliding
+
+v64 replaced the v63 six-byte ray-count selection with \`MOV CL,1 / ADC CL,8\`
+and assembled to 304 B. Its default and \`-Ox\` outputs were byte-identical
+with SHA-256 \`25c86eb4224b9fcae2e71f19ad4b1277f17cfaa080aa6bb654d97beac5757f9e\`.
+The candidate passed the ordinary tests and the new long rook-ray cases,
+but was not behaviorally equivalent.
+
+The carry after \`SHL AL,1\` is zero for a one-step direction and one for a
+sliding direction. \`MOV CL,1 / ADC CL,8\` therefore sets CL to **9** for a
+one-step direction and **10** for a sliding direction. The one-step case
+must be limited to CL=1. As a result, v64 can continue scanning a king's
+one-step direction and accept an illegal multi-square king move.
+
+The dedicated regression fixture contains only a human king on 5i and asks
+it to move to 5a. The verified v63 rejects this input and leaves the board
+unchanged; v64 accepts the move. GitHub Actions
+[run 52314455631](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52314455631)
+reproduced the error for both default and \`-Ox\` binaries.
+
+v64 is therefore retained only as a rejected experiment. Its 304-byte file
+size is **not** a valid Shogi interaction result. The current accepted
+input-checked reduced-rule DOS COM interaction candidate remains v63 at
+**305 B**, with its 32-KiB DOS segment-memory precondition. Future work must
+preserve the distinction between one-step and sliding direction counts.
