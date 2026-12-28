@@ -423,3 +423,18 @@ jobs:
       - name: Differential-test v52 -Ox executable
         run: |
           python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v52-OX.COM" "${RUNNER_TEMP}/OTHELLO-v52-OX-TEST.COM" low6 running
+      - name: Assemble v53 counted-ray candidate (default and -Ox)
+        run: |
+          sh programs/othello/dos8086/build-game-v53.sh "${RUNNER_TEMP}/OTHELLO-v53.COM"
+          sh programs/othello/dos8086/build-game-v53-test.sh "${RUNNER_TEMP}/OTHELLO-v53-TEST.COM"
+          nasm -Ox -f bin -o "${RUNNER_TEMP}/OTHELLO-v53-OX.COM" programs/othello/dos8086/othello_game_v53.asm
+          nasm -Ox -DTEST_FILE_INPUT=1 -f bin -o "${RUNNER_TEMP}/OTHELLO-v53-OX-TEST.COM" programs/othello/dos8086/othello_game_v53.asm
+          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v53.COM" | tr -d ' ')" = 182
+          test "$(wc -c < "${RUNNER_TEMP}/OTHELLO-v53-OX.COM" | tr -d ' ')" = 182
+          sha256sum "${RUNNER_TEMP}/OTHELLO-v53.COM" "${RUNNER_TEMP}/OTHELLO-v53-OX.COM"
+      - name: Differential-test v53 default executable
+        run: |
+          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v53.COM" "${RUNNER_TEMP}/OTHELLO-v53-TEST.COM" low6 running
+      - name: Differential-test v53 -Ox executable
+        run: |
+          python3 programs/othello/tests/othello_game_v46_oracle.py "${RUNNER_TEMP}/OTHELLO-v53-OX.COM" "${RUNNER_TEMP}/OTHELLO-v53-OX-TEST.COM" low6 running
