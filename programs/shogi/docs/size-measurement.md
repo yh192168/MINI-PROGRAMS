@@ -394,3 +394,24 @@ implement capture-to-hand, promotion, drops, nifu, dead-rank restrictions,
 king safety/check evasion, pawn-drop mate, checkmate adjudication, or
 repetition. Its size is not comparable as a full-game implementation to the
 4,144-byte Linux human-playable terminal profile.
+
+
+## DOS 8086 reduced-rule interaction profile v54 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Text-only input/output and reduced-rule board-movement prototype; 8086 | **319** | `e96f848373bf7d29ce54ecc33add2919b7cb6d02741f3f59c23f4283424e25c9` |
+
+v54 inlines the one-use move-output routine. This removes a 3-byte near
+`CALL` and its 1-byte `RET`, while retaining the shared coordinate formatter.
+The previous v53 removed a provably redundant carry-clear instruction after
+two branches whose flags already established CF=0. NASM 3.01 default and
+`-Ox` both produce byte-identical 319-byte images. GitHub Actions run
+[#52285424723](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52285424723)
+passed emulator interaction tests on v50, v52, v53, and v54.
+
+This 319-byte DOS COM is a reduced-rule prototype, not standard Shogi. It
+does not implement capture-to-hand, promotion, drops, nifu, dead-rank
+restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication,
+or repetition. It is not functionally equivalent to the 4,144-byte Linux
+human-playable terminal profile.
