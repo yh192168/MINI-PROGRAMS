@@ -314,3 +314,20 @@ For v41 and v42, the move generator returns with BP pointing to the source squar
 v42 SHA-256: `e0df06f9081a39d89ce04cb44aa0321eaac46daaab8890c6de4feafe1907efe3`.
 
 The accepted 344-byte profile remains a reduced-rule interaction prototype, not standard Shogi. Captured pieces are discarded; promotion, hands/drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition are not implemented. The v43 coordinate-parser experiment is being measured separately and is not included in this accepted result until its CI interaction tests complete.
+
+
+## 2026-12-28 — v43 coordinate-parser experiment rejected
+
+The v43 experiment replaced the two-instruction file-coordinate conversion
+`sub al,'9' / neg al` with `sub al,'0' / dec al`, expecting a shorter
+equivalent mapping. The assumption was incorrect: the original mapping is
+`'9' - input`, while the replacement computes `input - '0' - 1`. It reverses
+the coordinate direction and therefore changes the selected mailbox column.
+
+GitHub Actions [run 52251360846](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52251360846)
+assembled the candidates but failed the independent interaction test:
+the two human pawn moves were not applied to the expected source squares.
+The candidate is rejected and must not be treated as a valid size improvement.
+The v42 image remains the accepted minimum at **344 bytes**. This is a useful
+regression result: byte count alone is not sufficient; coordinate semantics
+must remain identical.
