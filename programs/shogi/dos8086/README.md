@@ -18,46 +18,44 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v65 (303 bytes)
+## Smallest verified reduced-rule interaction profile: v66 (295 bytes)
 
-- Source: \`shogi_minimal_game_v65.asm\`
+- Source: \`shogi_minimal_game_v66.asm\`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **303 bytes**
-- SHA-256: \`71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756\`
-- Verification: [GitHub Actions run 52315468999](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52315468999)
+- Size: **295 bytes**
+- SHA-256: \`d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1\`
+- Verification: [GitHub Actions run 52316789968](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52316789968)
 
-v65 removes two bytes from v63 by reusing DI at the end of board
-initialization. Startup now uses \`MOV DI,board\` instead of
-\`MOV BP,board / MOV DI,BP\`. The four rook/bishop placements are delayed
-until after the paired pawn-rank loop. At that point DI is exactly
-\`board+89\`, so the placements use \`[DI-58]\`, \`[DI-52]\`, \`[DI+2]\`,
-and \`[DI+8]\` to write the same four board offsets as before. The
-displacements all fit in signed 8-bit fields. The move generator sets BP
-to the board base on entry, so removing the startup BP value does not
-change later move-generation behavior.
+v66 removes eight bytes of direction-table data that cannot be reached in
+this program because promotion is not implemented and no code creates
+promoted pieces. It removes the promoted-bishop step vectors at offsets
+23–26 and promoted-rook step vectors at offsets 32–35. The ordinary bishop
+and rook vectors are retained, while their piece-type indices shift from
+27 to 23 and 36 to 28. The four initial rook/bishop board values and their
+complemented opponent values are updated to the new indices.
 
-The test suite inspects the untouched starting position and verifies both
-back ranks, both pawn rows, the four special rook/bishop squares, and all
-126 padding bytes. It also runs the regular interaction, four-character
-input-cap, blocked-ray, direct-capture, full-width scan, and signed-boundary
-tests. NASM 3.01 default and \`-Ox\` produce byte-identical 303-byte images.
+The test suite verifies the complete starting placement, pawn movement and
+computer responses, a bishop step and long diagonal capture, bishop blocker
+behavior, a rook's 1g-to-9g capture, rook blocker behavior, bounded input,
+and the 126-byte FFh scan-window padding. NASM 3.01 default and \`-Ox\`
+produce byte-identical 295-byte files.
 
-SHA-256: \`71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756\`.
-GitHub Actions [run 52315468999](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52315468999)
-passed the exact-size assertion, default/optimized comparison, and all
-initialization and interaction tests for both builds.
+SHA-256: \`d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1\`.
+GitHub Actions [run 52316789968](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52316789968)
+passed exact-size checks, byte comparison, and all v66 interaction and
+targeted movement tests for both binaries.
 
-**Runtime memory requirement:** v65 retains the v63 data-window requirement.
-The DOS COM data segment must provide writable offsets through \`7FFFh\`
-(at least 32 KiB from the PSP segment base), including the \`7F00h–7FFFh\`
-scan window.
+**Runtime memory requirement:** v66 retains the page-aligned scan window
+from v63/v65. The DOS COM data segment must provide writable offsets through
+\`7FFFh\` (at least 32 KiB from the PSP segment base), including the
+\`7F00h–7FFFh\` window.
 
-v64 is a rejected 304-byte experiment: its one-step direction counter is
-incorrect and it accepts an illegal king move from 5i to 5a. The failure is
-reproduced by [CI run 52314455631](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52314455631).
-v63 is the preceding 305-byte accepted candidate. v61 is 309 B; v60 is also
-309 B; v59 is 311 B.
+v65 is the preceding 303-byte accepted candidate, which reuses DI after pawn
+initialization to remove two startup bytes. v64 is a rejected 304-byte
+size-only experiment: its ray counter lets a king move from 5i to 5a.
+v63 is the preceding 305-byte accepted candidate. v61 and v60 are 309 B;
+v59 is 311 B; v58 is 315 B.
 
 This remains a reduced-rule movement prototype, not standard Shogi. Captures
 are discarded rather than added to hands; promotion, drops, nifu, dead-rank
