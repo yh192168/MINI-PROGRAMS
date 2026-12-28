@@ -118,6 +118,9 @@ def main(path: str, sentinel: int = 0x0F, mirrored_files: bool = False):
         top_bishop, top_rook = (31, 37) if mirrored_files else (37, 31)
         if board[top_bishop] != 219 or board[top_rook] != 228:
             raise AssertionError("opponent rook/bishop initial squares are incorrect")
+        out, replies, _ = run(path, b"0g1f\\r7g7f\\rq\\r")
+        if len(replies) != 1:
+            raise AssertionError(f"out-of-range file coordinate was accepted: {replies!r}; output={out!r}")
     
     out, replies, _ = run(path, b"7g7e\r7g7f\rq\r")
     if len(replies) != 1:
