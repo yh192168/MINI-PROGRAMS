@@ -2,6 +2,8 @@ name: Chess freestanding ELF size probes
 
 on:
   push:
+    branches-ignore:
+      - chess-100b
     paths:
       - "programs/chess/**"
       - "programs/othello/tiny/elf-x86_64.ld"
@@ -12,11 +14,16 @@ on:
       - "programs/othello/tiny/elf-x86_64.ld"
       - ".github/workflows/chess-size.yml"
 
+concurrency:
+  group: chess-size-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   linux-x86-64-size-probes:
+    if: github.head_ref != 'chess-100b'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

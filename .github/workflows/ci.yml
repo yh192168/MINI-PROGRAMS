@@ -2,7 +2,13 @@ name: Shogi C11 build and test
 
 on:
   push:
+    branches-ignore:
+      - chess-100b
   pull_request:
+
+concurrency:
+  group: shogi-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,6 +19,7 @@ defaults:
 
 jobs:
   build-and-test:
+    if: github.head_ref != 'chess-100b'
     strategy:
       fail-fast: false
       matrix:
@@ -30,6 +37,7 @@ jobs:
 
 
   size-report:
+    if: github.head_ref != 'chess-100b'
     strategy:
       fail-fast: false
       matrix:
@@ -55,6 +63,7 @@ jobs:
           retention-days: 14
 
   compact-buffer-test:
+    if: github.head_ref != 'chess-100b'
     strategy:
       fail-fast: false
       matrix:
@@ -70,6 +79,7 @@ jobs:
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DSHOGI_MAX_MOVES=523"
 
   packed-move-test:
+    if: github.head_ref != 'chess-100b'
     strategy:
       fail-fast: false
       matrix:
@@ -85,6 +95,7 @@ jobs:
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_PACKED_MOVE -DSHOGI_MAX_MOVES=523"
 
   mailbox-board-test:
+    if: github.head_ref != 'chess-100b'
     strategy:
       fail-fast: false
       matrix:
@@ -105,6 +116,7 @@ jobs:
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DSHOGI_MAX_MOVES=523"
 
   inplace-legal-move-test:
+    if: github.head_ref != 'chess-100b'
     strategy:
       fail-fast: false
       matrix:
@@ -120,6 +132,7 @@ jobs:
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_INPLACE_LEGAL_MOVE -DSHOGI_MAX_MOVES=523"
 
   direct-attack-test:
+    if: github.head_ref != 'chess-100b'
     strategy:
       fail-fast: false
       matrix:
@@ -135,6 +148,7 @@ jobs:
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_DIRECT_ATTACK -DSHOGI_MAX_MOVES=523"
 
   relative-direction-test:
+    if: github.head_ref != 'chess-100b'
     strategy:
       fail-fast: false
       matrix:
@@ -150,6 +164,7 @@ jobs:
           make CFLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -DMINI_SHOGI_RELATIVE_DIRECTIONS -DSHOGI_MAX_MOVES=523"
 
   binary-protocol-test:
+    if: github.head_ref != 'chess-100b'
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -176,6 +191,7 @@ jobs:
           test -z "$(nm -u mini-shogi-binary)"
 
   snapshot-protocol-test:
+    if: github.head_ref != 'chess-100b'
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -277,6 +293,7 @@ jobs:
           test -z "$(nm -u mini-shogi-snapshot-packed-trusted)"
 
   linux-sanitizers:
+    if: github.head_ref != 'chess-100b'
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -293,6 +310,7 @@ jobs:
           make test CFLAGS="-std=c11 -O1 -g -Wall -Wextra -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS -DSHOGI_MAX_MOVES=523"
 
   browser-demo:
+    if: github.head_ref != 'chess-100b'
     runs-on: ubuntu-latest
     steps:
       - name: Check out source

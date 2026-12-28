@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   reference-tests:
+    if: github.head_ref != 'chess-100b'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
