@@ -20,41 +20,41 @@ or friendly-occupied destinations.
 
 ## Smallest verified reduced-rule interaction profile: v63 (305 bytes)
 
-- Source: \`shogi_minimal_game_v63.asm\`
+- Source: `shogi_minimal_game_v63.asm`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
 - Size: **305 bytes**
-- SHA-256: \`e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a\`
+- SHA-256: `e01520d76972e31ec3ba8955542eded8673f8fd5d990738d86ed34865eaee27a`
 - Verification: [GitHub Actions run 52311985334](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52311985334)
 
-v63 uses a page-aligned 256-byte scan window beginning at \`7F00h\`. The
+v63 uses a page-aligned 256-byte scan window beginning at `7F00h`. The
 actual 130-byte mailbox remains at the start of this window, preserving
 the low-byte coordinate offsets used by the existing parser and move
 generator. The remaining 126 bytes are initialized as FFh sentinels.
 
 The outer scan no longer needs a 130-step counter. It increments BP through
-\`7FFFh\`; after the final padded byte, \`INC BP\` reaches \`8000h\` and sets
-SF, so \`JNS .scan\` terminates the scan. This removes the outer-loop counter
+`7FFFh`; after the final padded byte, `INC BP` reaches `8000h` and sets
+SF, so `JNS .scan` terminates the scan. This removes the outer-loop counter
 and its per-piece CX preservation, reducing v61 by four bytes.
 
 **Runtime memory requirement:** the DOS COM program's data segment must have
-writable offsets through \`7FFFh\`, i.e. at least 32 KiB of memory from the
-PSP segment base. The window \`7F00h–7FFFh\` must be available. This is a
+writable offsets through `7FFFh`, i.e. at least 32 KiB of memory from the
+PSP segment base. The window `7F00h–7FFFh` must be available. This is a
 stricter memory precondition than the earlier candidates and must be kept
 with the size claim. The test suite verifies that the 126 padding bytes
 remain FFh after ordinary interaction, long input, blocked rook, and direct
 capture tests.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 305-byte files.
+NASM 3.01 default and `-Ox` produce byte-identical 305-byte files.
 GitHub Actions [run 52311985334](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52311985334)
 passed the exact-size assertion, default/optimized comparison, general
 interaction tests, bounded-input regression, capture-ray tests, and padding
 integrity assertion for both builds.
 
-v62 reached 305 B in assembly but was rejected because its \`7F7Eh\` base
+v62 reached 305 B in assembly but was rejected because its `7F7Eh` base
 shifted the low-byte board coordinates; the independent interaction test
 found that no CPU replies were produced. v63 fixes this by page-aligning
-the base to \`7F00h\` and padding the scan through \`7FFFh\`.
+the base to `7F00h` and padding the scan through `7FFFh`.
 
 v61 is the preceding 309-byte input-bounded candidate. v60 is also 309 B
 and introduced complemented CPU-piece codes and branch-free direction
@@ -66,6 +66,19 @@ restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
 and repetition are absent. The 288-byte v4 listed above is smaller but has a
 different, trusted-input scope and is not the same input-checked interaction
 profile.
+
+## Rejected size-only experiment: v64 (304 bytes)
+
+v64 assembles to 304 B, but it is **not a valid release candidate**. Its
+\`MOV CL,1 / ADC CL,8\` sequence produces a ray count of nine for one-step
+directions, rather than one. This permits an illegal long king move:
+the 5i-to-5a test is rejected by v63 but accepted by v64. The failure is
+reproduced by [CI run 52314455631](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52314455631)
+for both default and \`-Ox\` builds.
+
+The 304-byte size must not be compared as a valid Shogi game. The accepted
+minimum remains v63 at 305 B, subject to its documented 32-KiB DOS
+segment-memory precondition.
 
 ## Best verified input-checked candidates
 
