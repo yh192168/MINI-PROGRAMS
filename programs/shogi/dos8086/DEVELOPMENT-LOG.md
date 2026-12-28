@@ -536,3 +536,42 @@ profile. It is **not standard Shogi**: captures are discarded rather than
 added to hands; promotion, drops, nifu, dead-rank restrictions, king
 safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
 are absent.
+
+
+## 2026-12-28 — v53: 323 bytes; v54: 319 bytes
+
+### v53: eliminate the redundant CLC
+
+The success label of the move generator has two predecessors. The computer
+path branches after `TEST DH,DH`, which guarantees CF=0. The human path
+branches on equality after `CMP AX,[DI-2]`, which also guarantees CF=0.
+Neither `POP CX` nor `RET` modifies flags. Therefore the `CLC` immediately
+before the return was redundant and could be removed without changing the
+carry-flag result observed by the caller.
+
+- v53 size: **323 B**, both NASM 3.01 default and `-Ox`.
+- SHA-256: `4b84c89799457263b5a396f85ae8d9391ce52b660ba9cf31457cea48ede30f84`.
+- The two assembled files are byte-identical.
+- CI [run 52285424723](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52285424723)
+  passed the emulator interaction tests for v53.
+
+### v54: inline the one-use output routine
+
+The `print_move` routine had exactly one caller. Its implementation was
+copied into that call site, and the now-unused routine and return were
+removed. The two calls to `format_square` remain, since that formatter is
+used once for each coordinate. The size saving is therefore the exact
+3-byte near `CALL` plus 1-byte `RET`: four bytes, from 323 B to 319 B.
+
+- v54 size: **319 B**, both NASM 3.01 default and `-Ox`.
+- SHA-256: `e96f848373bf7d29ce54ecc33add2919b7cb6d02741f3f59c23f4283424e25c9`.
+- The two assembled files are byte-identical.
+- CI [run 52285424723](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52285424723)
+  passed tests for standard input handling, two human pawn moves, two CPU
+  replies, invalid pawn movement, quit handling, edge-file moves, and mailbox
+  bounds for v50/v52/v53/v54.
+
+v54 saves six bytes over the prior v50 candidate and five over v52. It remains
+a reduced-rule pseudo-legal movement game rather than standard Shogi:
+capture-to-hand, promotion, drops, nifu, dead-rank rules, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
