@@ -123,21 +123,21 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "verified-complete-game-188B-v47; human-one-byte-square-input; DOS-COM-runtime; selector-components-excluded",
+      "status": "verified-complete-game-184B-v51; low-six-bit-printable-square-input; DOS-COM-runtime; selector-components-excluded",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
       "path": "programs/othello",
       "verified_candidate": {
-        "bytes": 188,
+        "bytes": 184,
         "platform": "Intel 8086 real mode / DOS COM",
         "format": "flat DOS COM",
-        "profile": "v47 complete standard 8x8 human-vs-CPU Othello game; one-byte square input; text-only board output; all flips, forced passes, terminal detection, and winner/draw output",
-        "sha256": "8991b8336dd489455297b7367c8475153c41f28933834c93cb84597ec4b7a610",
+        "profile": "v51 complete standard 8x8 human-vs-CPU Othello game; low-six-bit printable key input; text-only board output; all flips, forced passes, terminal detection, and winner/draw output",
+        "sha256": "6b4a49a1e8ad816a0892e5b531f1e43b42e3142767f70b2b1002ea4f0786b917",
         "toolchain": "NASM 3.01; strict 8086; default and -Ox outputs byte-identical",
-        "verification": "Both default and -Ox 188-byte COM builds passed five complete DOSBox games against independent Python Othello rules oracle, including full 64-disc terminal board; release image hash pinned in CI; GitHub Actions run 52308668106 job 161773398623",
+        "verification": "Both default and -Ox 184-byte COM builds passed five complete DOSBox games against independent Python Othello rules oracle in low6 key mode, including full 64-disc terminal board; release image hash pinned in CI; GitHub Actions run 52409406100 job 162117423230",
         "runtime": "DOS COM PSP startup and DOS keyboard/console services; no C runtime or dynamic loader",
-        "scope": "Complete playable game; test-only 438-byte image is excluded from measurement"
+        "scope": "Complete playable game; preferred keys @ through ~ map to squares 0-62 and ? maps to square 63; other bytes alias by low six bits; test-only 434-byte image is excluded from measurement"
       },
       "other_verified_candidates": [
         {
