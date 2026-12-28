@@ -236,14 +236,16 @@ jobs:
           echo "Size comparison (bytes):"
           wc -c build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v45.com build/shogi-minimal-game-v45-opt.com build/shogi-minimal-game-v46.com build/shogi-minimal-game-v46-opt.com build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com
           sha256sum build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v45.com build/shogi-minimal-game-v45-opt.com build/shogi-minimal-game-v46.com build/shogi-minimal-game-v46-opt.com build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com
+          test "$(sha256sum build/shogi-minimal-game-v48.com | awk '{print $1}')" = "35867b952b592093f33ccb6db8a93c66e086652d85a13aa29ccbecb6d1024485"
+          cmp build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com
           test "$(wc -c < build/shogi-minimal-game-v42.com)" -eq 344
           test "$(wc -c < build/shogi-minimal-game-v42-opt.com)" -eq 344
           test "$(wc -c < build/shogi-minimal-game-v45.com)" -eq 340
           test "$(wc -c < build/shogi-minimal-game-v45-opt.com)" -eq 340
           test "$(wc -c < build/shogi-minimal-game-v46.com)" -eq 336
           test "$(wc -c < build/shogi-minimal-game-v46-opt.com)" -eq 336
-          test "$(wc -c < build/shogi-minimal-game-v48.com)" -lt 336
-          test "$(wc -c < build/shogi-minimal-game-v48-opt.com)" -lt 336
+          test "$(wc -c < build/shogi-minimal-game-v48.com)" -eq 332
+          test "$(wc -c < build/shogi-minimal-game-v48-opt.com)" -eq 332
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
