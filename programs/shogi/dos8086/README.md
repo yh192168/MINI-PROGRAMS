@@ -146,7 +146,7 @@ compressed payload, extra executable header, GUI, or external game engine is
 included. It still uses DOS console/keyboard services at runtime.
 
 
-## Current smallest interaction executable: v50 at 325 bytes
+## Current smallest interaction executable: v52 at 324 bytes
 
 | Source | Size | Change |
 |---|---:|---|
@@ -157,7 +157,9 @@ included. It still uses DOS console/keyboard services at runtime.
 | `shogi_minimal_game_v46.asm` | 336 B | Combines both coordinate-byte adjustments into 16-bit immediate arithmetic |
 | `shogi_minimal_game_v48.asm` | 332 B | Copies both back ranks in one shared pass, generating the upper-side flags on the fly |
 | `shogi_minimal_game_v49.asm` | 331 B | Copies both pawn ranks in one shared pass using AL/AH |
-| `shogi_minimal_game_v50.asm` | **325 B** | Uses post-STOSB DI offsets to write paired rows without a second pointer register |
+| `shogi_minimal_game_v50.asm` | 325 B | Uses post-STOSB DI offsets to write paired rows without a second pointer register |
+| `shogi_minimal_game_v51.asm` | 325 B | Rejected: shorter quit comparison did not reduce the image and weakened input matching |
+| `shogi_minimal_game_v52.asm` | **324 B** | Inlines the short coordinate parser and board-update helper; retains the direction-table zero sentinel |
 
 v45 keeps standard USI file/rank coordinates at the interface. Its internal
 mailbox columns run in the opposite direction from the earlier versions.
@@ -205,6 +207,42 @@ SHA-256: `0c7f67a3b165447db7d9b03c9bad1dcca784732a1e3d37de0eb1c5b233c75ce4`.
 passed all v48–v50 interaction tests. The CI workflow now pins the exact
 v50 size and hash.
 
+### v51: no size reduction; rejected
+
+v51 changed the quit comparison from the exact buffered-input word
+`0x7101` (one-character `q`) to a comparison of the first character only.
+NASM 3.01 emitted **325 B** in both default and `-Ox` modes, identical in size
+to v50. It also accepted any input beginning with `q`, not just the documented
+single-character quit command, so it was not a behavior-preserving optimization.
+The CI now pins its 325-byte size and hash as a rejected experiment.
+
+### v52: inline short one-use helpers; verified at 324 bytes
+
+v52 removes the two calls to the short coordinate parser and the two calls to
+the short board-update helper, placing their instruction bodies at the call
+sites. This removes the residual call/return overhead while keeping the
+existing coordinate representation, move generator, exact quit comparison,
+and output path.
+
+The direction lookup has an intentional zero byte immediately before the
+`directions` label. The move generator starts at `directions-1` and uses that
+entry as the zero-offset piece-kind lookup. An early v52 draft omitted it;
+the independent emulator caught a ray leaving the 10x13 mailbox. The sentinel
+was restored before measuring and accepting the candidate.
+
+- v52 size: **324 B** under NASM 3.01 default and `-Ox`.
+- The two outputs are byte-identical.
+- SHA-256: `8ca9a1553d94ce197750d33c9af972bd711db9bdfa2e28e412dcef60347c331b`.
+- CI [run 52284274643](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52284274643)
+  passed both builds and the dedicated interaction test for v50, v52, and
+  v52-`-Ox`. The test checks two human pawn moves, two computer replies,
+  invalid pawn movement, quit handling, edge-file moves, and mailbox sentinels.
+
+v52 is **1 B smaller** than v50. It remains a reduced-rule geometry prototype,
+not standard Shogi: it does not implement captures into hands, promotion,
+drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate,
+checkmate adjudication, or repetition.
+
 The 335-byte v47 experiment remains rejected because it removed a CPU-selection
 branch needed for computer replies; it stays outside the active CI matrix.
 
@@ -231,7 +269,7 @@ All 288–583-byte and 336-/340-/406-byte DOS COM interaction candidates in this
 are reduced-rule prototypes, not complete standard Shogi. They discard
 captured pieces and do not implement promotion, hands/drops, nifu, dead-rank
 restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication,
-or repetition. The 325-byte v50, 331-byte v49, 332-byte v48, 336-byte v46, 340-byte v45, and 406-byte v22 validate movement geometry and sliding rays,
+or repetition. The 324-byte v52, 325-byte v50, 331-byte v49, 332-byte v48, 336-byte v46, 340-byte v45, and 406-byte v22 validate movement geometry and sliding rays,
 but it must not be presented as a standard-rule Shogi game.
 
 The separate 4,144-byte freestanding Linux x86-64 terminal executable remains
