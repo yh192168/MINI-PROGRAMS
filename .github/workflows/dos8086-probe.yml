@@ -201,6 +201,8 @@ jobs:
           nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v53.asm -o build/shogi-minimal-game-v53-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v54.asm -o build/shogi-minimal-game-v54.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v54.asm -o build/shogi-minimal-game-v54-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v55.asm -o build/shogi-minimal-game-v55.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v55.asm -o build/shogi-minimal-game-v55-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v32.asm -o build/shogi-minimal-game-v32.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_minimal_game_v32.asm -o build/shogi-minimal-game-v32-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_minimal_game_v31.asm -o build/shogi-minimal-game-v31.com
@@ -249,8 +251,8 @@ jobs:
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
-          wc -c build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v45.com build/shogi-minimal-game-v45-opt.com build/shogi-minimal-game-v46.com build/shogi-minimal-game-v46-opt.com build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com build/shogi-minimal-game-v51.com build/shogi-minimal-game-v51-opt.com build/shogi-minimal-game-v52.com build/shogi-minimal-game-v52-opt.com build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com
-          sha256sum build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v45.com build/shogi-minimal-game-v45-opt.com build/shogi-minimal-game-v46.com build/shogi-minimal-game-v46-opt.com build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com build/shogi-minimal-game-v51.com build/shogi-minimal-game-v51-opt.com build/shogi-minimal-game-v52.com build/shogi-minimal-game-v52-opt.com build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com
+          wc -c build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v45.com build/shogi-minimal-game-v45-opt.com build/shogi-minimal-game-v46.com build/shogi-minimal-game-v46-opt.com build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com build/shogi-minimal-game-v51.com build/shogi-minimal-game-v51-opt.com build/shogi-minimal-game-v52.com build/shogi-minimal-game-v52-opt.com build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com build/shogi-minimal-game-v55.com build/shogi-minimal-game-v55-opt.com
+          sha256sum build/shogi-minimal-game-v42.com build/shogi-minimal-game-v42-opt.com build/shogi-minimal-game-v42-O0.com build/shogi-minimal-game-v42-O1.com build/shogi-minimal-game-v42-O2.com build/shogi-minimal-game-v45.com build/shogi-minimal-game-v45-opt.com build/shogi-minimal-game-v46.com build/shogi-minimal-game-v46-opt.com build/shogi-minimal-game-v48.com build/shogi-minimal-game-v48-opt.com build/shogi-minimal-game-v49.com build/shogi-minimal-game-v49-opt.com build/shogi-minimal-game-v50.com build/shogi-minimal-game-v50-opt.com build/shogi-minimal-game-v51.com build/shogi-minimal-game-v51-opt.com build/shogi-minimal-game-v52.com build/shogi-minimal-game-v52-opt.com build/shogi-minimal-game-v53.com build/shogi-minimal-game-v53-opt.com build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com build/shogi-minimal-game-v55.com build/shogi-minimal-game-v55-opt.com
           test "$(sha256sum build/shogi-minimal-game-v48.com | awk '{print $1}')" = "35867b952b592093f33ccb6db8a93c66e086652d85a13aa29ccbecb6d1024485"
           test "$(wc -c < build/shogi-minimal-game-v49.com)" -eq 331
           test "$(wc -c < build/shogi-minimal-game-v49-opt.com)" -eq 331
@@ -268,6 +270,9 @@ jobs:
           test "$(wc -c < build/shogi-minimal-game-v54-opt.com)" -eq 319
           test "$(sha256sum build/shogi-minimal-game-v54.com | awk '{print $1}')" = "e96f848373bf7d29ce54ecc33add2919b7cb6d02741f3f59c23f4283424e25c9"
           cmp build/shogi-minimal-game-v54.com build/shogi-minimal-game-v54-opt.com
+          test "$(wc -c < build/shogi-minimal-game-v55.com)" -lt 319
+          test "$(wc -c < build/shogi-minimal-game-v55-opt.com)" -lt 319
+          cmp build/shogi-minimal-game-v55.com build/shogi-minimal-game-v55-opt.com
           test "$(wc -c < build/shogi-minimal-game-v53.com)" -eq 323
           test "$(wc -c < build/shogi-minimal-game-v53-opt.com)" -eq 323
           test "$(sha256sum build/shogi-minimal-game-v53.com | awk '{print $1}')" = "4b84c89799457263b5a396f85ae8d9391ce52b660ba9cf31457cea48ede30f84"
@@ -477,6 +482,8 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v53-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v54.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v54-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v55.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v55-opt.com
       - name: Upload measured binaries
         if: always()
         uses: actions/upload-artifact@v4
