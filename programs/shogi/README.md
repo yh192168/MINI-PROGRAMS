@@ -22,6 +22,8 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM side-checked prototype | **299 B** | v11; rejects empty sources and human attempts to move opponent-side pieces; reduced rules |
 | DOS COM multi-check prototype | **307 B** | v13; also rejects friendly-occupied destinations; reduced rules |
 | DOS COM movement-geometry prototype | **475 B** | v3 historical candidate; pseudo-legal movement vectors and sliding rays; reduced rules |
+| DOS COM current reduced-rule interaction profile | **316 B** | v56; two-coordinate output loop and proven zero-CH counter setup; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 317 B | v55; shared coordinate-output loop; reduced rules |
 | DOS COM current reduced-rule interaction profile | **319 B** | v54; inline one-use output routine; reduced-rule movement game |
 | DOS COM preceding reduced-rule interaction profile | 323 B | v53; redundant carry-clear removal; reduced rules |
 | DOS COM preceding reduced-rule interaction profile | 324 B | v52; inline coordinate-parser and board-update helpers; reduced rules |
