@@ -9,6 +9,7 @@ on:
       - "programs/shogi/tests/shogi_sfx_loader_test.py"
       - "programs/shogi/tests/dos8086_movegen_test.py"
       - "programs/shogi/tests/shogi_minimal_game_test.py"
+      - "programs/shogi/tests/shogi_minimal_game_compact_test.py"
       - "programs/shogi/tests/shogi_minimal_game_display_test.py"
       - "programs/shogi/tests/shogi_tiny_game_test.py"
       - "programs/shogi/tests/shogi_tiny_game_v2_test.py"
@@ -453,9 +454,9 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_first_move_100_test.py build/shogi-first-move-100-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_90_test.py build/shogi-first-move-90.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_90_test.py build/shogi-first-move-90-opt.com
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v50.com 0xc0
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v52.com 0xc0
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_test.py build/shogi-minimal-game-v52-opt.com 0xc0
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v50.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v52.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_compact_test.py build/shogi-minimal-game-v52-opt.com
       - name: Upload measured binaries
         if: always()
         uses: actions/upload-artifact@v4
