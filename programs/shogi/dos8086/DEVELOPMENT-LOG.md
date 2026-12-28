@@ -600,3 +600,23 @@ interaction test exercises both coordinate outputs and CPU replies.
   passed the compact interaction test for v55 and v56, both optimized and
   unoptimized.
 
+
+
+## 2026-12-28 — v57: register exchange experiment rejected (316 B)
+
+v57 replaces the two-byte `MOV AL,DL` at the start of the coordinate
+printing loop with `XCHG AL,DL`, based on the observation that the old AL
+value is dead and the first coordinate is in DL. The register dataflow is
+valid: the exchange moves the coordinate into AL, and the later DL/DH swap
+still supplies the second coordinate. However, on the 8086 both
+`MOV r8,r8` and `XCHG r8,r8` encode in two bytes. NASM 3.01 therefore emits
+316 B, exactly the same as v56, in both default and `-Ox` modes.
+
+- v57 size: **316 B** in both modes; no reduction.
+- SHA-256: `f2a915ab8e4f0d7703378e2ece57811f25c5ab0c165a2907e4c4afb976edfb0b`.
+- CI [run 52297291873](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52297291873)
+  assembled v57 and confirmed identical default/optimized output, but the
+  initial strict “less than 316 B” size assertion failed as expected. The
+  experiment is retained as a measured no-gain candidate, not a new minimum.
+
+The accepted reduced-rule interaction minimum remains v56 at **316 B**.
