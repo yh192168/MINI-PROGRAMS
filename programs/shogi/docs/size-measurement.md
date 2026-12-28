@@ -513,12 +513,45 @@ DOS 8086 rejected experiment v64 (2026-12-28)
 
 | Target | Scope | File bytes | SHA-256 | Status |
 |---|---|---:|---|---|
-| DOS 8086 COM | Reduced-rule interaction candidate; branchless ray-count experiment | 304 | \`25c86eb4224b9fcae2e71f19ad4b1277f17cfaa080aa6bb654d97beac5757f9e\` | Rejected: allows an illegal 5i-to-5a king move |
+| DOS 8086 COM | Reduced-rule interaction candidate; branchless ray-count experiment | 304 | `25c86eb4224b9fcae2e71f19ad4b1277f17cfaa080aa6bb654d97beac5757f9e` | Rejected: allows an illegal 5i-to-5a king move |
 
-The \`MOV CL,1 / ADC CL,8\` expression sets CL=9 when CF=0 and CL=10 when
+The `MOV CL,1 / ADC CL,8` expression sets CL=9 when CF=0 and CL=10 when
 CF=1. CF=0 denotes a one-step direction, which needs CL=1. A fixture with
 only a king at 5i proves the error: v63 rejects the attempted move to 5a,
 but v64 applies it. [CI run #52314455631](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52314455631)
-reproduces the problem in default and \`-Ox\` binaries. The measured 304 B
+reproduces the problem in default and `-Ox` binaries. The measured 304 B
 file is not a valid result and is excluded from the accepted minimum.
+
+
+
+DOS 8086 reduced-rule interaction profile v65 (2026-12-28)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **303** | \`71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756\` |
+
+v65 replaces the five-byte startup sequence \`MOV BP,board / MOV DI,BP\`
+with the three-byte \`MOV DI,board\`. The four special rook/bishop board
+placements are moved to after the paired pawn-rank initialization. At that
+point DI equals \`board+89\`, allowing the original offsets 31, 37, 91, and
+97 to be addressed with \`[DI-58]\`, \`[DI-52]\`, \`[DI+2]\`, and \`[DI+8]\`.
+The resulting stores remain the same size; the net saving is two bytes.
+
+The test inspects the untouched starting board, including both back ranks,
+both pawn rows, and the four special rook/bishop locations. It also verifies
+all 126 sentinel-padding bytes and runs the normal interaction, long-input,
+blocked-rook, direct-capture, full-width rook, and signed-boundary cases.
+
+NASM 3.01 default and \`-Ox\` produce byte-identical 303-byte outputs.
+SHA-256: \`71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756\`.
+GitHub Actions [run #52315468999](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52315468999)
+passed exact-size checks, byte comparison, and the full v65 test set for both
+builds.
+
+v65 retains the v63/v64 runtime memory requirement: the DOS COM data segment
+must provide writable offsets through \`7FFFh\` (at least 32 KiB from the PSP
+segment base), including the \`7F00h–7FFFh\` window. It remains a reduced-rule
+game, not standard Shogi: capture-to-hand, promotion, drops, nifu, dead-rank
+restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
+and repetition are not implemented.
 
