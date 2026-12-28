@@ -1,5 +1,9 @@
 name: MINI-PROGRAMS reference and size candidates
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, restructure/mini-program-series]
@@ -23,6 +27,10 @@ jobs:
         run: make -C programs test
       - name: Build reference frontends
         run: make -C programs build
+      - name: Verify separate Shogi board/drop capacity bounds
+        run: |
+          make -C programs/shogi clean
+          make -C programs/shogi test CPPFLAGS="-Isrc -DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523"
       - name: Test Othello reference protocol
         run: |
           board="...........................XO......OX..........................."

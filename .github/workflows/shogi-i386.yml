@@ -1,0 +1,39 @@
+name: MINI-SHOGI Linux i386 executable size
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  push:
+    branches: [main, shogi/cross-architecture-size-study]
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-i386.yml"
+  pull_request:
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-i386.yml"
+permissions:
+  contents: read
+jobs:
+  i386:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install 32-bit compilation support
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib binutils
+      - name: Build and test current-source i386 executable
+        run: sh programs/shogi/terminal/build-i386.sh "${RUNNER_TEMP}/SHOGI-I386"
+      - name: Build compiler and ABI size matrix
+        env:
+          OUT_DIR: ${{ runner.temp }}/shogi-i386-matrix
+        run: bash programs/shogi/terminal/size-matrix-i386.sh
+      - name: Upload i386 executable and candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-i386-size-study
+          path: |
+            ${{ runner.temp }}/SHOGI-I386
+            ${{ runner.temp }}/shogi-i386-matrix
+          if-no-files-found: error
+          retention-days: 30

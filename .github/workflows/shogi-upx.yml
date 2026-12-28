@@ -1,0 +1,144 @@
+name: MINI-SHOGI executable self-extractor comparison
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  push:
+    branches: [main, shogi/cross-architecture-size-study]
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-upx.yml"
+  pull_request:
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-upx.yml"
+permissions:
+  contents: read
+jobs:
+  linux-elf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install 32-bit compiler support and UPX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib binutils upx-ucl
+          upx --version
+      - name: Build UPX-compatible x86-64 and i386 ELF images
+        env:
+          OUT_DIR: ${{ runner.temp }}/upx-elf
+        run: |
+          sh programs/shogi/terminal/build-upx-elf.sh
+          cp "${RUNNER_TEMP}/upx-elf/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64"
+          cp "${RUNNER_TEMP}/upx-elf/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED"
+          cp "${RUNNER_TEMP}/upx-elf/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386-BASE"
+          cp "${RUNNER_TEMP}/upx-elf/SHOGI-I386" "${RUNNER_TEMP}/SHOGI-I386"
+      - name: Try UPX self-extraction on tiny ELF files
+        run: |
+          mkdir -p "${RUNNER_TEMP}/packed-elf"
+          packed=0
+          for name in SHOGI-X64 SHOGI-X64-TRUSTED SHOGI-I386-BASE SHOGI-I386; do
+            input="${RUNNER_TEMP}/$name"
+            output="${RUNNER_TEMP}/packed-elf/$name-UPX"
+            if upx --best -o "$output" "$input"; then
+              upx -t "$output"
+              python3 programs/shogi/terminal/test.py "$output"
+              printf 'PACKED %s ' "$name"
+              wc -c < "$output"
+              packed=$((packed + 1))
+            else
+              rm -f "$output"
+              echo "UPX_DECLINED $name: complete executable is below UPX's useful packing threshold"
+            fi
+          done
+          if [ "$packed" -eq 0 ]; then
+            echo "No Linux ELF image was accepted by UPX 4.2.4." > "${RUNNER_TEMP}/packed-elf/RESULT.txt"
+          fi
+      - name: Record sizes and SHA-256
+        run: |
+          wc -c "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386"
+          sha256sum "${RUNNER_TEMP}/SHOGI-X64" "${RUNNER_TEMP}/SHOGI-X64-TRUSTED" "${RUNNER_TEMP}/SHOGI-I386-BASE" "${RUNNER_TEMP}/SHOGI-I386"
+          for file in "${RUNNER_TEMP}/packed-elf/"*; do
+            [ -f "$file" ] || continue
+            wc -c "$file"
+            sha256sum "$file"
+          done
+      - name: Upload self-extractor comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-linux-upx-comparison
+          path: |
+            ${{ runner.temp }}/SHOGI-X64
+            ${{ runner.temp }}/SHOGI-X64-TRUSTED
+            ${{ runner.temp }}/SHOGI-I386-BASE
+            ${{ runner.temp }}/SHOGI-I386
+            ${{ runner.temp }}/packed-elf/
+          if-no-files-found: error
+          retention-days: 30
+
+  dos-com:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install IA-16 GCC, DOSBox, Xvfb and UPX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y software-properties-common dosbox xvfb upx-ucl
+          sudo add-apt-repository -y ppa:tkchia/build-ia16
+          sudo apt-get update
+          sudo apt-get install -y gcc-ia16-elf binutils-ia16-elf
+          ia16-elf-gcc --version
+          upx --version
+      - name: Build and run 16-bit DOS COM smoke test
+        run: |
+          ia16-elf-gcc -march=i8086 -mcmodel=tiny -mmsdos -nostdlib \
+            -Wl,-e,_start programs/shogi/terminal/dos16-smoke.S \
+            -o "${RUNNER_TEMP}/SMOKE.COM"
+          python3 programs/shogi/terminal/test-dos16-smoke.py "${RUNNER_TEMP}/SMOKE.COM"
+      - name: Build host behavior oracle
+        working-directory: programs/shogi
+        run: |
+          cc -std=c11 -O2 -fno-builtin -Isrc \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+            -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
+            terminal/host_main.c terminal/tiny_terminal.c \
+            src/position.c src/movegen.c -o "${RUNNER_TEMP}/SHOGI-HOST"
+      - name: Build uncompressed DOS COM release and test image
+        run: |
+          sh programs/shogi/terminal/build-dos16.sh "${RUNNER_TEMP}/SHOGI.COM"
+          sh programs/shogi/terminal/build-dos16-test.sh "${RUNNER_TEMP}/SHOGI-TEST.COM"
+      - name: Pack DOS COM release using 8086-compatible UPX stub
+        run: |
+          upx --best --8086 -o "${RUNNER_TEMP}/SHOGI-UPX.COM" "${RUNNER_TEMP}/SHOGI.COM"
+          upx --best --8086 -o "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM" "${RUNNER_TEMP}/SHOGI-TEST.COM"
+          upx -t "${RUNNER_TEMP}/SHOGI-UPX.COM"
+          upx -t "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM"
+      - name: Try UPX ultra-brute with 8086-compatible stub
+        run: |
+          upx --ultra-brute --8086 -o "${RUNNER_TEMP}/SHOGI-UPX-ULTRA.COM" "${RUNNER_TEMP}/SHOGI.COM"
+          upx --ultra-brute --8086 -o "${RUNNER_TEMP}/SHOGI-TEST-UPX-ULTRA.COM" "${RUNNER_TEMP}/SHOGI-TEST.COM"
+          upx -t "${RUNNER_TEMP}/SHOGI-UPX-ULTRA.COM"
+          upx -t "${RUNNER_TEMP}/SHOGI-TEST-UPX-ULTRA.COM"
+          python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST-UPX-ULTRA.COM" "${RUNNER_TEMP}/SHOGI-HOST"
+      - name: Execute packed DOS COM and compare against host oracle
+        run: |
+          python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST-UPX.COM" "${RUNNER_TEMP}/SHOGI-HOST"
+      - name: Record sizes and SHA-256
+        run: |
+          wc -c "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-UPX.COM" "${RUNNER_TEMP}/SHOGI-UPX-ULTRA.COM"
+          sha256sum "${RUNNER_TEMP}/SHOGI.COM" "${RUNNER_TEMP}/SHOGI-UPX.COM" "${RUNNER_TEMP}/SHOGI-UPX-ULTRA.COM"
+      - name: Upload DOS COM self-extractor comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-dos-com-upx-comparison
+          path: |
+            ${{ runner.temp }}/SHOGI.COM
+            ${{ runner.temp }}/SHOGI-UPX.COM
+            ${{ runner.temp }}/SHOGI-UPX-ULTRA.COM
+            ${{ runner.temp }}/SHOGI-TEST-UPX.COM
+            ${{ runner.temp }}/SHOGI-TEST-UPX-ULTRA.COM
+          if-no-files-found: error
+          retention-days: 30

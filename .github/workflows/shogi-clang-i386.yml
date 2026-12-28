@@ -1,0 +1,35 @@
+name: MINI-SHOGI Clang i386 executable comparison
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  push:
+    branches: [main, shogi/cross-architecture-size-study]
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-clang-i386.yml"
+  pull_request:
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-clang-i386.yml"
+permissions:
+  contents: read
+jobs:
+  clang-i386:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang and LLD
+        run: sudo apt-get update && sudo apt-get install -y clang lld binutils
+      - name: Measure tested Clang i386 candidates
+        env:
+          OUT_DIR: ${{ runner.temp }}/shogi-clang-i386
+        run: bash programs/shogi/terminal/size-matrix-clang-i386.sh
+      - name: Upload tested candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-clang-i386-size-study
+          path: ${{ runner.temp }}/shogi-clang-i386
+          if-no-files-found: error
+          retention-days: 30

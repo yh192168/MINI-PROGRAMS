@@ -106,10 +106,12 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     int forward;
     int side;
 
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || p->side_to_move > 1)
         return -1;
     if (capacity < 0 || out == NULL)
         capacity = 0;
+#endif
 
     for (int i = 0; i < MAILBOX_SIZE; ++i)
         board[i] = MAILBOX_OFFBOARD;
@@ -321,10 +323,12 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     int count = 0;
     int forward;
 
+#ifndef MINI_SHOGI_TRUST_TERMINAL_INPUTS
     if (p == NULL || p->side_to_move > 1)
         return -1;
     if (capacity < 0 || out == NULL)
         capacity = 0;
+#endif
 
     forward = p->side_to_move ? 1 : -1;
 

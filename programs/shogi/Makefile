@@ -10,12 +10,13 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 	-DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
 	-DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
 	-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
-	-DMINI_SHOGI_ASSUME_MOVE_CAPACITY \
-	-DSHOGI_MAX_MOVES=523
+	-DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_STATIC_ZERO_POSITION \
+	-DMINI_SHOGI_DIRECT_REPLY_APPLY -DMINI_SHOGI_REUSE_MOVE_DROP_BUFFER \
+	-DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523 -DSHOGI_MAX_MOVES=523
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-i386-build terminal-i386-test terminal-dos16-build terminal-dos16-host-build terminal-dos16-test
 
 all: mini-shogi
 
@@ -55,8 +56,29 @@ terminal-size: terminal-build
 terminal-size-matrix:
 	bash terminal/size-matrix.sh
 
+terminal-i386-build:
+	sh terminal/build-i386.sh
+
+terminal-i386-test: terminal-i386-build
+	python3 terminal/test.py ./mini-shogi-terminal-i386
+
+terminal-dos16-build:
+	sh terminal/build-dos16.sh
+
+terminal-dos16-host-build:
+	$(CC) -std=c11 -O2 -fno-builtin $(CPPFLAGS) \
+		-DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+		-DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+		-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+		-DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523 -DSHOGI_MAX_MOVES=523 \
+		terminal/host_main.c terminal/tiny_terminal.c src/position.c src/movegen.c \
+		-o mini-shogi-terminal-host
+
+terminal-dos16-test: terminal-dos16-build terminal-dos16-host-build
+	python3 terminal/test-dos16.py ./mini-shogi-terminal-dos16.com ./mini-shogi-terminal-host
+
 size:
 	sh bench/measure-size.sh
 
 clean:
-	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped test-mini-shogi test-history test-rules
+	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped test-mini-shogi test-history test-rules mini-shogi-terminal-i386 mini-shogi-terminal-dos16.com mini-shogi-terminal-host

@@ -9,6 +9,12 @@
 #ifndef SHOGI_MAX_MOVES
 #define SHOGI_MAX_MOVES 2048
 #endif
+#ifndef SHOGI_MAX_BOARD_MOVES
+#define SHOGI_MAX_BOARD_MOVES SHOGI_MAX_MOVES
+#endif
+#ifndef SHOGI_MAX_DROP_MOVES
+#define SHOGI_MAX_DROP_MOVES SHOGI_MAX_MOVES
+#endif
 
 /* Piece codes: 0 is empty; low 4 bits are the piece kind.
    Bit 4 identifies White. Kinds 1..14 include promoted pieces. */

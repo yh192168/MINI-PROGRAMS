@@ -1,0 +1,113 @@
+name: MINI-SHOGI IA-16 DOS COM executable
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  push:
+    branches: [main, shogi/cross-architecture-size-study]
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-dos16.yml"
+  pull_request:
+    paths:
+      - "programs/shogi/**"
+      - ".github/workflows/shogi-dos16.yml"
+permissions:
+  contents: read
+jobs:
+  dos16:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install IA-16 GCC, DOSBox and Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y software-properties-common dosbox xvfb
+          sudo add-apt-repository -y ppa:tkchia/build-ia16
+          sudo apt-get update
+          sudo apt-get install -y gcc-ia16-elf binutils-ia16-elf
+          ia16-elf-gcc --version
+      - name: Build and run 16-bit DOS COM smoke test
+        run: |
+          ia16-elf-gcc -march=i8086 -mcmodel=tiny -mmsdos -nostdlib \
+            -Wl,-e,_start programs/shogi/terminal/dos16-smoke.S \
+            -o "${RUNNER_TEMP}/SMOKE.COM"
+          file "${RUNNER_TEMP}/SMOKE.COM"
+          xxd -l 64 "${RUNNER_TEMP}/SMOKE.COM"
+          python3 programs/shogi/terminal/test-dos16-smoke.py "${RUNNER_TEMP}/SMOKE.COM"
+      - name: Build and run IA-16 C-call-convention smoke test
+        run: |
+          ia16-elf-gcc -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny -mmsdos \
+            -fno-builtin -fno-pic -fno-pie -ffreestanding -nostdlib \
+            -Wl,-e,_start programs/shogi/terminal/dos16-c-smoke.c \
+            programs/shogi/terminal/start-dos16-c-smoke.S \
+            -o "${RUNNER_TEMP}/CSMOKE.COM"
+          file "${RUNNER_TEMP}/CSMOKE.COM"
+          xxd -l 64 "${RUNNER_TEMP}/CSMOKE.COM"
+          python3 programs/shogi/terminal/test-dos16-c-smoke.py "${RUNNER_TEMP}/CSMOKE.COM"
+      - name: Build and run IA-16 move-generator/legal-move smoke test
+        working-directory: programs/shogi
+        run: |
+          ia16-elf-gcc -Isrc -std=gnu11 -Os -march=i8086 -mcmodel=tiny -mmsdos \
+            -fno-builtin -fno-pic -fno-pie -ffreestanding \
+            -ffunction-sections -fdata-sections \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_TRUST_GENERATED_DROPS \
+            -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DMINI_SHOGI_ASSUME_MOVE_CAPACITY \
+            -DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523 -DSHOGI_MAX_MOVES=523 \
+            -nostdlib -static -Wl,-e,_start -Wl,--gc-sections \
+            terminal/dos16-engine-smoke.c \
+            terminal/start-dos16-engine-smoke.S \
+            src/position.c src/movegen.c \
+            -o "${RUNNER_TEMP}/ENGINE.COM"
+          file "${RUNNER_TEMP}/ENGINE.COM"
+          python3 terminal/test-dos16-engine-smoke.py "${RUNNER_TEMP}/ENGINE.COM"
+      - name: Build native host reference
+        working-directory: programs/shogi
+        run: |
+          cc -std=c11 -O2 -fno-builtin -Isrc \
+            -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+            -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+            -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+            -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_TRUST_GENERATED_DROPS \
+            -DMINI_SHOGI_TRUST_TERMINAL_INPUTS -DSHOGI_MAX_BOARD_MOVES=308 -DSHOGI_MAX_DROP_MOVES=523 -DSHOGI_MAX_MOVES=523 \
+            terminal/host_main.c terminal/tiny_terminal.c \
+            src/position.c src/movegen.c -o "${RUNNER_TEMP}/SHOGI-HOST"
+      - name: Build 8086 DOS COM
+        run: sh programs/shogi/terminal/build-dos16.sh "${RUNNER_TEMP}/SHOGI.COM"
+      - name: Disassemble DOS COM release for diagnostics
+        run: |
+          file "${RUNNER_TEMP}/SHOGI.COM"
+          xxd -l 96 "${RUNNER_TEMP}/SHOGI.COM"
+          objdump -D -b binary -mi386 -Maddr16,data16 --adjust-vma=0x100 "${RUNNER_TEMP}/SHOGI.COM" | head -n 120
+      - name: Build deterministic DOSBox test image
+        run: sh programs/shogi/terminal/build-dos16-test.sh "${RUNNER_TEMP}/SHOGI-TEST.COM"
+      - name: Archive raw DOS COM and test images for post-failure inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-dos-com-diagnostics
+          path: |
+            ${{ runner.temp }}/SHOGI.COM
+            ${{ runner.temp }}/SHOGI-TEST.COM
+            ${{ runner.temp }}/SHOGI-HOST
+          if-no-files-found: error
+          retention-days: 30
+      - name: Test DOS COM output against native oracle
+        run: python3 programs/shogi/terminal/test-dos16.py "${RUNNER_TEMP}/SHOGI-TEST.COM" "${RUNNER_TEMP}/SHOGI-HOST"
+      - name: Compare IA-16 calling conventions and code-generation profiles
+        env:
+          OUT_DIR: ${{ runner.temp }}/dos16-matrix
+        run: |
+          bash programs/shogi/terminal/size-matrix-dos16.sh "${RUNNER_TEMP}/SHOGI-HOST"
+      - name: Upload DOS COM executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-ia16-dos-com
+          path: |
+            ${{ runner.temp }}/SHOGI.COM
+            ${{ runner.temp }}/SHOGI-TEST.COM
+            ${{ runner.temp }}/dos16-matrix/
+          if-no-files-found: error
+          retention-days: 30
