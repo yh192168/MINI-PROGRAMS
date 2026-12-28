@@ -857,18 +857,18 @@ preserve the distinction between one-step and sliding direction counts.
 
 v63 kept BP at the mailbox base throughout startup so it could write four
 special rook/bishop placements after the zero-fill and back-rank loops.
-This required \`MOV BP,board / MOV DI,BP\` at entry (five bytes). v65 instead
-starts with only \`MOV DI,board\` (three bytes), removes the early BP setup,
+This required `MOV BP,board / MOV DI,BP` at entry (five bytes). v65 instead
+starts with only `MOV DI,board` (three bytes), removes the early BP setup,
 and moves the four special placements until after the pawn-rank loop.
 
-After the paired pawn initialization, DI has advanced from \`board+80\`
-through nine \`STOSB\` writes, so its exact value is \`board+89\`. The four
+After the paired pawn initialization, DI has advanced from `board+80`
+through nine `STOSB` writes, so its exact value is `board+89`. The four
 special board offsets can then be addressed from DI:
 
-- \`[DI-58]\` = \`board+31\`
-- \`[DI-52]\` = \`board+37\`
-- \`[DI+2]\` = \`board+91\`
-- \`[DI+8]\` = \`board+97\`
+- `[DI-58]` = `board+31`
+- `[DI-52]` = `board+37`
+- `[DI+2]` = `board+91`
+- `[DI+8]` = `board+97`
 
 All four use signed 8-bit displacements, so each store has the same encoding
 length as the previous BP-relative store. Replacing the five-byte BP/DI setup
@@ -884,9 +884,9 @@ four special rook/bishop squares, and the 126-byte FFh padding region. The
 ordinary interaction, long-input, blocked-rook, direct-capture, and
 signed-boundary tests also pass.
 
-- v65 size: **303 B** in NASM 3.01 default and \`-Ox\`.
+- v65 size: **303 B** in NASM 3.01 default and `-Ox`.
 - The two executable images are byte-identical.
-- SHA-256: \`71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756\`.
+- SHA-256: `71e6dd7bbb693cd32c23d9ea78dd032224f432d99c91b1086d21ac63b269c756`.
 - GitHub Actions [run 52315468999](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52315468999)
   passed exact-size checks, default/optimized comparison, initial-position
   verification, normal interaction tests, and all targeted regressions for
@@ -898,3 +898,48 @@ base), including the 7F00h–7FFFh scan window. It remains a reduced-rule
 movement prototype, **not standard Shogi**: captured pieces are discarded;
 promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
 pawn-drop mate, checkmate adjudication and repetition are not implemented.
+
+
+## 2026-12-28 — v66: remove unreachable promoted-piece vectors (295 bytes)
+
+The current game rules do not implement promotion and no instruction changes
+a piece's type into a promoted type. The four promoted-piece direction-vector
+groups in the shared table were therefore unreachable in this executable.
+v66 removes those eight data bytes and compacts the bishop and rook type
+indices to match the shortened table:
+
+- The promoted-bishop step-vector group at offsets 23–26 is removed.
+- The promoted-rook step-vector group at offsets 32–35 is removed.
+- Bishop type index 27 becomes 23.
+- Rook type index 36 becomes 28.
+- The computer-side complemented rook/bishop setup values are adjusted to
+  preserve the same board representation: rook 28 / complement E3h, bishop
+  23 / complement E8h.
+
+The movement vectors that remain for ordinary bishop and rook pieces are
+unchanged byte-for-byte. The new focused tests inspect the untouched initial
+position and exercise:
+- ordinary pawn movement and computer replies;
+- a one-step bishop diagonal;
+- a six-square bishop diagonal capture;
+- a bishop ray blocked by an intervening enemy piece;
+- a full-width rook capture from 1g to 9g;
+- the same rook ray with an intervening blocker;
+- recovery after an overlong input line;
+- all 126 sentinel-padding bytes in the signed-boundary memory window.
+
+Both the default and NASM \`-Ox\` outputs pass the test suite.
+
+- v66 size: **295 B** in NASM 3.01 default and \`-Ox\`.
+- The two executable images are byte-identical.
+- SHA-256: \`d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1\`.
+- GitHub Actions [run 52316789968](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52316789968)
+  passed exact-size checks, default/optimized byte comparison, and the v66
+  initial-position, movement, blocker, input, and padding regression tests.
+
+v66 retains the v63/v65 runtime memory precondition: the DOS COM data segment
+must provide writable offsets through 7FFFh (at least 32 KiB from the PSP
+segment base), including the 7F00h–7FFFh scan window. It remains a reduced-rule
+movement prototype, **not standard Shogi**: captures are discarded; promotion,
+drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate,
+checkmate adjudication and repetition are not implemented.
