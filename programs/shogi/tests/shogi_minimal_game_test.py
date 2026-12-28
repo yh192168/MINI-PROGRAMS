@@ -18,7 +18,7 @@ INPUT = 0x1310
 OUTPUT = bytearray()
 
 
-def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD):
+def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130):
     image = Path(path).read_bytes()
     if len(image) > board_base - LOAD:
         raise AssertionError(f"COM image overlaps board RAM: {len(image)} bytes")
@@ -95,7 +95,7 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
         raise AssertionError(f"program did not exit through DOS: {exits}")
     # A successful computer reply is four USI coordinate characters and CRLF.
     replies = re.findall(rb"[1-9][a-i][1-9][a-i]\r\n", bytes(output))
-    return bytes(output), replies, bytes(emu.mem_read(board_base, 130))
+    return bytes(output), replies, bytes(emu.mem_read(board_base, board_span))
 
 
 def main(path: str, sentinel: int = 0x0F, mirrored_files: bool = False):
