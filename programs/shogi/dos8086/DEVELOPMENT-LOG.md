@@ -486,3 +486,53 @@ v50 is the current accepted minimum for this reduced-rule DOS interaction
 profile. It remains **not standard Shogi**: captured pieces are discarded;
 promotion, hands/drops, nifu, dead-rank restrictions, king safety/check
 evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-28 — v51 rejected; v52 verifies a 324-byte interaction image
+
+### v51: size assertion corrected; candidate rejected
+
+v51 replaced the exact buffered-input comparison `cmp ax,0x7101` with a
+first-character comparison `cmp ah,'q'`. The ordinary NASM 3.01 build and
+`-Ox` both remained **325 B**, so the candidate did not improve on v50.
+The change also broadened the quit condition to any input beginning with
+`q`; it is not behavior-equivalent to the one-character quit command.
+
+- v51 size: **325 B** in both builds.
+- v51 SHA-256: `e694f729934321869995c98e7f2902776fcdf1956df975e40fffeac90b4b91fc`.
+- The CI assertion now records this as a rejected size-only experiment rather
+  than incorrectly requiring a result below 325 B.
+
+### v52: inline short helpers
+
+v52 tests removing the call/return overhead for the coordinate parser and the
+board-update helper. Their short instruction bodies are inlined at the two
+call sites each. The coordinate conversion remains the same 16-bit
+`SUB AX,0x5F31` plus `AAD` mapping; move generation and the exact quit test
+are otherwise retained.
+
+The lookup table must keep its leading zero byte: `generate` initializes
+`SI` to `directions-1`, then adds the encoded piece-kind offset. Removing
+that byte changes the table base and makes the ray loop read invalid board
+addresses. The final v52 source preserves the sentinel, and the emulator
+checks that all mailbox accesses remain inside the allocated 130-byte board.
+
+The old generic reduced-game test assumed a different mailbox coordinate
+indexing scheme. A new dedicated compact-game test derives the mailbox
+indices directly from the parser (`7g` = 86, `7f` = 76, `2g` = 81,
+`2f` = 71), then verifies the board updates and interaction paths.
+
+- v52 size: **324 B** in NASM 3.01 default and `-Ox`.
+- Both executable images are byte-identical.
+- v52 SHA-256: `8ca9a1553d94ce197750d33c9af972bd711db9bdfa2e28e412dcef60347c331b`.
+- v50 comparison: 325 B; SHA-256
+  `0c7f67a3b165447db7d9b03c9bad1dcca784732a1e3d37de0eb1c5b233c75ce4`.
+- GitHub Actions [run 52284274643](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52284274643)
+  passed assembly, exact size assertions, byte comparison, and the dedicated
+  emulator interaction matrix for v50, v52, and v52-`-Ox`.
+
+v52 is the current accepted minimum for this reduced-rule DOS interaction
+profile. It is **not standard Shogi**: captures are discarded rather than
+added to hands; promotion, drops, nifu, dead-rank restrictions, king
+safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
+are absent.
