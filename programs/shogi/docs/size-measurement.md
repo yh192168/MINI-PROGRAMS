@@ -674,12 +674,42 @@ DOS 8086 no-gain alternative v70 (2026-12-29)
 
 | Target | Scope | File bytes | SHA-256 | Status |
 |---|---|---:|---|---|
-| DOS 8086 COM | Reduced-rule interaction; INC/DEC square-state tests | 290 | \`094efe35763adbc35bd6e8f62eb92c3d377fc241c3f7d18ad0c83a778e27c3a6\` | Verified, same size as v69 |
+| DOS 8086 COM | Reduced-rule interaction; INC/DEC square-state tests | 290 | `094efe35763adbc35bd6e8f62eb92c3d377fc241c3f7d18ad0c83a778e27c3a6` | Verified, same size as v69 |
 
-The alternative replaces \`CMP AL,0FFh / JE\` and \`TEST AL,AL / JZ\` with
-\`INC AL / JZ\` and \`DEC AL / JZ\`. It restores each non-sentinel byte before
+The alternative replaces `CMP AL,0FFh / JE` and `TEST AL,AL / JZ` with
+`INC AL / JZ` and `DEC AL / JZ`. It restores each non-sentinel byte before
 the existing ownership test. On 8086, byte-register INC/DEC use two-byte
-encodings, so this substitution does not reduce size. Default and \`-Ox\`
+encodings, so this substitution does not reduce size. Default and `-Ox`
 are byte-identical at 290 B. GitHub Actions [run #52504074208](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52504074208)
 passed empty-square, enemy-capture, own-blocker, sentinel-edge, and full
 movement/interaction tests for both builds. v70 is not promoted over v69.
+
+
+DOS 8086 reduced-rule interaction profile v71 (2026-12-29)
+
+| Target | Scope | File bytes | SHA-256 |
+|---|---|---:|---|
+| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **289** | \`50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474\` |
+
+v71 removes the one-byte \`STC\` after an unsuccessful full scan. The last
+\`INC BP\` changes BP from \`7FFFh\` to \`8000h\`, setting OF=1. The following
+\`JNS .scan\` and \`RET\` preserve OF. Successful candidate paths have OF=0:
+the human path returns after an equal CMP, and the CPU path returns after
+TEST, which clears OF. The caller checks now use \`JO\` instead of \`JC\`.
+
+This saves one byte while preserving both retry and CPU-stop behavior.
+Tests explicitly exercise a rejected human move followed by a valid move,
+and a position where the CPU has no reply.
+
+NASM 3.01 default and \`-Ox\` produce byte-identical 289-byte outputs.
+SHA-256: \`50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474\`.
+GitHub Actions [run #52505523805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52505523805)
+passed exact-size checks, byte comparison, complete initial-position
+verification, and all movement/interaction tests for both builds.
+
+v71 retains the 32-KiB DOS segment-memory precondition: writable offsets
+through \`7FFFh\`, including \`7F00h–7FFFh\`, must be available. It remains a
+reduced-rule movement prototype, not standard Shogi: capture-to-hand,
+promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
+pawn-drop mate, checkmate adjudication and repetition are not implemented.
+
