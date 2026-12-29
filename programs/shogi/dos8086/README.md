@@ -18,57 +18,63 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v69 (290 bytes)
+## Smallest verified reduced-rule interaction profile: v71 (289 bytes)
 
-- Source: `shogi_minimal_game_v69.asm`
+- Source: \`shogi_minimal_game_v71.asm\`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **290 bytes**
-- SHA-256: `26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d`
-- Verification: [GitHub Actions run 52499611423](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52499611423)
+- Size: **289 bytes**
+- SHA-256: \`50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474\`
+- Verification: [GitHub Actions run 52505523805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52505523805)
 
-v69 removes a redundant three-byte `MOV DI,board+100`. The preceding
-zero-fill loop starts DI at `board+30`; each of its seven iterations
-writes nine zero bytes and increments DI once to skip the row-border byte.
-At loop exit, DI is therefore already `board+100`, exactly the bottom
-back-rank destination. The back-rank copy only needs to load SI with
-`back` and initialize CL; it can use DI as-is.
+v71 removes the one-byte \`STC\` from the no-move return path and changes
+the human/CPU caller checks from \`JC\` to \`JO\`. The mailbox scan increments
+BP through \`7FFFh\`; the final \`INC BP\` to \`8000h\` sets OF=1. Neither
+\`JNS .scan\` nor \`RET\` modifies OF, so a completed unsuccessful scan
+returns with OF set.
 
-The full v69 test suite checks all 81 playable initial squares, both back
-ranks, both pawn ranks, all four rook/bishop squares, every empty square,
-and all 126 FFh padding bytes. It also verifies ordinary pawn play and CPU
-replies, bishop step/long capture/blocker behavior, full-width rook
-capture/blocker behavior, bounded input, and the signed-boundary scan.
+Successful move returns have OF clear. The human move path reaches
+\`.found\` after an equal \`CMP AX,[DI-2]\`, whose result has OF=0. The CPU
+path reaches \`.found\` after \`TEST DH,DH\`, which clears OF. Thus OF is a
+valid success/failure signal for both callers, and CF no longer needs to
+be set explicitly.
 
-NASM 3.01 default and `-Ox` produce byte-identical 290-byte files.
-SHA-256: `26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d`.
-GitHub Actions [run 52499611423](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52499611423)
-passed the exact-size assertion, byte comparison, complete initial-board
-validation, and all movement and interaction tests for both builds.
+The v71 test suite verifies the entire starting position, human/CPU moves,
+bishop and rook steps and sliding captures, blocked rays, input bounds,
+mailbox padding, a rejected sentinel-edge move followed by a valid move,
+and CPU no-move termination. NASM 3.01 default and \`-Ox\` produce
+byte-identical 289-byte files.
 
-**Runtime memory requirement:** v69 retains the v63/v65 page-aligned scan
-window. The DOS COM data segment must provide writable offsets through
-`7FFFh` (at least 32 KiB from the PSP segment base), including the
-`7F00h–7FFFh` window.
+SHA-256: \`50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474\`.
+GitHub Actions [run 52505523805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52505523805)
+passed exact-size checks, byte comparison, and all general and targeted
+interaction tests for both builds.
 
-v68 is the preceding 293-byte accepted candidate. v66 is 295 B; v65 is
-303 B; v63 is 305 B; v61/v60 are 309 B; v59 is 311 B; v58 is 315 B.
+**Runtime memory requirement:** v71 retains the page-aligned scan window
+from v63. The DOS COM data segment must provide writable offsets through
+\`7FFFh\` (at least 32 KiB from the PSP segment base), including the
+\`7F00h–7FFFh\` window.
 
-This remains a reduced-rule movement prototype, not standard Shogi. Captures
-are discarded rather than added to hands; promotion, drops, nifu, dead-rank
-restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
-and repetition are absent. The 288-byte v4 listed above has a different,
-trusted-input scope and is not the same input-checked interaction profile.
+v69 is the preceding 290-byte accepted candidate. v68 is 293 B; v66 is
+295 B; v65 is 303 B; v63 is 305 B; v61/v60 are 309 B; v59 is 311 B;
+v58 is 315 B.
+
+This remains a reduced-rule movement prototype, not standard Shogi.
+Captures are discarded rather than added to hands; promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication and repetition are absent. The 288-byte v4 listed above has a
+different, trusted-input scope and is not the same input-checked interaction
+profile.
 
 ## No-gain alternative: v70 (290 bytes)
 
-v70 substitutes \`INC AL / JZ / DEC AL / JZ\` for the existing FFh-sentinel
+v70 substitutes `INC AL / JZ / DEC AL / JZ` for the existing FFh-sentinel
 and zero-square checks. It preserves the four board-byte cases and passes
 the complete v69 test matrix plus explicit own-piece blocker and
 sentinel-destination tests. It does **not** reduce the executable: on 8086,
 byte-register INC and DEC each encode in two bytes, the same size as the
-replaced CMP and TEST instructions. Default and \`-Ox\` builds are identical
-at 290 B; SHA-256 \`094efe35763adbc35bd6e8f62eb92c3d377fc241c3f7d18ad0c83a778e27c3a6\`.
+replaced CMP and TEST instructions. Default and `-Ox` builds are identical
+at 290 B; SHA-256 `094efe35763adbc35bd6e8f62eb92c3d377fc241c3f7d18ad0c83a778e27c3a6`.
 
 [GitHub Actions run 52504074208](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52504074208)
 passed the tests for both builds. v70 is a verified alternative, not a new
