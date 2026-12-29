@@ -1107,20 +1107,20 @@ are absent.
 
 ## 2026-12-29 — v72: remove redundant CH clear using the DOS register-preservation contract (287 bytes)
 
-The move generator began with \`XOR CH,CH\`, costing two bytes. The call graph
+The move generator began with `XOR CH,CH`, costing two bytes. The call graph
 and register lifetimes show that CH is already zero before every call:
-- Startup uses \`REP STOSB\` and \`LOOP\` counts, each of which reaches CX=0000h.
+- Startup uses `REP STOSB` and `LOOP` counts, each of which reaches CX=0000h.
 - The input parser and board-update instructions do not write CX.
 - The DOS buffered-input call is INT 21h / AH=0Ah. It returns the line in
   the caller's memory buffer and has no register return value. The documented
   MS-DOS calling convention preserves all registers unless a function
   explicitly returns a value in them.
 - Within the move generator, every ray sets CL to one or nine before using
-  \`LOOP\`; CH does not need to be reinitialized.
-- The computer output loop sets CL=2 and uses \`LOOP\` until CX=0000h before
+  `LOOP`; CH does not need to be reinitialized.
+- The computer output loop sets CL=2 and uses `LOOP` until CX=0000h before
   the next human-input cycle.
 
-Accordingly, v72 removes \`XOR CH,CH\` from the generator. This saves two
+Accordingly, v72 removes `XOR CH,CH` from the generator. This saves two
 bytes. The preservation assumption is part of the ABI contract for standard
 DOS INT 21h services; the test harness models it explicitly and now checks
 both that AH=0Ah returns with the same CX it received and that every
@@ -1129,9 +1129,9 @@ Randall Hyde's *The Art of Assembly Language*, MS-DOS Calling Sequence,
 section 13.3.1:
 https://www.plantation-productions.com/Webster/www.artofasm.com/DOS/ch13/CH13-4.html
 
-- v72 size: **287 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1\`.
+- v72 size: **287 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1`.
 - GitHub Actions [run 52506780158](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52506780158)
   passed exact-size checks, byte comparison, the complete initial-position
   suite, pawn/bishop/rook interactions, blocked/direct captures, overlong
@@ -1143,6 +1143,63 @@ v72 retains the v63/v65/v69/v71 runtime memory precondition: the DOS COM
 data segment must provide writable offsets through 7FFFh (at least 32 KiB
 from the PSP segment base), including the 7F00h–7FFFh scan window. It
 remains a reduced-rule movement prototype, **not standard Shogi**: captured
+pieces are discarded; promotion, drops, nifu, dead-rank restrictions, king
+safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
+are absent.
+
+
+## 2026-12-29 — v73: share Lance as the Rook-vector suffix (286 bytes)
+
+The Lance has one sliding direction, \`F6h\`, followed by the zero terminator.
+The Rook has four sliding directions. Reordering the Rook's direction list
+to \`FFh,81h,8Ah,F6h,00h\` makes its final two bytes identical to the Lance
+list. The Lance piece code now points to the Rook table's final \`F6h,00h\`
+suffix. This removes the separate two-byte Lance vector list.
+
+The DOS buffered-input area previously reused the second byte of the
+back-rank table as its maximum-length field. The new back-rank code at that
+position is no longer five, so v73 moves the buffer's maximum-length byte
+to the last byte of the COM image. The line data is then written immediately
+after the image, beyond the static direction table. The test harness checks
+that DX points to exactly the final image byte and that the maximum length
+is five, then runs the overlong-input regression to ensure the table remains
+intact.
+
+- v73 size: **286 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`4673d70d3414172cf83570ba9dc8a75f773e67cc867596ab8739c5fd7d1ea284\`.
+- GitHub Actions [run 52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883)
+  passed v73 initial-board, move, capture, blocker, input-limit, CX-preservation,
+  and relocated-buffer boundary tests for both builds.
+
+## 2026-12-29 — v74: additionally share Pawn as the Silver-vector suffix (284 bytes)
+
+The Pawn uses the single direction \`76h\`. The Silver list contains that
+same direction, so v74 reorders Silver's list to
+\`75h,77h,09h,0Bh,76h,00h\`. The Pawn's piece code now points directly at
+the Silver list's final \`76h,00h\` suffix. The extra two-byte Pawn list is
+removed. The Lance/Rook suffix sharing and end-of-image input buffer from
+v73 remain in place.
+
+The pawn board code changes from \`01h\` to \`08h\`, the new table offset.
+The opposing pawn becomes its complement \`F7h\`; other back-rank and
+special-piece IDs are adjusted to the new compact table offsets. The tests
+cover the complete starting position, pawn movement and CPU replies,
+bishop/rook movement/captures/blockers, bounded and overlong input,
+sentinel padding, failed-move retry, CPU no-move termination, CX
+preservation, CH=0 entry, and the input-buffer-at-image-end invariant.
+
+- v74 size: **284 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\`.
+- GitHub Actions [run 52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883)
+  passed exact-size checks, byte comparison and the complete v73/v74 test
+  suites for both builds.
+
+v74 retains the v63/v65/v69/v71/v72 runtime memory precondition: the DOS COM
+data segment must provide writable offsets through 7FFFh (at least 32 KiB
+from the PSP segment base), including the 7F00h–7FFFh scan window. This is
+still a reduced-rule movement prototype, **not standard Shogi**: captured
 pieces are discarded; promotion, drops, nifu, dead-rank restrictions, king
 safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
 are absent.
