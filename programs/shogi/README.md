@@ -23,6 +23,7 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM multi-check prototype | **307 B** | v13; also rejects friendly-occupied destinations; reduced rules |
 | DOS COM movement-geometry prototype | **475 B** | v3 historical candidate; pseudo-legal movement vectors and sliding rays; reduced rules |
 | DOS COM current reduced-rule interaction profile | **290 B** | v69; reuse DI=board+100 from the zero-fill loop; inherits v63 32-KiB memory requirement; reduced rules |
+| DOS COM no-gain alternative | 290 B | v70; INC/DEC square-state detection; same size as v69, verified alternative; not a new minimum |
 | DOS COM preceding reduced-rule interaction profile | **293 B** | v68; skip clearing back ranks and derive complemented top rank from FFh; inherits v63 32-KiB memory requirement; reduced rules |
 | DOS COM preceding reduced-rule interaction profile | **295 B** | v66; remove unreachable promoted-piece vectors and compact bishop/rook type indices; inherits v63 32-KiB memory requirement; reduced rules |
 | DOS COM preceding reduced-rule interaction profile | 303 B | v65; reuse DI after pawn-rank initialization; inherits v63 32-KiB signed-boundary scan requirement; reduced rules |
