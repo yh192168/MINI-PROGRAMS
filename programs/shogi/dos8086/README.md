@@ -18,59 +18,56 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## ## ## Smallest verified reduced-rule interaction profile: v74 (284 bytes)
+## ## ## ## Smallest verified reduced-rule interaction profile: v75 (283 bytes)
 
-- Source: \`shogi_minimal_game_v74.asm\`
+- Source: \`shogi_minimal_game_v75.asm\`
 - Format: DOS COM, strict 8086
 - Assembler: NASM 3.01
-- Size: **284 bytes**
-- SHA-256: \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\`
-- Verification: [GitHub Actions run 52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883)
+- Size: **283 bytes**
+- SHA-256: \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`
+- Verification: [GitHub Actions run 52517227613](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517227613)
 
-v74 packs the direction table using three suffix-sharing relationships:
+v75 removes the standalone one-byte DOS input-buffer maximum field from
+v74 by reusing the opcode byte of an initialization instruction.
 
-| Piece | Direction-table representation |
-|---|---|
-| Pawn | \`76h,00h\` suffix of Silver |
-| Lance | \`F6h,00h\` suffix of Rook |
-| Gold | Six-vector suffix of King |
+After the back-rank loop, AX is \`001Bh\`. The instruction
+\`ADD AX,0F6EDh\` computes \`F708h\`, exactly matching the previous
+\`MOV AX,0F708h\` pawn initialization. On 8086, \`ADD AX,imm16\` encodes
+with opcode \`05h\`. The input buffer now begins at that opcode, so DOS
+AH=0Ah sees its required maximum length of five without an additional
+data byte.
 
-The Silver directions are reordered to
-\`75h,77h,09h,0Bh,76h,00h\`, so the Pawn points at the last two bytes.
-The Rook directions are reordered to
-\`FFh,81h,8Ah,F6h,00h\`, so the Lance points at the last two bytes.
-The existing Gold/King suffix relationship is retained. This reduces the
-direction table by four bytes relative to the non-shared Pawn/Lance blocks.
+The DOS function keeps the maximum byte at DS:DX and writes the input
+count and characters at DX+1. With a maximum of five, it overwrites six
+bytes at DX+1 through DX+6: the ADD immediate, the already-executed
+\`MOV DI,board+80\`, and the opcode of the already-executed
+\`MOV CL,9\`. These startup instructions have all run before the first
+input request, and the program never returns to that code.
 
-The Pawn's board code changes to \`08h\`, matching its new table offset;
-the opposing Pawn is stored as its complement \`F7h\`. Other piece IDs
-and the four special rook/bishop squares are updated to match the compact
-table layout.
+The v75 emulator harness proves the memory-lifetime condition rather than
+assuming it: before the first AH=0Ah call, every overwritten byte and the
+\`05h\` opcode must have been executed. After the call, the harness rejects
+any instruction whose address overlaps those overwritten bytes. It also
+checks that the max byte remains five on subsequent input calls. The complete
+v74 movement and interaction suite is then run unchanged.
 
-The input buffer's maximum-length byte is stored as the last byte of the
-COM image, with line data written after the image. This is necessary because
-the second back-rank byte is no longer the value five. The v74 test harness
-checks that DOS AH=0Ah receives DX pointing to the final image byte and that
-the maximum is five, and it runs an overlong-input test to prove the buffer
-does not overwrite the direction table.
+NASM 3.01 default and \`-Ox\` produce byte-identical 283-byte files.
+SHA-256: \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`.
+GitHub Actions [run 52517227613](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517227613)
+passed exact-size checks, byte comparison, board initialization, pawn/
+bishop/rook moves and captures, blockers, overlong-input handling,
+failed-move retry, CPU no-move termination, CX preservation, CH-zero entry,
+and all consumed-code buffer lifetime assertions for both builds.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 284-byte files.
-SHA-256: \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\`.
-GitHub Actions [run 52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883)
-passed exact-size checks, byte comparison, all 81 playable-square initial
-position assertions, pawn/bishop/rook movement and capture tests, blockers,
-input-length/retry tests, CPU no-move termination, CX-preservation and
-CH-zero entry checks, and the relocated-input-buffer boundary assertions
-for both builds.
+**Runtime memory requirement:** v75 retains the page-aligned scan window
+introduced in v63. The DOS COM data segment must provide writable offsets
+through \`7FFFh\` (at least 32 KiB from the PSP segment base), including
+\`7F00h–7FFFh\`.
 
-**Runtime memory requirement:** v74 retains the page-aligned scan window
-from v63. The DOS COM data segment must provide writable offsets through
-\`7FFFh\` (at least 32 KiB from the PSP segment base), including the
-\`7F00h–7FFFh\` window.
-
-v73 is the preceding 286-byte candidate; v72 is 287 B; v71 is 289 B;
-v69/v70 are 290 B; v68 is 293 B; v66 is 295 B; v65 is 303 B;
-v63 is 305 B; v61/v60 are 309 B; v59 is 311 B; v58 is 315 B.
+v74 is the preceding 284-byte accepted candidate; v73 is 286 B; v72 is
+287 B; v71 is 289 B; v69/v70 are 290 B; v68 is 293 B; v66 is 295 B;
+v65 is 303 B; v63 is 305 B; v61/v60 are 309 B; v59 is 311 B;
+v58 is 315 B.
 
 This remains a reduced-rule movement prototype, not standard Shogi.
 Captures are discarded rather than added to hands; promotion, drops, nifu,
@@ -79,19 +76,29 @@ adjudication and repetition are absent. The 288-byte v4 listed above has a
 different, trusted-input scope and is not the same input-checked interaction
 profile.
 
+## Preceding accepted profile: v74 (284 bytes)
+
+v74 stores Pawn as the \`76h,00h\` suffix of Silver and Lance as the
+\`F6h,00h\` suffix of Rook. Gold continues to use the suffix of King.
+It moves the input maximum byte to the final byte of the COM image.
+The default and \`-Ox\` output sizes are both 284 B and byte-identical.
+SHA-256: \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\`.
+[CI run 52515645720](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515645720)
+passed after v74's hash was pinned in the workflow.
+
 ## Preceding accepted profile: v73 (286 bytes)
 
-v73 reorders the Rook's vector table so that its final \`F6h,00h\` bytes
+v73 reorders the Rook's vector table so that its final `F6h,00h` bytes
 also serve as the Lance list. It also moves the DOS buffered-input
 maximum-length byte to the final byte of the COM image, allowing the input
 buffer data to extend beyond the image without overwriting the direction
-table. NASM default and \`-Ox\` both produced 286-byte identical files.
-SHA-256: \`4673d70d3414172cf83570ba9dc8a75f773e67cc867596ab8739c5fd7d1ea284\`.
+table. NASM default and `-Ox` both produced 286-byte identical files.
+SHA-256: `4673d70d3414172cf83570ba9dc8a75f773e67cc867596ab8739c5fd7d1ea284`.
 The full v73 test suite passed in [CI run 52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883).
 
 ## Preceding accepted profile: v72 (287 bytes)
 
-v72 removed the two-byte \`XOR CH,CH\` from the move generator under the DOS
+v72 removed the two-byte `XOR CH,CH` from the move generator under the DOS
 register-preservation contract. The harness verifies CX across every AH=0Ah
 call and checks CH=0 at every generator entry. Its 287-byte builds passed
 [CI run 52506780158](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52506780158).
