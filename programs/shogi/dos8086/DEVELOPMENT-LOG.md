@@ -1069,27 +1069,27 @@ candidate. The accepted minimum remains v69 at **290 B**.
 
 ## 2026-12-29 — v71: reuse the signed-overflow flag as failure status (289 bytes)
 
-The generator's full scan window is page-aligned at \`7F00h\` and ends at
-\`7FFFh\`. The final \`INC BP\` therefore changes BP from \`7FFFh\` to
-\`8000h\`, setting the signed-overflow flag (OF=1). The \`JNS .scan\`
-instruction tests SF but leaves OF unchanged, and the following \`RET\`
+The generator's full scan window is page-aligned at `7F00h` and ends at
+`7FFFh`. The final `INC BP` therefore changes BP from `7FFFh` to
+`8000h`, setting the signed-overflow flag (OF=1). The `JNS .scan`
+instruction tests SF but leaves OF unchanged, and the following `RET`
 also preserves OF. Thus a scan with no matching move can return with OF=1
-without executing \`STC\`.
+without executing `STC`.
 
 Every successful candidate path has OF=0 before returning:
-- The human path reaches \`.found\` only after an equal \`CMP AX,[DI-2]\`;
+- The human path reaches `.found` only after an equal `CMP AX,[DI-2]`;
   equality means the subtraction did not overflow.
-- The CPU path reaches \`.found\` through \`TEST DH,DH\`, which clears OF.
+- The CPU path reaches `.found` through `TEST DH,DH`, which clears OF.
 
-v71 therefore removes the one-byte \`STC\` and changes the two caller checks
-from \`JC\` to \`JO\`. The human caller retries input when no candidate
+v71 therefore removes the one-byte `STC` and changes the two caller checks
+from `JC` to `JO`. The human caller retries input when no candidate
 matches; the CPU caller terminates when it has no reply. The ordinary
 success/failure contract is unchanged, but the status is conveyed by OF
 instead of CF.
 
-- v71 size: **289 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474\`.
+- v71 size: **289 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474`.
 - GitHub Actions [run 52505523805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52505523805)
   passed exact-size checks, byte comparison, the complete initial-position
   suite, pawn/bishop/rook interactions, blocked and direct captures,
@@ -1101,5 +1101,48 @@ segment must provide writable offsets through 7FFFh (at least 32 KiB from
 the PSP segment base), including the 7F00h–7FFFh window. It remains a
 reduced-rule movement prototype, **not standard Shogi**: captured pieces
 are discarded; promotion, drops, nifu, dead-rank restrictions, king
+safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
+are absent.
+
+
+## 2026-12-29 — v72: remove redundant CH clear using the DOS register-preservation contract (287 bytes)
+
+The move generator began with \`XOR CH,CH\`, costing two bytes. The call graph
+and register lifetimes show that CH is already zero before every call:
+- Startup uses \`REP STOSB\` and \`LOOP\` counts, each of which reaches CX=0000h.
+- The input parser and board-update instructions do not write CX.
+- The DOS buffered-input call is INT 21h / AH=0Ah. It returns the line in
+  the caller's memory buffer and has no register return value. The documented
+  MS-DOS calling convention preserves all registers unless a function
+  explicitly returns a value in them.
+- Within the move generator, every ray sets CL to one or nine before using
+  \`LOOP\`; CH does not need to be reinitialized.
+- The computer output loop sets CL=2 and uses \`LOOP\` until CX=0000h before
+  the next human-input cycle.
+
+Accordingly, v72 removes \`XOR CH,CH\` from the generator. This saves two
+bytes. The preservation assumption is part of the ABI contract for standard
+DOS INT 21h services; the test harness models it explicitly and now checks
+both that AH=0Ah returns with the same CX it received and that every
+generator entry has CH=0. The register-preservation rule is documented in
+Randall Hyde's *The Art of Assembly Language*, MS-DOS Calling Sequence,
+section 13.3.1:
+https://www.plantation-productions.com/Webster/www.artofasm.com/DOS/ch13/CH13-4.html
+
+- v72 size: **287 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1\`.
+- GitHub Actions [run 52506780158](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52506780158)
+  passed exact-size checks, byte comparison, the complete initial-position
+  suite, pawn/bishop/rook interactions, blocked/direct captures, overlong
+  input handling, invalid-human-move retry, CPU no-move termination,
+  CX preservation across every buffered-input call, and CH=0 assertions at
+  every move-generator entry for both binaries.
+
+v72 retains the v63/v65/v69/v71 runtime memory precondition: the DOS COM
+data segment must provide writable offsets through 7FFFh (at least 32 KiB
+from the PSP segment base), including the 7F00h–7FFFh scan window. It
+remains a reduced-rule movement prototype, **not standard Shogi**: captured
+pieces are discarded; promotion, drops, nifu, dead-rank restrictions, king
 safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
 are absent.
