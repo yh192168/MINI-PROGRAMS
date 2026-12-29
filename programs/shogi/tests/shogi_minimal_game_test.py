@@ -8,7 +8,7 @@ from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR, UC_HOOK_CODE
 from unicorn.x86_const import (
     UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_DX, UC_X86_REG_CS, UC_X86_REG_DS,
     UC_X86_REG_ES, UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP,
-    UC_X86_REG_EFLAGS,
+    UC_X86_REG_EFLAGS, UC_X86_REG_CX,
 )
 
 LOAD = 0x100
@@ -43,7 +43,7 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
     def on_code(machine, address, size, _data):
         if assert_ch_zero_at_generator:
             # The instruction immediately after INT 21h is MOV SI,input_buf+1.
-            if address >= 2 and bytes(machine.mem_read(address - 2, 2)) == b"\\xcd\\x21":
+            if address >= 2 and bytes(machine.mem_read(address - 2, 2)) == b"\xcd\x21":
                 expected = dos_cx_before[0]
                 actual = machine.reg_read(UC_X86_REG_CX)
                 if expected is not None and actual != expected:
@@ -54,7 +54,7 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
                     raise AssertionError(f"DOS AH=0Ah returned with CH nonzero: CX={actual:#06x}")
                 dos_cx_before[0] = None
             # MOV BP,board is the first instruction of the move generator.
-            if bytes(machine.mem_read(address, size)) == b"\\xbd\\x00\\x7f":
+            if bytes(machine.mem_read(address, size)) == b"\xbd\x00\x7f":
                 cx = machine.reg_read(UC_X86_REG_CX)
                 if cx & 0xFF00:
                     raise AssertionError(f"move generator entered with CH nonzero: CX={cx:#06x}")
