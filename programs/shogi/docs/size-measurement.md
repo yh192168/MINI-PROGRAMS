@@ -639,13 +639,13 @@ DOS 8086 reduced-rule interaction profile v69 (2026-12-29)
 
 | Target | Scope | File bytes | SHA-256 |
 |---|---|---:|---|
-| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **290** | \`26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d\` |
+| DOS 8086 COM | Text I/O, four-character buffered input, deterministic CPU reply, reduced-rule pseudo-legal movement | **290** | `26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d` |
 
-v69 removes the redundant \`MOV DI,board+100\` after the zero-fill loop.
-That loop starts at \`board+30\`, writes seven rows of nine zero bytes, and
+v69 removes the redundant `MOV DI,board+100` after the zero-fill loop.
+That loop starts at `board+30`, writes seven rows of nine zero bytes, and
 increments DI once after each row to skip the mailbox border. At exit:
 
-\`DI = board+30 + 7 × 10 = board+100\`
+`DI = board+30 + 7 × 10 = board+100`
 
 The back-rank loop uses this already-correct destination. Removing the
 three-byte immediate load saves three bytes without changing board contents,
@@ -656,15 +656,30 @@ both pawn ranks, all rook/bishop squares, all empty squares, all 126 bytes of
 sentinel padding, pawn/CPU interaction, bishop and rook movement/captures,
 blockers, and overlong-input handling.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 290-byte outputs.
-SHA-256: \`26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d\`.
+NASM 3.01 default and `-Ox` produce byte-identical 290-byte outputs.
+SHA-256: `26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d`.
 GitHub Actions [run #52499611423](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52499611423)
 passed exact-size checks, byte comparison, initial-board validation, and
 the full interaction suite for both builds.
 
 v69 retains the v63/v65 32-KiB DOS segment-memory requirement: writable
-offsets through \`7FFFh\`, including \`7F00h–7FFFh\`, must be available.
+offsets through `7FFFh`, including `7F00h–7FFFh`, must be available.
 This remains a reduced-rule game, not standard Shogi: capture-to-hand,
 promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
 pawn-drop mate, checkmate adjudication and repetition are not implemented.
 
+
+
+DOS 8086 no-gain alternative v70 (2026-12-29)
+
+| Target | Scope | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| DOS 8086 COM | Reduced-rule interaction; INC/DEC square-state tests | 290 | \`094efe35763adbc35bd6e8f62eb92c3d377fc241c3f7d18ad0c83a778e27c3a6\` | Verified, same size as v69 |
+
+The alternative replaces \`CMP AL,0FFh / JE\` and \`TEST AL,AL / JZ\` with
+\`INC AL / JZ\` and \`DEC AL / JZ\`. It restores each non-sentinel byte before
+the existing ownership test. On 8086, byte-register INC/DEC use two-byte
+encodings, so this substitution does not reduce size. Default and \`-Ox\`
+are byte-identical at 290 B. GitHub Actions [run #52504074208](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52504074208)
+passed empty-square, enemy-capture, own-blocker, sentinel-edge, and full
+movement/interaction tests for both builds. v70 is not promoted over v69.
