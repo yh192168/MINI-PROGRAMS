@@ -18,47 +18,41 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v68 (293 bytes)
+## Smallest verified reduced-rule interaction profile: v69 (290 bytes)
 
-- Source: \`shogi_minimal_game_v68.asm\`
+- Source: \`shogi_minimal_game_v69.asm\`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **293 bytes**
-- SHA-256: \`0d747b334a46e0f3fbdcb7ffc32b947062ce7aacd4c856454d0b5625f62ba4bb\`
-- Verification: [GitHub Actions run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
+- Size: **290 bytes**
+- SHA-256: \`26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d\`
+- Verification: [GitHub Actions run 52499611423](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52499611423)
 
-v68 avoids clearing the two back-rank rows before writing the starting
-position. The 256-byte window is initially filled with FFh. The zero-fill
-loop now starts at \`board+30\` and covers seven rows, leaving the top and
-bottom back ranks untouched. All rows that must start empty—including both
-pawn ranks and the rook/bishop rows—are still zeroed.
+v69 removes a redundant three-byte \`MOV DI,board+100\`. The preceding
+zero-fill loop starts DI at \`board+30\`; each of its seven iterations
+writes nine zero bytes and increments DI once to skip the row-border byte.
+At loop exit, DI is therefore already \`board+100\`, exactly the bottom
+back-rank destination. The back-rank copy only needs to load SI with
+\`back\` and initialize CL; it can use DI as-is.
 
-The back-rank loop writes the bottom piece using \`STOSB\`. Its opponent-side
-piece is created by \`SUB byte [DI-81],AL\`: the corresponding top square is
-still FFh, and FFh minus the piece code equals its bitwise complement. This
-replaces \`NOT AL / MOV [DI-81],AL\` with one memory subtraction and saves
-two bytes. The zero-fill still clears every other playable square required
-by the starting position.
+The full v69 test suite checks all 81 playable initial squares, both back
+ranks, both pawn ranks, all four rook/bishop squares, every empty square,
+and all 126 FFh padding bytes. It also verifies ordinary pawn play and CPU
+replies, bishop step/long capture/blocker behavior, full-width rook
+capture/blocker behavior, bounded input, and the signed-boundary scan.
 
-The dedicated v68 test checks all 81 playable squares: both back ranks,
-both pawn ranks, the four rook/bishop squares, and every expected-empty
-square. It also verifies all 126 FFh padding bytes, ordinary pawn play and
-CPU replies, bishop step/long capture/blocker behavior, rook full-width
-capture/blocker behavior, and recovery after overlong input.
+NASM 3.01 default and \`-Ox\` produce byte-identical 290-byte files.
+SHA-256: \`26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d\`.
+GitHub Actions [run 52499611423](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52499611423)
+passed the exact-size assertion, byte comparison, complete initial-board
+validation, and all movement and interaction tests for both builds.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 293-byte files.
-SHA-256: \`0d747b334a46e0f3fbdcb7ffc32b947062ce7aacd4c856454d0b5625f62ba4bb\`.
-GitHub Actions [run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
-passed exact-size checks, byte comparison, the complete initial-board test,
-and all v68 interaction and targeted movement tests for both builds.
-
-**Runtime memory requirement:** v68 retains the v63/v65 page-aligned scan
+**Runtime memory requirement:** v69 retains the v63/v65 page-aligned scan
 window. The DOS COM data segment must provide writable offsets through
 \`7FFFh\` (at least 32 KiB from the PSP segment base), including the
 \`7F00h–7FFFh\` window.
 
-v66 is the preceding 295-byte accepted candidate. v65 is 303 B; v63 is
-305 B; v61/v60 are 309 B; v59 is 311 B; v58 is 315 B.
+v68 is the preceding 293-byte accepted candidate. v66 is 295 B; v65 is
+303 B; v63 is 305 B; v61/v60 are 309 B; v59 is 311 B; v58 is 315 B.
 
 This remains a reduced-rule movement prototype, not standard Shogi. Captures
 are discarded rather than added to hands; promotion, drops, nifu, dead-rank
@@ -68,13 +62,13 @@ trusted-input scope and is not the same input-checked interaction profile.
 
 ## Rejected size-only experiment: v67 (294 bytes)
 
-v67 removes the CPU-side \`TEST DH,DH / JNZ .found\` check and instead points
-the requested-coordinate comparison at a fixed \`FFFFh\` pair. That is not a
+v67 removes the CPU-side `TEST DH,DH / JNZ .found` check and instead points
+the requested-coordinate comparison at a fixed `FFFFh` pair. That is not a
 wildcard: no ordinary source/destination candidate matches the fixed pair.
 The human move is applied, but the computer then finds no matching move and
 terminates without a reply. The expected-failure regression compares v66
 against v67 on the same input and reproduces the missing CPU reply in both
-default and \`-Ox\` binaries.
+default and `-Ox` binaries.
 
 [GitHub Actions run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
 passes this rejection regression while retaining v67 only as a failed
