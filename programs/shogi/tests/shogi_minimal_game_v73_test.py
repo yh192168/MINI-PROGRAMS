@@ -19,6 +19,7 @@ ENEMY_PAWN = 0xFE
 def run(*args, **kwargs):
     """Run with explicit DOS CX-preservation and CH-entry assertions."""
     kwargs["assert_ch_zero_at_generator"] = True
+    kwargs["assert_input_after_image"] = True
     return _run(*args, **kwargs)
 
 
