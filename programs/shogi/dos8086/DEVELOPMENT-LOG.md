@@ -1207,26 +1207,26 @@ are absent.
 
 ## 2026-12-29 — v75: reuse an executed ADD opcode as the DOS input-buffer maximum (283 bytes)
 
-The v74 program stored the DOS AH=0Ah maximum-length byte (\`05h\`) as
+The v74 program stored the DOS AH=0Ah maximum-length byte (`05h`) as
 a separate final byte of the COM image. v75 removes that byte and makes
-\`input_buf\` point to the opcode of an initialization instruction.
+`input_buf` point to the opcode of an initialization instruction.
 
-After the back-rank loop, AX is \`001Bh\`: \`AL\` is the final back-rank code
-and \`AH\` remains zero from startup. The v75 instruction
-\`ADD AX,0F6EDh\` therefore computes the same \`F708h\` pawn-code pair as
-the v74 \`MOV AX,0F708h\`. The 8086 encoding of \`ADD AX,imm16\` starts with
-opcode byte \`05h\`, so that opcode itself is the DOS input buffer's
-maximum-length byte. No extra \`DB 5\` is needed.
+After the back-rank loop, AX is `001Bh`: `AL` is the final back-rank code
+and `AH` remains zero from startup. The v75 instruction
+`ADD AX,0F6EDh` therefore computes the same `F708h` pawn-code pair as
+the v74 `MOV AX,0F708h`. The 8086 encoding of `ADD AX,imm16` starts with
+opcode byte `05h`, so that opcode itself is the DOS input buffer's
+maximum-length byte. No extra `DB 5` is needed.
 
 DOS AH=0Ah preserves the maximum byte at DS:DX and writes the count and
 characters beginning at DX+1. With maximum five, this overwrites six bytes
-at DX+1 through DX+6: the ADD immediate, the already-executed \`MOV DI,board+80\`,
-and the opcode byte of the following \`MOV CL,9\`. All those instructions
+at DX+1 through DX+6: the ADD immediate, the already-executed `MOV DI,board+80`,
+and the opcode byte of the following `MOV CL,9`. All those instructions
 have executed during startup before the first input request. The program
 never jumps back to that initialization block.
 
 The test harness verifies:
-- DX points inside the COM image at a byte equal to \`05h\`.
+- DX points inside the COM image at a byte equal to `05h`.
 - The six bytes that AH=0Ah will overwrite have all been executed before
   the first input call.
 - The ADD opcode itself was executed before being used as the max byte.
@@ -1236,9 +1236,9 @@ The test harness verifies:
   initialization, movement, captures, blockers, and CPU response behavior
   remain correct.
 
-- v75 size: **283 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`.
+- v75 size: **283 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df`.
 - GitHub Actions [run 52517227613](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517227613)
   passed exact-size checks, byte comparison, the entire v74 regression matrix,
   and the new consumed-code buffer lifetime assertions for both builds.
