@@ -928,11 +928,11 @@ position and exercise:
 - recovery after an overlong input line;
 - all 126 sentinel-padding bytes in the signed-boundary memory window.
 
-Both the default and NASM \`-Ox\` outputs pass the test suite.
+Both the default and NASM `-Ox` outputs pass the test suite.
 
-- v66 size: **295 B** in NASM 3.01 default and \`-Ox\`.
+- v66 size: **295 B** in NASM 3.01 default and `-Ox`.
 - The two executable images are byte-identical.
-- SHA-256: \`d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1\`.
+- SHA-256: `d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1`.
 - GitHub Actions [run 52316789968](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52316789968)
   passed exact-size checks, default/optimized byte comparison, and the v66
   initial-position, movement, blocker, input, and padding regression tests.
@@ -943,3 +943,64 @@ segment base), including the 7F00h–7FFFh scan window. It remains a reduced-rul
 movement prototype, **not standard Shogi**: captures are discarded; promotion,
 drops, nifu, dead-rank restrictions, king safety/check evasion, pawn-drop mate,
 checkmate adjudication and repetition are not implemented.
+
+
+## 2026-12-29 — v67 rejected; v68 reaches 293 bytes
+
+### v67: CPU-selection sentinel experiment, 294 B but invalid
+
+v67 added \`MOV DI,board+131\` before the computer move search and removed
+the four-byte \`TEST DH,DH / JNZ .found\` check. The intended idea was to
+replace the CPU-side unconditional candidate acceptance with the ordinary
+coordinate comparison against a fixed \`FFFFh\` pair. This does not work:
+a comparison against a fixed value is not a wildcard and cannot match every
+candidate. The human move is applied, but the computer search finds no
+matching candidate and terminates without a reply.
+
+GitHub Actions [run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
+includes a regression which compares v66 and v67 on the same one-pawn move.
+It confirms v66 returns one CPU move while v67 returns none. v67's measured
+294 B is therefore rejected and is not a valid interaction result.
+
+### v68: avoid clearing the two back ranks before filling them (293 B)
+
+The initialization first fills the 256-byte scan window with FFh. In v66,
+the subsequent zero-fill loop cleared all nine interior rows, including the
+top and bottom back-rank rows. The back-rank loop then overwrote those two
+rows with the initial pieces.
+
+v68 narrows the zero-fill loop to seven rows, starting at \`board+30\` and
+ending after \`board+99\`. This still clears every interior square that must
+start empty, including both pawn rows and the rows holding the rooks and
+bishops, but it leaves the top back-rank row at FFh. The later back-rank
+initialization writes the bottom piece normally with \`STOSB\`; for its
+opposing piece, it now uses:
+
+\`SUB byte [DI-81],AL\`
+
+The top square still contains FFh, so \`FFh - piece_code\` equals the
+bitwise complement of the piece code. This replaces \`NOT AL / MOV [DI-81],AL\`
+with one memory subtraction, saving **two bytes**. No runtime segment
+assumption changes.
+
+The v68 initial-position test inspects all 81 playable squares, not just the
+occupied rows. It verifies both back ranks, both pawn ranks, all four
+rook/bishop locations, every expected-empty square, and the 126-byte FFh
+scan-window padding. It also repeats the full interaction suite: pawn moves
+and CPU replies, bishop step and long diagonal capture, bishop blocker,
+full-width rook capture and blocker, overlong input, and mailbox bounds.
+
+- v68 size: **293 B** in NASM 3.01 default and \`-Ox\`.
+- The two executable images are byte-identical.
+- SHA-256: \`0d747b334a46e0f3fbdcb7ffc32b947062ce7aacd4c856454d0b5625f62ba4bb\`.
+- GitHub Actions [run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
+  passed exact-size checks, default/optimized comparison, v67 rejection
+  regression, complete 81-square initialization test, and all v68
+  interaction and movement tests for both builds.
+
+v68 retains the v63/v65 runtime memory precondition: the DOS COM data
+segment must provide writable offsets through 7FFFh (at least 32 KiB from
+the PSP segment base), including the 7F00h–7FFFh scan window. It remains a
+reduced-rule movement prototype, **not standard Shogi**: captured pieces are
+discarded; promotion, drops, nifu, dead-rank restrictions, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
