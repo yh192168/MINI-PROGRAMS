@@ -949,10 +949,10 @@ checkmate adjudication and repetition are not implemented.
 
 ### v67: CPU-selection sentinel experiment, 294 B but invalid
 
-v67 added \`MOV DI,board+131\` before the computer move search and removed
-the four-byte \`TEST DH,DH / JNZ .found\` check. The intended idea was to
+v67 added `MOV DI,board+131` before the computer move search and removed
+the four-byte `TEST DH,DH / JNZ .found` check. The intended idea was to
 replace the CPU-side unconditional candidate acceptance with the ordinary
-coordinate comparison against a fixed \`FFFFh\` pair. This does not work:
+coordinate comparison against a fixed `FFFFh` pair. This does not work:
 a comparison against a fixed value is not a wildcard and cannot match every
 candidate. The human move is applied, but the computer search finds no
 matching candidate and terminates without a reply.
@@ -969,17 +969,17 @@ the subsequent zero-fill loop cleared all nine interior rows, including the
 top and bottom back-rank rows. The back-rank loop then overwrote those two
 rows with the initial pieces.
 
-v68 narrows the zero-fill loop to seven rows, starting at \`board+30\` and
-ending after \`board+99\`. This still clears every interior square that must
+v68 narrows the zero-fill loop to seven rows, starting at `board+30` and
+ending after `board+99`. This still clears every interior square that must
 start empty, including both pawn rows and the rows holding the rooks and
 bishops, but it leaves the top back-rank row at FFh. The later back-rank
-initialization writes the bottom piece normally with \`STOSB\`; for its
+initialization writes the bottom piece normally with `STOSB`; for its
 opposing piece, it now uses:
 
-\`SUB byte [DI-81],AL\`
+`SUB byte [DI-81],AL`
 
-The top square still contains FFh, so \`FFh - piece_code\` equals the
-bitwise complement of the piece code. This replaces \`NOT AL / MOV [DI-81],AL\`
+The top square still contains FFh, so `FFh - piece_code` equals the
+bitwise complement of the piece code. This replaces `NOT AL / MOV [DI-81],AL`
 with one memory subtraction, saving **two bytes**. No runtime segment
 assumption changes.
 
@@ -990,15 +990,51 @@ scan-window padding. It also repeats the full interaction suite: pawn moves
 and CPU replies, bishop step and long diagonal capture, bishop blocker,
 full-width rook capture and blocker, overlong input, and mailbox bounds.
 
-- v68 size: **293 B** in NASM 3.01 default and \`-Ox\`.
+- v68 size: **293 B** in NASM 3.01 default and `-Ox`.
 - The two executable images are byte-identical.
-- SHA-256: \`0d747b334a46e0f3fbdcb7ffc32b947062ce7aacd4c856454d0b5625f62ba4bb\`.
+- SHA-256: `0d747b334a46e0f3fbdcb7ffc32b947062ce7aacd4c856454d0b5625f62ba4bb`.
 - GitHub Actions [run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
   passed exact-size checks, default/optimized comparison, v67 rejection
   regression, complete 81-square initialization test, and all v68
   interaction and movement tests for both builds.
 
 v68 retains the v63/v65 runtime memory precondition: the DOS COM data
+segment must provide writable offsets through 7FFFh (at least 32 KiB from
+the PSP segment base), including the 7F00h–7FFFh scan window. It remains a
+reduced-rule movement prototype, **not standard Shogi**: captured pieces are
+discarded; promotion, drops, nifu, dead-rank restrictions, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-29 — v69: reuse DI left by the zero-fill loop (290 bytes)
+
+v68 clears seven 9-byte rows beginning at \`board+30\`. Each row ends with
+\`INC DI\` to skip the FFh mailbox-border byte, so after seven iterations DI
+is exactly \`board+100\`:
+
+\`board+30 + 7 × (9 + 1) = board+100\`
+
+The next instruction in v68 redundantly reloaded the same address with
+\`MOV DI,board+100\` before writing the bottom back rank. v69 removes that
+three-byte load and lets the back-rank loop consume the pointer already
+established by the zero-fill loop. No other register is needed by the
+zero-fill loop after it exits; \`MOV SI,back\` sets the source pointer and
+\`MOV CL,9\` initializes the back-rank count.
+
+The test suite is identical in scope to v68 and checks all 81 playable
+starting squares, both back ranks, both pawn ranks, all four rook/bishop
+squares, every expected-empty square, and all 126 sentinel-padding bytes.
+It also tests pawn/CPU play, bishop step and long capture, blocker behavior,
+full-width rook capture, input bounds, and the signed-boundary scan.
+
+- v69 size: **290 B** in NASM 3.01 default and \`-Ox\`.
+- The two executable images are byte-identical.
+- SHA-256: \`26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d\`.
+- GitHub Actions [run 52499611423](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52499611423)
+  passed exact-size checks, byte comparison, complete 81-square initial
+  board validation, and all interaction and movement tests for both builds.
+
+v69 retains the v63/v65 runtime memory precondition: the DOS COM data
 segment must provide writable offsets through 7FFFh (at least 32 KiB from
 the PSP segment base), including the 7F00h–7FFFh scan window. It remains a
 reduced-rule movement prototype, **not standard Shogi**: captured pieces are
