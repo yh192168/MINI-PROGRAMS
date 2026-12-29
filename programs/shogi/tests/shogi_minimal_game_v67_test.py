@@ -1,125 +1,49 @@
 #!/usr/bin/env python3
-"""v67 direction-table compaction: start position, bishop and rook regressions."""
+"""Reproduce and document the v67 CPU-selection regression against v66."""
 from pathlib import Path
 import sys
 
 from shogi_minimal_game_test import run
 
 BOARD_BASE = 0x7F00
-BOARD_SIZE = 130
 WINDOW_SIZE = 256
-SENTINEL = 0xFF
-PAWN = 1
-BISHOP = 23
-ROOK = 28
-KING = 14
-ENEMY_PAWN = 0xFE
 
 
-def empty_board() -> bytearray:
-    board = bytearray([SENTINEL] * BOARD_SIZE)
-    for row in range(2, 11):
-        for column in range(9):
-            board[row * 10 + column] = 0
-    return board
+def check(reference: str, candidate: str) -> None:
+    if Path(reference).stat().st_size != 295:
+        raise AssertionError("v66 reference must be the verified 295-byte image")
+    if Path(candidate).stat().st_size != 294:
+        raise AssertionError("v67 experiment must be the 294-byte image")
 
-
-def check_window(board: bytes, label: str) -> None:
-    if board[130:] != bytes([SENTINEL]) * 126:
-        raise AssertionError(f"{label}: signed-boundary padding was modified")
-
-
-def check(path: str) -> None:
-    size = Path(path).stat().st_size
-
-    # Check the complete initial position, including compacted bishop/rook IDs.
-    output, replies, initial = run(
-        path, b"q\r", board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    keys = b"7g7f\r2g2f\r8h7g\rq\r"
+    ref_output, ref_replies, ref_board = run(
+        reference, keys, board_base=BOARD_BASE, board_span=WINDOW_SIZE
     )
-    back = (3, 5, 8, 16, KING, 16, 8, 5, 3)
-    if tuple(initial[100:109]) != back:
-        raise AssertionError(f"bottom back rank incorrect: {tuple(initial[100:109])!r}")
-    if tuple(initial[20:29]) != tuple(x ^ 0xFF for x in back):
-        raise AssertionError(f"top back rank incorrect: {tuple(initial[20:29])!r}")
-    if tuple(initial[80:89]) != (PAWN,) * 9 or tuple(initial[40:49]) != (0xFE,) * 9:
-        raise AssertionError("pawn ranks incorrect")
-    if tuple(initial[i] for i in (31, 37, 91, 97)) != (232, 227, ROOK, BISHOP):
-        raise AssertionError("rook/bishop initial squares or compacted IDs are incorrect")
-    check_window(initial, "initial position")
+    if len(ref_replies) != 3:
+        raise AssertionError(
+            f"v66 baseline did not make three replies: {ref_replies!r}; "
+            f"output={ref_output!r}"
+        )
+    if tuple(ref_board[i] for i in (86, 76, 81, 71, 97, 86))[:4] != (0, 1, 0, 1):
+        raise AssertionError("v66 baseline pawn moves failed")
 
-    # Two pawn moves open the diagonal; then the bishop must move 8h -> 7g.
-    output, replies, board = run(
-        path, b"7g7f\r2g2f\r8h7g\rq\r",
-        board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    out, replies, board = run(
+        candidate, keys, board_base=BOARD_BASE, board_span=WINDOW_SIZE
     )
-    if len(replies) != 3:
-        raise AssertionError(f"expected three CPU replies; got {replies!r}; output={output!r}")
-    if (board[97], board[86]) != (0, BISHOP):
-        raise AssertionError("bishop one-step diagonal move failed")
-    check_window(board, "three-move interaction")
+    if replies:
+        raise AssertionError(
+            f"expected v67 CPU-selection regression (no replies), got {replies!r}"
+        )
+    if (board[86], board[76]) != (0, 1):
+        raise AssertionError("v67 did not apply the human move before losing CPU selection")
 
-    # Bishop long diagonal capture from 8h to 2b (six -11 steps).
-    bishop_board = empty_board()
-    bishop_board[97] = BISHOP
-    bishop_board[31] = ENEMY_PAWN
-    output, replies, board = run(
-        path, b"8h2b\r", bytes(bishop_board),
-        board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    print(
+        f"v67 rejected as expected: {Path(candidate).stat().st_size} bytes; "
+        "human move applies but CPU move generation finds no reply"
     )
-    if replies or (board[97], board[31]) != (0, BISHOP):
-        raise AssertionError(f"long bishop capture failed: replies={replies!r}; output={output!r}")
-    check_window(board, "long bishop capture")
-
-    # An intervening enemy piece must stop the bishop ray.
-    bishop_blocked = empty_board()
-    bishop_blocked[97] = BISHOP
-    bishop_blocked[86] = ENEMY_PAWN
-    bishop_blocked[31] = ENEMY_PAWN
-    output, replies, board = run(
-        path, b"8h2b\rq\r", bytes(bishop_blocked),
-        board_base=BOARD_BASE, board_span=WINDOW_SIZE
-    )
-    if replies or tuple(board[i] for i in (97, 86, 31)) != (BISHOP, ENEMY_PAWN, ENEMY_PAWN):
-        raise AssertionError(f"bishop moved through blocker: replies={replies!r}; output={output!r}")
-    check_window(board, "blocked bishop ray")
-
-    # Full-width rook ray and a blocker before the far edge.
-    rook_board = empty_board()
-    rook_board[80] = ROOK
-    rook_board[88] = ENEMY_PAWN
-    output, replies, board = run(
-        path, b"1g9g\r", bytes(rook_board),
-        board_base=BOARD_BASE, board_span=WINDOW_SIZE
-    )
-    if replies or (board[80], board[88]) != (0, ROOK):
-        raise AssertionError(f"full-width rook capture failed: replies={replies!r}; output={output!r}")
-    check_window(board, "full-width rook capture")
-
-    rook_blocked = empty_board()
-    rook_blocked[80] = ROOK
-    rook_blocked[84] = ENEMY_PAWN
-    rook_blocked[88] = ENEMY_PAWN
-    output, replies, board = run(
-        path, b"1g9g\rq\r", bytes(rook_blocked),
-        board_base=BOARD_BASE, board_span=WINDOW_SIZE
-    )
-    if replies or tuple(board[i] for i in (80, 84, 88)) != (ROOK, ENEMY_PAWN, ENEMY_PAWN):
-        raise AssertionError(f"rook moved through blocker: replies={replies!r}; output={output!r}")
-    check_window(board, "blocked rook ray")
-
-    # Long user input must not damage the compacted movement table.
-    output, replies, board = run(
-        path, b"abcdefgh\r7g7f\rq\r",
-        board_base=BOARD_BASE, board_span=WINDOW_SIZE
-    )
-    if len(replies) != 1 or (board[86], board[76]) != (0, PAWN):
-        raise AssertionError(f"bounded-input regression failed: replies={replies!r}; output={output!r}")
-    check_window(board, "bounded input")
-
-    print(f"v67 table-compaction tests passed: {size} bytes ({path})")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: shogi_minimal_game_v67_test.py GAME.COM")
-    check(sys.argv[1])
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: shogi_minimal_game_v67_test.py V66.COM V67.COM")
+    check(sys.argv[1], sys.argv[2])
