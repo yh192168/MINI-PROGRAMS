@@ -1044,8 +1044,8 @@ evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
 
 ## 2026-12-29 — v70: INC/DEC square-state test, no size gain
 
-v70 replaces \`CMP AL,0FFh / JE .next_direction / TEST AL,AL / JZ .candidate\`
-with \`INC AL / JZ .next_direction / DEC AL / JZ .candidate\`. FFh wraps to
+v70 replaces `CMP AL,0FFh / JE .next_direction / TEST AL,AL / JZ .candidate`
+with `INC AL / JZ .next_direction / DEC AL / JZ .candidate`. FFh wraps to
 zero on INC and is identified as a sentinel; a non-FFh value is restored by
 DEC, while an originally empty zero value is again zero and is accepted as
 an empty destination. Ordinary piece values are restored before the existing
@@ -1056,12 +1056,50 @@ use a two-byte encoding, the same length as the replaced CMP and TEST
 instructions. Both conditional branches remain necessary, so v69 and v70
 are both **290 B**.
 
-- v70 size: **290 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`094efe35763adbc35bd6e8f62eb92c3d377fc241c3f7d18ad0c83a778e27c3a6\`.
+- v70 size: **290 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `094efe35763adbc35bd6e8f62eb92c3d377fc241c3f7d18ad0c83a778e27c3a6`.
 - GitHub Actions [run 52504074208](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52504074208)
   passed empty-square, enemy-capture, own-piece blocker, sentinel-destination
   rejection, and the full v69 interaction matrix for both builds.
 
 v70 is retained as a tested alternative implementation, not a smaller
 candidate. The accepted minimum remains v69 at **290 B**.
+
+
+## 2026-12-29 — v71: reuse the signed-overflow flag as failure status (289 bytes)
+
+The generator's full scan window is page-aligned at \`7F00h\` and ends at
+\`7FFFh\`. The final \`INC BP\` therefore changes BP from \`7FFFh\` to
+\`8000h\`, setting the signed-overflow flag (OF=1). The \`JNS .scan\`
+instruction tests SF but leaves OF unchanged, and the following \`RET\`
+also preserves OF. Thus a scan with no matching move can return with OF=1
+without executing \`STC\`.
+
+Every successful candidate path has OF=0 before returning:
+- The human path reaches \`.found\` only after an equal \`CMP AX,[DI-2]\`;
+  equality means the subtraction did not overflow.
+- The CPU path reaches \`.found\` through \`TEST DH,DH\`, which clears OF.
+
+v71 therefore removes the one-byte \`STC\` and changes the two caller checks
+from \`JC\` to \`JO\`. The human caller retries input when no candidate
+matches; the CPU caller terminates when it has no reply. The ordinary
+success/failure contract is unchanged, but the status is conveyed by OF
+instead of CF.
+
+- v71 size: **289 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474\`.
+- GitHub Actions [run 52505523805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52505523805)
+  passed exact-size checks, byte comparison, the complete initial-position
+  suite, pawn/bishop/rook interactions, blocked and direct captures,
+  overlong-input handling, invalid-human-move retry, and CPU no-move
+  termination for both binaries.
+
+v71 retains the v63/v65/v69 runtime memory precondition: the DOS COM data
+segment must provide writable offsets through 7FFFh (at least 32 KiB from
+the PSP segment base), including the 7F00h–7FFFh window. It remains a
+reduced-rule movement prototype, **not standard Shogi**: captured pieces
+are discarded; promotion, drops, nifu, dead-rank restrictions, king
+safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
+are absent.
