@@ -792,13 +792,13 @@ DOS 8086 reduced-rule Shogi interaction profile v75 (2026-12-29)
 
 | Version | Optimization | File bytes | SHA-256 | Status |
 |---|---|---:|---|---|
-| v75 | Reuse executed ADD opcode 05h as DOS input max byte | **283** | \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\` | Current smallest verified |
-| v74 | Pawn/Silver and Lance/Rook suffix sharing | 284 | \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\` | Verified |
+| v75 | Reuse executed ADD opcode 05h as DOS input max byte | **283** | `5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df` | Current smallest verified |
+| v74 | Pawn/Silver and Lance/Rook suffix sharing | 284 | `5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8` | Verified |
 
-After the back-rank loop, AX=001Bh. Replacing \`MOV AX,0F708h\` with
-\`ADD AX,0F6EDh\` computes the same F708h value; the instruction opcode
-\`05h\` is also the DOS AH=0Ah maximum-length byte. The standalone trailing
-\`DB 5\` is removed.
+After the back-rank loop, AX=001Bh. Replacing `MOV AX,0F708h` with
+`ADD AX,0F6EDh` computes the same F708h value; the instruction opcode
+`05h` is also the DOS AH=0Ah maximum-length byte. The standalone trailing
+`DB 5` is removed.
 
 With max=5, DOS writes six bytes at DX+1 through DX+6. In v75, these are
 the already-executed ADD immediate, MOV DI initialization, and MOV CL
@@ -807,8 +807,8 @@ executed before the first input call and that execution never re-enters
 the overwritten region. It checks the maximum byte stays 5 across calls
 and runs all board/move/input regressions.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 283-byte outputs.
-SHA-256: \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`.
+NASM 3.01 default and `-Ox` produce byte-identical 283-byte outputs.
+SHA-256: `5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df`.
 GitHub Actions [run #52517227613](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517227613)
 passed exact-size, binary comparison, full movement, blocker/capture,
 input-bound/retry, CPU no-move, CX/CH ABI, and consumed-code lifetime tests
