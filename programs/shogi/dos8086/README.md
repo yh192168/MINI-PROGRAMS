@@ -18,50 +18,67 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v66 (295 bytes)
+## Smallest verified reduced-rule interaction profile: v68 (293 bytes)
 
-- Source: \`shogi_minimal_game_v66.asm\`
+- Source: \`shogi_minimal_game_v68.asm\`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **295 bytes**
-- SHA-256: \`d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1\`
-- Verification: [GitHub Actions run 52316789968](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52316789968)
+- Size: **293 bytes**
+- SHA-256: \`0d747b334a46e0f3fbdcb7ffc32b947062ce7aacd4c856454d0b5625f62ba4bb\`
+- Verification: [GitHub Actions run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
 
-v66 removes eight bytes of direction-table data that cannot be reached in
-this program because promotion is not implemented and no code creates
-promoted pieces. It removes the promoted-bishop step vectors at offsets
-23–26 and promoted-rook step vectors at offsets 32–35. The ordinary bishop
-and rook vectors are retained, while their piece-type indices shift from
-27 to 23 and 36 to 28. The four initial rook/bishop board values and their
-complemented opponent values are updated to the new indices.
+v68 avoids clearing the two back-rank rows before writing the starting
+position. The 256-byte window is initially filled with FFh. The zero-fill
+loop now starts at \`board+30\` and covers seven rows, leaving the top and
+bottom back ranks untouched. All rows that must start empty—including both
+pawn ranks and the rook/bishop rows—are still zeroed.
 
-The test suite verifies the complete starting placement, pawn movement and
-computer responses, a bishop step and long diagonal capture, bishop blocker
-behavior, a rook's 1g-to-9g capture, rook blocker behavior, bounded input,
-and the 126-byte FFh scan-window padding. NASM 3.01 default and \`-Ox\`
-produce byte-identical 295-byte files.
+The back-rank loop writes the bottom piece using \`STOSB\`. Its opponent-side
+piece is created by \`SUB byte [DI-81],AL\`: the corresponding top square is
+still FFh, and FFh minus the piece code equals its bitwise complement. This
+replaces \`NOT AL / MOV [DI-81],AL\` with one memory subtraction and saves
+two bytes. The zero-fill still clears every other playable square required
+by the starting position.
 
-SHA-256: \`d2f974ec9b4884be352f15431a18bca537e9ffd1e3131afd3912b8a4989571f1\`.
-GitHub Actions [run 52316789968](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52316789968)
-passed exact-size checks, byte comparison, and all v66 interaction and
-targeted movement tests for both binaries.
+The dedicated v68 test checks all 81 playable squares: both back ranks,
+both pawn ranks, the four rook/bishop squares, and every expected-empty
+square. It also verifies all 126 FFh padding bytes, ordinary pawn play and
+CPU replies, bishop step/long capture/blocker behavior, rook full-width
+capture/blocker behavior, and recovery after overlong input.
 
-**Runtime memory requirement:** v66 retains the page-aligned scan window
-from v63/v65. The DOS COM data segment must provide writable offsets through
+NASM 3.01 default and \`-Ox\` produce byte-identical 293-byte files.
+SHA-256: \`0d747b334a46e0f3fbdcb7ffc32b947062ce7aacd4c856454d0b5625f62ba4bb\`.
+GitHub Actions [run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
+passed exact-size checks, byte comparison, the complete initial-board test,
+and all v68 interaction and targeted movement tests for both builds.
+
+**Runtime memory requirement:** v68 retains the v63/v65 page-aligned scan
+window. The DOS COM data segment must provide writable offsets through
 \`7FFFh\` (at least 32 KiB from the PSP segment base), including the
 \`7F00h–7FFFh\` window.
 
-v65 is the preceding 303-byte accepted candidate, which reuses DI after pawn
-initialization to remove two startup bytes. v64 is a rejected 304-byte
-size-only experiment: its ray counter lets a king move from 5i to 5a.
-v63 is the preceding 305-byte accepted candidate. v61 and v60 are 309 B;
-v59 is 311 B; v58 is 315 B.
+v66 is the preceding 295-byte accepted candidate. v65 is 303 B; v63 is
+305 B; v61/v60 are 309 B; v59 is 311 B; v58 is 315 B.
 
 This remains a reduced-rule movement prototype, not standard Shogi. Captures
 are discarded rather than added to hands; promotion, drops, nifu, dead-rank
 restrictions, king safety/check evasion, pawn-drop mate, checkmate adjudication
 and repetition are absent. The 288-byte v4 listed above has a different,
 trusted-input scope and is not the same input-checked interaction profile.
+
+## Rejected size-only experiment: v67 (294 bytes)
+
+v67 removes the CPU-side \`TEST DH,DH / JNZ .found\` check and instead points
+the requested-coordinate comparison at a fixed \`FFFFh\` pair. That is not a
+wildcard: no ordinary source/destination candidate matches the fixed pair.
+The human move is applied, but the computer then finds no matching move and
+terminates without a reply. The expected-failure regression compares v66
+against v67 on the same input and reproduces the missing CPU reply in both
+default and \`-Ox\` binaries.
+
+[GitHub Actions run 52498618084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52498618084)
+passes this rejection regression while retaining v67 only as a failed
+experiment. Its 294-byte file size is excluded from the valid minimum.
 
 ## Rejected size-only experiment: v64 (304 bytes)
 
