@@ -18,7 +18,7 @@ INPUT = 0x1310
 OUTPUT = bytearray()
 
 
-def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130):
+def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130, assert_ch_zero_at_generator: bool = False):
     image = Path(path).read_bytes()
     if len(image) > board_base - LOAD:
         raise AssertionError(f"COM image overlaps board RAM: {len(image)} bytes")
@@ -38,8 +38,26 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
     output = bytearray()
     exits = []
     setup_applied = [False]
+    dos_cx_before = [None]
 
     def on_code(machine, address, size, _data):
+        if assert_ch_zero_at_generator:
+            # The instruction immediately after INT 21h is MOV SI,input_buf+1.
+            if address >= 2 and bytes(machine.mem_read(address - 2, 2)) == b"\\xcd\\x21":
+                expected = dos_cx_before[0]
+                actual = machine.reg_read(UC_X86_REG_CX)
+                if expected is not None and actual != expected:
+                    raise AssertionError(
+                        f"DOS AH=0Ah changed CX: before={expected:#06x}, after={actual:#06x}"
+                    )
+                if actual & 0xFF00:
+                    raise AssertionError(f"DOS AH=0Ah returned with CH nonzero: CX={actual:#06x}")
+                dos_cx_before[0] = None
+            # MOV BP,board is the first instruction of the move generator.
+            if bytes(machine.mem_read(address, size)) == b"\\xbd\\x00\\x7f":
+                cx = machine.reg_read(UC_X86_REG_CX)
+                if cx & 0xFF00:
+                    raise AssertionError(f"move generator entered with CH nonzero: CX={cx:#06x}")
         # The Shogi ray loop's unsegmented MOV AL,[BX] must always address the
         # 10x13 mailbox, including its sentinel border. This catches 8-bit
         # offset wraparound in the v13 low-byte stepping experiment.
@@ -69,6 +87,8 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
                 output.append(ch)
                 pos += 1
         elif ah == 0x0A:
+            if assert_ch_zero_at_generator:
+                dos_cx_before[0] = machine.reg_read(UC_X86_REG_CX)
             if board_setup is not None and not setup_applied[0]:
                 if len(board_setup) != 130:
                     raise AssertionError(f"board_setup must be 130 bytes, got {len(board_setup)}")
