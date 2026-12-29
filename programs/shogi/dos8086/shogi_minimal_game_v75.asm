@@ -1,7 +1,7 @@
 bits 16
 cpu 8086
 org 0x100
-; v73: share Lance as the Rook-vector suffix; move the DOS input buffer after the table
+; v75: reuse executed ADD opcode 05h as the DOS input-buffer maximum byte
 
 board equ 0x7f00
 state equ board+130
