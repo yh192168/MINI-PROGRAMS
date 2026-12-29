@@ -119,7 +119,7 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
                     raise AssertionError(f"consumed-code input buffer max must be 5, got {maximum}")
                 if not (LOAD <= dx < LOAD + len(image)):
                     raise AssertionError(f"consumed-code input buffer is outside COM image: DX={dx:#06x}")
-                if bytes(machine.mem_read(dx, 1)) != b"\\x05":
+                if bytes(machine.mem_read(dx, 1)) != b"\x05":
                     raise AssertionError(
                         f"input buffer must reuse opcode 05h at DX, got {bytes(machine.mem_read(dx, 1)).hex()}"
                     )
