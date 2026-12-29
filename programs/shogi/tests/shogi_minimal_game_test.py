@@ -18,7 +18,7 @@ INPUT = 0x1310
 OUTPUT = bytearray()
 
 
-def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130, assert_ch_zero_at_generator: bool = False, assert_input_after_image: bool = False):
+def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130, assert_ch_zero_at_generator: bool = False, assert_input_after_image: bool = False, assert_input_in_consumed_code: bool = False):
     image = Path(path).read_bytes()
     if len(image) > board_base - LOAD:
         raise AssertionError(f"COM image overlaps board RAM: {len(image)} bytes")
@@ -39,8 +39,20 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
     exits = []
     setup_applied = [False]
     dos_cx_before = [None]
+    executed_before_input = set()
+    input_started = [False]
+    input_overwrite_range = set()
 
     def on_code(machine, address, size, _data):
+        if assert_input_in_consumed_code:
+            current_bytes = set(range(address, address + size))
+            if not input_started[0]:
+                executed_before_input.update(current_bytes)
+            elif current_bytes & input_overwrite_range:
+                raise AssertionError(
+                    f"execution entered input-overwritten startup bytes: "
+                    f"IP={address:#06x}, bytes={sorted(current_bytes & input_overwrite_range)!r}"
+                )
         if assert_ch_zero_at_generator:
             # The instruction immediately after INT 21h is MOV SI,input_buf+1.
             if address >= 2 and bytes(machine.mem_read(address - 2, 2)) == b"\xcd\x21":
@@ -102,6 +114,26 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
             if not line.endswith(b"\r"):
                 line += b"\r"
             maximum = bytes(machine.mem_read(dx, 1))[0]
+            if assert_input_in_consumed_code:
+                if maximum != 5:
+                    raise AssertionError(f"consumed-code input buffer max must be 5, got {maximum}")
+                if not (LOAD <= dx < LOAD + len(image)):
+                    raise AssertionError(f"consumed-code input buffer is outside COM image: DX={dx:#06x}")
+                if bytes(machine.mem_read(dx, 1)) != b"\\x05":
+                    raise AssertionError(
+                        f"input buffer must reuse opcode 05h at DX, got {bytes(machine.mem_read(dx, 1)).hex()}"
+                    )
+                if not input_started[0]:
+                    overwritten = set(range(dx + 1, dx + 7))
+                    missing = overwritten - executed_before_input
+                    if missing:
+                        raise AssertionError(
+                            f"input would overwrite startup bytes not yet executed: {sorted(missing)!r}"
+                        )
+                    if dx not in executed_before_input:
+                        raise AssertionError("reused ADD opcode was not executed before input")
+                    input_overwrite_range.update(overwritten)
+                    input_started[0] = True
             if assert_input_after_image:
                 expected_buffer = LOAD + len(image) - 1
                 if dx != expected_buffer:
