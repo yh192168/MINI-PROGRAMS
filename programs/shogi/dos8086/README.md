@@ -20,39 +20,39 @@ or friendly-occupied destinations.
 
 ## ## ## ## Smallest verified reduced-rule interaction profile: v75 (283 bytes)
 
-- Source: \`shogi_minimal_game_v75.asm\`
+- Source: `shogi_minimal_game_v75.asm`
 - Format: DOS COM, strict 8086
 - Assembler: NASM 3.01
 - Size: **283 bytes**
-- SHA-256: \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`
+- SHA-256: `5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df`
 - Verification: [GitHub Actions run 52517227613](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517227613)
 
 v75 removes the standalone one-byte DOS input-buffer maximum field from
 v74 by reusing the opcode byte of an initialization instruction.
 
-After the back-rank loop, AX is \`001Bh\`. The instruction
-\`ADD AX,0F6EDh\` computes \`F708h\`, exactly matching the previous
-\`MOV AX,0F708h\` pawn initialization. On 8086, \`ADD AX,imm16\` encodes
-with opcode \`05h\`. The input buffer now begins at that opcode, so DOS
+After the back-rank loop, AX is `001Bh`. The instruction
+`ADD AX,0F6EDh` computes `F708h`, exactly matching the previous
+`MOV AX,0F708h` pawn initialization. On 8086, `ADD AX,imm16` encodes
+with opcode `05h`. The input buffer now begins at that opcode, so DOS
 AH=0Ah sees its required maximum length of five without an additional
 data byte.
 
 The DOS function keeps the maximum byte at DS:DX and writes the input
 count and characters at DX+1. With a maximum of five, it overwrites six
 bytes at DX+1 through DX+6: the ADD immediate, the already-executed
-\`MOV DI,board+80\`, and the opcode of the already-executed
-\`MOV CL,9\`. These startup instructions have all run before the first
+`MOV DI,board+80`, and the opcode of the already-executed
+`MOV CL,9`. These startup instructions have all run before the first
 input request, and the program never returns to that code.
 
 The v75 emulator harness proves the memory-lifetime condition rather than
 assuming it: before the first AH=0Ah call, every overwritten byte and the
-\`05h\` opcode must have been executed. After the call, the harness rejects
+`05h` opcode must have been executed. After the call, the harness rejects
 any instruction whose address overlaps those overwritten bytes. It also
 checks that the max byte remains five on subsequent input calls. The complete
 v74 movement and interaction suite is then run unchanged.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 283-byte files.
-SHA-256: \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`.
+NASM 3.01 default and `-Ox` produce byte-identical 283-byte files.
+SHA-256: `5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df`.
 GitHub Actions [run 52517227613](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517227613)
 passed exact-size checks, byte comparison, board initialization, pawn/
 bishop/rook moves and captures, blockers, overlong-input handling,
@@ -61,8 +61,8 @@ and all consumed-code buffer lifetime assertions for both builds.
 
 **Runtime memory requirement:** v75 retains the page-aligned scan window
 introduced in v63. The DOS COM data segment must provide writable offsets
-through \`7FFFh\` (at least 32 KiB from the PSP segment base), including
-\`7F00h–7FFFh\`.
+through `7FFFh` (at least 32 KiB from the PSP segment base), including
+`7F00h–7FFFh`.
 
 v74 is the preceding 284-byte accepted candidate; v73 is 286 B; v72 is
 287 B; v71 is 289 B; v69/v70 are 290 B; v68 is 293 B; v66 is 295 B;
@@ -78,11 +78,11 @@ profile.
 
 ## Preceding accepted profile: v74 (284 bytes)
 
-v74 stores Pawn as the \`76h,00h\` suffix of Silver and Lance as the
-\`F6h,00h\` suffix of Rook. Gold continues to use the suffix of King.
+v74 stores Pawn as the `76h,00h` suffix of Silver and Lance as the
+`F6h,00h` suffix of Rook. Gold continues to use the suffix of King.
 It moves the input maximum byte to the final byte of the COM image.
-The default and \`-Ox\` output sizes are both 284 B and byte-identical.
-SHA-256: \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\`.
+The default and `-Ox` output sizes are both 284 B and byte-identical.
+SHA-256: `5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8`.
 [CI run 52515645720](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515645720)
 passed after v74's hash was pinned in the workflow.
 
