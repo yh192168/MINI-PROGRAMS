@@ -1150,10 +1150,10 @@ are absent.
 
 ## 2026-12-29 — v73: share Lance as the Rook-vector suffix (286 bytes)
 
-The Lance has one sliding direction, \`F6h\`, followed by the zero terminator.
+The Lance has one sliding direction, `F6h`, followed by the zero terminator.
 The Rook has four sliding directions. Reordering the Rook's direction list
-to \`FFh,81h,8Ah,F6h,00h\` makes its final two bytes identical to the Lance
-list. The Lance piece code now points to the Rook table's final \`F6h,00h\`
+to `FFh,81h,8Ah,F6h,00h` makes its final two bytes identical to the Lance
+list. The Lance piece code now points to the Rook table's final `F6h,00h`
 suffix. This removes the separate two-byte Lance vector list.
 
 The DOS buffered-input area previously reused the second byte of the
@@ -1165,33 +1165,33 @@ that DX points to exactly the final image byte and that the maximum length
 is five, then runs the overlong-input regression to ensure the table remains
 intact.
 
-- v73 size: **286 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`4673d70d3414172cf83570ba9dc8a75f773e67cc867596ab8739c5fd7d1ea284\`.
+- v73 size: **286 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `4673d70d3414172cf83570ba9dc8a75f773e67cc867596ab8739c5fd7d1ea284`.
 - GitHub Actions [run 52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883)
   passed v73 initial-board, move, capture, blocker, input-limit, CX-preservation,
   and relocated-buffer boundary tests for both builds.
 
 ## 2026-12-29 — v74: additionally share Pawn as the Silver-vector suffix (284 bytes)
 
-The Pawn uses the single direction \`76h\`. The Silver list contains that
+The Pawn uses the single direction `76h`. The Silver list contains that
 same direction, so v74 reorders Silver's list to
-\`75h,77h,09h,0Bh,76h,00h\`. The Pawn's piece code now points directly at
-the Silver list's final \`76h,00h\` suffix. The extra two-byte Pawn list is
+`75h,77h,09h,0Bh,76h,00h`. The Pawn's piece code now points directly at
+the Silver list's final `76h,00h` suffix. The extra two-byte Pawn list is
 removed. The Lance/Rook suffix sharing and end-of-image input buffer from
 v73 remain in place.
 
-The pawn board code changes from \`01h\` to \`08h\`, the new table offset.
-The opposing pawn becomes its complement \`F7h\`; other back-rank and
+The pawn board code changes from `01h` to `08h`, the new table offset.
+The opposing pawn becomes its complement `F7h`; other back-rank and
 special-piece IDs are adjusted to the new compact table offsets. The tests
 cover the complete starting position, pawn movement and CPU replies,
 bishop/rook movement/captures/blockers, bounded and overlong input,
 sentinel padding, failed-move retry, CPU no-move termination, CX
 preservation, CH=0 entry, and the input-buffer-at-image-end invariant.
 
-- v74 size: **284 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\`.
+- v74 size: **284 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8`.
 - GitHub Actions [run 52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883)
   passed exact-size checks, byte comparison and the complete v73/v74 test
   suites for both builds.
@@ -1203,3 +1203,47 @@ still a reduced-rule movement prototype, **not standard Shogi**: captured
 pieces are discarded; promotion, drops, nifu, dead-rank restrictions, king
 safety/check evasion, pawn-drop mate, checkmate adjudication, and repetition
 are absent.
+
+
+## 2026-12-29 — v75: reuse an executed ADD opcode as the DOS input-buffer maximum (283 bytes)
+
+The v74 program stored the DOS AH=0Ah maximum-length byte (\`05h\`) as
+a separate final byte of the COM image. v75 removes that byte and makes
+\`input_buf\` point to the opcode of an initialization instruction.
+
+After the back-rank loop, AX is \`001Bh\`: \`AL\` is the final back-rank code
+and \`AH\` remains zero from startup. The v75 instruction
+\`ADD AX,0F6EDh\` therefore computes the same \`F708h\` pawn-code pair as
+the v74 \`MOV AX,0F708h\`. The 8086 encoding of \`ADD AX,imm16\` starts with
+opcode byte \`05h\`, so that opcode itself is the DOS input buffer's
+maximum-length byte. No extra \`DB 5\` is needed.
+
+DOS AH=0Ah preserves the maximum byte at DS:DX and writes the count and
+characters beginning at DX+1. With maximum five, this overwrites six bytes
+at DX+1 through DX+6: the ADD immediate, the already-executed \`MOV DI,board+80\`,
+and the opcode byte of the following \`MOV CL,9\`. All those instructions
+have executed during startup before the first input request. The program
+never jumps back to that initialization block.
+
+The test harness verifies:
+- DX points inside the COM image at a byte equal to \`05h\`.
+- The six bytes that AH=0Ah will overwrite have all been executed before
+  the first input call.
+- The ADD opcode itself was executed before being used as the max byte.
+- No subsequent instruction executes from any of the six overwritten bytes.
+- The maximum byte remains five through later input calls.
+- Four-character input, overlong input rejection, valid move retry, board
+  initialization, movement, captures, blockers, and CPU response behavior
+  remain correct.
+
+- v75 size: **283 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`.
+- GitHub Actions [run 52517227613](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517227613)
+  passed exact-size checks, byte comparison, the entire v74 regression matrix,
+  and the new consumed-code buffer lifetime assertions for both builds.
+
+v75 retains the 32-KiB DOS COM segment-memory precondition from v63 and the
+reduced-rule Shogi limitations: capture-to-hand, promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication, and repetition are not implemented.
