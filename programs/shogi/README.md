@@ -22,7 +22,9 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM side-checked prototype | **299 B** | v11; rejects empty sources and human attempts to move opponent-side pieces; reduced rules |
 | DOS COM multi-check prototype | **307 B** | v13; also rejects friendly-occupied destinations; reduced rules |
 | DOS COM movement-geometry prototype | **475 B** | v3 historical candidate; pseudo-legal movement vectors and sliding rays; reduced rules |
-| DOS COM current reduced-rule interaction profile | **284 B** | v74; share Pawn/Silver and Lance/Rook vector suffixes; end-of-image input buffer; inherits v63 32-KiB memory requirement; reduced rules |
+| DOS COM current reduced-rule interaction profile | **283 B** | v75; reuse executed ADD opcode 05h as input-buffer maximum; remove standalone max byte; inherits v63 32-KiB memory requirement; reduced rules |
+| DOS COM preceding reduced-rule interaction profile | 284 B | v74; share Pawn/Silver and Lance/Rook vector suffixes; end-of-image input buffer |
+
 | DOS COM preceding reduced-rule interaction profile | 286 B | v73; share Lance/Rook vector suffix; move input buffer to end of image |
 | DOS COM preceding reduced-rule interaction profile | 287 B | v72; remove redundant CH clear under DOS CX-preservation contract; inherits v63 32-KiB memory requirement; reduced rules |
 | DOS COM preceding reduced-rule interaction profile | 289 B | v71; use INC BP overflow as the no-move status; inherits v63 32-KiB memory requirement; reduced rules |
