@@ -18,7 +18,7 @@ INPUT = 0x1310
 OUTPUT = bytearray()
 
 
-def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130, assert_ch_zero_at_generator: bool = False):
+def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130, assert_ch_zero_at_generator: bool = False, assert_input_after_image: bool = False):
     image = Path(path).read_bytes()
     if len(image) > board_base - LOAD:
         raise AssertionError(f"COM image overlaps board RAM: {len(image)} bytes")
@@ -102,6 +102,14 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
             if not line.endswith(b"\r"):
                 line += b"\r"
             maximum = bytes(machine.mem_read(dx, 1))[0]
+            if assert_input_after_image:
+                expected_buffer = LOAD + len(image) - 1
+                if dx != expected_buffer:
+                    raise AssertionError(
+                        f"input buffer is not the last byte of the COM image: DX={dx:#06x}, expected={expected_buffer:#06x}"
+                    )
+                if maximum != 5:
+                    raise AssertionError(f"relocated input buffer max length must be 5, got {maximum}")
             data = line[:-1][: max(0, maximum - 1)]
             machine.mem_write(dx + 1, bytes([len(data)]))
             machine.mem_write(dx + 2, data + b"\r")
