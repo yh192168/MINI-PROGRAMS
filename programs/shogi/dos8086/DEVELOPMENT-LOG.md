@@ -1008,18 +1008,18 @@ evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
 
 ## 2026-12-29 — v69: reuse DI left by the zero-fill loop (290 bytes)
 
-v68 clears seven 9-byte rows beginning at \`board+30\`. Each row ends with
-\`INC DI\` to skip the FFh mailbox-border byte, so after seven iterations DI
-is exactly \`board+100\`:
+v68 clears seven 9-byte rows beginning at `board+30`. Each row ends with
+`INC DI` to skip the FFh mailbox-border byte, so after seven iterations DI
+is exactly `board+100`:
 
-\`board+30 + 7 × (9 + 1) = board+100\`
+`board+30 + 7 × (9 + 1) = board+100`
 
 The next instruction in v68 redundantly reloaded the same address with
-\`MOV DI,board+100\` before writing the bottom back rank. v69 removes that
+`MOV DI,board+100` before writing the bottom back rank. v69 removes that
 three-byte load and lets the back-rank loop consume the pointer already
 established by the zero-fill loop. No other register is needed by the
-zero-fill loop after it exits; \`MOV SI,back\` sets the source pointer and
-\`MOV CL,9\` initializes the back-rank count.
+zero-fill loop after it exits; `MOV SI,back` sets the source pointer and
+`MOV CL,9` initializes the back-rank count.
 
 The test suite is identical in scope to v68 and checks all 81 playable
 starting squares, both back ranks, both pawn ranks, all four rook/bishop
@@ -1027,9 +1027,9 @@ squares, every expected-empty square, and all 126 sentinel-padding bytes.
 It also tests pawn/CPU play, bishop step and long capture, blocker behavior,
 full-width rook capture, input bounds, and the signed-boundary scan.
 
-- v69 size: **290 B** in NASM 3.01 default and \`-Ox\`.
+- v69 size: **290 B** in NASM 3.01 default and `-Ox`.
 - The two executable images are byte-identical.
-- SHA-256: \`26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d\`.
+- SHA-256: `26c5f3f9b882920c75842e9b2edc4764716e9523af145624c5fc4c60d948612d`.
 - GitHub Actions [run 52499611423](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52499611423)
   passed exact-size checks, byte comparison, complete 81-square initial
   board validation, and all interaction and movement tests for both builds.
@@ -1040,3 +1040,28 @@ the PSP segment base), including the 7F00h–7FFFh scan window. It remains a
 reduced-rule movement prototype, **not standard Shogi**: captured pieces are
 discarded; promotion, drops, nifu, dead-rank restrictions, king safety/check
 evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
+
+
+## 2026-12-29 — v70: INC/DEC square-state test, no size gain
+
+v70 replaces \`CMP AL,0FFh / JE .next_direction / TEST AL,AL / JZ .candidate\`
+with \`INC AL / JZ .next_direction / DEC AL / JZ .candidate\`. FFh wraps to
+zero on INC and is identified as a sentinel; a non-FFh value is restored by
+DEC, while an originally empty zero value is again zero and is accepted as
+an empty destination. Ordinary piece values are restored before the existing
+ownership XOR and sign check.
+
+The expected saving did not occur: on 8086, byte-register INC and DEC each
+use a two-byte encoding, the same length as the replaced CMP and TEST
+instructions. Both conditional branches remain necessary, so v69 and v70
+are both **290 B**.
+
+- v70 size: **290 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`094efe35763adbc35bd6e8f62eb92c3d377fc241c3f7d18ad0c83a778e27c3a6\`.
+- GitHub Actions [run 52504074208](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52504074208)
+  passed empty-square, enemy-capture, own-piece blocker, sentinel-destination
+  rejection, and the full v69 interaction matrix for both builds.
+
+v70 is retained as a tested alternative implementation, not a smaller
+candidate. The accepted minimum remains v69 at **290 B**.
