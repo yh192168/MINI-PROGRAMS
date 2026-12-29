@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""v68 direction-table compaction: start position, bishop and rook regressions."""
+from pathlib import Path
+import sys
+
+from shogi_minimal_game_test import run
+
+BOARD_BASE = 0x7F00
+BOARD_SIZE = 130
+WINDOW_SIZE = 256
+SENTINEL = 0xFF
+PAWN = 1
+BISHOP = 23
+ROOK = 28
+KING = 14
+ENEMY_PAWN = 0xFE
+
+
+def empty_board() -> bytearray:
+    board = bytearray([SENTINEL] * BOARD_SIZE)
+    for row in range(2, 11):
+        for column in range(9):
+            board[row * 10 + column] = 0
+    return board
+
+
+def check_window(board: bytes, label: str) -> None:
+    if board[130:] != bytes([SENTINEL]) * 126:
+        raise AssertionError(f"{label}: signed-boundary padding was modified")
+
+
+def check(path: str) -> None:
+    size = Path(path).stat().st_size
+
+    # Check the complete initial position, including compacted bishop/rook IDs.
+    output, replies, initial = run(
+        path, b"q\r", board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    )
+    back = (3, 5, 8, 16, KING, 16, 8, 5, 3)
+    if tuple(initial[100:109]) != back:
+        raise AssertionError(f"bottom back rank incorrect: {tuple(initial[100:109])!r}")
+    if tuple(initial[20:29]) != tuple(x ^ 0xFF for x in back):
+        raise AssertionError(f"top back rank incorrect: {tuple(initial[20:29])!r}")
+    if tuple(initial[80:89]) != (PAWN,) * 9 or tuple(initial[40:49]) != (0xFE,) * 9:
+        raise AssertionError("pawn ranks incorrect")
+    if tuple(initial[i] for i in (31, 37, 91, 97)) != (232, 227, ROOK, BISHOP):
+        raise AssertionError("rook/bishop initial squares or compacted IDs are incorrect")
+    # Check every square in the 9x9 mailbox, not just the occupied rows.
+    occupied = set(range(20, 29)) | set(range(40, 49)) | set(range(80, 89)) | set(range(100, 109)) | {31, 37, 91, 97}
+    expected = {i: 0 for i in range(130) if (
+        (i // 10 in range(2, 11)) and (i % 10 in range(9))
+    ) and i not in occupied}
+    for offset, value in expected.items():
+        if initial[offset] != value:
+            raise AssertionError(f"expected empty square at {offset}, got {initial[offset]:#04x}")
+    for row in range(2, 11):
+        for column in range(9):
+            offset = row * 10 + column
+            if offset not in range(20, 29) and offset not in range(40, 49) and offset not in range(80, 89) and offset not in range(100, 109) and offset not in (31, 37, 91, 97):
+                if initial[offset] != 0:
+                    raise AssertionError(f"unexpected occupied starting square {offset}: {initial[offset]:#04x}")
+    check_window(initial, "initial position")
+
+    # Two pawn moves open the diagonal; then the bishop must move 8h -> 7g.
+    output, replies, board = run(
+        path, b"7g7f\r2g2f\r8h7g\rq\r",
+        board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    )
+    if len(replies) != 3:
+        raise AssertionError(f"expected three CPU replies; got {replies!r}; output={output!r}")
+    if (board[97], board[86]) != (0, BISHOP):
+        raise AssertionError("bishop one-step diagonal move failed")
+    check_window(board, "three-move interaction")
+
+    # Bishop long diagonal capture from 8h to 2b (six -11 steps).
+    bishop_board = empty_board()
+    bishop_board[97] = BISHOP
+    bishop_board[31] = ENEMY_PAWN
+    output, replies, board = run(
+        path, b"8h2b\r", bytes(bishop_board),
+        board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    )
+    if replies or (board[97], board[31]) != (0, BISHOP):
+        raise AssertionError(f"long bishop capture failed: replies={replies!r}; output={output!r}")
+    check_window(board, "long bishop capture")
+
+    # An intervening enemy piece must stop the bishop ray.
+    bishop_blocked = empty_board()
+    bishop_blocked[97] = BISHOP
+    bishop_blocked[86] = ENEMY_PAWN
+    bishop_blocked[31] = ENEMY_PAWN
+    output, replies, board = run(
+        path, b"8h2b\rq\r", bytes(bishop_blocked),
+        board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    )
+    if replies or tuple(board[i] for i in (97, 86, 31)) != (BISHOP, ENEMY_PAWN, ENEMY_PAWN):
+        raise AssertionError(f"bishop moved through blocker: replies={replies!r}; output={output!r}")
+    check_window(board, "blocked bishop ray")
+
+    # Full-width rook ray and a blocker before the far edge.
+    rook_board = empty_board()
+    rook_board[80] = ROOK
+    rook_board[88] = ENEMY_PAWN
+    output, replies, board = run(
+        path, b"1g9g\r", bytes(rook_board),
+        board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    )
+    if replies or (board[80], board[88]) != (0, ROOK):
+        raise AssertionError(f"full-width rook capture failed: replies={replies!r}; output={output!r}")
+    check_window(board, "full-width rook capture")
+
+    rook_blocked = empty_board()
+    rook_blocked[80] = ROOK
+    rook_blocked[84] = ENEMY_PAWN
+    rook_blocked[88] = ENEMY_PAWN
+    output, replies, board = run(
+        path, b"1g9g\rq\r", bytes(rook_blocked),
+        board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    )
+    if replies or tuple(board[i] for i in (80, 84, 88)) != (ROOK, ENEMY_PAWN, ENEMY_PAWN):
+        raise AssertionError(f"rook moved through blocker: replies={replies!r}; output={output!r}")
+    check_window(board, "blocked rook ray")
+
+    # Long user input must not damage the compacted movement table.
+    output, replies, board = run(
+        path, b"abcdefgh\r7g7f\rq\r",
+        board_base=BOARD_BASE, board_span=WINDOW_SIZE
+    )
+    if len(replies) != 1 or (board[86], board[76]) != (0, PAWN):
+        raise AssertionError(f"bounded-input regression failed: replies={replies!r}; output={output!r}")
+    check_window(board, "bounded input")
+
+    print(f"v68 table-compaction tests passed: {size} bytes ({path})")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: shogi_minimal_game_v68_test.py GAME.COM")
+    check(sys.argv[1])
