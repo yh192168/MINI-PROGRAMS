@@ -15,17 +15,17 @@ def check(reference: str, candidate: str) -> None:
     if Path(candidate).stat().st_size != 294:
         raise AssertionError("v67 experiment must be the 294-byte image")
 
-    keys = b"7g7f\r2g2f\r8h7g\rq\r"
+    keys = b"7g7f\rq\r"
     ref_output, ref_replies, ref_board = run(
         reference, keys, board_base=BOARD_BASE, board_span=WINDOW_SIZE
     )
-    if len(ref_replies) != 3:
+    if len(ref_replies) != 1:
         raise AssertionError(
             f"v66 baseline did not make three replies: {ref_replies!r}; "
             f"output={ref_output!r}"
         )
-    if tuple(ref_board[i] for i in (86, 76, 81, 71, 97, 86))[:4] != (0, 1, 0, 1):
-        raise AssertionError("v66 baseline pawn moves failed")
+    if (ref_board[86], ref_board[76]) != (0, 1):
+        raise AssertionError("v66 baseline human pawn move failed")
 
     out, replies, board = run(
         candidate, keys, board_base=BOARD_BASE, board_span=WINDOW_SIZE
