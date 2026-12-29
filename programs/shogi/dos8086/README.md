@@ -18,46 +18,52 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## Smallest verified reduced-rule interaction profile: v71 (289 bytes)
+## ## Smallest verified reduced-rule interaction profile: v72 (287 bytes)
 
-- Source: \`shogi_minimal_game_v71.asm\`
+- Source: \`shogi_minimal_game_v72.asm\`
 - Format: DOS COM, 8086
 - Assembler: NASM 3.01
-- Size: **289 bytes**
-- SHA-256: \`50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474\`
-- Verification: [GitHub Actions run 52505523805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52505523805)
+- Size: **287 bytes**
+- SHA-256: \`adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1\`
+- Verification: [GitHub Actions run 52506780158](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52506780158)
 
-v71 removes the one-byte \`STC\` from the no-move return path and changes
-the human/CPU caller checks from \`JC\` to \`JO\`. The mailbox scan increments
-BP through \`7FFFh\`; the final \`INC BP\` to \`8000h\` sets OF=1. Neither
-\`JNS .scan\` nor \`RET\` modifies OF, so a completed unsuccessful scan
-returns with OF set.
+v72 removes the two-byte \`XOR CH,CH\` from the start of the move generator.
+CH is already zero throughout the input/CPU cycle: initialization consumes
+its CX counters with \`REP STOSB\` and \`LOOP\`; the parser and board updates
+do not modify CX; DOS INT 21h / AH=0Ah preserves registers not explicitly
+returned by the function; and the computer-output \`LOOP\` consumes CX back
+to zero before reading the next line. Every ray sets CL explicitly before
+using \`LOOP\`, so the high byte need not be cleared at each generator call.
 
-Successful move returns have OF clear. The human move path reaches
-\`.found\` after an equal \`CMP AX,[DI-2]\`, whose result has OF=0. The CPU
-path reaches \`.found\` after \`TEST DH,DH\`, which clears OF. Thus OF is a
-valid success/failure signal for both callers, and CF no longer needs to
-be set explicitly.
+The preservation assumption follows the documented MS-DOS calling
+convention: unless a DOS function returns a value in a register, registers
+are preserved. AH=0Ah returns its input in the buffer at DS:DX and has no
+register return value. See Randall Hyde, *The Art of Assembly Language*,
+section 13.3.1, “MS-DOS Calling Sequence”:
+https://www.plantation-productions.com/Webster/www.artofasm.com/DOS/ch13/CH13-4.html
 
-The v71 test suite verifies the entire starting position, human/CPU moves,
-bishop and rook steps and sliding captures, blocked rays, input bounds,
-mailbox padding, a rejected sentinel-edge move followed by a valid move,
-and CPU no-move termination. NASM 3.01 default and \`-Ox\` produce
-byte-identical 289-byte files.
+The v72 regression harness explicitly snapshots CX at each AH=0Ah call and
+checks it is unchanged after the interrupt. It also checks CH=0 at every
+move-generator entry. Alongside those ABI invariants, the full test suite
+checks all 81 playable initial squares, both back ranks, both pawn ranks,
+the rook/bishop squares, empty squares, 126 FFh padding bytes, human and
+CPU moves, bishop/rook captures and blockers, bounded input, failed-move
+retry, and CPU no-move termination.
 
-SHA-256: \`50f75ca0ef09841de0b90e065078d52aa6dcbeecf2769d66bec7f6ac51e41474\`.
-GitHub Actions [run 52505523805](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52505523805)
-passed exact-size checks, byte comparison, and all general and targeted
-interaction tests for both builds.
+NASM 3.01 default and \`-Ox\` produce byte-identical 287-byte files.
+SHA-256: \`adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1\`.
+GitHub Actions [run 52506780158](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52506780158)
+passed exact-size checks, byte comparison, all interaction/movement tests,
+CX-preservation assertions, and CH-zero entry assertions for both builds.
 
-**Runtime memory requirement:** v71 retains the page-aligned scan window
-from v63. The DOS COM data segment must provide writable offsets through
+**Runtime memory requirement:** v72 retains the v63 page-aligned scan
+window. The DOS COM data segment must provide writable offsets through
 \`7FFFh\` (at least 32 KiB from the PSP segment base), including the
 \`7F00h–7FFFh\` window.
 
-v69 is the preceding 290-byte accepted candidate. v68 is 293 B; v66 is
-295 B; v65 is 303 B; v63 is 305 B; v61/v60 are 309 B; v59 is 311 B;
-v58 is 315 B.
+v71 is the preceding 289-byte accepted candidate; it explicitly clears CH
+inside the generator. v69 is 290 B; v68 is 293 B; v66 is 295 B; v65 is
+303 B; v63 is 305 B; v61/v60 are 309 B; v59 is 311 B; v58 is 315 B.
 
 This remains a reduced-rule movement prototype, not standard Shogi.
 Captures are discarded rather than added to hands; promotion, drops, nifu,
@@ -65,6 +71,14 @@ dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
 adjudication and repetition are absent. The 288-byte v4 listed above has a
 different, trusted-input scope and is not the same input-checked interaction
 profile.
+
+## Preceding accepted profile: v71 (289 bytes)
+
+v71 removed \`STC\` from the generator's unsuccessful return and used the
+overflow flag set by the final \`INC BP\` from \`7FFFh\` to \`8000h\` as the
+no-move status. The callers changed from \`JC\` to \`JO\`. Its 289-byte
+default and \`-Ox\` binaries were byte-identical and passed the complete
+interaction suite in [CI run 52505906845](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52505906845).
 
 ## No-gain alternative: v70 (290 bytes)
 
