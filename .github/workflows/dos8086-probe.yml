@@ -592,8 +592,8 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v65_test.py build/shogi-minimal-game-v65-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v66_test.py build/shogi-minimal-game-v66.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v66_test.py build/shogi-minimal-game-v66-opt.com
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v67_test.py build/shogi-minimal-game-v67.com
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v67_test.py build/shogi-minimal-game-v67-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v67_test.py build/shogi-minimal-game-v66.com build/shogi-minimal-game-v67.com
+          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v67_test.py build/shogi-minimal-game-v66-opt.com build/shogi-minimal-game-v67-opt.com
       - name: Upload measured binaries
         if: always()
         uses: actions/upload-artifact@v4
