@@ -719,14 +719,14 @@ DOS 8086 reduced-rule interaction profile v72 (2026-12-29)
 
 | Target | Scope | File bytes | SHA-256 |
 |---|---|---:|---|
-| DOS 8086 COM | Text I/O, four-character input, deterministic CPU reply, reduced-rule movement | **287** | \`adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1\` |
+| DOS 8086 COM | Text I/O, four-character input, deterministic CPU reply, reduced-rule movement | **287** | `adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1` |
 
-v72 removes \`XOR CH,CH\` from the move generator. CH is already zero before
-each call: initialization ends its CX-based \`REP STOSB\`/ \`LOOP\` operations
+v72 removes `XOR CH,CH` from the move generator. CH is already zero before
+each call: initialization ends its CX-based `REP STOSB`/ `LOOP` operations
 with CX=0, the parser and board updates do not modify CX, DOS INT 21h
 AH=0Ah preserves registers not defined as outputs, and the CPU output loop
 consumes CX back to zero. Each movement ray sets CL explicitly before
-using \`LOOP\`. The removed instruction was therefore redundant under the
+using `LOOP`. The removed instruction was therefore redundant under the
 documented DOS register-preservation ABI.
 
 The test harness snapshots CX before every AH=0Ah call and checks it is
@@ -734,8 +734,8 @@ unchanged after the interrupt. It also checks CH=0 at every move-generator
 entry. Both normal and optimized builds pass these ABI invariants alongside
 the full movement/interaction suite.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 287-byte outputs.
-SHA-256: \`adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1\`.
+NASM 3.01 default and `-Ox` produce byte-identical 287-byte outputs.
+SHA-256: `adf667db484fe5a53426e884949d5b4a2788b0e58fc67facba27ce4dfa10c4b1`.
 GitHub Actions [run #52506780158](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52506780158)
 passed exact-size checks, byte comparison, board initialization, pawn/bishop/
 rook movement, capture blockers, input-limit and retry cases, CPU no-move
@@ -748,9 +748,41 @@ The same reference's AH=0Ah entry identifies DS:DX as its input and no
 register return value; the filled string is in the buffer.
 
 v72 retains the v63/v65/v69 32-KiB DOS segment-memory precondition:
-writable offsets through \`7FFFh\`, including \`7F00h–7FFFh\`, must be
+writable offsets through `7FFFh`, including `7F00h–7FFFh`, must be
 available. It remains a reduced-rule game, not standard Shogi:
 capture-to-hand, promotion, drops, nifu, dead-rank restrictions, king
+safety/check evasion, pawn-drop mate, checkmate adjudication and repetition
+are not implemented.
+
+
+
+DOS 8086 reduced-rule Shogi interaction profile v73/v74 (2026-12-29)
+
+| Version | Target / optimization | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| v73 | Rook/Lance suffix sharing; input buffer at image end | 286 | \`4673d70d3414172cf83570ba9dc8a75f773e67cc867596ab8739c5fd7d1ea284\` | Verified |
+| v74 | Additionally share Pawn/Silver suffix | **284** | \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\` | Current smallest verified |
+
+v73 reorders the Rook list to \`FFh,81h,8Ah,F6h,00h\`, allowing Lance to
+point at its \`F6h,00h\` suffix. Its input-buffer maximum byte is relocated
+to the final byte of the COM image; DOS input data follows the image in
+memory. The harness checks DX equals the final image byte and max=5.
+
+v74 reorders the Silver list to \`75h,77h,09h,0Bh,76h,00h\`, allowing Pawn
+to point at its \`76h,00h\` suffix. Together with the retained Lance/Rook
+and Gold/King suffix sharing, this removes two more bytes from v73.
+The Pawn code becomes \`08h\`, and its opposing piece becomes \`F7h\`.
+
+Both versions' default and \`-Ox\` outputs are byte-identical. GitHub Actions
+[run #52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883)
+passed exact-size, binary comparison, complete initial board, movement,
+capture, blocker, input-bound, retry, CX-preservation, CH-zero, and relocated
+input-buffer checks for both builds.
+
+v74 retains the 32-KiB DOS segment-memory precondition: writable offsets
+through \`7FFFh\`, including \`7F00h–7FFFh\`, must be available. It is a
+reduced-rule Shogi-like movement prototype, not standard Shogi; captures
+are discarded, and promotion, drops, nifu, dead-rank restrictions, king
 safety/check evasion, pawn-drop mate, checkmate adjudication and repetition
 are not implemented.
 
