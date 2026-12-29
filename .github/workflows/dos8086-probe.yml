@@ -415,6 +415,7 @@ jobs:
           cmp build/shogi-minimal-game-v74.com build/shogi-minimal-game-v74-opt.com
           test "$(wc -c < build/shogi-minimal-game-v75.com)" -eq 283
           test "$(wc -c < build/shogi-minimal-game-v75-opt.com)" -eq 283
+          test "$(sha256sum build/shogi-minimal-game-v75.com | awk '{print $1}')" = "5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df"
           cmp build/shogi-minimal-game-v75.com build/shogi-minimal-game-v75-opt.com
           test "$(wc -c < build/shogi-minimal-game-v53.com)" -eq 323
           test "$(wc -c < build/shogi-minimal-game-v53-opt.com)" -eq 323
