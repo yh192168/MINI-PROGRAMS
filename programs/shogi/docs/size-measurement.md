@@ -760,29 +760,62 @@ DOS 8086 reduced-rule Shogi interaction profile v73/v74 (2026-12-29)
 
 | Version | Target / optimization | File bytes | SHA-256 | Status |
 |---|---|---:|---|---|
-| v73 | Rook/Lance suffix sharing; input buffer at image end | 286 | \`4673d70d3414172cf83570ba9dc8a75f773e67cc867596ab8739c5fd7d1ea284\` | Verified |
-| v74 | Additionally share Pawn/Silver suffix | **284** | \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\` | Current smallest verified |
+| v73 | Rook/Lance suffix sharing; input buffer at image end | 286 | `4673d70d3414172cf83570ba9dc8a75f773e67cc867596ab8739c5fd7d1ea284` | Verified |
+| v74 | Additionally share Pawn/Silver suffix | **284** | `5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8` | Current smallest verified |
 
-v73 reorders the Rook list to \`FFh,81h,8Ah,F6h,00h\`, allowing Lance to
-point at its \`F6h,00h\` suffix. Its input-buffer maximum byte is relocated
+v73 reorders the Rook list to `FFh,81h,8Ah,F6h,00h`, allowing Lance to
+point at its `F6h,00h` suffix. Its input-buffer maximum byte is relocated
 to the final byte of the COM image; DOS input data follows the image in
 memory. The harness checks DX equals the final image byte and max=5.
 
-v74 reorders the Silver list to \`75h,77h,09h,0Bh,76h,00h\`, allowing Pawn
-to point at its \`76h,00h\` suffix. Together with the retained Lance/Rook
+v74 reorders the Silver list to `75h,77h,09h,0Bh,76h,00h`, allowing Pawn
+to point at its `76h,00h` suffix. Together with the retained Lance/Rook
 and Gold/King suffix sharing, this removes two more bytes from v73.
-The Pawn code becomes \`08h\`, and its opposing piece becomes \`F7h\`.
+The Pawn code becomes `08h`, and its opposing piece becomes `F7h`.
 
-Both versions' default and \`-Ox\` outputs are byte-identical. GitHub Actions
+Both versions' default and `-Ox` outputs are byte-identical. GitHub Actions
 [run #52515120883](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52515120883)
 passed exact-size, binary comparison, complete initial board, movement,
 capture, blocker, input-bound, retry, CX-preservation, CH-zero, and relocated
 input-buffer checks for both builds.
 
 v74 retains the 32-KiB DOS segment-memory precondition: writable offsets
-through \`7FFFh\`, including \`7F00h–7FFFh\`, must be available. It is a
+through `7FFFh`, including `7F00h–7FFFh`, must be available. It is a
 reduced-rule Shogi-like movement prototype, not standard Shogi; captures
 are discarded, and promotion, drops, nifu, dead-rank restrictions, king
 safety/check evasion, pawn-drop mate, checkmate adjudication and repetition
 are not implemented.
+
+
+
+DOS 8086 reduced-rule Shogi interaction profile v75 (2026-12-29)
+
+| Version | Optimization | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| v75 | Reuse executed ADD opcode 05h as DOS input max byte | **283** | \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\` | Current smallest verified |
+| v74 | Pawn/Silver and Lance/Rook suffix sharing | 284 | \`5213736809540c5c0129d019eb66077b7daa3b5ee5921b12759bbb35f89b2bf8\` | Verified |
+
+After the back-rank loop, AX=001Bh. Replacing \`MOV AX,0F708h\` with
+\`ADD AX,0F6EDh\` computes the same F708h value; the instruction opcode
+\`05h\` is also the DOS AH=0Ah maximum-length byte. The standalone trailing
+\`DB 5\` is removed.
+
+With max=5, DOS writes six bytes at DX+1 through DX+6. In v75, these are
+the already-executed ADD immediate, MOV DI initialization, and MOV CL
+opcode. The regression harness confirms every overwritten byte was
+executed before the first input call and that execution never re-enters
+the overwritten region. It checks the maximum byte stays 5 across calls
+and runs all board/move/input regressions.
+
+NASM 3.01 default and \`-Ox\` produce byte-identical 283-byte outputs.
+SHA-256: \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`.
+GitHub Actions [run #52517227613](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517227613)
+passed exact-size, binary comparison, full movement, blocker/capture,
+input-bound/retry, CPU no-move, CX/CH ABI, and consumed-code lifetime tests
+for both builds.
+
+v75 keeps the 32-KiB DOS segment-memory precondition and reduced-rule
+scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication, and repetition are absent.
 
