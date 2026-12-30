@@ -31,6 +31,12 @@ TABLES = {
     6: (COMMON + 4, 4),
     7: (COMMON, 4),
     8: (COMMON, 8),
+    9: (COMMON, 6),
+    10: (COMMON, 6),
+    11: (COMMON, 6),
+    12: (COMMON, 6),
+    13: (COMMON, 8),
+    14: (COMMON, 8),
 }
 
 
@@ -83,7 +89,7 @@ def run(image: bytes, board: bytearray, source: int, table: int, count: int):
 
 def check(image: bytes, board: bytearray, source: int, label: str):
     kind = board[source]
-    if kind not in range(1, 9):
+    if kind not in range(1, 15):
         raise AssertionError(f"{label}: expected an unpromoted Black source")
     table, count = TABLES[kind]
     target_address, remaining, found = run(image, board, source, table, count)
@@ -112,7 +118,7 @@ def main(path: str):
     check(image, board, 100, "start-lance")
     cases += 1
 
-    for kind in range(1, 9):
+    for kind in range(1, 15):
         board = empty_board()
         source = 6 * 10 + 5
         board[source] = kind
@@ -133,14 +139,14 @@ def main(path: str):
         row = rng.randrange(3, 10)
         col = rng.randrange(1, 8)
         source = row * 10 + col
-        board[source] = rng.randrange(1, 9)
+        board[source] = rng.randrange(1, 15)
         for _ in range(rng.randrange(1, 30)):
             r = rng.randrange(2, 11)
             c = rng.randrange(0, 9)
             pos = r * 10 + c
             if pos == source:
                 continue
-            other = rng.randrange(1, 9)
+            other = rng.randrange(1, 15)
             side = rng.randrange(2)
             board[pos] = other | (0x80 if side else 0)
         check(image, board, source, f"random-{index}")
