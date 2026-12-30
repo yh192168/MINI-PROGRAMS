@@ -7,10 +7,9 @@ import sys
 
 from z80 import Asm, SourceFile, Z80Machine
 from shogi_move_oracle import (
-    BACK, SENTINEL, empty_board, expected_moves, move_vectors, start_position,
+    SENTINEL, empty_board, expected_moves, move_vectors, start_position,
 )
 
-ORG = 0x8000
 RETURN = 0x0200
 BOARD_BASE = 0x2000
 BOARD = BOARD_BASE + 1
@@ -74,7 +73,7 @@ def execute(image: bytes, addr: int, board: bytearray, targets: list[int]):
     machine.set_memory_block(LIST, bytes((BOARD + target) & 0xff for target in targets))
     machine.set_memory_block(RETURN, b"\x76")
     machine.set_memory_block(0xfffe, RETURN.to_bytes(2, "little"))
-    machine.h = (BOARD >> 8)
+    machine.hl = BOARD  # Set H to the board page; L is overwritten by the helper.
     machine.de = LIST
     machine.b = len(targets)
     machine.sp = 0xfffe
