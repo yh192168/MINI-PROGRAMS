@@ -696,8 +696,24 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v75_test.py build/shogi-minimal-game-v75-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v76_test.py build/shogi-minimal-game-v76.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v76_test.py build/shogi-minimal-game-v76-opt.com
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v77_test.py build/shogi-minimal-game-v77.com
-          build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v77_test.py build/shogi-minimal-game-v77-opt.com
+          if build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v77_test.py build/shogi-minimal-game-v77.com > build/v77-rejected.log 2>&1; then
+            echo "v77 unexpectedly passed; investigate before continuing"
+            exit 1
+          elif grep -q "ray escaped mailbox" build/v77-rejected.log; then
+            echo "v77 rejected as expected: direct AH=1 pointer escapes the mailbox"
+          else
+            cat build/v77-rejected.log
+            exit 1
+          fi
+          if build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v77_test.py build/shogi-minimal-game-v77-opt.com > build/v77-opt-rejected.log 2>&1; then
+            echo "v77 -Ox unexpectedly passed; investigate before continuing"
+            exit 1
+          elif grep -q "ray escaped mailbox" build/v77-opt-rejected.log; then
+            echo "v77 -Ox rejected as expected: direct AH=1 pointer escapes the mailbox"
+          else
+            cat build/v77-opt-rejected.log
+            exit 1
+          fi
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v78_test.py build/shogi-minimal-game-v78.com
           build/venv/bin/python programs/shogi/tests/shogi_minimal_game_v78_test.py build/shogi-minimal-game-v78-opt.com
       - name: Upload measured binaries
