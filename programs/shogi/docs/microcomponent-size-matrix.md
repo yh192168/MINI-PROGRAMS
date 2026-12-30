@@ -7,6 +7,7 @@ Research snapshot: 2026-12-30. These are **measured helper payloads/subroutines*
 | Image | CPU / format | Bytes | What it does | Included in the image | Caller-supplied state not counted | Verification |
 |---|---|---:|---|---|---|---|
 | `shogi_single_source.asm` | Z80 raw binary, ORG 8000h | **21 B** | Tests one caller-selected Black piece's one-step destinations using its vector list | 11 B loop + 10 B shared vector data (8 common offsets + 2 Knight offsets) | Source selection; HL/C/DE/B setup; board initialization; loader or BASIC stub | 71 independent oracle cases; SHA-256 `a0d399ee2bd0d90b3058c46e0c94edad66fbf72e04a8f89e097df2154c6fd63e`; [CI run 52669668077](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52669668077) |
+| `shogi_single_source.s` | SM83 raw linked code/data image, SDCC 4.5.0 at 8000h | **21 B** | Same selected-source one-step selector using SM83 instructions | 11 B code + 10 B shared vector data | Source selection; HL/C/DE/B setup; board initialization; Game Boy startup/header/ROM wrapper | 71 oracle cases in a Z80 emulator for the shared base-opcode subset; SHA-256 `6b01c894961d04971bf1fa8be4d1232a22539103dd765b2a8faa5a3f79c2bedc`; [CI run 52679561877](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679561877) |
 | `shogi_single_source_v2.asm` | Z80 raw binary, ORG 8000h | **20 B** | Same selected-source one-step selector, with zero-empty board encoding | 10 B loop + 10 B shared vector data | Source selection; vector-list pointer/count and HL/C setup; board compaction/initialization; loader | 71 independent oracle cases; SHA-256 `431cf0beb2cd1c4630c557e8d67fa4b30461df7028da9b09e676a7c23c65d999`; [CI run 52671906430](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52671906430) |
 | `shogi_single_source.asm` Intel 8080 port | Intel 8080 COM-format raw image, ORG 0100h | **22 B** | Same selected-source one-step selector using 8080 instructions | 12 B loop + 10 B shared vector data | Source selection; vector-list pointer/count and HL/C setup; board compaction/initialization; ROM/RAM loader | 71 independent oracle cases; SHA-256 `5174d3aefde6c642a70a3faa7568155fd08d1ca4e157701de4beed57bf772da1`; [CI run 52674336090](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52674336090) |
 | `shogi_single_source.s` MOS 6502 port | MOS 6502 raw binary, ORG 8000h | **28 B** | Same selected-source one-step selector using a zero-page vector pointer and an indexed board page | 18 B code + 10 B shared vector data | Source selection; vector pointer/source-low/Y setup; board initialization; loader | 71 independent oracle cases; SHA-256 `71f182c139ea7ff6e7c4d192b0337f4f6b19a641a1bc69d9a4eceded30cf382d`; [CI run 52678136003](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52678136003) |
@@ -40,6 +41,32 @@ caller-selected source/list contract as the 21-byte version. Board conversion
 to the zero-empty encoding is extra caller work and is not in the 20-byte
 image. It is therefore the smallest measured Z80 selector payload here, not
 the smallest complete Shogi program.
+
+### SM83 21-byte Game Boy single-source selector
+
+The SM83 image was assembled with SDCC 4.5.0 `sdasgb` and linked by SDCC
+for the `-msm83` target at 8000h. The raw linked code/data segment is
+**21 bytes**: 11 bytes of code and 10 bytes of the shared vector data.
+
+The loop uses `DEC B; JR NZ,selector` instead of the Z80's two-byte
+`DJNZ`; this costs one extra byte. SM83 `DEC B` updates Z, so when the final
+direction is exhausted, B=0 and Z=1. A successful early `RET Z` leaves B
+positive. The caller must use **B=0** as the no-candidate status; Z alone is
+not sufficient.
+
+- Image: `programs/shogi/sm83/shogi_single_source.s`
+- Toolchain: SDCC 4.5.0, `sdasgb`, `sdcc -msm83`
+- Size: **21 bytes** (11 code + 10 data), linked at 8000h
+- SHA-256: `6b01c894961d04971bf1fa8be4d1232a22539103dd765b2a8faa5a3f79c2bedc`
+- Tests: 71 oracle cases passed in [CI run 52679561877](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679561877)
+
+The execution test used the Z80 emulator to run only the shared base-opcode
+subset: LD A,(DE), INC DE, ADD A,C, LD L,A, LD A,(HL), OR A, RET Z, DEC B,
+JR NZ and RET. It validates the linked SM83-target bytes against the oracle
+for that subset, but it is **not** a full SM83 emulator boot test. It does not
+boot a Game Boy, validate cartridge startup/header/BIOS, or test display and
+hardware timing. This is a 21-byte SM83 helper payload, not a complete ROM or
+a standalone Shogi program.
 
 ### Z80 21-byte vector-list selector
 
@@ -165,8 +192,8 @@ separate COM entry profile whose scan registers are initialized by the image.
 
 ## What the sizes do not mean
 
-- The 20 B Z80, 21 B Z80, 22 B 8080, 28 B 6502, 27 B 8086, 45 B 8086, 61 B 8086 and 75 B 8086 entries implement different entry conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
-- The 20/21 B Z80, 22 B 8080, 28 B 6502, 27 B 8086 and 45 B 8086 helpers test one selected piece. Their caller must select a source and provide a piece-specific direction representation.
+- The 20 B Z80, 21 B Z80, 21 B SM83, 22 B 8080, 28 B 6502, 27 B 8086, 45 B 8086, 61 B 8086 and 75 B 8086 entries implement different entry conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
+- The 20/21 B Z80, 21 B SM83, 22 B 8080, 28 B 6502, 27 B 8086 and 45 B 8086 helpers test one selected piece. Their caller must select a source and provide a piece-specific direction representation.
 - The 61 B routine scans a board but does not provide board setup, move input/output, turn management, full move rules, or game adjudication.
 - The 75 B image is an entry-point COM profile but still relies on caller-provided board state.
 - None implements promotion, hands/drops, slider rays, king-safety filtering, checkmate, repetition, or complete Shogi.
