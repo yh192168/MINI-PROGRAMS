@@ -32,6 +32,7 @@ on:
       - "programs/shogi/tests/shogi_first_move_compact_test.py"
       - "programs/shogi/tests/shogi_first_move_preloaded_test.py"
       - "programs/shogi/tests/shogi_first_move_xlat_test.py"
+      - "programs/shogi/tests/shogi_first_move_xlat2_test.py"
       - "programs/shogi/dos8086/shogi_first_move_90.asm"
       - "programs/shogi/dos8086/shogi_first_move_di.asm"
       - "programs/shogi/dos8086/shogi_first_move_8mask.asm"
@@ -39,6 +40,7 @@ on:
       - "programs/shogi/dos8086/shogi_first_move_compact.asm"
       - "programs/shogi/dos8086/shogi_first_move_preloaded.asm"
       - "programs/shogi/dos8086/shogi_first_move_xlat.asm"
+      - "programs/shogi/dos8086/shogi_first_move_xlat2.asm"
       - "programs/shogi/dos8086/shogi_first_move_100.asm"
       - ".github/workflows/dos8086-probe.yml"
   pull_request:
@@ -147,11 +149,13 @@ jobs:
           nasm -Ox -f bin programs/shogi/dos8086/shogi_first_move_preloaded.asm -o build/shogi-first-move-preloaded-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_first_move_xlat.asm -o build/shogi-first-move-xlat.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_first_move_xlat.asm -o build/shogi-first-move-xlat-opt.com
+          nasm -f bin programs/shogi/dos8086/shogi_first_move_xlat2.asm -o build/shogi-first-move-xlat2.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_first_move_xlat2.asm -o build/shogi-first-move-xlat2-opt.com
           echo "NASM version:"
           nasm -v
           echo "Size comparison (bytes):"
-          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com build/shogi-tiny-game-v7.com build/shogi-tiny-game-v7-opt.com build/shogi-tiny-game-v8.com build/shogi-tiny-game-v8-opt.com build/shogi-tiny-game-v9.com build/shogi-tiny-game-v9-opt.com build/shogi-tiny-game-v10.com build/shogi-tiny-game-v10-opt.com build/shogi-tiny-game-v11.com build/shogi-tiny-game-v11-opt.com build/shogi-tiny-game-v12.com build/shogi-tiny-game-v12-opt.com build/shogi-tiny-game-v13.com build/shogi-tiny-game-v13-opt.com build/shogi-tiny-game-v14.com build/shogi-tiny-game-v14-opt.com build/shogi-first-move-100.com build/shogi-first-move-100-opt.com build/shogi-first-move-90.com build/shogi-first-move-90-opt.com build/shogi-first-move-mask.com build/shogi-first-move-mask-opt.com build/shogi-first-move-di.com build/shogi-first-move-di-opt.com build/shogi-first-move-8mask.com build/shogi-first-move-8mask-opt.com build/shogi-first-move-8mask-v2.com build/shogi-first-move-8mask-v2-opt.com build/shogi-first-move-compact.com build/shogi-first-move-compact-opt.com build/shogi-first-move-preloaded.com build/shogi-first-move-preloaded-opt.com build/shogi-first-move-xlat.com build/shogi-first-move-xlat-opt.com
-          sha256sum build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com build/shogi-tiny-game-v7.com build/shogi-tiny-game-v7-opt.com build/shogi-tiny-game-v8.com build/shogi-tiny-game-v8-opt.com build/shogi-tiny-game-v9.com build/shogi-tiny-game-v9-opt.com build/shogi-tiny-game-v10.com build/shogi-tiny-game-v10-opt.com build/shogi-tiny-game-v11.com build/shogi-tiny-game-v11-opt.com build/shogi-tiny-game-v12.com build/shogi-tiny-game-v12-opt.com build/shogi-tiny-game-v13.com build/shogi-tiny-game-v13-opt.com build/shogi-first-move-100.com build/shogi-first-move-100-opt.com build/shogi-first-move-90.com build/shogi-first-move-90-opt.com build/shogi-first-move-mask.com build/shogi-first-move-mask-opt.com build/shogi-first-move-di.com build/shogi-first-move-di-opt.com build/shogi-first-move-8mask.com build/shogi-first-move-8mask-opt.com build/shogi-first-move-8mask-v2.com build/shogi-first-move-8mask-v2-opt.com build/shogi-first-move-compact.com build/shogi-first-move-compact-opt.com build/shogi-first-move-preloaded.com build/shogi-first-move-preloaded-opt.com build/shogi-first-move-xlat.com build/shogi-first-move-xlat-opt.com
+          wc -c build/shogi-movegen.com build/shogi-ram.com build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com build/shogi-tiny-game-v7.com build/shogi-tiny-game-v7-opt.com build/shogi-tiny-game-v8.com build/shogi-tiny-game-v8-opt.com build/shogi-tiny-game-v9.com build/shogi-tiny-game-v9-opt.com build/shogi-tiny-game-v10.com build/shogi-tiny-game-v10-opt.com build/shogi-tiny-game-v11.com build/shogi-tiny-game-v11-opt.com build/shogi-tiny-game-v12.com build/shogi-tiny-game-v12-opt.com build/shogi-tiny-game-v13.com build/shogi-tiny-game-v13-opt.com build/shogi-tiny-game-v14.com build/shogi-tiny-game-v14-opt.com build/shogi-first-move-100.com build/shogi-first-move-100-opt.com build/shogi-first-move-90.com build/shogi-first-move-90-opt.com build/shogi-first-move-mask.com build/shogi-first-move-mask-opt.com build/shogi-first-move-di.com build/shogi-first-move-di-opt.com build/shogi-first-move-8mask.com build/shogi-first-move-8mask-opt.com build/shogi-first-move-8mask-v2.com build/shogi-first-move-8mask-v2-opt.com build/shogi-first-move-compact.com build/shogi-first-move-compact-opt.com build/shogi-first-move-preloaded.com build/shogi-first-move-preloaded-opt.com build/shogi-first-move-xlat.com build/shogi-first-move-xlat-opt.com build/shogi-first-move-xlat2.com build/shogi-first-move-xlat2-opt.com
+          sha256sum build/shogi-minimal-game.com build/shogi-tiny-game.com build/shogi-tiny-game-opt.com build/shogi-tiny-game-v2.com build/shogi-tiny-game-v2-opt.com build/shogi-tiny-game-v3.com build/shogi-tiny-game-v3-opt.com build/shogi-tiny-game-v4.com build/shogi-tiny-game-v4-opt.com build/shogi-tiny-game-v5.com build/shogi-tiny-game-v5-opt.com build/shogi-tiny-game-v6.com build/shogi-tiny-game-v6-opt.com build/shogi-tiny-game-v7.com build/shogi-tiny-game-v7-opt.com build/shogi-tiny-game-v8.com build/shogi-tiny-game-v8-opt.com build/shogi-tiny-game-v9.com build/shogi-tiny-game-v9-opt.com build/shogi-tiny-game-v10.com build/shogi-tiny-game-v10-opt.com build/shogi-tiny-game-v11.com build/shogi-tiny-game-v11-opt.com build/shogi-tiny-game-v12.com build/shogi-tiny-game-v12-opt.com build/shogi-tiny-game-v13.com build/shogi-tiny-game-v13-opt.com build/shogi-first-move-100.com build/shogi-first-move-100-opt.com build/shogi-first-move-90.com build/shogi-first-move-90-opt.com build/shogi-first-move-mask.com build/shogi-first-move-mask-opt.com build/shogi-first-move-di.com build/shogi-first-move-di-opt.com build/shogi-first-move-8mask.com build/shogi-first-move-8mask-opt.com build/shogi-first-move-8mask-v2.com build/shogi-first-move-8mask-v2-opt.com build/shogi-first-move-compact.com build/shogi-first-move-compact-opt.com build/shogi-first-move-preloaded.com build/shogi-first-move-preloaded-opt.com build/shogi-first-move-xlat.com build/shogi-first-move-xlat-opt.com build/shogi-first-move-xlat2.com build/shogi-first-move-xlat2-opt.com
           test "$(wc -c < build/shogi-movegen.com)" -eq 209
           test "$(wc -c < build/shogi-ram.com)" -eq 145
           test "$(wc -c < build/shogi-movegen-opt.com)" -eq 209
@@ -202,6 +206,8 @@ jobs:
           test "$(wc -c < build/shogi-first-move-preloaded-opt.com)" -le 68
           test "$(wc -c < build/shogi-first-move-xlat.com)" -le 64
           test "$(wc -c < build/shogi-first-move-xlat-opt.com)" -le 64
+          test "$(wc -c < build/shogi-first-move-xlat2.com)" -le 63
+          test "$(wc -c < build/shogi-first-move-xlat2-opt.com)" -le 63
           test "$(sha256sum build/shogi-tiny-game.com | awk '{print $1}')" = "514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31"
       - name: Verify all candidates against the independent move oracle
         run: |
@@ -254,6 +260,8 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_first_move_preloaded_test.py build/shogi-first-move-preloaded-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_xlat_test.py build/shogi-first-move-xlat.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_xlat_test.py build/shogi-first-move-xlat-opt.com
+          build/venv/bin/python programs/shogi/tests/shogi_first_move_xlat2_test.py build/shogi-first-move-xlat2.com
+          build/venv/bin/python programs/shogi/tests/shogi_first_move_xlat2_test.py build/shogi-first-move-xlat2-opt.com
       - name: Upload measured binaries
         uses: actions/upload-artifact@v4
         with:
@@ -310,4 +318,6 @@ jobs:
             build/shogi-first-move-preloaded-opt.com
             build/shogi-first-move-xlat.com
             build/shogi-first-move-xlat-opt.com
+            build/shogi-first-move-xlat2.com
+            build/shogi-first-move-xlat2-opt.com
           if-no-files-found: error
