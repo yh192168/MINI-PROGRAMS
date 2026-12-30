@@ -3541,3 +3541,29 @@ The candidate is added to the existing `terminal/size-matrix.sh` as `gcc-compact
 ### Status
 
 The source and matrix profile are committed, but no successful CI size/test result has yet been observed. Keep the existing 4,144-byte ELF as the verified baseline until the candidate's exact size, hash and interaction-test result appear in the workflow log.
+
+
+## 2026-12-30 — Compact startup adopted: playable terminal executable is 4,128 B
+
+The compact-start matrix experiment was successful and the Makefile release target now uses `terminal/start_compact.S`.
+
+### Verified artifact
+
+- Compiler/toolchain: GCC 15.2.0, Ubuntu 26.04, Linux x86-64.
+- Artifact: one-load, stripped and metadata-trimmed ELF.
+- Exact size: **4,128 bytes**, down from the previous 4,144-byte profile (16 bytes, 0.386%).
+- SHA-256: `94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`.
+- Matrix candidate `gcc-compact-start` passed all tests and artifact upload in [run 52690824272](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690824272).
+- The normal Makefile build, post-strip interaction test and size report passed in [run 52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719).
+
+### Reason for the reduction
+
+The System V AMD64 ABI guarantees that RSP is 16-byte aligned at process entry. The compact entry therefore does not realign the stack before its first C call. It also omits RBP initialization because this freestanding binary omits frame pointers and unwind tables. Since `tiny_terminal_main` returns zero, the exit system-call number can be loaded into AL rather than loading a full 64-bit immediate into RAX.
+
+Reference: AMD64 ABI, Initial Process Stack and Register State: https://refspecstg.linuxbase.org/elf/x86_64-abi-0.98.pdf#page=29
+
+The source-level startup instruction reduction is 12 bytes; the measured final ELF shrank by 16 bytes. The final file, not the source-level estimate, is the accepted metric. The previous `terminal/start.S` and its 4,144-byte image remain preserved for comparison.
+
+### Scope retained
+
+No Shogi rules, move-generation behavior, board interface, or terminal interaction were removed. The same `terminal/test.py` interaction suite passed against the final stripped/trimmed ELF. The game remains standard-start only, deterministic first-legal-action play, and not a full tournament arbiter.
