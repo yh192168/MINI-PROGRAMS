@@ -696,29 +696,30 @@ ELF32 saves 36 fixed bytes before machine-code differences. The measured program
 The exact same text-only Shogi interaction test was run against the final stripped/trimmed ELF32 binary. Results:
 
 - i386, GCC 15.2, `-m32 -Oz`: 4,365 B.
-- i386, GCC 15.2, `-m32 -Oz -flto` with 4-byte internal stack boundary, nonreturning exit stub, reordered two-byte `Move` bitfields, algebraic mailbox index, bitwise glyph conversion, and bounded hand-count formatting: **3,888 B** in conventional sectionless ELF32; **3,872 B** with the Linux/i386 overlapped-header container.
+- i386, GCC 15.2, `-m32 -march=i386 -Oz -flto` with 4-byte internal stack boundary, nonreturning exit stub, reordered two-byte `Move` bitfields, algebraic mailbox index, bitwise glyph conversion, and bounded hand-count formatting: **3,880 B** in conventional sectionless ELF32; **3,860 B** with the Linux/i386 overlapped-header container.
 - x86-64, GCC 15.2, compact startup: 4,128 B.
 
-The conventional 3,888 B ELF32 result is 240 bytes (5.81%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. SHA-256: `4d0be0afe76949b8ed028180431a0209ba7bd18341dc1f26114978400a2f203e`; the conventional i386 Makefile build, strip, trim and interaction test passed in [run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411). The reordered two-byte `Move` bitfields (`from:7`, `promote:2`, `to:7`) retain two bits for promotion values, preserving validation of out-of-range promotion values while reducing generated code under this GCC/i386 build.
+The conventional 3,880 B ELF32 result is 248 bytes (6.01%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. SHA-256: `7d094c8835e15dd8c3c7e86f3b159839496bc13f707f91b763a5056d2f9c11e9`; the conventional i386 Makefile build, strip, trim and interaction test passed in [run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895). The reordered two-byte `Move` bitfields (`from:7`, `promote:2`, `to:7`) retain two bits for promotion values, preserving validation of out-of-range promotion values while reducing generated code under this GCC/i386 build.
 
 ### Linux/i386 overlapped-header container
 
 A further container-format experiment places the single 32-byte `PT_LOAD` program header at file offset 32, overlapping the ELF section-table metadata fields that Linux's process loader does not need when no section table exists. The load segment begins at file offset 52 and virtual address `0x00200034`; the packed file keeps the first 64 bytes as the ELF/program-header region. This is a non-canonical Linux/i386 executable format, not a portable ELF optimization.
 
-The current integrated candidate is **3,872 B**, combining:
+The current integrated candidate is **3,860 B**, combining:
 - the Linux/i386 overlapped-header container (64-byte header region);
+- GCC's `-march=i386` target, which changed register allocation and instruction selection and reduced the packed file by 12 bytes versus the prior default `-m32` target;
 - the reordered 2-byte `Move` layout (`from:7, promote:2, to:7`);
 - the algebraic mailbox index `target - 2*(target/11) - 19`, equivalent to the prior row/file conversion for playable mailbox destinations;
 - bitwise ASCII case conversion for valid piece codes, using `c | ((p & WHITE_BIT) << 1)` instead of a conditional add;
 - bounded hand-count formatting for the standard-start-only profile. Every physical Shogi piece of a given kind is conserved by legal moves and drops, so no hand can contain 20 or more pawns or another piece kind. The formatter prints a fixed tens digit of `1` for counts from 10 through 18 and avoids general division/remainder operations.
 
-The hand-count optimization is guarded by `MINI_SHOGI_HAND_COUNTS_LT20`; its test exercised every value from 0 through 18 and matched the exact expected hand output. It must not be enabled for a build that accepts arbitrary externally supplied positions or broken piece inventories. The bitwise glyph path relies on the terminal's reachable piece-code invariant: empty is exactly 0; Black pieces are 1..14; White pieces are 17..30. The unused code 16 is not created by standard-start play.
+The hand-count optimization is guarded by `MINI_SHOGI_HAND_COUNTS_LT20`; its test exercised every value from 0 through 18 and matched the exact expected hand output. It must not be enabled for a build that accepts arbitrary externally supplied positions or broken piece inventories. Input and reply buffers are both six bytes, enough for a maximum five-character USI action plus NUL; separate tests reject 6-, 7-, and 8-character inputs. The bitwise glyph path relies on the terminal's reachable piece-code invariant: empty is exactly 0; Black pieces are 1..14; White pieces are 17..30. The unused code 16 is not created by standard-start play.
 
-- SHA-256: `c925241707794dcb965454a24fbdcd70c887ca0b9b6e1ad35fce9dc45660c681`.
-- Makefile: `make terminal-size-i386-overlap` built, packed, and executed the 3,872-byte file; the matrix selected the same candidate in [CI run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411).
-- The same CI run's `terminal-hand-bound-test` passed all 19 counts (0..18).
-- Compared with conventional 3,888 B ELF32, this saves **16 B**. Compared with 4,128 B ELF64, it saves **256 B (6.20%)**.
+- SHA-256: `a9b4c4f21ddb4c4cca6dd66cba6ab14cd85ad0ffb2c8fcc36460278c37d27ce6`.
+- Makefile: `make terminal-size-i386-overlap` built, packed, and executed the 3,872-byte file; the matrix selected the same candidate in [CI run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895).
+- The same CI run's `terminal-hand-bound-test` passed all 19 counts (0..18), and the 6-byte USI buffer test rejected all overlong input cases.
+- Compared with conventional 3,880 B ELF32, this saves **20 B**. Compared with 4,128 B ELF64, it saves **268 B (6.49%)**.
 
-The `PT_LOAD` header uses the overlapped `e_shoff`/section-header metadata fields, so general-purpose ELF tools may reject, warn about, or misreport the file. The process loader was tested on Linux/i386-compatible CI runners. Keep the conventional 3,888 B ELF32 profile as the cleaner interoperability option; 3,872 B is the current measured minimum-size artifact.
+The `PT_LOAD` header uses the overlapped `e_shoff`/section-header metadata fields, so general-purpose ELF tools may reject, warn about, or misreport the file. The process loader was tested on Linux/i386-compatible CI runners. Keep the conventional 3,880 B ELF32 profile as the cleaner interoperability option; 3,860 B is the current measured minimum-size artifact.
 
 This is an executable-format / target-ABI optimization rather than a Shogi rule simplification. The trade-off is runtime compatibility: on x86-64 Linux, the kernel must provide IA32 compatibility. The x86-64 binary remains the fallback. The local analysis container used for artifact inspection did not support execution of ELF32, so the actual runtime pass comes from the GitHub Actions x86-64 Linux runner, not a local run.
