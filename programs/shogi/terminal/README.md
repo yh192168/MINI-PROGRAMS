@@ -28,7 +28,7 @@ deliberately non-canonical and Linux-loader-specific; tools expecting
 conventional ELF metadata may report it as unusual.
 
 - Size: **3,872 bytes**
-- SHA-256: `e5255f958e815355ef042648e27704c30d312cefe9e610a61cf6e8ed5ecf89a5`
+- SHA-256: `c925241707794dcb965454a24fbdcd70c887ca0b9b6e1ad35fce9dc45660c681`
 - Reproduction: `make terminal-size-i386-overlap`
 - Verification: Makefile build, packed executable, terminal interaction test,
   and independent size matrix passed in [CI run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411). The same run also passed the hand-count formatter test for every count from 0 through 18.
@@ -36,7 +36,7 @@ conventional ELF metadata may report it as unusual.
 
 The conventional, sectionless ELF32 build remains available and reproducible with
 `make terminal-size-i386`: **3,888 bytes**, SHA-256
-`3c5f037a06c5e3d65a50d53c5bde19c47bee00b4bab1f6a2a8487a075a48b904`.
+`4d0be0afe76949b8ed028180431a0209ba7bd18341dc1f26114978400a2f203e`.
 Prefer that format when compatibility with standard ELF inspection tools is
 more important than the last 16 bytes.
 
