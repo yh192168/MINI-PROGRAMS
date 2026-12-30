@@ -156,10 +156,16 @@ static int square(char f, char r, uint8_t *s)
     return 1;
 }
 
+#ifdef MINI_SHOGI_PASS_INPUT_LENGTH
+static int apply_human(const char *s, unsigned n)
+#else
 static int apply_human(const char *s)
+#endif
 {
+#ifndef MINI_SHOGI_PASS_INPUT_LENGTH
     unsigned n = 0;
     while (s[n]) ++n;
+#endif
     if (n == 4 && s[1] == '*') {
         static const char pieces[] = "PLNSGBR";
         Drop d;
@@ -296,7 +302,11 @@ int tiny_terminal_main(void)
             else break;
             continue;
         }
+#ifdef MINI_SHOGI_PASS_INPUT_LENGTH
+        if (!apply_human(input, (unsigned)n)) {
+#else
         if (!apply_human(input)) {
+#endif
             literal("!\n", 2);
             continue;
         }
