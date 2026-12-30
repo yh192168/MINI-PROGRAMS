@@ -74,34 +74,33 @@ caller-board move-selector component described in
 game. The historical 300-byte human-playable target is preserved in
 [docs/300-byte-target.md](../docs/300-byte-target.md).
 
-## Active sub-76-byte component track
+## Active sub-75-byte component track
 
-The best verified candidate is `shogi_first_move_8mask_v2.asm`: a 76-byte DOS
-COM component using one-byte masks for the eight adjacent directions and a
-separate two-bit mask for the two Knight jumps. The piece-code comparison is
-performed in AL before `CBW`; `CBW`, `XCHG` and `MOV` preserve the compare
-flags, so the conditional branch can be placed after the table read. This
-uses a 2-byte `cmp al,3` instead of the 3-byte `cmp si,3`. The component
-returns a Black-side one-step pseudo-legal candidate in DI/BX with status in
-CF. It omits board setup, input/output, slider rays, promotion, drops, king
-safety and game management.
+The best verified candidate is `shogi_first_move_compact.asm`: a **75-byte**
+DOS COM component using one-byte masks for the eight adjacent directions
+and a separate two-bit mask for the two Knight jumps. To save one more byte
+in the lookup table, Pawn and Lance are represented by a shared input class.
+The caller maps original piece codes as follows: Pawn/Lance=1, Knight=2,
+Silver=3, Gold=4, Bishop=5, Rook=6, King=7. Empty remains 80h and the sentinel
+remains 00h; side is still carried in bit 7. The component returns a
+Black-side one-step pseudo-legal candidate in DI/BX with status in CF.
+It omits board setup, input/output, slider rays, promotion, drops, king safety
+and game management.
 
 | Candidate | NASM size | Verification | SHA-256 |
 |---|---:|---|---|
-| `shogi_first_move_8mask_v2.asm` | **76 B** | 71 oracle cases; ordinary and `-Ox` identical | `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020` |
+| `shogi_first_move_compact.asm` | **75 B** | 71 oracle cases; ordinary and `-Ox` identical | `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e` |
+| `shogi_first_move_8mask_v2.asm` | 76 B | 71 oracle cases; ordinary and `-Ox` identical | `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020` |
 | `shogi_first_move_8mask.asm` | 77 B | 71 oracle cases; ordinary and `-Ox` identical | `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c` |
 | `shogi_first_move_di.asm` | 79 B | 71 oracle cases; ordinary and `-Ox` identical | `71ebf94b484ab62dfc0accaba61c46116c86a6b21a057678bf1aa2f2455c1c6b` |
-| `shogi_first_move_di.asm` (before memory TEST) | 80 B | 71 oracle cases; ordinary and `-Ox` identical | `804651fc0a7db154590bcde186a80a270cf0721748f8815e7a0f49bb7acc9381` |
 | `shogi_first_move_mask.asm` | 81 B | 71 oracle cases; ordinary and `-Ox` identical | `5c9bf7d5eedaa75e0fdb8eeafc66ee7f98fcfddf10239a1adae613bad24fc9eb` |
 | `shogi_first_move_90.asm` | 91 B | 71 oracle cases; ordinary and `-Ox` identical | `1a41730230e8d468202c95e955e46534345e082f3c0d59979b88af8f129b984f` |
-| `shogi_first_move_100.asm` | 96 B | 71 oracle cases; ordinary and `-Ox` identical | `a2d93d9c7171da380d9381d1d81227da54d27e2c36729586aa192ea0b79f64` |
-| `shogi_ram_movegen.asm` | 145 B | 69 independent board cases | `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8` |
 
-The 76-byte result is verified by [GitHub Actions run 52660454967](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52660454967).
+The 75-byte result is verified by [GitHub Actions run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703).
 Both assembled variants passed the independent oracle. This is a component
-measurement, not a complete Shogi program. The next target is 75 bytes or less.
-Exact input layout, guard bytes and return ABI are specified in
-[docs/100-byte-target.md](../docs/100-byte-target.md).
+measurement, not a complete Shogi program. The next target is 74 bytes or less.
+Exact input layout, compact piece-class mapping, and return ABI are specified
+in [docs/100-byte-target.md](../docs/100-byte-target.md).
 
 ## Other component and prototype sizes
 
