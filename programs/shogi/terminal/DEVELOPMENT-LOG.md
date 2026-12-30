@@ -668,3 +668,37 @@ The candidate was compiled only behind MINI_SHOGI_SQUARE_UNSIGNED_RANGE, leaving
 - The C11 Ubuntu/macOS workflow passed all 20 jobs in [run 52768550978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52768550978).
 
 The signed character checks therefore remain in the selected implementation. The compile-time alternative is retained as a measured experiment, not enabled by the Makefile.
+
+
+## 2026-12-30 — Shorter line-buffer bound brings the ELF to 3,820 bytes
+
+### Change
+
+The line reader previously checked whether a new byte would fit using `n + 1 < cap`. The selected path now uses the equivalent expression `n < cap - 1`:
+
+- If the next byte fits before the reserved NUL terminator, store it and increment n.
+- Otherwise set the existing overlong-line flag and continue reading until newline, then reject the entire line.
+
+This preserves the previous behavior for normal input, carriage returns, empty lines, overlong lines, and EOF handling. No buffer size or accepted input length changed.
+
+### Candidate comparison
+
+| Candidate | Size | SHA-256 | Result |
+|---|---:|---|---|
+| Previous passed-input-length profile | 3,824 B | cf7d66c2b5e0 | Prior minimum |
+| Dynamic bound `n < cap - 1` | **3,820 B** | f04db561583c | Adopted |
+| Terminal-specific `n < 5` | **3,820 B** | f04db561583c | Same exact image; not selected |
+| Unsigned square-range validation | 3,836 B | 2f92bbbe8f61 | Rejected; 12 B larger |
+
+The dynamic-capacity expression is preferred over the hard-coded five-byte limit because it states the actual invariant in terms of the caller-supplied buffer capacity. Both alternatives produced the exact same bytes and hash under this terminal profile.
+
+### Verified artifacts
+
+- Linux/i386 overlapped-header ELF32: **3,820 bytes**.
+- SHA-256: f04db561583ccac74f88ec6d074ac6a19c189f28e1f141d13d14cd49099bbb4b.
+- Conventional sectionless ELF32: **3,836 bytes**, SHA-256 10fbf17db12de24718914e250188576467d36a7f9f4ede4f9ce2a4200773ffa4.
+- Linux x86-64 ELF64: **4,128 bytes**, SHA-256 0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2.
+
+The Makefile rebuilt and executed the overlapped ELF, passed the terminal interaction tests, and passed the hand-count 0..18 test. The independent size matrix selected the same 3,820-byte file with the same SHA-256. Both jobs passed in [CI run 52770139208](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52770139208). All 20 Ubuntu/macOS C11 jobs passed in [run 52770139115](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52770139115).
+
+The new minimum is 16 bytes below the conventional ELF32 image and 308 bytes (7.46%) below the x86-64 profile. The overlapped-header format remains Linux/i386-specific; the 3,836-byte conventional ELF32 is retained as the cleaner ELF-inspection alternative.
