@@ -2,15 +2,15 @@
 
 ## Current objective
 
-The original milestone was **100 bytes for a flat DOS COM entry-point component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. It was exceeded by the **75-byte entry-point profile**. A more aggressive **61-byte callable payload** is now verified, but uses caller-preloaded registers and is therefore a separate ABI/measurement class. The next targets are 74 bytes for the entry-point profile and 60 bytes for the preloaded payload. Neither component is a complete Shogi game: neither reads human input, prints moves, handles full Shogi rules, or searches strategically. The exact CPU, board encoding, guard bytes, register contract, and caller work are part of the measurement.
+The original milestone was **100 bytes for a flat DOS COM entry-point component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. It was exceeded by the **75-byte entry-point profile**. The smallest verified DOS 8086 full-board scanning callable payload is **61 bytes** and uses a narrower, caller-preloaded occupancy ABI. The next targets on this specific 8086 full-board track are 74 bytes for the entry-point profile and 60 bytes for the preloaded full-board selector. Smaller 8086 and Z80 helpers exist, but accept a selected source piece or precomputed direction mask and therefore belong to separate calling-contract categories. The [cross-architecture microcomponent matrix](microcomponent-size-matrix.md) records those separately. None of these components is a complete Shogi game: they do not read human input, print moves, implement full Shogi rules, or search strategically.
 
-The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,656-byte Linux terminal program remains the most useful standard-rule-oriented human-playable baseline.
+The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,144-byte Linux terminal program remains the most useful human-playable standard-start baseline, but it is a separately scoped USI subset rather than a fully adjudicated tournament engine.
 
 ## Verified candidate status (updated 2026-12-30)
 
 | Candidate | Measured size | Status | SHA-256 |
 |---|---:|---|---|
-| `shogi_first_move_xlat3.asm` | **61 B** | Verified; Knight class 0, occupancy-only opponent ABI; XLAT; 71 cases | `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65` |
+| `shogi_first_move_xlat3.asm` | **61 B** | Verified; full-board scan, Knight class 0, occupancy-only opponent ABI; XLAT; 71 cases | `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65` |
 | `shogi_first_move_xlat2.asm` | **63 B** | Verified preloaded ABI; XLAT; 7-byte mask table; 71 cases | `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2` |
 | `shogi_first_move_xlat.asm` | 64 B | Verified preloaded ABI; XLAT; zero-entry mask table; 71 cases | `be4a98c3ac351b247e1f5acd98536886efa09c59916019fb603ba5f96ca06a14` |
 | `shogi_first_move_preloaded.asm` | 68 B | Verified preloaded DI/CX/DF ABI; direct indexed table; 71 cases | `22a34e44ffb88c46555c0644e6ec03f9bd589a2d27de9a2d5e2a1503e14876b5` |
@@ -36,6 +36,10 @@ The **61-byte callable payload** omits register/table-address setup and addition
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
 The 95-byte no-`CLD` entry-point build was **not accepted**: the emulator test deliberately starts with EFLAGS=0x400, which sets DF=1. Because that candidate used `LODSB` without clearing DF or declaring a DF=0 caller precondition, it read the direction table backwards and produced an invalid move. The accepted 75-byte entry-point profile executes `CLD`. The later 68/64/63-byte payloads are explicitly callable routines with a DF=0 precondition, so their tests initialize EFLAGS=0 and do not claim to be self-initializing entry points.
+
+## Related smaller callable helpers
+
+The 8086 45-byte piece-aware single-source selector, 8086 27-byte generic direction-mask selector, and Z80 21-byte vector-list selector are smaller but do not scan the board for a source piece. Their input contracts and exact byte accounting are in the [cross-architecture microcomponent matrix](microcomponent-size-matrix.md). They must not be described as smaller full-board selectors or playable Shogi programs.
 
 ## Component contract
 
@@ -116,7 +120,7 @@ historical reproducibility.
 There is not yet enough Shogi-specific evidence to declare one instruction set the global winner. The work therefore uses two directly comparable tracks:
 
 - **Verified baseline:** MS-DOS, real mode, DOS COM flat binary, 80186-compatible x86 assembly, NASM raw-binary output. Keep a strict 8086-compatible build as a comparator.
-- **Top challenger:** Z80 assembly in a flat-binary environment (CP/M or a clearly specified bare-metal loader). The same test contract must be implemented before byte counts are compared.
+- **Measured challenger:** a strict-base-Z80 single-source selector is verified at 21 bytes including 10 bytes of per-piece direction data. It is not a comparable full-board scanner: the caller selects a source piece and supplies its vector list. A full-board Z80 selector remains unmeasured.
 - **Metric:** exact byte length of the runnable binary; report runtime RAM, loader assumptions, and external services separately.
 
 The 80186-compatible path is allowed because the objective is minimum executable size, not compatibility with the original 8086. The strict 8086 version remains useful as a compatibility baseline. No C runtime, standard library, ELF header, PE header, or general-purpose linker is part of the selected runtime.
@@ -139,7 +143,7 @@ These are chess projects, not Shogi equivalents. Their file sizes cannot be used
 |---|---|---|
 | DOS COM, x86 assembly, NASM | **Primary** | Flat executable, almost no loader/runtime overhead, prior 288-byte DOS chess example, and an existing independently tested Shogi assembly baseline |
 | DOS COM, strict 8086 | Retain as comparator | Better compatibility, but excludes 80186 instructions that can shorten code |
-| Z80 flat binary, CP/M or bare-metal loader | **Top challenger** | An 8-bit ISA may yield denser code; LeanChess explicitly suggests an 8-bit port could be smaller, but no comparable Shogi measurement exists yet |
+| Z80 raw binary, bare-metal/declared loader | **21-byte single-source helper measured** | `DJNZ` preserves flags and compresses the counted vector loop; the measured routine still excludes source selection and platform loader |
 | 6502 bare-metal | Not selected initially | Potentially compact instruction encoding, but the runtime, loader, and input/output contract would need a new independent harness |
 | C, Linux ELF, or macOS Mach-O | Not the 100-byte target | The executable/runtime format and system interface add a substantial fixed cost before Shogi logic is included |
 
@@ -163,10 +167,10 @@ A smaller result is accepted only when its exact input, output, CPU, RAM assumpt
 
 1. Keep the existing strict 8086 candidate as the verified baseline.
 2. Build an 80186-compatible variant and test whether PUSHA/POPA or other instructions reduce the emitted byte count.
-3. Port the same fixed-start move-generation contract to Z80 assembly and compare the actual binary size, not instruction-count intuition.
+3. Extend the tested Z80 single-source routine into a board-scanning profile, then measure caller/setup code and board initialization as well as the raw code/data image.
 4. Stop generating all 30 moves when the interface only needs one candidate; measure the additional cost of selecting and emitting that move.
 5. Reuse state initialization, board sentinels, direction tables, loop counters, and output storage only where the emulator proves the behavior equivalent.
-6. Compare the best x86 and Z80 versions under identical input/output and rule assumptions before selecting the final platform.
+6. Compare x86 and Z80 only when caller contract, board representation, source selection, move rules, included data and loader costs are equivalent.
 
 Every candidate is tested before its byte count is accepted. The test binary may contain a generalized test mode; its size is reported separately from the optimized candidate.
 
