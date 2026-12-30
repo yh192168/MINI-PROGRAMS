@@ -3587,3 +3587,37 @@ Both GCC+LLD+LTO profiles still failed at link time with an unresolved `tiny_ter
 ### Best measured profile
 
 The matrix in [run 52691426536](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52691426536) selected `gcc-compact-start` at **4,128 B**, SHA-256 `94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`. Its matrix job and artifact upload completed successfully. No Clang/LLD candidate beat it.
+
+
+## 2026-12-30 — ELF32/i386 reduces the playable terminal artifact to 3,948 bytes
+
+### Target and representation
+
+The same text-only Shogi game was cross-compiled for the Linux i386 ABI. The program uses `int $0x80` for stdin/stdout/exit system calls and an ELF32 static executable with one `PT_LOAD` segment. No libc or dynamic loader is linked.
+
+The ELF32 fixed headers occupy 84 bytes (52-byte ELF header + 32-byte program header), compared with 120 bytes for the existing ELF64 layout (64 + 56 bytes). The resulting reduction is not only the 36-byte header difference: GCC's i386 code generation also emitted a smaller total image in this case.
+
+### Verified matrix result
+
+- Toolchain: GCC 15.2.0, `-m32 -Oz -flto`, Ubuntu 26.04 x86-64 runner.
+- ELF: 32-bit little-endian, `ET_EXEC`, `EM_386`, one `PT_LOAD`, no section-header table.
+- Exact final size: **3,948 bytes**.
+- SHA-256: `c9d656d15ce64f2e48476107084df4622e9e1eb220d647db2f77c4a353818ff8`.
+- No-LTO i386 `-Oz` control: 4,365 bytes.
+- Previous x86-64 compact-start profile: 4,128 bytes, SHA-256 `94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`.
+- Net reduction: **180 bytes (4.36%)** versus the x86-64 profile.
+- CI: [run 52691978632](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52691978632); size-matrix job success, final stripped ELF32 passed `terminal/test.py`, and artifact uploaded.
+- Artifact: `mini-shogi-terminal-best` in workflow artifact ID `18217055578`.
+
+### Reproducibility targets
+
+Added Makefile commands:
+- `make terminal-build-i386`
+- `make terminal-test-i386`
+- `make terminal-size-i386`
+
+These require GCC multilib headers/toolchain. An x86-64 Linux runtime must also have IA32 compatibility enabled. The 4,128-byte x86-64 profile remains the normal `terminal-build` fallback for systems without this compatibility. The CI workflow now installs `gcc-multilib` in the terminal job and runs the i386 Makefile size/test target as well as the independent size-matrix build.
+
+### Verification boundary
+
+The GitHub Actions runner successfully executed the ELF32 file and passed the same terminal interaction suite. The local artifact-inspection container did **not** have IA32 execution support and returned an execution-format error when asked to launch the ELF32 file; it was used only to inspect the ELF header, program header, file size and SHA-256. Do not describe that local attempt as a runtime test.
