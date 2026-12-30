@@ -320,6 +320,16 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     # file offset 32, overlapping unused section-table fields, then map the
     # loadable file from offset 52. This reduces fixed headers 84 -> 64 bytes.
     build_elf32_overlap_min gcc-i386-overlap-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    # i386 compiler/code-generation alternatives; every candidate is linked,
+    # packed, and run through the same terminal interaction test.
+    build_elf32_overlap_min gcc-i386-overlap-os-lto -std=c11 -Os -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_overlap_min gcc-i386-overlap-march386-lto -std=c11 -Oz -flto -march=i386 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_overlap_min gcc-i386-overlap-lto-partition-one -std=c11 -Oz -flto -flto-partition=one -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_overlap_min gcc-i386-overlap-no-dominator-lto -std=c11 -Oz -flto -fno-tree-dominator-opts -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_overlap_min gcc-i386-overlap-no-ipa-cp-lto -std=c11 -Oz -flto -fno-ipa-cp -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_overlap_min gcc-i386-overlap-no-inline-small-lto -std=c11 -Oz -flto -fno-inline-small-functions -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_overlap_min gcc-i386-overlap-pack-struct-lto -std=c11 -Oz -flto -fpack-struct=1 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_overlap_min gcc-i386-overlap-align-one-lto -std=c11 -Oz -flto -falign-functions=1 -falign-jumps=1 -falign-loops=1 -falign-labels=1 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-literal-out-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_LITERAL_OUT -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     # Compare the rollback-based in-place legal-move commit path on i386.
     build_elf32_min gcc-i386-stack4-nohlt-inplace-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_INPLACE_LEGAL_MOVE -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
