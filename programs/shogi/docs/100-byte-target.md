@@ -2,14 +2,15 @@
 
 ## Current objective
 
-The original milestone was **100 bytes for a flat DOS COM component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. That milestone has been exceeded. The current best verified component is **76 bytes**; the next target is **75 bytes or smaller**. The component is not a complete Shogi game: it does not initialize the board, read human input, print a move, or implement the full rules. The caller supplies the board and interprets the result. The exact CPU, board encoding, guard bytes and register-return contract are part of the measurement.
+The original milestone was **100 bytes for a flat DOS COM component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. That milestone has been exceeded. The current best verified component is **75 bytes** under a compact piece-class input ABI; the next target is **74 bytes or smaller**. The component is not a complete Shogi game: it does not initialize the board, read human input, print a move, or implement the full rules. The caller supplies the board and interprets the result. The exact CPU, board encoding, guard bytes and register-return contract are part of the measurement.
 
 The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,656-byte Linux terminal program remains the most useful standard-rule-oriented human-playable baseline.
 
-## Verified candidate status (2026-12-27)
+## Verified candidate status (updated 2026-12-30)
 
 | Candidate | Measured size | Status | SHA-256 |
 |---|---:|---|---|
+| `shogi_first_move_compact.asm` | **75 B** | Verified; compact Pawn/Lance class input; DI/BX/CF; 71 cases | `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e` |
 | `shogi_first_move_8mask_v2.asm` | **76 B** | Verified; AL-side compare, 8-bit masks plus Knight mask; DI/BX/CF; 71 cases | `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020` |
 | `shogi_first_move_8mask.asm` | 77 B | Verified; 8-bit regular masks plus separate Knight mask; DI/BX/CF; 71 cases | `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c` |
 | `shogi_first_move_di.asm` | 79 B | Verified; DI/BX/CF result ABI; 71 oracle cases | `71ebf94b484ab62dfc0accaba61c46116c86a6b21a057678bf1aa2f2455c1c6b` |
@@ -20,7 +21,7 @@ The 300-byte human-playable target has been suspended as the active optimization
 | `shogi_first_move_100.asm` | 96 B | Verified; packed source/destination return in AX | `a2d93d9c7171da380d9381d1d81227da54d27e2c36729586aa192ea0b79f64` |
 | Existing RAM-input generator | 145 B | Verified; emits all pseudo-legal board moves | `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8` |
 
-GitHub Actions [run 52660454967](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52660454967) assembled the 76-byte candidate with NASM 3.01. Ordinary and `-Ox` binaries were both 76 B and byte-identical. Each exact binary passed 71 independent oracle cases. SHA-256: `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020`.
+GitHub Actions [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703) verified the 75-byte compact-class candidate with NASM 3.01. Ordinary and `-Ox` binaries were both 75 B and byte-identical. Each exact binary passed 71 independent oracle cases. SHA-256: `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`. Its input ABI maps original Pawn and Lance codes to class 1, Knight to class 2, Silver to 3, Gold to 4, Bishop to 5, Rook to 6 and King to 7; the caller performs this encoding. This differs from the ordinary piece-code 76-byte candidate.
 
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
@@ -32,7 +33,7 @@ The 95-byte no-`CLD` build was **not accepted**: the emulator test starts with E
 - Input: caller-supplied 10×13 mailbox at segment offset 1001h, with a leading 00h guard at 1000h.
 - Board values: 00h sentinel, 80h empty, 01h–08h Black pieces, 81h–88h White pieces.
 - Side: Black only.
-- Move result: candidate-specific ABI. The 76-byte version returns the source in DI, destination in BX, and status in CF; earlier variants use BP/BX/CF or pack source/destination in AX.
+- Move result: candidate-specific ABI. The 75-byte version returns the source in DI, destination in BX, and status in CF; earlier variants use BP/BX/CF or pack source/destination in AX.
 - Direction flag: the component clears DF with `CLD` before `LODSB`; the test deliberately enters with DF=1.
 - Movement scope: the current experiment checks one step for every direction, including sliders; it does not trace slider rays.
 - Excluded: board setup, input/output, turn management, captures-to-hand, promotion, drops, king safety, check/checkmate and repetition.
