@@ -111,7 +111,7 @@ All matrix candidates were stripped and run through the same interaction test
 before being measured. The 3,860-byte conventional ELF32 and 3,840-byte overlapped ELF32
 candidates both passed Makefile build and interaction tests in CI run 52765274202;
 the size matrix independently selected 3,840 bytes. The C11 Ubuntu/macOS test
-workflow also passed all 20 jobs in [run 52733299945](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299945). The 4,128-byte x86-64 Makefile release
+workflow also passed all 20 jobs in [run 52765274197](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52765274197). The 4,128-byte x86-64 Makefile release
 was rebuilt, stripped, trimmed and re-tested in CI run 52733299895.
 
 ## Size target
