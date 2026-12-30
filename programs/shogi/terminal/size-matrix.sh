@@ -183,6 +183,9 @@ if command -v clang >/dev/null 2>&1; then
     build_elf_min clang-one-load-shared-capacity "${CLANG_COMMON[@]}" \
         -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
         -DMINI_SHOGI_ASSUME_MOVE_CAPACITY
+    build_elf_min clang-one-load-shared-capacity-mailbox-memset "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT
 
     # LLVM LTO is a separate profile requiring the LLD linker plugin.
     if command -v ld.lld >/dev/null 2>&1; then
