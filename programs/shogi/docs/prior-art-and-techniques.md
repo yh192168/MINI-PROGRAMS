@@ -189,3 +189,60 @@ and both ordinary and NASM `-Ox` variants pass the independent 71-case oracle.
 
 Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703
 SHA-256: `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
+
+
+## 2026-12-30 update: XLAT lookup and caller-preloaded ABI
+
+The 8086/8088 documentation confirms that `XLAT` is a one-byte table lookup:
+the AL value is used as an unsigned index from DS:BX, the selected byte is
+loaded back into AL, and flags are unaffected. In this selector, the compact
+piece class in AL indexes the mask table; `XCHG AX,DX` transfers the looked-up
+mask into DX while preserving the earlier comparison flags. This saves bytes
+relative to forming an index register and loading from an absolute indexed
+address. See the Intel manuals and the official instruction reference:
+- Intel 8086 Family Users Manual, XLAT description and one-byte length:
+  https://bitsavers.trailing-edge.com/components/intel/8086/9800722-03_The_8086_Family_Users_Manual_Oct79.pdf
+- Intel instruction reference, XLAT operation and flags:
+  https://intel.github.io/SDM/instruction/XLAT-XLATB.html
+
+The 64-byte version kept a dummy mask at index zero for the 00h sentinel.
+The 63-byte version changes the source skip from `JS` to `JLE` after
+`OR AL,AL`, which excludes both negative values and zero. The dummy byte is
+removed, and BX is biased to one byte before the table so class 1 still reads
+the first real entry. That makes the 63-byte version a narrower callable ABI:
+BX, BP, DI, CX and DF must already be initialized by the caller. The exact
+63-byte result, including initialized tables, passes 71 independent oracle
+cases in both standard and NASM `-Ox` builds.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52663894986
+SHA-256: `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2`.
+
+## 2026-12-30 update: 8086 versus Z80 research implications
+
+Zilog's official Z80 manual documents two-byte `DJNZ`, block instructions
+such as two-byte `LDIR`, and the extra register-pair operations available to
+the Z80. Size-coding references also note that on some Z80 targets, `DJNZ`
+is one byte smaller than `DEC B; JR NZ`, while `CPL` and `ADD A,A` can
+replace longer equivalents. These are useful candidates for a separate
+Z80 build, but they do not guarantee a smaller Shogi selector: the Z80 has
+different memory-indirect restrictions, and computing signed 16-bit mailbox
+targets or looking up a mask still costs bytes.
+- ZiLOG, Z80 CPU User's Manual: https://www.zilog.com/docs/z80/z80cpu_um.pdf
+- CPCWiki, Z80 optimization notes: https://cpcwiki.eu/index.php/Z80
+
+The 48K ZX Spectrum is a possible Z80 host because its 16 KB ROM includes
+keyboard, character-output and screen routines that machine-code programs can
+call. Those are external ROM services, not bytes inside the program, and
+must be declared as platform dependencies rather than silently counted as
+free logic. A source-checked ROM reference lists the relevant fixed routines
+and register contracts:
+https://code198x.com/vault/reference/zx-spectrum-rom-disassembly/
+
+The Guinness World Records public page lists the current published
+"Smallest chess computer program" measurement as 354 bytes by Alejandro
+García on 23 September 2022, but the public page does not disclose the target
+machine or a complete byte-counting methodology. Do not assume that the
+record is specifically a ZX Spectrum executable or compare it directly with
+the 63-byte callable Shogi selector. Any Guinness proposal needs its own
+approved category, scope, platform and measurement rules.
+Public record page: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
