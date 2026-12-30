@@ -111,8 +111,8 @@ Secondary measurements (reported separately):
 
 ## Component measurements versus a Shogi-playing program
 
-The 20-byte and 21-byte Z80 subroutines, 22-byte Intel 8080 subroutine, and
-the 27-byte, 45-byte, 61-byte and 75-byte 8086 COM-format payloads in
+The 20-byte Z80, 21-byte Z80 and SM83, 22-byte Intel 8080, 28-byte MOS 6502
+subroutines, and the 27-byte, 45-byte, 61-byte and 75-byte 8086 COM-format payloads in
 [the microcomponent size matrix](microcomponent-size-matrix.md) are engineering
 component measurements only. They do not satisfy the
 standalone-program criteria above: they require a caller to prepare a board
@@ -121,7 +121,7 @@ the complete Shogi rules and multi-ply game interface. Their caller setup,
 board construction, loader and platform services are not included in those
 component sizes. The 8086 preloaded images are executed as COM-format entry
 payloads in the test harness; they are not callable routines returning to an
-arbitrary application. They must not be described as a 20-byte, 21-byte, 22-byte, 27-byte, 45-byte,
+arbitrary application. They must not be described as a 20-byte, 21-byte, 22-byte, 27-byte, 28-byte, 45-byte,
 61-byte or 75-byte complete Shogi computer program, nor compared directly
 with the published 354-byte chess entry as a record claim.
 
