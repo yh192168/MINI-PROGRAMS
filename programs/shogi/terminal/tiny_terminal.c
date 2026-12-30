@@ -79,7 +79,11 @@ static char glyph(unsigned p)
 {
     unsigned k = PIECE_KIND(p);
     char c = k < sizeof(names) - 1 ? names[k] : '?';
+#ifdef MINI_SHOGI_GLYPH_FAST
+    return (char)(c | ((p & WHITE_BIT) << 1));
+#else
     return p && PIECE_SIDE(p) ? (char)(c + 32) : c;
+#endif
 }
 
 static void board(void)
