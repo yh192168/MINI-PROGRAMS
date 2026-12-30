@@ -28,16 +28,13 @@ start:
     mov cl,10
 .direction:
     shr dx,1
-    jnc .skip
     lodsb
+    jnc .loop
     mov bx,bp
     add bl,al
     mov al,[bx]
     or al,al
     js .emit
-    jmp short .loop
-.skip:
-    inc si
 .loop:
     loop .direction
     pop cx
