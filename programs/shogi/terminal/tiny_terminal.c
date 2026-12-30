@@ -51,6 +51,12 @@ static void puts1(const char *s)
     out(s, n);
 }
 
+#ifdef MINI_SHOGI_LITERAL_OUT
+#define literal(s, n) out((s), (n))
+#else
+#define literal(s, n) puts1(s)
+#endif
+
 static int line(char *s, int cap)
 {
     int n = 0, bad = 0;
@@ -221,7 +227,7 @@ int tiny_terminal_main(void)
 {
     char input[8], move[8];
     position_start(&game);
-    puts1("SHOGI\n");
+    literal("SHOGI\n", 6);
     board();
     hand(0); hand(1);
     for (;;) {
@@ -230,26 +236,26 @@ int tiny_terminal_main(void)
         {
             Position probe = game;
             if (!reply(&probe, move)) {
-                puts1("Mate\n");
+                literal("Mate\n", 5);
                 break;
             }
         }
 #else
         if (!position_has_legal_move(&game)) {
-            puts1("Mate\n");
+            literal("Mate\n", 5);
             break;
         }
 #endif
-        puts1("> ");
+        literal("> ", 2);
         n = line(input, sizeof(input));
         if (!n) break;
         if (n < 0 || input[0] == 'q') {
-            if (n < 0) puts1("!\n");
+            if (n < 0) literal("!\n", 2);
             else break;
             continue;
         }
         if (!apply_human(input)) {
-            puts1("!\n");
+            literal("!\n", 2);
             continue;
         }
 #ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
@@ -257,13 +263,13 @@ int tiny_terminal_main(void)
 #else
         if (!reply(&game, move)) {
 #endif
-            puts1("Win\n");
+            literal("Win\n", 4);
             board(); hand(0); hand(1);
             break;
         }
-        puts1("=");
+        literal("=", 1);
         puts1(move);
-        puts1("\n");
+        literal("\n", 1);
         board();
         hand(0); hand(1);
     }
