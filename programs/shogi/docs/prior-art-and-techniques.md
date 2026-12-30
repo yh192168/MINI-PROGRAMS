@@ -1,6 +1,6 @@
 # Prior art and transferable size-reduction techniques
 
-Research snapshot: 2026-12-23. This document compares published size claims and identifies implementation patterns that may be evaluated in MINI-SHOGI. It does not reproduce third-party source code.
+Research snapshot: 2026-12-30. This document compares published size claims and identifies implementation patterns that may be evaluated in MINI-SHOGI. It does not reproduce third-party source code.
 
 ## Comparable small chess programs
 
@@ -269,3 +269,78 @@ and verify the resulting binary against a richer independent reference.
 
 Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52665408568
 SHA-256: `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65`.
+
+
+
+## 2026-12-30 measured Z80 result and instruction-level explanation
+
+A strict-base-Z80 single-source vector-list selector is now measured at
+**21 bytes including all initialized vector data**. The binary has 11 bytes
+of code and ten bytes of direction data: eight adjacent directions in one
+shared sequence and the two Knight jumps in a separate sequence. Pawn/Lance,
+Silver, Gold, Bishop, Rook and King each select a contiguous slice of the
+shared sequence; only Knight needs the second table.
+
+The Z80 loop is:
+LD A,(DE); INC DE; ADD A,C; LD L,A; LD A,(HL); CP 80h; RET Z; DJNZ; RET.
+Zilog's official UM008011-0816 manual, page 278, documents that DJNZ
+decrements B, branches while B remains nonzero, and has no condition bits
+affected. The selector therefore compares a candidate byte with 80h, then
+uses RET Z to return a found target. If the candidate is blocked, DJNZ
+continues the loop without destroying the Z flag. This removes a separate
+status-setting instruction from the successful path.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52669668077
+SHA-256: a0d399ee2bd0d90b3058c46e0c94edad66fbf72e04a8f89e097df2154c6fd63e.
+The test uses the shared pure-Python mailbox oracle and the z80==1.2.0
+assembler/emulator. It is still a selected-source routine; source selection,
+board setup, loader, text I/O, promotions, hands/drops, sliding rays, king
+safety and game adjudication are outside the 21-byte image.
+
+Official instruction reference:
+https://www.zilog.com/docs/z80/um0080.pdf#page=292
+
+## 2026-12-30 8086 selected-source helper results
+
+Two additional strict-8086 profiles were measured. Neither scans the board
+for a source piece:
+
+- **27 B generic direction-mask helper**: includes a ten-byte vector table;
+  caller supplies the ten-bit direction mask and source square. It returns
+  target in BX and uses CX as its result count. Its ADD BL,AL requires
+  source and target to remain in the same 256-byte page.
+- **45 B piece-aware single-source helper**: includes seven mask bytes and
+  ten direction bytes; caller supplies the source and piece class.
+
+The 27-byte and 45-byte images both passed ordinary and NASM -Ox builds
+against the 71-case independent oracle:
+- 27 B: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52667698024
+  SHA-256 1f1b9af7b6173412e5d568e353ac9c1c17931a020dcf061fc20e586bbea1897a.
+- 45 B: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52666568010
+  SHA-256 4b75a0d3f224fabe608b504b7d7532a16f37cf1a6ac60207a6e409cf3ac5ddaf.
+
+A contract-by-contract comparison is maintained in
+[the microcomponent size matrix](microcomponent-size-matrix.md).
+
+## Prior-art compatibility note: LeanChess and the 8086 baseline
+
+The LeanChess project page advertises a 288-byte DOS chess program for IBM PC
+AT compatibles. Its public assembly source starts with .model tiny and .186,
+and uses PUSHA/POPA instructions. Those instructions are 80186-and-later,
+so its 288-byte result is not a strict 8086 instruction-set baseline. Its
+source also uses BIOS/DOS services and a sentinel-style board, compact
+direction data and string operations. These are transferable techniques,
+but the CPU requirement and platform service calls remain part of the
+comparison contract.
+
+Sources:
+- LeanChess size/platform claim: https://leanchess.github.io/
+- LeanChess source (LC.ASM, .186, PUSHA/POPA):
+  https://github.com/leanchess/leanchess/blob/master/LC.ASM
+
+The Guinness World Records public page still displays a 354-byte result for
+"Smallest chess computer program" by Alejandro García, dated 23 September
+2022. The public entry does not publish a complete byte-counting contract.
+It is a useful record-category reference, not a comparable baseline for
+21/27/45-byte subroutines:
+https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
