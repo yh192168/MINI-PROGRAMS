@@ -592,3 +592,34 @@ The same run rechecked other GCC variants: -Os measured 3,984 B, -fno-tree-domin
 - Terminal Makefile and size matrix jobs both passed in [run 52734290570](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52734290570).
 - The C11 cross-platform workflow passed all 20 Ubuntu/macOS jobs in [run 52734290597](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52734290597).
 - Current minimum remains 3,860 B, SHA-256 a9b4c4f21ddb4c4cca6dd66cba6ab14cd85ad0ffb2c8fcc36460278c37d27ce6.
+
+
+## 2026-12-30 — Packed-structure target reduces the tested minimum to 3,840 bytes
+
+The existing 3,844-byte overlapped ELF32 profile was rebuilt with GCC's -fpack-struct option while retaining -march=i386, -Oz, LTO, the compact process-entry stub, the 2-byte Move layout, bounded hand counts, algebraic mailbox indexing, bitwise glyph conversion, and the six-byte USI buffers.
+
+The flag changes structure alignment. The terminal is a freestanding, self-contained executable, so this is acceptable as long as every translation unit in the link uses the same flag. It must not be mixed with separately compiled objects that expect the default C structure ABI.
+
+### Verified artifacts
+
+- Linux/i386 overlapped-header ELF32: **3,840 bytes**.
+- SHA-256: 7991e97888ce7e2c8f5305bcba4dabf0ceec138cba6f756fe5bcc3da6a86aa3d.
+- Conventional sectionless ELF32: **3,860 bytes**.
+- Conventional ELF32 SHA-256: 9081d971fa5c2f3d390a47bf46a1eff47fbe2ef0f9f852debdc2397e156a4760.
+- Linux x86-64 ELF64: **4,128 bytes**, SHA-256 0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2.
+
+The normal Makefile job rebuilt and tested the x86-64, conventional i386, and overlapped i386 profiles. The overlapped image passed the terminal interaction suite; the hand-count formatter test again passed counts 0..18. The independent size matrix selected the same 3,840-byte candidate and matching SHA-256. Both terminal and matrix jobs passed in [CI run 52765274202](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52765274202). All 20 jobs of the Ubuntu/macOS C11 workflow passed in [run 52765274197](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52765274197).
+
+### Rejected layout experiment
+
+A terminal-only one-bit promotion field (from:7, promote:1, to:7) still occupied two bytes, but generated a **3,872-byte** image under the tested configuration, compared with 3,844 bytes for the two-bit baseline. It was not adopted. The selected Move layout retains the two-bit promotion field, allowing the existing code to represent and reject out-of-range promotion values in builds that use the normal layout.
+
+### Current size comparison
+
+| Artifact | Bytes | SHA-256 prefix | Notes |
+|---|---:|---|---|
+| Linux/i386 overlapped-header ELF32 + -fpack-struct | **3,840** | 7991e97888ce | Current smallest tested; Linux-specific |
+| Conventional Linux/i386 ELF32 + -fpack-struct | 3,860 | 9081d971fa5c | Standard ELF metadata |
+| Linux/x86-64 ELF64 | 4,128 | 0cdf177014c6 | Compatibility fallback |
+
+The minimum-size image is 20 bytes below conventional ELF32 and 288 bytes (6.98%) below the x86-64 profile. Keep the conventional and x86-64 forms for environments where the non-canonical overlapped ELF container is unsuitable.
