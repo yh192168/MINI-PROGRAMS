@@ -23,7 +23,7 @@ build()
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -DMINI_SHOGI_PACKED_MOVE \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
@@ -170,7 +170,7 @@ build_elf32_overlap_min()
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_MOVE_PROMOTE_MID \
-        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
         -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none \
@@ -321,8 +321,6 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     # loadable file from offset 52. This reduces fixed headers 84 -> 64 bytes.
     build_elf32_overlap_min gcc-i386-overlap-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-literal-out-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_LITERAL_OUT -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
-    build_elf32_overlap_min gcc-i386-overlap-linear-index-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
-    build_elf32_overlap_min gcc-i386-overlap-literal-linear-index-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_LITERAL_OUT -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-glyph-fast-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_GLYPH_FAST -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     # Compare the rollback-based in-place legal-move commit path on i386.
     build_elf32_min gcc-i386-stack4-nohlt-inplace-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_INPLACE_LEGAL_MOVE -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
