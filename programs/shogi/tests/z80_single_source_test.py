@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Z80 single-source selector differential tests using the kosarev/z80 emulator."""
+from pathlib import Path
+import hashlib
+import random
+import sys
+
+from z80 import Asm, SourceFile, Z80Machine
+from dos8086_movegen_test import BACK, expected_moves
+
+ORG = 0x8000
+RETURN = 0x0200
+BOARD_BASE = 0x2000
+BOARD = BOARD_BASE + 1
+BOARD_BYTES = 130
+
+TABLES = {
+    1: ("vectors_pawn", 1),
+    2: ("vectors_pawn", 1),
+    3: ("vectors_knight", 2),
+    4: ("vectors_silver", 5),
+    5: ("vectors_gold", 6),
+    6: ("vectors_bishop", 4),
+    7: ("vectors_rook", 4),
+    8: ("vectors_king", 8),
+}
+
+
+def mailbox():
+    board = bytearray(BOARD_BYTES)
+    for row in range(2, 11):
+        board[row * 10:row * 10 + 9] = bytes([0x80] * 9)
+    return board
+
+
+def start_position():
+    board = mailbox()
+    board[20:29] = bytes(piece | 0x80 for piece in BACK)
+    board[31] = 0x87
+    board[37] = 0x86
+    board[40:49] = bytes([0x81] * 9)
+    board[80:89] = bytes([0x81] * 9)
+    board[91] = 6
+    board[97] = 7
+    board[100:109] = bytes(BACK)
+    return board
+
+
+def oracle_board(board: bytearray) -> bytearray:
+    converted = bytearray(board)
+    for index, value in enumerate(converted):
+        if value == 0:
+            converted[index] = 0x0f
+        elif value == 0x80:
+            converted[index] = 0
+    return converted
+
+
+def compact_board(board: bytearray) -> bytearray:
+    result = bytearray(board)
+    for index, value in enumerate(result):
+        if value == 0:
+            result[index] = 0xff
+        elif value & 0x80:
+            result[index] = 0x80
+        else:
+            result[index] = value
+    return result
+
+
+def assemble(path: str):
+    source = SourceFile(path)
+    code = Asm().assemble(source)
+    code.resolve()
+    blocks = code.encode()
+    if len(blocks) != 1:
+        raise AssertionError(f"expected one binary block, got {len(blocks)}")
+    addr, image = blocks[0]
+    if len(image) != 41:
+        raise AssertionError(f"unexpected Z80 image size: {len(image)} bytes (expected 41)")
+    Path("build").mkdir(exist_ok=True)
+    Path("build/shogi-z80-single-source.bin").write_bytes(image)
+    digest = hashlib.sha256(image).hexdigest()
+    print(f"Z80 image: {len(image)} bytes; SHA-256 {digest}")
+    tables = {
+        kind: (code.get_symbol(symbol).evaluate(), count)
+        for kind, (symbol, count) in TABLES.items()
+    }
+    return addr, image, tables
+
+
+def execute(image: bytes, addr: int, table: int, count: int,
+            board: bytearray, source: int):
+    if len(image) + addr > BOARD_BASE:
+        raise AssertionError("Z80 program overlaps board workspace")
+    machine = Z80Machine()
+    machine.set_memory_block(addr, image)
+    machine.set_memory_block(BOARD_BASE, b"\xff" + bytes(compact_board(board)))
+    machine.set_memory_block(RETURN, b"\x76")  # HALT after RET
+    machine.set_memory_block(0xfffe, RETURN.to_bytes(2, "little"))
+
+    source_address = BOARD + source
+    machine.hl = source_address
+    machine.c = source_address & 0xff
+    machine.de = table
+    machine.b = count
+    machine.sp = 0xfffe
+    machine.f = 0
+    machine.pc = addr
+    machine.ticks_to_stop = 100_000
+    machine.run()
+    if not machine.halted:
+        raise AssertionError("Z80 routine did not return to HALT")
+    return machine.hl, machine.b, machine.f
+
+
+def check(path_data, board: bytearray, source: int, label: str):
+    addr, image, tables = path_data
+    kind = board[source]
+    if kind not in range(1, 9):
+        raise AssertionError(f"{label}: source must be a Black piece")
+    table, count = tables[kind]
+    result_hl, remaining, flags = execute(
+        image, addr, table, count, board, source)
+    expected = [
+        dst for src, dst in expected_moves(oracle_board(board), 0)
+        if src == source
+    ]
+    found = bool(flags & 0x40)
+    if not expected:
+        if found or remaining != 0:
+            raise AssertionError(
+                f"{label}: expected no move (Z=0,B=0), "
+                f"got Z={int(found)}, B={remaining}")
+        return
+    if not found or remaining == 0:
+        raise AssertionError(
+            f"{label}: expected a move (Z=1,B>0), "
+            f"got Z={int(found)}, B={remaining}")
+    target = result_hl - BOARD
+    if target not in expected:
+        raise AssertionError(
+            f"{label}: target {target} not in oracle list {expected}")
+    value = board[target]
+    if value not in (0, 0x80) and not (0x81 <= value <= 0x88):
+        raise AssertionError(f"{label}: target is blocked ({value:#x})")
+
+
+def main(path: str):
+    path_data = assemble(path)
+    cases = 0
+
+    board = start_position()
+    check(path_data, board, 80, "start-pawn")
+    cases += 1
+    check(path_data, board, 100, "start-rook")
+    cases += 1
+
+    for kind in range(1, 9):
+        board = mailbox()
+        source = 6 * 10 + 5
+        board[source] = kind
+        check(path_data, board, source, f"piece-kind-{kind}")
+        cases += 1
+
+    board = mailbox()
+    source = 6 * 10 + 5
+    board[source] = 3  # Knight
+    for delta in (-11, -10, -9, -1, 1, 9, 10, 11, -21, -19):
+        board[source + delta] = 1
+    check(path_data, board, source, "all-targets-blocked")
+    cases += 1
+
+    rng = random.Random(0x80B)
+    for index in range(60):
+        board = mailbox()
+        row = rng.randrange(3, 10)
+        col = rng.randrange(1, 8)
+        source = row * 10 + col
+        kind = rng.randrange(1, 9)
+        board[source] = kind
+        for _ in range(rng.randrange(1, 30)):
+            r = rng.randrange(2, 11)
+            c = rng.randrange(0, 9)
+            pos = r * 10 + c
+            if pos == source:
+                continue
+            other_kind = rng.randrange(1, 9)
+            side = rng.randrange(2)
+            board[pos] = other_kind | (0x80 if side else 0)
+        check(path_data, board, source, f"random-{index}")
+        cases += 1
+
+    print(f"Z80 selector passed: {len(path_data[1])} bytes; {cases} oracle cases.")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: z80_single_source_test.py SOURCE.asm")
+    main(sys.argv[1])
