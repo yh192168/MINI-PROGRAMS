@@ -14,7 +14,7 @@ CALLER = 0x0200
 RETURN = CALLER + 3
 BOARD_PAGE = 0x2000
 BOARD = BOARD_PAGE + 1
-VECTOR_COMMON_OFFSET = 17
+VECTOR_COMMON_OFFSET = 18
 TABLES = {
     1: (3, 1),  # Pawn
     2: (3, 1),  # Lance
@@ -50,8 +50,8 @@ def assemble(source_path: str, config_path: str) -> bytes:
         check=True,
     )
     image = image_path.read_bytes()
-    if len(image) != 27:
-        raise AssertionError(f"expected 27-byte 6502 image, got {len(image)}")
+    if len(image) != 28:
+        raise AssertionError(f"expected 28-byte 6502 image, got {len(image)}")
     digest = hashlib.sha256(image).hexdigest()
     print(f"6502 image: {len(image)} bytes; SHA-256 {digest}")
     return image
