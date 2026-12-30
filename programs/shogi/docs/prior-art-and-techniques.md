@@ -696,16 +696,16 @@ ELF32 saves 36 fixed bytes before machine-code differences. The measured program
 The exact same text-only Shogi interaction test was run against the final stripped/trimmed ELF32 binary. Results:
 
 - i386, GCC 15.2, `-m32 -Oz`: 4,365 B.
-- i386, GCC 15.2, `-m32 -march=i386 -Oz -flto -fpack-struct` with 4-byte internal stack boundary, nonreturning exit stub, reordered two-byte `Move` bitfields, algebraic mailbox index, direct valid-piece glyph lookup, shared glyph/drop name table, bounded hand-count formatting, passed input length, and reduced line-buffer bound check: **3,812 B** in conventional sectionless ELF32; **3,796 B** with the Linux/i386 overlapped-header container.
+- i386, GCC 15.2, `-m32 -march=i386 -Oz -flto -fpack-struct` with 4-byte internal stack boundary, nonreturning exit stub, reordered two-byte `Move` bitfields, algebraic mailbox index, direct valid-piece glyph lookup, shared glyph/drop name table, generated-Move reuse in the input parser, bounded hand-count formatting, passed input length, and reduced line-buffer bound check: **3,808 B** in conventional sectionless ELF32; **3,792 B** with the Linux/i386 overlapped-header container.
 - x86-64, GCC 15.2, compact startup: 4,128 B.
 
-The conventional 3,812 B ELF32 result is 316 bytes (7.66%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. SHA-256: `ae425c73bc5a8d1a1bd9369fae5b8c75200f97dfa856d9a6e82f843a0331c482`; the conventional i386 Makefile build, strip, trim and interaction test passed in [run 52772995108](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52772995108). The two-byte `Move` layout still retains a two-bit promotion field (`from:7`, `promote:2`, `to:7`), preserving validation of out-of-range promotion values.
+The conventional 3,808 B ELF32 result is 320 bytes (7.75%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. SHA-256: `1255cba5236acb16ebd135bbf9e867ab40a0c79656c044764032460f632d9930`; the conventional i386 Makefile build, strip, trim and interaction test passed in [run 52775094420](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094420). The two-byte `Move` layout still retains a two-bit promotion field (`from:7`, `promote:2`, `to:7`), preserving validation of out-of-range promotion values.
 
 ### Linux/i386 overlapped-header container
 
 A further container-format experiment places the single 32-byte `PT_LOAD` program header at file offset 32, overlapping the ELF section-table metadata fields that Linux's process loader does not need when no section table exists. The load segment begins at file offset 52 and virtual address `0x00200034`; the packed file keeps the first 64 bytes as the ELF/program-header region. This is a non-canonical Linux/i386 executable format, not a portable ELF optimization.
 
-The current integrated candidate is **3,796 B**, combining:
+The current integrated candidate is **3,792 B**, combining:
 - the Linux/i386 overlapped-header container (64-byte header region);
 - GCC `-march=i386`, which restricts instruction selection to the original i386 ISA;
 - `-fpack-struct`, applied consistently to every C translation unit in the freestanding terminal link. In this build it removes 4 bytes from the already-minimized 3,844-byte profile; the flag changes internal structure alignment, so all linked units must use the same setting and the binary must not be mixed with objects built under the normal structure ABI;
@@ -715,16 +715,17 @@ The current integrated candidate is **3,796 B**, combining:
 - shared piece-name storage for drop input parsing: the seven drop letters are checked against `names[k + 1]`, reusing the board glyph table instead of a second `PLNSGBR` constant.
 - bounded hand-count formatting for the standard-start-only profile. Every physical Shogi piece of a given kind is conserved by legal moves and drops, so no hand can contain 20 or more pawns or another piece kind. The formatter prints a fixed tens digit of `1` for counts from 10 through 18 and avoids general division/remainder operations;
 - passed input length from `line()` to `apply_human()`, avoiding a second scan of the NUL-terminated input;
+- direct reuse of the generated pseudo-legal `Move` in the human input parser. Once the generated candidate matches the parsed `from` and `to`, the terminal writes only its promotion bit and passes that candidate directly to `position_apply_legal_move()`, avoiding construction of a separate two-byte `Move` object;
 - the line-buffer bound check `n < cap - 1`, replacing the equivalent `n + 1 < cap` expression and saving another 4 bytes.
 
 The hand-count optimization is guarded by `MINI_SHOGI_HAND_COUNTS_LT20`; its test exercised every value from 0 through 18 and matched the exact expected hand output. It must not be enabled for a build that accepts arbitrary externally supplied positions or broken piece inventories. Input and reply buffers are both six bytes, enough for a maximum five-character USI action plus NUL; separate tests reject 6-, 7-, and 8-character inputs. The bitwise glyph path relies on the terminal's reachable piece-code invariant: empty is exactly 0; Black pieces are 1..14; White pieces are 17..30. The unused code 16 is not created by standard-start play.
 
-- SHA-256: `ca940c1ff7094ef3904557812360dec64f9151b1fd80cddd66af9ca5318c0f25`.
-- Makefile: `make terminal-size-i386-overlap` built, packed, and executed the 3,796-byte file; the matrix selected the same candidate in [CI run 52772995108](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52772995108).
+- SHA-256: `d6f83a48609653961d73bbc24893118b7bfbcf5ba7729ec2c48e166acc3c40a7`.
+- Makefile: `make terminal-size-i386-overlap` built, packed, and executed the 3,792-byte file; the matrix selected the same candidate in [CI run 52775094420](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094420).
 - The same CI run's `terminal-hand-bound-test` passed all 19 counts (0..18), `terminal-glyph-test` checked every reachable piece code, and `terminal-drop-parser-test` successfully parsed and applied all seven legal drop-piece letters.
-- Compared with conventional 3,812 B ELF32, this saves **16 B**. Compared with 4,128 B ELF64, it saves **332 B (8.04%)**.
+- Compared with conventional 3,808 B ELF32, this saves **16 B**. Compared with 4,128 B ELF64, it saves **336 B (8.14%)**.
 
-The `PT_LOAD` header uses the overlapped `e_shoff`/section-header metadata fields, so general-purpose ELF tools may reject, warn about, or misreport the file. The process loader was tested on Linux/i386-compatible CI runners. Keep the conventional 3,812 B ELF32 profile as the cleaner interoperability option; 3,796 B is the current measured minimum-size artifact.
+The `PT_LOAD` header uses the overlapped `e_shoff`/section-header metadata fields, so general-purpose ELF tools may reject, warn about, or misreport the file. The process loader was tested on Linux/i386-compatible CI runners. Keep the conventional 3,808 B ELF32 profile as the cleaner interoperability option; 3,792 B is the current measured minimum-size artifact.
 
 This is an executable-format / target-ABI optimization rather than a Shogi rule simplification. The trade-off is runtime compatibility: on x86-64 Linux, the kernel must provide IA32 compatibility. The x86-64 binary remains the fallback. The local analysis container used for artifact inspection did not support execution of ELF32, so the actual runtime pass comes from the GitHub Actions x86-64 Linux runner, not a local run.
 
@@ -802,3 +803,17 @@ The optimized glyph function also indexes `names[k]` directly, without an out-of
 - All 20 Ubuntu/macOS C11 jobs passed in [run 52772995169](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52772995169).
 
 This is another standard-start terminal-specific precondition, not a replacement for validation in a generic engine that can accept arbitrary external positions or piece codes.
+
+### Reuse the generated Move during human input
+
+After converting the user's four- or five-character move into 0..80 square indices, the terminal already generates the pseudo-legal candidate array to confirm the source/destination pair. Previously, it then rebuilt a separate `Move` structure from the parsed coordinates and passed that new value to the legal-move function.
+
+The terminal-only `MINI_SHOGI_USE_GENERATED_MOVE_INPUT` path now modifies the matching generated candidate's promotion field and passes that same candidate directly to `position_apply_legal_move()`. This is valid because the array was just produced by `generate_pseudo_legal()`, and the human input still has to match both coordinates exactly. Promotion eligibility, mandatory promotion, king safety, and the existing legal-move checks remain in the shared apply path.
+
+- Size: **3,792 B**, 4 bytes below the 3,796-byte shared-name build.
+- SHA-256: `d6f83a48609653961d73bbc24893118b7bfbcf5ba7729ec2c48e166acc3c40a7`.
+- The Makefile build, terminal interaction suite, hand-count test, glyph test, and seven-piece drop parser test passed; the independent size matrix selected the same candidate in [CI run 52775094420](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094420).
+- All 20 Ubuntu/macOS C11 jobs passed in [run 52775094383](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094383).
+
+The resulting conventional sectionless ELF32 is **3,808 B**, SHA-256 `1255cba5236acb16ebd135bbf9e867ab40a0c79656c044764032460f632d9930`. The overlapped-header image remains 16 bytes smaller.
+
