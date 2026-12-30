@@ -481,8 +481,8 @@ This removes generic decimal division/remainder code from the terminal formatter
 ### Verified build
 
 - Artifact: **3,872-byte** Linux/i386 overlapped-header ELF32.
-- SHA-256: \`e5255f958e815355ef042648e27704c30d312cefe9e610a61cf6e8ed5ecf89a5\`.
-- Conventional sectionless ELF32 fallback: **3,888 bytes**, SHA-256 \`3c5f037a06c5e3d65a50d53c5bde19c47bee00b4bab1f6a2a8487a075a48b904\`.
+- SHA-256: \`c925241707794dcb965454a24fbdcd70c887ca0b9b6e1ad35fce9dc45660c681\`.
+- Conventional sectionless ELF32 fallback: **3,888 bytes**, SHA-256 \`4d0be0afe76949b8ed028180431a0209ba7bd18341dc1f26114978400a2f203e\`.
 - Linux x86-64 fallback: 4,128 bytes, SHA-256 \`94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577\`.
 - Makefile path rebuilt, packed, and executed the 3,872-byte file; the 0..18 hand-count test also passed in [CI run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411).
 - The independent size matrix selected the same 3,872-byte candidate and the same SHA-256 in that run.
@@ -502,8 +502,8 @@ The maximum line length is therefore 2 + 7*4 + 1 = **31 bytes**. The formatter u
 Under \`MINI_SHOGI_HAND_COUNTS_LT20\`, the local array changed from 48 to 32 bytes. The hand-bound harness still passed every value 0..18. This reduced the function's stack allocation by 16 bytes, but the final executable remained **3,872 bytes**; this is a stack-usage improvement, not another file-size reduction.
 
 The updated 3,872-byte overlapped ELF32 now has SHA-256:
-\`e5255f958e815355ef042648e27704c30d312cefe9e610a61cf6e8ed5ecf89a5\`.
+\`c925241707794dcb965454a24fbdcd70c887ca0b9b6e1ad35fce9dc45660c681\`.
 The conventional 3,888-byte ELF32 has SHA-256:
-\`3c5f037a06c5e3d65a50d53c5bde19c47bee00b4bab1f6a2a8487a075a48b904\`.
+\`4d0be0afe76949b8ed028180431a0209ba7bd18341dc1f26114978400a2f203e\`.
 
 Both Makefile terminal and size-matrix jobs passed in [CI run 52730869304](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52730869304); the dedicated hand-count formatter test passed in the terminal job. The C11 Ubuntu/macOS and sanitizer workflow [run 52730869313](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52730869313) also passed all jobs.
