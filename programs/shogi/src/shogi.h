@@ -70,7 +70,21 @@ int game_history_push(GameHistory *history, const Position *position,
 int game_history_result(const GameHistory *history);
 
 /* A board move; promote selects optional or mandatory promotion. Drops use Drop. */
-#ifdef MINI_SHOGI_PACKED_MOVE
+#if defined(MINI_SHOGI_MOVE_PROMOTE_MID)
+typedef struct {
+    uint16_t from : 7;
+    uint16_t promote : 2;
+    uint16_t to : 7;
+} Move;
+_Static_assert(sizeof(Move) == 2, "mid-promotion Move must occupy exactly 2 bytes");
+#elif defined(MINI_SHOGI_MOVE_TO_FIRST)
+typedef struct {
+    uint16_t to : 7;
+    uint16_t from : 7;
+    uint16_t promote : 2;
+} Move;
+_Static_assert(sizeof(Move) == 2, "to-first Move must occupy exactly 2 bytes");
+#elif defined(MINI_SHOGI_PACKED_MOVE)
 typedef struct {
     uint16_t from : 7;
     uint16_t to : 7;
