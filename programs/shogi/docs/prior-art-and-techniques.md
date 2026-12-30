@@ -495,3 +495,19 @@ Sources:
   https://codegolf.stackexchange.com/questions/45179/smallest-chess-program/45513
 - 2019 377-byte demo announcement:
   https://www.pouet.net/prod.php?which=64962
+
+
+### Measured SM83/Game Boy helper
+
+The SM83 port was assembled with SDCC's Game Boy assembler and measures
+**21 bytes**: 11 B code + 10 B direction data. It uses DEC B + JR NZ in place
+of DJNZ. All 71 oracle cases pass in an instruction-set-compatible Z80
+emulator; this verifies the shared opcode subset and data contract, not the
+complete Game Boy startup/ROM environment. A fixed 32 KiB cartridge ROM
+would include header and padding and is a different size metric.
+
+- Image: `programs/shogi/sm83/shogi_single_source.s`
+- Size: **21 bytes**
+- SHA-256: `SM83_HASH_PLACEHOLDER`
+- CI: [run SM83_RUN_PLACEHOLDER](SM83_URL_PLACEHOLDER)
+
