@@ -598,3 +598,40 @@ These references support keeping two parallel goals:
 2. Narrow assembly components, used to study instruction density and calling-convention trade-offs.
 
 A component result such as 20 B or the unverified 9 B precomputed-target scanner cannot be substituted for the complete-game measurement. The best next complete-game work remains reducing duplicated rule logic, input/output overhead and executable-format overhead while rerunning the complete rule/protocol suite against the exact measured binary.
+
+
+## Further research checked on 2026-12-30
+
+### Z80 sizecoding techniques: specific ideas and relevance
+
+The SMS Power Z80 programming guide documents several relevant size techniques:
+- Prefer `DJNZ` for 8-bit loop counters because it combines decrement and relative branch.
+- Use `XOR A` rather than `LD A,0` when a register must be zeroed.
+- Use `ADD A,A` for a one-bit left shift when equivalent.
+- Consider 256-byte-aligned lookup tables so an index can be placed directly in L while H selects the page.
+- Replace a `CALL helper; RET` tail with `JP helper` when the caller does not need to resume afterward.
+
+The current 20-byte Z80 direction-list selector already uses `DJNZ` and a same-page board lookup (H is the board page; L is the indexed square). Its `OR A` tests a value that was just loaded, so there is no separate `CP 0` to remove. A page-aligned *direction table* is not currently used because the table is only ten bytes and the source-relative target calculation is a one-byte `ADD A,C`; changing that layout needs a measured whole-image comparison, not an assumption that table alignment is always smaller.
+
+Source: https://www.smspower.org/Development/Z80ProgrammingTechniques
+
+### tinyshogi: current standard-Shogi C11 implementation
+
+The public `lighttransport/tinyshogi` README describes a clean-room C11 standard 9×9 engine with CLI/USI interfaces, promotion, drops, nifu, dead-rank drops, uchifuzume, check/checkmate, fourfold repetition/perpetual-check handling and entering-king declaration. It also describes a Lean 4 rules formalization and multiple build systems.
+
+This is valuable as a modern rules/verification reference and a reminder that standard Shogi has substantially more behavior than the one-step selector experiments. The README does not publish a measured executable-file byte count, so it is not a binary-size benchmark. It is also a much larger search engine than the deterministic first-legal-action policy used by MINI-SHOGI.
+
+Source: https://github.com/lighttransport/tinyshogi
+
+### Petit Shogi: exclude variant-rule executables from the standard-Shogi byte table
+
+The Mini Shogi Computer Association page describes Petit Shogi's separate engine and shows a 5×5 position. That is a different board variant from standard 9×9 Shogi. Its executable should not enter the standard-Shogi size comparison unless a separate Mini Shogi category is intentionally created.
+
+Source: https://sites.google.com/view/minishogi/engines/petit-shogi
+
+### Current implications
+
+1. Keep measuring the complete executable separately from helper routines.
+2. Use the independent move oracle for every architecture-specific helper.
+3. Evaluate each Z80 coding idiom only against the assembled byte count and the full caller-plus-data contract.
+4. Preserve a modern standard-rule C11 implementation as a correctness reference; do not mistake its feature scope or README claims for a size result.
