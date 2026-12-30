@@ -186,10 +186,14 @@ static int apply_human(const char *s)
     while (s[n]) ++n;
 #endif
     if (n == 4 && s[1] == '*') {
-        static const char pieces[] = "PLNSGBR";
         Drop d;
         int k;
+#ifdef MINI_SHOGI_REUSE_GLYPH_NAMES
+        for (k = 0; k < 7 && s[0] != names[k + 1]; ++k) {}
+#else
+        static const char pieces[] = "PLNSGBR";
         for (k = 0; k < 7 && s[0] != pieces[k]; ++k) {}
+#endif
         if (k == 7 || !square(s[2], s[3], &d.to)) return 0;
         d.kind = (uint8_t)(k + PAWN);
         return position_apply_drop_if_king_safe(&game, d);
