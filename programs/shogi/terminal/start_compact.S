@@ -3,9 +3,9 @@
 .type _start,@function
 _start:
     /* Linux x86-64 enters an ELF process with RSP 16-byte aligned. */
-    call tiny_linux_main
+    call tiny_terminal_main
     movl %eax, %edi
-    /* tiny_linux_main returns 0, so RAX is zero before setting AL=60. */
+    /* tiny_terminal_main returns 0, so RAX is zero before setting AL=60. */
     movb $60, %al
     syscall
     hlt
