@@ -68,7 +68,7 @@ def execute(image: bytes, board: bytearray, source: int, kind: int):
     table = LOAD + VECTOR_COMMON_OFFSET + table_offset
     memory[0x00] = table & 0xff
     memory[0x01] = (table >> 8) & 0xff
-    memory[0x02] = (BOARD + source) & 0xff
+    memory[0x02] = source & 0xff
 
     # Execute a real JSR/RTS pair to test the subroutine calling convention.
     memory[CALLER:CALLER + 4] = [
