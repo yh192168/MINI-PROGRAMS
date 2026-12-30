@@ -276,3 +276,24 @@ GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGR
 - Reduction from the 4,176-byte release: **32 bytes (0.77%)**. Reduction from the original 4,816-byte release: **672 bytes (13.95%)**.
 
 This change relies on the declared standard-start-only terminal state and fixed capacity. It does not add SFEN support, repetition/perpetual-check history or complete tournament-ending adjudication.
+
+
+## 2026-12-30 — Compact Linux process entry reduces terminal game to 4,128 bytes
+
+### Change
+
+Added `terminal/start_compact.S` and switched the Makefile release target from `terminal/start.S` to this startup sequence.
+
+The new entry point relies on the System V AMD64 ABI's guarantee that the initial process RSP is 16-byte aligned. It therefore removes the previous `andq $-16,%rsp` realignment. It also omits RBP clearing because the release build omits frame pointers and unwind tables. Finally, the exit syscall number is written to AL after `tiny_terminal_main` returns zero in EAX.
+
+### Measured result
+
+- GCC: 15.2.0; Ubuntu 26.04; Linux x86-64.
+- One-load ELF, stripped and with non-loadable section metadata removed: **4,128 bytes**.
+- Previous verified release: 4,144 bytes.
+- Net file reduction: **16 bytes (0.386%)**.
+- SHA-256: `94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`.
+- Matrix candidate `gcc-compact-start`: [CI run 52690824272](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690824272), job and artifact upload successful.
+- Normal Makefile release: [CI run 52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719), terminal build, interaction test, and size report successful.
+
+The final stripped/trimmed file passed `terminal/test.py`, including legal move handling, rejection of invalid inputs, board/hands display, CPU reply and clean quit. The old `terminal/start.S` remains in the repository as a conservative startup reference.
