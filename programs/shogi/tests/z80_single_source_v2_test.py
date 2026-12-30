@@ -52,7 +52,7 @@ def assemble(path: str):
         raise AssertionError(
             f"unexpected Z80 image size: {len(image)} bytes (expected 20)")
     Path("build").mkdir(exist_ok=True)
-    Path("build/shogi-z80-single-source.bin").write_bytes(image)
+    Path("build/shogi-z80-single-source-v2.bin").write_bytes(image)
     digest = hashlib.sha256(image).hexdigest()
     print(f"Z80 image: {len(image)} bytes; SHA-256 {digest}")
     tables = {
