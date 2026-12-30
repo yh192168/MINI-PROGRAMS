@@ -696,9 +696,9 @@ ELF32 saves 36 fixed bytes before machine-code differences. The measured program
 The exact same text-only Shogi interaction test was run against the final stripped/trimmed ELF32 binary. Results:
 
 - i386, GCC 15.2, `-m32 -Oz`: 4,365 B.
-- i386, GCC 15.2, `-m32 -Oz -flto`: **3,948 B**.
+- i386, GCC 15.2, `-m32 -Oz -flto` with 4-byte internal stack boundary and a nonreturning exit stub: **3,944 B**.
 - x86-64, GCC 15.2, compact startup: 4,128 B.
 
-The 3,948 B ELF32 result is 180 bytes (4.36%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. The exact file's SHA-256 is `c9d656d15ce64f2e48476107084df4622e9e1eb220d647db2f77c4a353818ff8`; matrix CI [run 52691978632](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52691978632) built and passed the final interaction test.
+The 3,944 B ELF32 result is 184 bytes (4.46%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. The exact file's SHA-256 is `d46fdb0f03af8c7ab707ca5231155d7198374ec3576efb666e5b51930306e654`; matrix CI [run 52693118537](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52693118537) built and passed the final interaction test. The Makefile target reproduced the same file size and hash in [terminal CI run 52693472115](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52693472115).
 
 This is an executable-format / target-ABI optimization rather than a Shogi rule simplification. The trade-off is runtime compatibility: on x86-64 Linux, the kernel must provide IA32 compatibility. The x86-64 binary remains the fallback. The local analysis container used for artifact inspection did not support execution of ELF32, so the actual runtime pass comes from the GitHub Actions x86-64 Linux runner, not a local run.
