@@ -15,6 +15,8 @@ void position_start(Position *p)
         0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
     };
 
+/* Terminal-only contract: p points to static BSS storage already zeroed by the ELF loader.
+   Omit these clears only in that private entry path; the reference API keeps them. */
 #ifndef MINI_SHOGI_STARTPOS_ZEROED_STORAGE
     for (int i = 0; i < SHOGI_SQUARES; ++i)
         p->board[i] = EMPTY;
