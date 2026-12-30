@@ -14,7 +14,7 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 	-DSHOGI_MAX_MOVES=523
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
-TERMINAL_I386_FLAGS = $(TERMINAL_FLAGS) -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MOVE_PROMOTE_MID -DMINI_SHOGI_MAILBOX_LINEAR_INDEX
+TERMINAL_I386_FLAGS = $(TERMINAL_FLAGS) -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MOVE_PROMOTE_MID -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -DMINI_SHOGI_GLYPH_FAST
 TERMINAL_I386_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
 TERMINAL_I386_OVERLAP_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
