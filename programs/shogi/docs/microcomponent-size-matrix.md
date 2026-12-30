@@ -6,6 +6,9 @@ Research snapshot: 2026-12-30. These are **measured helper payloads/subroutines*
 
 | Image | CPU / format | Bytes | What it does | Included in the image | Caller-supplied state not counted | Verification |
 |---|---|---:|---|---|---|---|
+| `shogi_precomputed_target_scan.asm` | Z80 raw binary, ORG 8000h | **9 B** | Scans a caller-precomputed candidate-target list and returns the first available square | 9 B scan code; no vector data | Source selection, movement geometry, target-list construction, board page setup, loader | 71 oracle cases; SHA-256 `38f88f800278a0b301a692f29ffd0d1d511d73daa9f6fb80fdd0facc9ba8f236`; [CI run 52687703490](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52687703490) |
+| `shogi_single_source_v2.s` | SM83 raw linked code/data image, SDCC 4.5.0 at 8000h | **20 B** | Selected-source one-step selector; HL+ advances vector list, DE addresses board | 10 B code + 10 B direction data | Source selection; HL/C/D/B setup; board initialization; Game Boy startup/header/ROM wrapper | 71 oracle cases; SHA-256 `35c27ca419f3c9219ef6f4861428fda5b7a9751d888b72a60ad57fbafa0294d4`; [CI run 52689583139](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583139) |
+| `shogi_first_move_compact_df0.asm` | 8086 DOS COM entry profile, NASM 3.01 | **74 B** | Scans caller-provided compact mailbox for one Black one-step candidate | Code + lookup data; same image as 75 B variant minus `CLD` | Compact-board construction; entry must have DF=0 | 71 oracle cases; SHA-256 `69d9eac1882a7c19d49e708b4b8b7d42fc0da75ea091bedd7a0178edd8f0b88f`; [CI run 52688770796](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52688770796) |
 | `shogi_single_source.asm` | Z80 raw binary, ORG 8000h | **21 B** | Tests one caller-selected Black piece's one-step destinations using its vector list | 11 B loop + 10 B shared vector data (8 common offsets + 2 Knight offsets) | Source selection; HL/C/DE/B setup; board initialization; loader or BASIC stub | 71 independent oracle cases; SHA-256 `a0d399ee2bd0d90b3058c46e0c94edad66fbf72e04a8f89e097df2154c6fd63e`; [CI run 52669668077](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52669668077) |
 | `shogi_single_source.s` | SM83 raw linked code/data image, SDCC 4.5.0 at 8000h | **21 B** | Same selected-source one-step selector using SM83 instructions | 11 B code + 10 B shared vector data | Source selection; HL/C/DE/B setup; board initialization; Game Boy startup/header/ROM wrapper | 71 oracle cases in a Z80 emulator for the shared base-opcode subset; SHA-256 `6b01c894961d04971bf1fa8be4d1232a22539103dd765b2a8faa5a3f79c2bedc`; [CI run 52679561877](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679561877) |
 | `shogi_single_source_v2.asm` | Z80 raw binary, ORG 8000h | **20 B** | Same selected-source one-step selector, with zero-empty board encoding | 10 B loop + 10 B shared vector data | Source selection; vector-list pointer/count and HL/C setup; board compaction/initialization; loader | 71 independent oracle cases; SHA-256 `431cf0beb2cd1c4630c557e8d67fa4b30461df7028da9b09e676a7c23c65d999`; [CI run 52671906430](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52671906430) |
@@ -196,39 +199,37 @@ separate COM entry profile whose scan registers are initialized by the image.
 
 ## What the sizes do not mean
 
-- The 20 B Z80, 21 B Z80, 21 B SM83, 22 B 8080, 28 B 6502, 27 B 8086, 45 B 8086, 61 B 8086 and 75 B 8086 entries implement different entry conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
-- The 20/21 B Z80, 21 B SM83, 22 B 8080, 28 B 6502, 27 B 8086 and 45 B 8086 helpers test one selected piece. Their caller must select a source and provide a piece-specific direction representation.
+- The 9 B Z80 precomputed-target scanner, 20 B Z80 and SM83 vector-list selectors, 21 B predecessor selectors, 22 B 8080 and 28 B 6502 helpers, and 27/45/61/74/75 B 8086 profiles implement different entry conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
+- The 20 B Z80/SM83, 21 B Z80/SM83 predecessor, 22 B 8080, 28 B 6502, 27 B 8086 and 45 B 8086 helpers test one selected piece. Their caller must select a source and provide a piece-specific direction representation. The 9 B Z80 scanner goes further in narrowing its contract: the caller supplies an already-expanded candidate-target list.
 - The 61 B routine scans a board but does not provide board setup, move input/output, turn management, full move rules, or game adjudication.
-- The 75 B image is an entry-point COM profile but still relies on caller-provided board state.
+- The 74 B and 75 B images are entry-point COM profiles but still rely on caller-provided board state; the 74 B variant additionally requires DF=0 on entry.
 - None implements promotion, hands/drops, slider rays, king-safety filtering, checkmate, repetition, or complete Shogi.
 - The smallest verified human-playable standard-start terminal engine remains 4,144 B; it is a different and substantially broader contract.
 
 The proposed Guinness title is for a standalone program that plays Shogi. These component measurements are engineering benchmarks, **not Guinness record attempts or evidence that a complete Shogi game fits in these byte counts**. The final accepted metric, platform and evidence requirements must come from Guinness-specific guidelines.
 
 
-## Unverified ABI experiment — 9-byte Z80 precomputed-target scan
+## Verified narrow-ABI experiment — 9-byte Z80 precomputed-target scan
 
-A new candidate source is available at [`z80/shogi_precomputed_target_scan.asm`](../z80/shogi_precomputed_target_scan.asm). Its expected instruction encoding is 9 bytes, but this is not yet an assembler-measured or CI-verified result. Unlike the 20-byte vector-list helper, it receives caller-precomputed absolute target low bytes and contains no direction data. The caller therefore performs source-relative address generation and geometric candidate-list construction outside the measured helper. It is a narrower scan primitive, not an equivalent 9-byte replacement for the 20-byte helper.
+The source [`z80/shogi_precomputed_target_scan.asm`](../z80/shogi_precomputed_target_scan.asm) assembled to **9 bytes** with the Z80 assembler. The exact image is `1A 13 6F 7E B7 C8 10 F8 C9`, SHA-256 `38f88f800278a0b301a692f29ffd0d1d511d73daa9f6fb80fdd0facc9ba8f236`. It passed 71 independent oracle cases in [CI run 52687703490](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52687703490).
 
-The harness is [`tests/z80_precomputed_target_scan_test.py`](../tests/z80_precomputed_target_scan_test.py). It checks the exact assembled length and compares returned targets with the independent move oracle. See [the experiment's ABI and accounting notes](z80-precomputed-target-scan.md). Do not add this candidate to the verified-size leaderboard until CI records the exact bytes, SHA-256 and passing test result.
+Unlike the 20-byte vector-list helper, it receives caller-precomputed candidate target low bytes and contains no direction data. The caller therefore performs source-relative address generation and geometric candidate-list construction outside the measured helper. It is a narrower scan primitive, not an equivalent 9-byte replacement for the 20-byte helper. See [the experiment's ABI and accounting notes](z80-precomputed-target-scan.md).
 
+## Verified 8086 DF=0 entry-state experiment
 
-## Unverified 8086 DF=0 entry-state experiment
+The source `dos8086/shogi_first_move_compact_df0.asm` is identical to the verified 75-byte compact entry source except that it removes the one-byte `CLD` at entry. NASM 3.01 produced **74 B**; the `-Ox` image was byte-identical. The 74-byte image passed 71 oracle cases with DF=0; the 75-byte control passed 71 cases with DF=1. CI: [run 52688770796](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52688770796). SHA-256: `69d9eac1882a7c19d49e708b4b8b7d42fc0da75ea091bedd7a0178edd8f0b88f`.
 
-The new source `dos8086/shogi_first_move_compact_df0.asm` is identical to the verified 75-byte compact entry source except that it removes the one-byte `CLD` at entry. Its expected size is 74 B, with the same mailbox, piece-class mapping, one-step-only movement and register return convention. The new test harness sets EFLAGS=0 and exercises the 71-case oracle set; the original 75-byte test remains the DF=1 control.
+This saves one byte solely by narrowing the entry-state contract. The DF=0 precondition must be supplied by the caller/platform; it is not guaranteed by this routine. A DF=1 caller makes `LODSB` traverse the direction table in reverse. The 75-byte version remains the safe choice where entry DF is unspecified. See [the verified 74-byte DF=0 notes](100-byte-target.md#verified-74-byte-dos-com-variant-with-df0-precondition-2026-12-30).
 
-This reduces the measured image by one byte only by narrowing the entry-state contract. The DF=0 precondition must be supplied by the caller/platform; it is not guaranteed by this routine. A DF=1 caller makes `LODSB` traverse the direction table in reverse. The candidate remains unverified until NASM 3.01 produces an exact 74-byte image and the Unicorn tests pass. See [the 74-byte DF=0 experiment notes](100-byte-target.md#unverified-74-byte-dos-com-variant-with-df0-precondition-2026-12-30).
+## Verified 20-byte SM83 auto-increment selector
 
-## Unverified SM83 auto-increment selector candidate
+The Game Boy SM83 source `sm83/shogi_single_source_v2.s` uses `LD A,(HL+)` to load a direction byte and increment the vector pointer in one instruction. The board page is kept in D, the target low byte is placed in E, and the board square is read with `LD A,(DE)`.
 
-A second SM83 version uses the Game Boy instruction `LD A,(HL+)` to load a direction byte and increment the vector pointer in one byte. The board page is kept in D, the candidate's low byte is placed in E, and the board square is read with `LD A,(DE)`. This replaces the prior SM83 sequence `LD A,(DE); INC DE; ... LD L,A; LD A,(HL)` with an SM83-specific arrangement.
-
-- Source: `sm83/shogi_single_source_v2.s`
-- Expected image: **20 B** (10 B code + 10 B direction data)
-- Expected code bytes: `2A 81 5F 1A B7 C8 05 20 F7 C9`
+- Exact image: **20 B** (10 B code + 10 B direction data).
+- Code bytes: `2A 81 5F 1A B7 C8 05 20 F7 C9`.
 - Caller ABI: HL=direction-list pointer; C=source low byte; D=board-page high byte; B=direction count (1..8); E is overwritten.
 - Return: B>0 and DE=target when found; B=0 when all candidates are blocked.
-- Test: 71 oracle cases, exact linked-image assertion, and a small interpreter for the nine SM83 opcodes used by the helper.
-- Verification: local opcode-level test passed 71 cases; SDCC/SDASGB assembly and linked-image SHA-256 are **pending** because the toolchain is not installed in the local container. The CI workflow has been added but no run result has been observed.
+- SHA-256: `35c27ca419f3c9219ef6f4861428fda5b7a9751d888b72a60ad57fbafa0294d4`.
+- CI: 71 oracle cases passed in [run 52689583139](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583139).
 
-This candidate is not yet a verified 20-byte SM83 result. It is a component-only one-step selector; it does not trace sliding rays or implement full Shogi rules. Do not replace the verified 21-byte SM83 entry in the size table until the configured assembly/test workflow passes.
+This is a verified one-byte reduction from the prior 21-byte SM83 helper. It is not a complete Game Boy ROM or a playable Shogi program; it remains a caller-selected, one-step pseudo-legal selector.
