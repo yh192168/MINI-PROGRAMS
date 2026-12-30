@@ -155,6 +155,74 @@ build_elf32_min()
 }
 
 
+build_elf32_overlap_min()
+{
+    name=$1
+    shift
+    stage="$OUT_DIR/$name.stage"
+    raw="$OUT_DIR/$name.raw"
+    bin="$OUT_DIR/$name"
+    log="$OUT_DIR/$name.log"
+
+    if ! "$CC" -m32 -Isrc "$@" \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -ffunction-sections -fdata-sections \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -no-pie -Wl,-e,_start \
+        -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-T,terminal/elf-i386-overlap-stage.ld \
+        terminal/tiny_terminal.c "$I386_START_SOURCE" src/position.c src/movegen.c \
+        -o "$stage" >"$log" 2>&1; then
+        printf 'ELF32_OVERLAP_BUILD_FAILED %-13s\n' "$name"
+        cat "$log"
+        return
+    fi
+    if [ -n "$(nm -u "$stage" 2>/dev/null)" ]; then
+        printf 'ELF32_OVERLAP_UNDEFINED_SYMBOLS %-5s\n' "$name"
+        nm -u "$stage" | tee -a "$log"
+        return
+    fi
+    if ! objcopy -O binary --gap-fill=0 "$stage" "$raw" \
+        >"$OUT_DIR/$name-objcopy.log" 2>&1; then
+        printf 'ELF32_OVERLAP_RAW_FAILED %-16s\n' "$name"
+        cat "$OUT_DIR/$name-objcopy.log"
+        return
+    fi
+
+    entry=$(nm -n "$stage" | awk '$3 == "_start" { print "0x" $1; exit }')
+    bss_end=$(nm -n "$stage" | awk '$3 == "__bss_end" { print "0x" $1; exit }')
+    if [ -z "$entry" ] || [ -z "$bss_end" ]; then
+        printf 'ELF32_OVERLAP_SYMBOL_FAILED %-12s\n' "$name"
+        nm -n "$stage" | tee -a "$log"
+        return
+    fi
+    if ! python3 terminal/pack_overlapped_elf32.py "$raw" "$entry" "$bss_end" "$bin" \
+        >"$OUT_DIR/$name-pack.log" 2>&1; then
+        printf 'ELF32_OVERLAP_PACK_FAILED %-13s\n' "$name"
+        cat "$OUT_DIR/$name-pack.log" | tee -a "$log"
+        return
+    fi
+    if ! python3 terminal/test.py "$bin" >"$OUT_DIR/$name-test.log" 2>&1; then
+        printf 'ELF32_OVERLAP_TEST_FAILED %-13s\n' "$name"
+        cat "$OUT_DIR/$name-test.log" | tee -a "$log"
+        return
+    fi
+
+    bytes=$(wc -c < "$bin" | tr -d ' ')
+    hash=$(sha256sum "$bin" | awk '{print $1}')
+    printf '%-28s %6s bytes  %s\n' "$name" "$bytes" "$hash"
+    if [ "$bytes" -lt "$BEST" ]; then
+        BEST=$bytes
+        BEST_NAME=$name
+        BEST_FILE=$bin
+    fi
+}
+
+
 COMMON=(-std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
         -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
 printf 'Compiler: %s\n' "$("$CC" --version 2>/dev/null | head -n 1)"
@@ -248,6 +316,10 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     # All access remains field-based; only the bit positions change.
     build_elf32_min gcc-i386-stack4-nohlt-promote-mid-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MOVE_PROMOTE_MID -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_min gcc-i386-stack4-nohlt-to-first-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MOVE_TO_FIRST -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    # Linux/i386-only non-canonical ELF: put the single program header at
+    # file offset 32, overlapping unused section-table fields, then map the
+    # loadable file from offset 52. This reduces fixed headers 84 -> 64 bytes.
+    build_elf32_overlap_min gcc-i386-overlap-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     # Compare the rollback-based in-place legal-move commit path on i386.
     build_elf32_min gcc-i386-stack4-nohlt-inplace-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_INPLACE_LEGAL_MOVE -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     I386_START_SOURCE=$SAVED_I386_START_SOURCE
