@@ -48,7 +48,7 @@ def check(path: str) -> None:
         raise AssertionError(f"bottom back rank incorrect: {tuple(initial[100:109])!r}")
     if tuple(initial[20:29]) != tuple(x ^ 0xFF for x in back):
         raise AssertionError(f"top back rank incorrect: {tuple(initial[20:29])!r}")
-    if tuple(initial[80:89]) != (PAWN,) * 9 or tuple(initial[40:49]) != (0xF7,) * 9:
+    if tuple(initial[80:89]) != (PAWN,) * 9 or tuple(initial[40:49]) != (ENEMY_PAWN,) * 9:
         raise AssertionError("pawn ranks incorrect")
     if tuple(initial[i] for i in (31, 37, 91, 97)) != (246, 251, ROOK, BISHOP):
         raise AssertionError("rook/bishop initial squares or compacted IDs are incorrect")
