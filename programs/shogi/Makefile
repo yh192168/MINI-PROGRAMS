@@ -117,13 +117,6 @@ terminal-hand-bound-test: terminal/hand_bound_test.c terminal/hand_bound_test.py
 		-o mini-shogi-hand-bound-test
 	python3 terminal/hand_bound_test.py ./mini-shogi-hand-bound-test
 
-# Verify the compile-time hand-count fast path over its proven 0..18 range.
-terminal-hand-bound-test: terminal/hand_bound_test.c terminal/hand_bound_test.py terminal/tiny_terminal.c src/position.c src/movegen.c src/shogi.h
-	$(CC) $(CPPFLAGS) -std=c11 -O2 -DMINI_SHOGI_HAND_COUNTS_LT20 \
-		terminal/hand_bound_test.c src/position.c src/movegen.c \
-		-o mini-shogi-hand-bound-test
-	python3 terminal/hand_bound_test.py ./mini-shogi-hand-bound-test
-
 size:
 	sh bench/measure-size.sh
 
