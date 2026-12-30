@@ -3447,3 +3447,44 @@ Expected code bytes: `2A 81 5F 1A B7 C8 05 20 F7 C9` (10 bytes), followed by the
 ### Local result and limitations
 
 A local instruction interpreter executed the exact expected 20-byte image for **71 differential cases** (initial-position pawn/lance, all eight unpromoted piece kinds, a fully blocked Knight, and 60 deterministic random boards). The separate local custom-interpreter harness passed Python syntax compilation. The committed SDASGB test wrapper itself has not been run locally. SDCC/SDASGB is not installed in the local container, so the source has not yet been assembled there and the linked image/hash have not been observed. No successful GitHub Actions run is yet visible. The candidate remains unverified and is not included in the verified-size leaderboard.
+
+
+## 2026-12-30 — CI verification of three new microcomponent results
+
+The earlier candidate entries in this log were written before their GitHub Actions jobs ran. The following follow-up results supersede those pending-verification notes.
+
+### Z80 precomputed-target scanner: verified 9 B
+
+- CI: [run 52687703490](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52687703490), job `z80-precomputed-scan`, success.
+- SDCC is not involved; the workflow assembled with the Z80 package's assembler and executed with its emulator.
+- Exact raw image: 9 bytes, `1A 13 6F 7E B7 C8 10 F8 C9`.
+- SHA-256: `38f88f800278a0b301a692f29ffd0d1d511d73daa9f6fb80fdd0facc9ba8f236`.
+- Test: 71 independent oracle cases passed.
+- Scope remains narrow: the caller supplies the target-address list after doing source selection, piece geometry, slider ray generation and edge handling. This 9-byte scanner is not an equivalent replacement for the 20-byte direction-list selector.
+
+### DOS 8086 compact entry selector: verified 74 B with DF=0
+
+- CI: [run 52688770796](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52688770796), job `compare-df-contracts`, success.
+- NASM version: 3.01. The 75-byte control assembled to 75 B; the DF=0 variant assembled to 74 B. The `-Ox` output for the 74-byte source was byte-identical.
+- 75-byte control SHA-256: `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
+- 74-byte candidate SHA-256: `69d9eac1882a7c19d49e708b4b8b7d42fc0da75ea091bedd7a0178edd8f0b88f`.
+- Tests: 75-byte control passed 71 oracle cases with DF=1; 74-byte candidate passed 71 oracle cases with DF=0.
+- The source difference is solely removal of `CLD`. The 74-byte profile is valid only when entry DF is known to be zero. Keep the 75-byte profile for an unspecified direction-flag entry state.
+
+### SM83/Game Boy selector: verified 20 B
+
+- CI: [run 52689583139](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583139), job `sm83-selector`, success.
+- SDCC/SDASGB version: SDCC 4.5.0 from the Ubuntu runner.
+- Exact image: 20 bytes (10 B code + 10 B direction data).
+- Code bytes: `2A 81 5F 1A B7 C8 05 20 F7 C9`.
+- SHA-256: `35c27ca419f3c9219ef6f4861428fda5b7a9751d888b72a60ad57fbafa0294d4`.
+- Test: exact linked image asserted byte-for-byte; 71 oracle cases passed.
+- The result is one byte smaller than the earlier 21-byte SM83 version and ties the 20-byte Z80 direction-list selector under its own register ABI.
+
+### Complete text-only game regression
+
+The ordinary Linux x86-64 text-only terminal game was rebuilt and tested again in [terminal run 52689583084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583084). Both the terminal job and size-matrix job succeeded. The stripped/trimmed executable remains **4,144 bytes**, SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`, and the final artifact passed the existing interaction test.
+
+### Accounting rule
+
+The 9 B, 20 B and 74 B results are verified **components**, not playable Shogi programs. The complete human-playable text-only profile remains 4,144 B under its documented standard-start and terminal-UX contract. Never rank the helper images as though they implement the same behavior as the complete game.
