@@ -354,3 +354,31 @@ The selected 3,944-byte candidate is `gcc-i386-stack4-nohlt-lto`:
 - CI: [run 52693118537](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52693118537), size-matrix job successful; candidate passed the same terminal interaction test.
 
 The Makefile's `terminal-build-i386` and `terminal-size-i386` targets now use this candidate's startup source and stack-boundary flags. The subsequent terminal CI run is required to certify that the exact Makefile path reproduces the matrix artifact.
+
+## 2026-12-30 — Move bitfield ordering reduces the playable i386 ELF to 3,932 bytes
+
+### Experiment
+
+The \`Move\` value uses two bytes: seven bits for \`from\`, seven for \`to\`, and two for \`promote\`. The default compact order was \`from:7, to:7, promote:2\`. Two alternative field orders were compiled with the same i386 flags and the exact same terminal interaction test:
+
+1. \`from:7, promote:2, to:7\` — \`MINI_SHOGI_MOVE_PROMOTE_MID\`.
+2. \`to:7, from:7, promote:2\` — \`MINI_SHOGI_MOVE_TO_FIRST\`.
+
+Both assembled to 3,932 bytes. The first was selected because it preserves \`from\` in the least-significant seven bits, as in the prior layout, while moving the promotion field before the destination field.
+
+### Verified measurement
+
+- Candidate: \`gcc-i386-stack4-nohlt-promote-mid-lto\`.
+- ABI/toolchain: GCC 15.2.0, Linux i386, \`-m32 -Oz -flto\`, 4-byte internal stack boundary, nonreturning i386 startup.
+- \`Move\` representation: \`from:7\`, \`promote:2\`, \`to:7\`, still exactly two bytes.
+- Final stripped/trimmed ELF32 size: **3,932 bytes**.
+- SHA-256: \`51e4f7e14ce94f06e9925213481036ed6d4f2f177e3e9c043c01bad667549bd8\`.
+- The alternate \`to:7, from:7, promote:2\` order also measured 3,932 B; SHA-256: \`98d61d7da11d5d87f7020b4089b5e5ac14ea658b0a013fe6f21e552efd3710a2\`.
+- Matrix CI: [run 52694181283](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52694181283). Both alternative field orders passed the terminal interaction tests; the matrix selected the \`promote-mid\` layout.
+- Makefile release CI: [run 52695134819](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52695134819). The exact \`terminal-size-i386\` path rebuilt the 3,932-byte ELF, passed the post-trim interaction tests, and reproduced the SHA-256 above.
+
+### Size effect
+
+Compared with the previous 3,944-byte profile, the two-byte structure layout change saves **12 bytes** in the final executable. The structure remains two bytes and keeps a two-bit promotion field; values greater than one remain representable and can still be rejected by existing validation logic. No Shogi rule or user-visible command was removed.
+
+The default x86-64 build remains the 4,128-byte fallback. The i386 Makefile release now enables \`MINI_SHOGI_MOVE_PROMOTE_MID\` in \`TERMINAL_I386_FLAGS\`.
