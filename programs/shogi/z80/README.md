@@ -55,13 +55,39 @@ the caller select a source square before calling the helper.
 
 | Source | Size | Caller board format | Oracle tests | SHA-256 |
 |---|---:|---|---:|---|
+| `shogi_first_move_inline.asm` | **53 B** | Same packed board; inlined candidate loop; returns source low byte in C | 132 | `5924415c21dd5772ec9083163bfd8c775833ab65a8cedac7ae1fe49da2d4cd37` |
 | `shogi_first_move_packed.asm` | **60 B** | Packed direction-count/offset metadata in each Black piece byte | 132 | `60757bc740b39ddfe39b0984e27bd161c9d6e729c2134771d359d78bf3f720ce` |
 | `shogi_first_move.asm` | **79 B** | Compact piece classes 1..7, with an embedded class-to-vector table | 132 | `f7713a24a3bfd9db87358ef270f91627723755a81cd359065b08aa8a07b1d40a` |
 
 Both are raw Z80 code/data images assembled at ORG `8000h`, scanned against a
 256-byte page at `2000h`, and compared with the independent Shogi move oracle.
 The exact candidates and both 132-case test runs are in
-[Z80 CI run #50](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679636034).
+[Z80 CI run #50](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679636034) and [the later inlined-selector run](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52680415210).
+
+### 53-byte inlined packed-board profile
+
+The 53-byte image uses the same packed 256-byte board as the 60-byte profile,
+but removes the helper `CALL`/return boundary. The direction-check loop is
+inlined into the board scan. It also avoids saving and restoring the source
+pointer on the stack: the source page is fixed at `20h`, the source's low
+byte is retained in C, and the target is returned in HL.
+
+- Entry: `first_move` at `800Ah` (the first 10 bytes are direction data).
+- Caller board: 256 bytes at `2000h`, with the packed metadata values in the
+  60-byte profile.
+- Found: C = source low byte, HL = target address, carry clear.
+- No candidate: carry set.
+- Size: **53 bytes**; SHA-256
+  `5924415c21dd5772ec9083163bfd8c775833ab65a8cedac7ae1fe49da2d4cd37`.
+- Verification: 132 independent oracle cases passed in
+  [Z80 CI run](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52680415210).
+
+The 7-byte reduction from 60 to 53 bytes comes from replacing
+`CALL selector; JR Z,found` and the separate selector's two return
+instructions with a single inline loop, then using C as the source-low-byte
+return instead of pushing the source pointer and popping it into DE. This is
+a narrower return ABI than the 60-byte profile, which returns the full source
+address in DE.
 
 ### 60-byte packed-board profile
 
