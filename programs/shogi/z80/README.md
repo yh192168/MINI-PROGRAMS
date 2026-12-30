@@ -49,20 +49,57 @@ The maintained test uses the independent, emulator-independent Shogi move oracle
 
 ## Full-board selector variants
 
-Two additional Z80 profiles now search the compact board for the first source
+Four Z80 profiles now search the compact board for the first source
 piece with an available one-step candidate. These remove the requirement that
 the caller select a source square before calling the helper.
 
 | Source | Size | Caller board format | Oracle tests | SHA-256 |
 |---|---:|---|---:|---|
+| `shogi_first_move_signpacked.asm` | **51 B** | Sign-bit board classification; packed count/offset; returns source low byte in C | 132 | `24af795d9cd4933d6c5a863460da8340045f7d63a8193377fc20a941936c8d28` |
 | `shogi_first_move_inline.asm` | **53 B** | Same packed board; inlined candidate loop; returns source low byte in C | 132 | `5924415c21dd5772ec9083163bfd8c775833ab65a8cedac7ae1fe49da2d4cd37` |
 | `shogi_first_move_packed.asm` | **60 B** | Packed direction-count/offset metadata in each Black piece byte | 132 | `60757bc740b39ddfe39b0984e27bd161c9d6e729c2134771d359d78bf3f720ce` |
 | `shogi_first_move.asm` | **79 B** | Compact piece classes 1..7, with an embedded class-to-vector table | 132 | `f7713a24a3bfd9db87358ef270f91627723755a81cd359065b08aa8a07b1d40a` |
 
-Both are raw Z80 code/data images assembled at ORG `8000h`, scanned against a
+All are raw Z80 code/data images assembled at ORG `8000h`, scanned against a
 256-byte page at `2000h`, and compared with the independent Shogi move oracle.
 The exact candidates and both 132-case test runs are in
 [Z80 CI run #50](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679636034) and [the later inlined-selector run](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52680415210).
+
+### 51-byte sign-packed profile
+
+The 51-byte candidate uses the same direction data, inline scan/check loop,
+and return ABI as the 53-byte profile. It changes only the compact board
+encoding and the source-piece skip test.
+
+- Entry: `first_move` at `800Ah`; the first 10 bytes are direction data.
+- Board: 256 bytes at `2000h`.
+- Empty / White piece: `00h`.
+- Sentinel and unused page padding: `7Fh`.
+- Black piece byte: bit 7 set; bits 4..6 contain direction-count minus one;
+  bits 0..3 contain the direction-vector offset.
+- Found: C = source low byte, HL = target address, carry clear.
+- No candidate: carry set.
+- Size: **51 bytes**; SHA-256
+  `24af795d9cd4933d6c5a863460da8340045f7d63a8193377fc20a941936c8d28`.
+- Verification: 132 independent oracle cases passed in
+  [Z80 CI run #90](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52682557651).
+
+The board scan uses `OR A; JP P,scan_next`: both zero-valued empty/White
+squares and the positive `7Fh` sentinel are skipped in four bytes. Every
+Black piece has bit 7 set, so it falls through to candidate processing. This
+replaces the 53-byte profile's six-byte empty/sentinel pair of checks.
+The new count encoding costs one extra byte to decode (the high nibble stores
+count-minus-one), leaving a net saving of two bytes.
+
+| Piece | Packed byte | Count | Vector offset |
+|---|---:|---:|---:|
+| Pawn / Lance | `83h` | 1 | 3 |
+| Knight | `98h` | 2 | 8 |
+| Silver | `C3h` | 5 | 3 |
+| Gold / promoted minor | `D0h` | 6 | 0 |
+| Bishop | `B4h` | 4 | 4 |
+| Rook | `B0h` | 4 | 0 |
+| King / Horse / Dragon | `F0h` | 8 | 0 |
 
 ### 53-byte inlined packed-board profile
 
@@ -141,7 +178,7 @@ evasion, uchifuzume, repetition, text input/output, turn loop, or game-end
 adjudication. Board construction and conversion into the compact 256-byte
 representation are caller work and are not counted in the executable.
 
-The 60-byte result is smaller than the 79-byte version under its specified
+The 51-byte sign-packed result is currently the smallest full-board selector. The 53-byte and 60-byte packed profiles provide alternative metadata/return ABIs. The 60-byte result is smaller than the 79-byte version under its specified
 prepacked-board ABI. It is not automatically smaller once caller-side board
 conversion is included. The 4,144-byte Linux x86-64 terminal game remains
 the separate human-playable standard-start profile.
