@@ -2,7 +2,7 @@ bits 16
 cpu 8086
 org 0x100
 
-; 80-byte-track experiment: return one Black pseudo-legal adjacent move.
+; sub-91-byte mask-table experiment: return one Black pseudo-legal adjacent move.
 ; Caller supplies a 10x13 mailbox at 1001h with a guard at 1000h.
 ; 00 = sentinel, 80h = empty, 01..08 = Black, 81h..88h = White.
 ; Sliders are one-step only. No promotion, hands, drops or king-safety test.
@@ -45,6 +45,7 @@ start:
     stc
     ret
 .emit:
+    pop cx
     ret
 
 ; Bit 0..9 correspond to the ten signed mailbox deltas below.
