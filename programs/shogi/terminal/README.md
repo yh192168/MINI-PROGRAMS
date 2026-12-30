@@ -15,14 +15,23 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The current verified one-load ELF is **4,144 bytes** after stripping and
+The current verified one-load ELF is **4,128 bytes** after stripping and
 removing non-loadable section metadata. It uses GCC 15.2.0 on Ubuntu 26.04,
 Linux x86-64. The release SHA-256 is
-`da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
-GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778)
-passed the exact terminal interaction tests. The tested size matrix selected
-`gcc-shared-search-proven-capacity`, also 4,144 bytes with the same hash.
-The normal Makefile release target now enables the terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY` proof flag; it uses default GCC pass settings.
+`94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`.
+GitHub Actions [terminal run 52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719)
+passed the exact terminal interaction tests; [size-matrix run 52690824272](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690824272)
+also assembled and tested the same 4,128-byte candidate. The matrix-selected
+profile is `gcc-compact-start`.
+
+The Makefile uses `terminal/start_compact.S`. This omits a redundant stack
+realignment because the System V AMD64 ABI guarantees 16-byte alignment at
+process entry. The call then gives the C function the ABI-required entry
+alignment. It also omits RBP initialization because this build has no frame
+pointers or unwind tables, and uses a byte-sized syscall-number load because
+`tiny_terminal_main` returns zero. These changes are tested by the same
+post-strip interaction tests. The terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY`
+flag remains guarded by the documented 523-slot capacity proof.
 
 The terminal uses one first-legal-action search routine for two purposes:
 it checks for a human-side legal action on a temporary position copy and
@@ -50,22 +59,25 @@ kernel; it is not a bare-metal executable.
 
 | Profile | Bytes | Result |
 |---|---:|---|
-| Shared-search, default GCC pass settings | **4,176** | selected |
-| Shared-search, no dominator opts | 4,192 | +16 B |
-| Shared-search, no tail merge | 4,192 | +16 B |
-| Shared-search, in-place move variant | 4,272 | +96 B |
+| Compact process startup + shared-search, GCC 15.2 | **4,128** | current release; SHA above |
+| Previous startup + shared-search, proven capacity | 4,144 | previous release |
+| Shared-search, default GCC pass settings | 4,176 | previous matrix minimum |
+| Shared-search, no dominator opts | 4,192 | +64 B vs current |
+| Shared-search, no tail merge | 4,192 | +64 B vs current |
+| Shared-search, in-place move variant | 4,272 | +144 B vs current |
 | Earlier shared-search profile | 4,208 | previous release |
 | Trusted generated-move profile | 4,496 | previous release |
 | Compact-UI profile | 4,656 | previous release |
 | Original compact ELF | 4,816 | previous release |
 
 All matrix candidates were stripped and run through the same interaction test
-before being measured. The 4,176-byte normal release is tested again by CI.
+before being measured. The 4,128-byte Makefile release was rebuilt, stripped,
+trimmed and re-tested by CI run 52690980719.
 
 ## Size target
 
 The active component target is 100 bytes for a caller-board DOS COM move
-generator; that is not a complete playable Shogi game. The 4,176-byte Linux
+generator; that is not a complete playable Shogi game. The 4,128-byte Linux
 ELF is the verified playable baseline. DOS generators are smaller components,
 not complete games. See `../docs/100-byte-target.md` and
 `../docs/record-definition.md`.
