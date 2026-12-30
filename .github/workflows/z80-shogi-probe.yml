@@ -6,13 +6,16 @@ on:
     paths:
       - "programs/shogi/z80/**"
       - "programs/shogi/tests/z80_single_source_v2_test.py"
+      - "programs/shogi/tests/z80_first_move_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
     branches: [main]
     paths:
       - "programs/shogi/z80/**"
-      - "programs/shogi/tests/z80_single_source_test.py"
+      - "programs/shogi/tests/z80_single_source_v2_test.py"
+      - "programs/shogi/tests/z80_first_move_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   workflow_dispatch:
 
@@ -37,9 +40,14 @@ jobs:
       - name: Assemble and compare zero-empty encoding with the independent Shogi oracle
         run: python programs/shogi/tests/z80_single_source_v2_test.py programs/shogi/z80/shogi_single_source_v2.asm
 
+      - name: Assemble and test integrated full-board Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_test.py programs/shogi/z80/shogi_first_move.asm
+
       - name: Upload zero-empty Z80 binary
         uses: actions/upload-artifact@v4
         with:
           name: shogi-z80-single-source-v2
-          path: build/shogi-z80-single-source-v2.bin
+          path: |
+            build/shogi-z80-single-source-v2.bin
+            build/shogi-z80-first-move.bin
           if-no-files-found: error
