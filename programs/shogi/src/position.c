@@ -5,7 +5,23 @@
 
 void position_start(Position *p)
 {
-#ifdef MINI_SHOGI_STARTPOS_BOARD_IMAGE
+#ifdef MINI_SHOGI_STARTPOS_SPARSE_BSS
+    static const uint8_t back_rank[9] = {
+        LANCE, KNIGHT, SILVER, GOLD, KING, GOLD, SILVER, KNIGHT, LANCE
+    };
+    /* The terminal-only caller passes static BSS storage, already zeroed. */
+    for (int file = 0; file < 9; ++file) {
+        uint8_t piece = back_rank[file];
+        p->board[file] = (uint8_t)(piece | WHITE_BIT);
+        p->board[18 + file] = (uint8_t)(PAWN | WHITE_BIT);
+        p->board[54 + file] = PAWN;
+        p->board[72 + file] = piece;
+    }
+    p->board[10] = MAKE_PIECE(1, ROOK);
+    p->board[16] = MAKE_PIECE(1, BISHOP);
+    p->board[64] = BISHOP;
+    p->board[70] = ROOK;
+#elif defined(MINI_SHOGI_STARTPOS_BOARD_IMAGE)
     static const uint8_t initial_board[SHOGI_SQUARES] = {
         18, 19, 20, 21, 24, 21, 20, 19, 18,
          0, 23,  0,  0,  0,  0,  0, 22,  0,
