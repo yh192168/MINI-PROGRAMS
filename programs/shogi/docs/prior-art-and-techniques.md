@@ -717,7 +717,7 @@ The current integrated candidate is **3,860 B**, combining:
 The hand-count optimization is guarded by `MINI_SHOGI_HAND_COUNTS_LT20`; its test exercised every value from 0 through 18 and matched the exact expected hand output. It must not be enabled for a build that accepts arbitrary externally supplied positions or broken piece inventories. Input and reply buffers are both six bytes, enough for a maximum five-character USI action plus NUL; separate tests reject 6-, 7-, and 8-character inputs. The bitwise glyph path relies on the terminal's reachable piece-code invariant: empty is exactly 0; Black pieces are 1..14; White pieces are 17..30. The unused code 16 is not created by standard-start play.
 
 - SHA-256: `a9b4c4f21ddb4c4cca6dd66cba6ab14cd85ad0ffb2c8fcc36460278c37d27ce6`.
-- Makefile: `make terminal-size-i386-overlap` built, packed, and executed the 3,872-byte file; the matrix selected the same candidate in [CI run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895).
+- Makefile: `make terminal-size-i386-overlap` built, packed, and executed the 3,860-byte file; the matrix selected the same candidate in [CI run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895).
 - The same CI run's `terminal-hand-bound-test` passed all 19 counts (0..18), and the 6-byte USI buffer test rejected all overlong input cases.
 - Compared with conventional 3,880 B ELF32, this saves **20 B**. Compared with 4,128 B ELF64, it saves **268 B (6.49%)**.
 
