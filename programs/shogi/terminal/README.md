@@ -15,6 +15,26 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
+The smallest tested file is a **3,924-byte Linux/i386 ELF32 with an overlapped
+program header**. The header region is 64 bytes rather than the ordinary
+84-byte ELF32 header+program-header pair. The single `PT_LOAD` program header
+starts at file offset 32 and overwrites ELF section-table metadata that the
+Linux process loader does not need. This is deliberately non-canonical and
+Linux-loader-specific; tools that expect conventional section-header metadata
+may report the file as unusual. The exact candidate passed the same terminal
+interaction test in [size-matrix CI run 52695277901](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52695277901).
+
+- Size: **3,924 bytes**
+- SHA-256: `ded112065e511461debd062e3bda41232c7b4485180fc592b6d10640f4c26b3a`
+- Build target: `make terminal-size-i386-overlap` (Makefile reproduction is being checked separately).
+- Runtime: Linux i386; x86-64 Linux requires IA32 compatibility. Not a macOS or ARM executable.
+
+The conventional, sectionless ELF32 build remains available and reproducible with
+`make terminal-size-i386`: **3,932 bytes**, SHA-256
+`51e4f7e14ce94f06e9925213481036ed6d4f2f177e3e9c043c01bad667549bd8`.
+Prefer that format when compatibility with standard ELF inspection tools is
+more important than the last 8 bytes.
+
 The smallest verified playable terminal artifact is a **3,932-byte ELF32/i386**
 executable after stripping and removing non-loadable section metadata. It uses
 GCC 15.2.0 with `-m32 -Oz -flto`, a 4-byte internal stack-boundary profile, a compact non-returning Linux exit
