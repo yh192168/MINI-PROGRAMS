@@ -504,3 +504,56 @@ Sources:
   https://www.pouet.net/prod.php?which=64962
 
 
+
+
+## 2026-12-30 additional standard-Shogi implementation survey
+
+### YaneuraOu mini: a compact-code reference, not a byte-size reference
+
+The public YaneuraOu mini README describes an educational USI engine with
+about 2,500 lines of code. The inspected WCSC28 fork documents a Windows
+Release build, a separate Python extension module, submodules, and external
+evaluation/model data. It is therefore useful as an example of a relatively
+small *source-code* engine, but the published line count is not an executable
+byte count and the complete distribution has additional components.
+
+Sources:
+- https://github.com/select766/neneshogi_wcsc28_YaneuraOu
+- https://github.com/yaneurao/YaneuraOu
+
+### C++17 bitboard/NNUE engine: external evaluation data changes the metric
+
+The current `koduma/shogiAI` README describes a C++17 USI engine with a
+128-bit bitboard, legal move generation, promotions, drops, check/mate, nifu,
+pawn-drop-mate prevention, iterative deepening, Lazy SMP and a neural-network
+evaluator. Its network uses external `nn.bin` and `progress.bin` files.
+The README gives build commands but does not publish a reproducible final
+executable size. It is therefore not a size baseline, but it illustrates an
+important accounting issue: the engine executable alone does not contain all
+of the evaluator data required for the intended play strength.
+
+Source: https://github.com/koduma/shogiAI
+
+### Mini Shogi is a different ruleset and must not enter the standard-Shogi comparison
+
+The Rust/Macroquad `getzen/Mini_Shogi` project is explicitly a simplified
+introduction to Shogi and uses a minimax opponent. It is a useful learning
+project, but a 5×5 Mini Shogi implementation cannot be compared with this
+project's standard 9×9 Shogi scope. A small executable is not evidence of
+standard-rule coverage unless the board dimensions, pieces, drops, promotion
+and terminal rules are equivalent.
+
+Source: https://github.com/getzen/Mini_Shogi
+
+### Comparison checklist for future complete-game candidates
+
+For every proposed compact Shogi engine, record separately:
+- source-line count and source bytes;
+- linked code bytes and static data bytes;
+- executable/container/ROM file length, including headers and padding;
+- external evaluator, opening book, network, ROM and operating-system assets;
+- implemented rules, board variant, protocol and multi-ply interaction;
+- reproducible toolchain versions and independent legal-move/game tests.
+
+This avoids treating a 2,500-line C source, a 21-byte move helper, a 32 KiB
+cartridge ROM, and a freestanding Linux ELF as interchangeable size results.
