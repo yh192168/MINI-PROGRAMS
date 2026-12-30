@@ -3621,3 +3621,22 @@ These require GCC multilib headers/toolchain. An x86-64 Linux runtime must also 
 ### Verification boundary
 
 The GitHub Actions runner successfully executed the ELF32 file and passed the same terminal interaction suite. The local artifact-inspection container did **not** have IA32 execution support and returned an execution-format error when asked to launch the ELF32 file; it was used only to inspect the ELF header, program header, file size and SHA-256. Do not describe that local attempt as a runtime test.
+
+
+## 2026-12-30 — i386 release profile refined to 3,944 bytes and adopted
+
+The current matrix's minimum remains `gcc-i386-stack4-nohlt-lto` at **3,944 bytes**.
+
+- Flags: `-m32 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2`.
+- Startup: `terminal/start_i386_noreturn.S`, which omits the unreachable instruction after Linux `SYS_exit`.
+- SHA-256: `d46fdb0f03af8c7ab707ca5231155d7198374ec3576efb666e5b51930306e654`.
+- Exact candidate passed the terminal interaction test in [matrix run 52693118537](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52693118537).
+- Makefile release target `make terminal-size-i386` rebuilt the final ELF32 and printed the same 3,944-byte length and SHA-256; the trimmed binary passed `terminal/test.py` in [terminal run 52693472115](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52693472115).
+
+Follow-up size probes tested GCC i386 caller-saved variants:
+- `-fcall-used-ebx`: 4,004 B.
+- `-fcall-used-esi`: 3,960 B.
+- `-fcall-used-edi`: 3,952 B.
+- all three together: 4,036 B.
+
+All were larger than 3,944 B. `-mregparm=3`, `-fshort-enums`, and `-funsigned-char` also did not produce a smaller image. The 3,944-byte profile remains the selected minimum. The default x86-64 executable is 4,128 B.
