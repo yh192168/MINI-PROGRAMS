@@ -105,6 +105,7 @@ generate:
     xchg ax,si
     dec si
     dec si
+    dec si
 .direction:
     lodsb
     shl al,1
