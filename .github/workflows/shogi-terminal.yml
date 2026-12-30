@@ -36,6 +36,8 @@ jobs:
         run: make -C programs/shogi terminal-hand-bound-test
       - name: Verify glyph mapping for all reachable terminal piece codes
         run: make -C programs/shogi terminal-glyph-test
+      - name: Verify terminal parser accepts all seven legal drop piece codes
+        run: make -C programs/shogi terminal-drop-parser-test
 
 
   size-matrix:
