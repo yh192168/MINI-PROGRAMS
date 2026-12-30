@@ -3488,3 +3488,30 @@ The ordinary Linux x86-64 text-only terminal game was rebuilt and tested again i
 ### Accounting rule
 
 The 9 B, 20 B and 74 B results are verified **components**, not playable Shogi programs. The complete human-playable text-only profile remains 4,144 B under its documented standard-start and terminal-UX contract. Never rank the helper images as though they implement the same behavior as the complete game.
+
+
+## 2026-12-30 — Clang/LLD one-load ELF compiler probes added
+
+### Objective
+
+The verified 4,144-byte terminal game uses GCC 15.2.0 and a custom one-`PT_LOAD` ELF linker script. Earlier Clang rows in `terminal/size-matrix.sh` used the generic linker path, so they were not a controlled comparison against the final one-load ELF layout.
+
+### Change
+
+Added three conditional Clang + LLD candidates to `terminal/size-matrix.sh`:
+
+- `clang-lld-one-load-oz`: Clang `-Oz`, LLD, one-load linker script.
+- `clang-lld-one-load-lto`: same plus LTO.
+- `clang-lld-one-load-lto-icf`: same plus LTO and LLD identical-code folding.
+
+Each candidate goes through the same no-undefined-symbol check, strip, non-loadable ELF section metadata removal, and `terminal/test.py` interaction test before its exact size and SHA-256 are reported. These tests do not change the Shogi rules or user interaction contract.
+
+### Hypothesis and acceptance criteria
+
+Clang's `-Oz` may emit smaller code than GCC for some routines, but the current ELF already uses GCC `-Oz`, LTO, section garbage collection, hidden visibility, a custom linker script, and a manually trimmed single load segment. The new experiment isolates the compiler/linker combination while holding the artifact layout and interaction tests constant.
+
+A candidate is accepted only if all build steps succeed, there are no undefined symbols, the final stripped/trimmed file passes `terminal/test.py`, and its exact file length is below the current 4,144-byte baseline. A failed or larger candidate remains a recorded comparison, not a replacement.
+
+### Verification status
+
+The workflow trigger is expected from the `programs/shogi/**` path change. No successful Actions result or new Clang size has been observed at this log entry; do not claim a reduction until the run's logs are inspected.
