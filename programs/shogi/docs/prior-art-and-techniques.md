@@ -707,8 +707,7 @@ A further container-format experiment places the single 32-byte `PT_LOAD` progra
 
 The current integrated candidate is **3,860 B**, combining:
 - the Linux/i386 overlapped-header container (64-byte header region);
-- GCC `-march=i386`, which restricts instruction selection to the original i386 ISA and resulted in 12 fewer bytes than the otherwise identical default `-m32` build;
-- GCC's `-march=i386` target, which changed register allocation and instruction selection and reduced the packed file by 12 bytes versus the prior default `-m32` target;
+- GCC `-march=i386`, which restricts instruction selection to the original i386 ISA and changes register allocation, reducing the packed file by 12 bytes versus the prior default `-m32` target;
 - the reordered 2-byte `Move` layout (`from:7, promote:2, to:7`);
 - the algebraic mailbox index `target - 2*(target/11) - 19`, equivalent to the prior row/file conversion for playable mailbox destinations;
 - bitwise ASCII case conversion for valid piece codes, using `c | ((p & WHITE_BIT) << 1)` instead of a conditional add;
@@ -741,10 +740,17 @@ The same overlapped ELF32 candidate was rebuilt under several i386 code-generati
 | \`-fno-inline-small-functions\` | 3,860 | Same byte count, different hash |
 | \`-fpack-struct=1\` | 3,932 | Larger |
 | function/jump/loop/label alignment set to 1 | 3,860 | Same image/hash |
-| batched 99-byte board output | 3,888 | Larger |
+| batched 99-byte board output | 3,876 | Larger |
 
 \`-march=i386\` is a real code-size improvement for this source and compiler: it changes instruction selection and register allocation and reduces the final file by **12 bytes** compared with the previous default \`-m32\` target. It also declares a stricter CPU baseline than the compiler's default i386 multilib target, so consumers should not assume the binary is tuned for newer CPUs.
 
-The board batching experiment allocates a 99-byte temporary row buffer and emits the entire board in one syscall; despite fewer output calls, the additional storage/code increases the final file by 28 bytes relative to 3,860 B. The ordinary 11-byte row loop remains smaller.
+
+| \`-mtune=i386\` with \`-march=i386\` | 3,860 | Same image/hash |
+| \`-mtune=i486\` with \`-march=i386\` | 3,860 | Same length, different hash |
+| \`-mtune=pentium\` with \`-march=i386\` | 3,888 | Larger |
+| \`-mtune=i686\` with \`-march=i386\` | 3,912 | Larger |
+| \`-mno-align-stringops\` with \`-march=i386\` | 3,860 | Same image/hash |
+
+The board batching experiment allocates a 99-byte temporary row buffer and emits the entire board in one syscall; despite fewer output calls, the additional storage/code increases the final file by 16 bytes relative to 3,860 B. The ordinary 11-byte row loop remains smaller.
 
 CI for the selected \`-march=i386\` profile: [run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895). The C11 cross-platform rule workflow passed all 20 jobs in [run 52733299945](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299945).
