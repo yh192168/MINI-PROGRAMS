@@ -320,6 +320,7 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     # file offset 32, overlapping unused section-table fields, then map the
     # loadable file from offset 52. This reduces fixed headers 84 -> 64 bytes.
     build_elf32_overlap_min gcc-i386-overlap-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_overlap_min gcc-i386-overlap-promote-1bit-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MOVE_PROMOTE_1BIT -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     # i386 compiler/code-generation alternatives; every candidate is linked,
     # packed, and run through the same terminal interaction test.
     build_elf32_overlap_min gcc-i386-overlap-os-lto -std=c11 -Os -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
