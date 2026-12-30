@@ -211,3 +211,10 @@ The proposed Guinness title is for a standalone program that plays Shogi. These 
 A new candidate source is available at [`z80/shogi_precomputed_target_scan.asm`](../z80/shogi_precomputed_target_scan.asm). Its expected instruction encoding is 9 bytes, but this is not yet an assembler-measured or CI-verified result. Unlike the 20-byte vector-list helper, it receives caller-precomputed absolute target low bytes and contains no direction data. The caller therefore performs source-relative address generation and geometric candidate-list construction outside the measured helper. It is a narrower scan primitive, not an equivalent 9-byte replacement for the 20-byte helper.
 
 The harness is [`tests/z80_precomputed_target_scan_test.py`](../tests/z80_precomputed_target_scan_test.py). It checks the exact assembled length and compares returned targets with the independent move oracle. See [the experiment's ABI and accounting notes](z80-precomputed-target-scan.md). Do not add this candidate to the verified-size leaderboard until CI records the exact bytes, SHA-256 and passing test result.
+
+
+## Unverified 8086 DF=0 entry-state experiment
+
+The new source `dos8086/shogi_first_move_compact_df0.asm` is identical to the verified 75-byte compact entry source except that it removes the one-byte `CLD` at entry. Its expected size is 74 B, with the same mailbox, piece-class mapping, one-step-only movement and register return convention. The new test harness sets EFLAGS=0 and exercises the 71-case oracle set; the original 75-byte test remains the DF=1 control.
+
+This reduces the measured image by one byte only by narrowing the entry-state contract. The DF=0 precondition must be supplied by the caller/platform; it is not guaranteed by this routine. A DF=1 caller makes `LODSB` traverse the direction table in reverse. The candidate remains unverified until NASM 3.01 produces an exact 74-byte image and the Unicorn tests pass. See [the 74-byte DF=0 experiment notes](100-byte-target.md#unverified-74-byte-dos-com-variant-with-df0-precondition-2026-12-30).
