@@ -557,3 +557,44 @@ For every proposed compact Shogi engine, record separately:
 
 This avoids treating a 2,500-line C source, a 21-byte move helper, a 32 KiB
 cartridge ROM, and a freestanding Linux ELF as interchangeable size results.
+
+
+## Additional compact-game prior art checked on 2026-12-30
+
+### LeanChess: 288-byte DOS chess executable
+
+LeanChess reports a 288-byte chess-playing program for IBM PC AT-compatible systems. This is a particularly useful executable-size reference because it is a runnable chess program rather than only a move-generation helper. Its own description and platform assumptions must be retained when comparing it with Shogi.
+
+Source: https://leanchess.github.io/
+
+### Super Micro Chess: 455-byte and 583-byte DOS builds
+
+Super Micro Chess reports a 455-byte simplified x86 DOS executable and a 583-byte full-FIDE-rules executable. It also reports compact C source variants and a ZX81 1K implementation. The difference between its simplified and full-rule binaries is a useful reminder that rule coverage changes the byte count materially.
+
+Source: https://smmax.sourceforge.net/
+
+### 1K ZX Chess: 672-byte Z80-era program
+
+The 1K ZX Chess program is documented as a 672-byte ZX81 chess game. It demonstrates that a constrained 8-bit environment can support a complete interactive game, but the original implementation omits several chess rules. Its 672-byte size is therefore a historical reference, not a directly comparable standard-Shogi target.
+
+Sources:
+- https://the8bitzine.github.io/2021/09/1k-zx-chess-a-tiny-game/
+- https://joeyrobert.org/chessprogramming-wiki/1K%20ZX%20Chess.html
+- https://www.fosdem.org/2022/schedule/event/retro_chess/
+
+### Micro-Max: compact source with a different optimization objective
+
+Micro-Max was designed around strength per source-code character, rather than minimum executable-file length. Its published compact source and search techniques are relevant for algorithmic compression, but source characters, compiled executable bytes and external runtime assets must remain separate metrics.
+
+Sources:
+- https://www.game-ai-forum.org/icga-tournaments/program.php?id=518
+- https://64logic.com/micro-max/
+
+### Consequence for MINI-SHOGI
+
+These references support keeping two parallel goals:
+
+1. A complete, runnable, text-only Shogi game, measured as one precisely defined executable artifact.
+2. Narrow assembly components, used to study instruction density and calling-convention trade-offs.
+
+A component result such as 20 B or the unverified 9 B precomputed-target scanner cannot be substituted for the complete-game measurement. The best next complete-game work remains reducing duplicated rule logic, input/output overhead and executable-format overhead while rerunning the complete rule/protocol suite against the exact measured binary.
