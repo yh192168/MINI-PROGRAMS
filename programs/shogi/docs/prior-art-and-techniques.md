@@ -391,16 +391,23 @@ address on the stack and the RET instruction returns to its caller. The image
 uses ORG 0100h only to establish the flat binary's assembly origin; it does
 not imply DOS/CP/M BDOS services or a platform-specific executable wrapper.
 
-### Game Boy SM83: a useful but still unmeasured target
+### Game Boy SM83 and the measured 21-byte helper
 
-Pan Docs documents the Game Boy SM83 instruction set as variable length, with
-conditional relative jumps encoded as an opcode plus one displacement byte.
-The SM83 has no Z80-style `DJNZ`; a direct translation of the current loop
-would use `DEC B` followed by `JR NZ,selector`. Since DEC B is one byte and
-JR NZ is two bytes, the same 10-byte data table suggests a **21-byte
-single-source payload** if all other instructions encode as expected.
-This is a static encoding estimate, not an assembled or emulated result.
-The measured target remains 20 B on Z80.
+Pan Docs documents the Game Boy SM83 instruction set as variable length.
+The direct SM83 port uses `DEC B; JR NZ,selector` in place of `DJNZ`. It
+was assembled and linked to **21 bytes** with SDCC 4.5.0. This is an actual
+SM83-target code/data image, not an instruction-length estimate. Its oracle
+execution test uses the Z80 emulator for the shared base-opcode subset; it is
+not a full Game Boy boot test.
+
+The 21-byte loop is one byte larger than Z80 because `DEC B` (one byte) and
+`JR NZ` (two bytes) replace the two-byte `DJNZ`. SM83 `DEC B` updates Z, so
+B=0, not Z alone, is the no-candidate status after exhausting the directions.
+The shared 10-byte data table is unchanged.
+
+Verification: [CI run 52679561877](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679561877).
+SHA-256: `6b01c894961d04971bf1fa8be4d1232a22539103dd765b2a8faa5a3f79c2bedc`.
+
 
 A complete public Game Boy Shogi project provides a separate scale reference.
 Its build uses SDCC's `-msm83 --std-c11 --opt-code-size` target and generates
@@ -496,18 +503,4 @@ Sources:
 - 2019 377-byte demo announcement:
   https://www.pouet.net/prod.php?which=64962
 
-
-### Measured SM83/Game Boy helper
-
-The SM83 port was assembled with SDCC's Game Boy assembler and measures
-**21 bytes**: 11 B code + 10 B direction data. It uses DEC B + JR NZ in place
-of DJNZ. All 71 oracle cases pass in an instruction-set-compatible Z80
-emulator; this verifies the shared opcode subset and data contract, not the
-complete Game Boy startup/ROM environment. A fixed 32 KiB cartridge ROM
-would include header and padding and is a different size metric.
-
-- Image: `programs/shogi/sm83/shogi_single_source.s`
-- Size: **21 bytes**
-- SHA-256: `SM83_HASH_PLACEHOLDER`
-- CI: [run SM83_RUN_PLACEHOLDER](SM83_URL_PLACEHOLDER)
 
