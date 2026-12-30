@@ -455,3 +455,37 @@ The separate fixed-length literal-output experiment was rejected: it measured 3,
 | Linux/x86-64 ELF64 compact startup | 4,128 | 94c71f4a35d0 | Compatibility profile |
 
 The current 3,900-byte image is 32 B smaller than conventional ELF32 and 228 B (5.52%) smaller than the x86-64 alternative. Its ELF section-table fields are overlaid by the program header; treat it as a deliberately non-canonical Linux/i386 executable, not a portable ELF image.
+
+## 2026-12-30 — Bounded hand-count formatting reduces the integrated ELF32 to 3,872 bytes
+
+### Proof and test
+
+The text-only terminal profile starts from the standard Shogi initial position and accepts only legal moves and drops. Shogi piece inventory is conserved: there are at most 18 pawns total and at most 4 of each of lances, knights, silvers, and golds, and 2 of each of bishops and rooks. Captures transfer a piece to the capturer's hand in its unpromoted form; drops move the same piece back onto the board. Thus a reachable hand count for any piece kind is always in the range 0..18.
+
+Added:
+- \`terminal/hand_bound_test.c\`, a small harness that calls the exact terminal hand formatter for counts 0 through 18.
+- \`terminal/hand_bound_test.py\`, which compares the complete expected output byte-for-byte.
+- Makefile target \`make terminal-hand-bound-test\`.
+- A CI step that runs this test before accepting the minimum-size profile.
+
+The test printed \`B:-\` for zero and \`B: P1\` through \`B: P18\` for all nonzero counts. CI reported \`Hand formatter counts 0..18 passed.\` The macro \`MINI_SHOGI_HAND_COUNTS_LT20\` is restricted to the standard-start terminal build. Do not use it in a generic engine that can load arbitrary or externally supplied positions.
+
+### Code-size change
+
+The previous formatter used division and remainder by 10 to emit a decimal count. The bounded path uses a fixed tens digit:
+- If count >= 10, append \`'1'\` and subtract 10.
+- Append the remaining single digit.
+
+This removes generic decimal division/remainder code from the terminal formatter. The bounded path is now part of \`TERMINAL_I386_FLAGS\` and the i386 matrix baseline.
+
+### Verified build
+
+- Artifact: **3,872-byte** Linux/i386 overlapped-header ELF32.
+- SHA-256: \`04fd77f96fe8e688b3c4a960c05dbef5704fdb4b8fe4e4263ae195447a5f64d7\`.
+- Conventional sectionless ELF32 fallback: **3,888 bytes**, SHA-256 \`9502da61c7432f916d008a99bbb2be8d6f71498b61fb1fc537c5cdecfb9dc18c\`.
+- Linux x86-64 fallback: 4,128 bytes, SHA-256 \`94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577\`.
+- Makefile path rebuilt, packed, and executed the 3,872-byte file; the 0..18 hand-count test also passed in [CI run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411).
+- The independent size matrix selected the same 3,872-byte candidate and the same SHA-256 in that run.
+- C11 rule and platform workflow [run 52729740435](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740435) passed all 20 jobs, including Ubuntu/macOS mailbox-board, packed-Move, compact-buffer, direct-attack, relative-direction, protocol, sanitizer, and build/test jobs.
+
+The integrated image is 16 bytes smaller than the conventional 3,888-byte ELF32 and 256 bytes (6.20%) smaller than the 4,128-byte x86-64 profile. It retains the Linux-specific overlapped-header format; use the conventional ELF32 or x86-64 alternative where loader compatibility is more important than the last bytes.
