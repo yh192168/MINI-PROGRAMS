@@ -3,7 +3,7 @@ cpu 8086
 org 0x100
 
 ; Ultra-compact caller ABI:
-;   BX = piece_masks base, BP = directions base
+;   BX = piece_masks-1 (XLAT table base), BP = directions base
 ;   DI = 10x13 mailbox start, CX = 130, DF = 0
 ; Piece classes: Pawn/Lance=1, Knight=2, Silver=3, Gold=4,
 ; Bishop=5, Rook=6, King=7; 80h=empty, 00h=sentinel.
