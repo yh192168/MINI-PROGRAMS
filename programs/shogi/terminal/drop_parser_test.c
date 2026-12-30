@@ -1,5 +1,6 @@
 #define MINI_SHOGI_PASS_INPUT_LENGTH 1
 #define MINI_SHOGI_REUSE_GLYPH_NAMES 1
+#define MINI_SHOGI_DROP_SWITCH 1
 #include "tiny_terminal.c"
 
 int main(void)
