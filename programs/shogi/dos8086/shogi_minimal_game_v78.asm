@@ -104,6 +104,7 @@ generate:
     mov ah,2
     xchg ax,si
     dec si
+    dec si
 .direction:
     lodsb
     shl al,1
