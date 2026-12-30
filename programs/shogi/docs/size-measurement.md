@@ -819,3 +819,35 @@ scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
 dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
 adjudication, and repetition are absent.
 
+
+
+DOS 8086 reduced-rule Shogi interaction profile v76 (2026-12-30)
+
+| Version | Optimization | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| v76 | Reverse piece-code offsets; reuse final direction terminator for empty squares | **282** | \`5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5\` | Current smallest verified |
+| v75 | Reuse executed ADD opcode 05h as DOS input-buffer maximum | 283 | \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\` | Verified |
+
+v76 removes the leading zero byte before the direction table. The generator
+now uses \`SI = directions_end-1 - piece_code\`. Empty-square code zero
+addresses the final Rook-list terminator; all piece IDs are reassigned as
+backward distances from this byte. The code sequence uses MOV/CBW/SUB,
+which is the same size as MOV/CBW/ADD in v75, so the removed sentinel byte
+is a net one-byte reduction.
+
+The v76 regression suite confirms all initial squares and empty cells,
+Pawn/Bishop/Rook movement, Lance's long capture and blocker behavior,
+input/retry handling, CPU no-move behavior, CX/CH ABI assumptions, and
+the v75 input-buffer code-lifetime assertions.
+
+NASM 3.01 default and \`-Ox\` produce byte-identical 282-byte outputs.
+SHA-256: \`5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5\`.
+GitHub Actions [run #52645640111](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52645640111)
+passed exact-size, byte comparison, full interaction and movement tests for
+both builds.
+
+v76 retains the 32-KiB DOS segment-memory precondition and reduced-rule
+scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication, and repetition are not implemented.
+
