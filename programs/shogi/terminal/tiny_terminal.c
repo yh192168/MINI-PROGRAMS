@@ -72,8 +72,16 @@ static int line(char *s, int cap)
         if (r <= 0) return n ? n : 0;
         if (c == '\n') break;
         if (c == '\r') continue;
+#if defined(MINI_SHOGI_LINE_N_LT5)
+        if (n < 5) s[n++] = c;
+        else bad = 1;
+#elif defined(MINI_SHOGI_LINE_N_LT_CAP_MINUS_ONE)
+        if (n < cap - 1) s[n++] = c;
+        else bad = 1;
+#else
         if (n + 1 < cap) s[n++] = c;
         else bad = 1;
+#endif
     }
     s[n] = 0;
     return bad ? -1 : n;
