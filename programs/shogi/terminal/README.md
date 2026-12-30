@@ -88,13 +88,15 @@ kernel; it is not a bare-metal executable.
 | Original compact ELF | 4,816 | previous release |
 
 All matrix candidates were stripped and run through the same interaction test
-before being measured. The 4,128-byte Makefile release was rebuilt, stripped,
-trimmed and re-tested by CI run 52690980719.
+before being measured. The 3,948-byte ELF32 matrix candidate passed its
+interaction test in CI run 52691978632; the 4,128-byte x86-64 Makefile release
+was rebuilt, stripped, trimmed and re-tested in CI run 52690980719.
 
 ## Size target
 
 The active component target is 100 bytes for a caller-board DOS COM move
-generator; that is not a complete playable Shogi game. The 4,128-byte Linux
-ELF is the verified playable baseline. DOS generators are smaller components,
+generator; that is not a complete playable Shogi game. The smallest verified
+playable baseline is the 3,948-byte Linux i386 ELF; a 4,128-byte x86-64 build
+remains available for kernels without i386 compatibility. DOS generators are smaller components,
 not complete games. See `../docs/100-byte-target.md` and
 `../docs/record-definition.md`.
