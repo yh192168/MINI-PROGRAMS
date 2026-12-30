@@ -15,7 +15,7 @@ The 300-byte human-playable target has been suspended as the active optimization
 | Existing RAM-input generator | 145 B | Verified; emits all pseudo-legal board moves | `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8` |
 | Prior no-`CLD` build | 95 B | Rejected; fails when entry DF=1 | — |
 
-GitHub Actions [run 52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353) assembled both ordinary and `-Ox` variants with NASM 3.01. Both variants were byte-identical: 96 B for the AX-return version and 91 B for the BP/BX/CF-return version. Each exact binary passed 71 independent oracle cases. The 91-byte candidate is the smallest verified result under this component contract.
+GitHub Actions [run 52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353) assembled both ordinary and `-Ox` variants with NASM 3.01. Both variants were byte-identical: 96 B for the AX-return version and 91 B for the BP/BX/CF-return version. Each exact binary passed 71 independent oracle cases. The 91-byte candidate is the smallest verified result under this component contract. The original 100-byte threshold is therefore met for this narrow selector contract; the next experimental threshold is 80 bytes. The 80-byte goal is not yet achieved.
 
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
