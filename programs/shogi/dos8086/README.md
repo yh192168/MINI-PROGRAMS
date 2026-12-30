@@ -90,10 +90,9 @@ It remains a one-step pseudo-legal selector, not a playable Shogi game.
 
 The 75-byte result is verified by [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703).
 
-## Preloaded callable payload profile: 61 bytes
+## Register-preloaded COM payload profile: 61 bytes
 
-The smallest tested payload, `shogi_first_move_xlat3.asm`, is not a
-self-initializing COM entry point. The caller preloads BX=piece-mask table
+The smallest tested full-board payload, `shogi_first_move_xlat3.asm`, is a register-preloaded DOS COM-format entry image, not a self-initializing COM entry point or a function called by another program. The caller preloads BX=piece-mask table
 base, BP=direction-table base, DI=mailbox start, CX=130 and DF=0. DS must
 address the mailbox and both tables.
 
@@ -101,8 +100,7 @@ This version uses a deliberately narrow occupancy ABI:
 Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6;
 `80h` represents either an empty square or any White piece; `FFh` is a
 sentinel. It returns DI=target, BX=source and CF=0; no candidate returns CF=1.
-The caller's setup and original-board-to-compact conversion are not included
-in the 61-byte payload count.
+The test harness preloads the registers; board construction and original-board-to-compact conversion are not included in the 61-byte payload count. The image is executed as a DOS COM-format payload, with RET returning to the DOS termination stub at PSP:0000.
 
 | Candidate | NASM size | Verification | SHA-256 |
 |---|---:|---|---|
@@ -115,10 +113,9 @@ The 61-byte candidate is verified by [run 52665408568](https://github.com/yh1921
 
 This is a callable payload, not a standalone game or an entry-point executable. It does not distinguish empty destinations from captures, does not retain White-piece identities, and still treats sliders as one-step pieces. See [docs/100-byte-target.md](../docs/100-byte-target.md) for the full ABI.
 
-## Smaller selected-source callable helpers
+## Smaller selected-source preloaded COM payloads
 
-These helpers are narrower than the 61-byte full-board scanner: the caller
-has already selected the source square.
+These payloads are narrower than the 61-byte full-board scanner: the test harness preloads the registers and the caller-side logic has already selected the source square.
 
 | Candidate | NASM size | Contract | SHA-256 |
 |---|---:|---|---|
