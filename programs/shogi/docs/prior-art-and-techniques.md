@@ -597,7 +597,7 @@ These references support keeping two parallel goals:
 1. A complete, runnable, text-only Shogi game, measured as one precisely defined executable artifact.
 2. Narrow assembly components, used to study instruction density and calling-convention trade-offs.
 
-A component result such as 20 B or the unverified 9 B precomputed-target scanner cannot be substituted for the complete-game measurement. The best next complete-game work remains reducing duplicated rule logic, input/output overhead and executable-format overhead while rerunning the complete rule/protocol suite against the exact measured binary.
+A component result such as the verified 20 B vector-list selectors or 9 B precomputed-target scanner cannot be substituted for the complete-game measurement. The best next complete-game work remains reducing duplicated rule logic, input/output overhead and executable-format overhead while rerunning the complete rule/protocol suite against the exact measured binary.
 
 
 ## Further research checked on 2026-12-30
@@ -675,7 +675,7 @@ ld e,a
 ld a,(de)
 ```
 
-The proposed full loop is ten bytes of code plus the same ten-byte direction table. The byte-count reduction follows from the one-byte auto-increment load, but the assembler's actual output and oracle tests must still be checked. The official GBDK toolchain documentation identifies `sdasgb` as the Game Boy assembler and `-msm83` as the SDCC target; the opcode table identifies `LD A,(HL+)` as opcode `2A`. <Cite refs={["turn112110search6","turn112110search4","turn112110search36"]} />
+The full loop assembled to **20 bytes**: ten bytes of code plus the same ten-byte direction table. The exact image SHA-256 is `35c27ca419f3c9219ef6f4861428fda5b7a9751d888b72a60ad57fbafa0294d4`; 71 oracle cases passed in [GitHub Actions run 52689583139](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583139). This confirms a one-byte improvement over the earlier 21-byte SM83 helper. The official GBDK toolchain documentation identifies `sdasgb` as the Game Boy assembler and `-msm83` as the SDCC target; the opcode table identifies `LD A,(HL+)` as opcode `2A`. <Cite refs={["turn112110search6","turn112110search4","turn112110search36"]} />
 
 Source references:
 - https://gbdk.org/docs/api/docs_toolchain_settings.html
