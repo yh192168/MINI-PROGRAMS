@@ -3347,3 +3347,37 @@ GitHub Actions associated with the latest main commit at the time of this audit 
 3. Keep the website and registry synchronized with measured facts, not planned sizes.
 4. Start the smallest useful calculator and Tetris reference contracts after the Shogi experiment queue is reviewed.
 5. Minimize the development toolchain and build process separately from the measured runtime executable; publish both sets of dependencies.
+
+
+## 2026-12-30 — Z80 precomputed-target scan ABI experiment
+
+### Objective
+
+Test whether a smaller Z80 helper can scan candidate target squares when the caller has already converted movement directions into target addresses.
+
+### Files added
+
+- `programs/shogi/z80/shogi_precomputed_target_scan.asm`: candidate Z80 routine.
+- `programs/shogi/tests/z80_precomputed_target_scan_test.py`: Z80-emulator differential harness using the shared Shogi move oracle.
+- `programs/shogi/docs/z80-precomputed-target-scan.md`: ABI, instruction-byte accounting, scope and comparison rules.
+- `.github/workflows/z80-shogi-precomputed-scan.yml`: CI workflow for assembly, oracle tests and binary artifact upload.
+
+### Size reasoning
+
+The source contains `LD A,(DE)`, `INC DE`, `LD L,A`, `LD A,(HL)`, `OR A`, `RET Z`, `DJNZ selector`, and `RET`. Their documented base-Z80 encodings total 9 bytes. The routine omits both the one-byte source-relative `ADD A,C` and the 10-byte shared direction table used by the 20-byte selector.
+
+This is not a like-for-like reduction. The new caller must supply already-expanded target low bytes and perform all movement geometry, source-relative address generation, edge handling, and slider-ray stopping. The combined cost must include those responsibilities before this ABI can be judged smaller.
+
+### Verification status
+
+The harness asserts a 9-byte assembled image and checks target selection against the independent oracle for standard-start pawn/lance positions, all eight unpromoted piece classes, a blocked-target case, and 60 deterministic randomized positions. The workflow and tests have been committed to the experiment branch, but **no successful workflow run or exact assembled SHA-256 has yet been observed**. The candidate is therefore recorded as unverified. No verified-size leaderboard entry has been changed.
+
+### Branch
+
+`experiment/z80-precomputed-target-scan-20261230`
+
+Initial implementation commits:
+- `dcaf086e52dc986fc7536e7ea49953763bfbfde3` — assembly candidate
+- `a3a72e78e06e5c15108d4451e62df0a604b7385e` — differential test
+- `c59047ddf1a56a564d0603f245810578858a1cb7` — CI workflow
+- `32d40f7151f3b1ecd578bfe63bb458b77a491fb1` — experiment documentation
