@@ -95,13 +95,13 @@ terminal-build-i386-overlap: terminal/tiny_terminal.c terminal/start_i386_noretu
 	bin=mini-shogi-terminal-i386-overlap; \
 	$(CC) -m32 $(CPPFLAGS) $(TERMINAL_I386_FLAGS) $(TERMINAL_I386_OVERLAP_LINK) \
 		terminal/tiny_terminal.c terminal/start_i386_noreturn.S src/position.c src/movegen.c \
-		-o $stage; \
-	test -z "$(nm -u $stage)"; \
-	objcopy -O binary --gap-fill=0 $stage $raw; \
-	entry=$(nm -n $stage | awk '$3 == "_start" { print "0x" $1; exit }'); \
-	bss_end=$(nm -n $stage | awk '$3 == "__bss_end" { print "0x" $1; exit }'); \
-	test -n "$entry" && test -n "$bss_end"; \
-	python3 terminal/pack_overlapped_elf32.py $raw $entry $bss_end $bin
+		-o $$stage; \
+	test -z "$$(nm -u $$stage)"; \
+	objcopy -O binary --gap-fill=0 $$stage $$raw; \
+	entry=$$(nm -n $$stage | awk '$$3 == "_start" { print "0x" $$1; exit }'); \
+	bss_end=$$(nm -n $$stage | awk '$$3 == "__bss_end" { print "0x" $$1; exit }'); \
+	test -n "$$entry" && test -n "$$bss_end"; \
+	python3 terminal/pack_overlapped_elf32.py $$raw $$entry $$bss_end $$bin
 
 terminal-test-i386-overlap: terminal-build-i386-overlap
 	python3 terminal/test.py ./mini-shogi-terminal-i386-overlap
