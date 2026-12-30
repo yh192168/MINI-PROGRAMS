@@ -3515,3 +3515,29 @@ A candidate is accepted only if all build steps succeed, there are no undefined 
 ### Verification status
 
 The workflow trigger is expected from the `programs/shogi/**` path change. No successful Actions result or new Clang size has been observed at this log entry; do not claim a reduction until the run's logs are inspected.
+
+
+## 2026-12-30 — Compact Linux ELF process-entry experiment
+
+### Design
+
+Added `terminal/start_compact.S` as a separate candidate startup sequence. The current `terminal/start.S` clears RBP and realigns RSP before calling the C entry point, then loads syscall number 60 into all of RAX. The candidate:
+
+- relies on the System V AMD64 ABI guarantee that RSP is 16-byte aligned at ELF process entry;
+- omits the RBP clear because this freestanding build omits frame pointers and unwind tables;
+- keeps the normal C return value in EDI as the Linux exit status;
+- uses `movb $60, %al` for the exit syscall number because the current C entry function returns zero in EAX.
+
+The ABI stack alignment statement is documented in the AMD64 ABI's initial process state section: https://refspecstg.linuxbase.org/elf/x86_64-abi-0.98.pdf#page=29
+
+### Expected size effect
+
+The source-level startup sequence removes the 3-byte RBP zeroing instruction and the stack realignment instruction, and replaces the 7-byte `movq $60,%rax` immediate load with a 2-byte AL load. The expected startup-code reduction is 12 bytes. This is an encoding-based prediction until the final linked ELF is measured; the actual total can also change if the compiler/linker emits different layout or alignment.
+
+### Verification method
+
+The candidate is added to the existing `terminal/size-matrix.sh` as `gcc-compact-start`, using the exact same C sources, GCC flags, linker script, symbol checks, stripping, ELF metadata trimming and `terminal/test.py` interaction tests as the 4,144-byte baseline.
+
+### Status
+
+The source and matrix profile are committed, but no successful CI size/test result has yet been observed. Keep the existing 4,144-byte ELF as the verified baseline until the candidate's exact size, hash and interaction-test result appear in the workflow log.
