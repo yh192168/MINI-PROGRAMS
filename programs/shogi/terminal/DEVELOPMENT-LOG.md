@@ -489,3 +489,21 @@ This removes generic decimal division/remainder code from the terminal formatter
 - C11 rule and platform workflow [run 52729740435](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740435) passed all 20 jobs, including Ubuntu/macOS mailbox-board, packed-Move, compact-buffer, direct-attack, relative-direction, protocol, sanitizer, and build/test jobs.
 
 The integrated image is 16 bytes smaller than the conventional 3,888-byte ELF32 and 256 bytes (6.20%) smaller than the 4,128-byte x86-64 profile. It retains the Linux-specific overlapped-header format; use the conventional ELF32 or x86-64 alternative where loader compatibility is more important than the last bytes.
+
+## 2026-12-30 — Hand output buffer trimmed to 32 bytes without changing ELF length
+
+The hand formatter's standard-start bound also proves its output buffer can be reduced. A line contains:
+- 2-byte side prefix (\`B:\` or \`W:\`);
+- at most seven hand entries, each using at most four bytes (space, piece letter, two decimal digits);
+- 1 newline.
+
+The maximum line length is therefore 2 + 7*4 + 1 = **31 bytes**. The formatter uses a length-counted write and does not append a NUL byte, so a 32-byte local array is sufficient.
+
+Under \`MINI_SHOGI_HAND_COUNTS_LT20\`, the local array changed from 48 to 32 bytes. The hand-bound harness still passed every value 0..18. This reduced the function's stack allocation by 16 bytes, but the final executable remained **3,872 bytes**; this is a stack-usage improvement, not another file-size reduction.
+
+The updated 3,872-byte overlapped ELF32 now has SHA-256:
+\`e5255f958e815355ef042648e27704c30d312cefe9e610a61cf6e8ed5ecf89a5\`.
+The conventional 3,888-byte ELF32 has SHA-256:
+\`3c5f037a06c5e3d65a50d53c5bde19c47bee00b4bab1f6a2a8487a075a48b904\`.
+
+Both Makefile terminal and size-matrix jobs passed in [CI run 52730869304](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52730869304); the dedicated hand-count formatter test passed in the terminal job. The C11 Ubuntu/macOS and sanitizer workflow [run 52730869313](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52730869313) also passed all jobs.
