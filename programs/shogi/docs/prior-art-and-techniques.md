@@ -344,3 +344,119 @@ The Guinness World Records public page still displays a 354-byte result for
 It is a useful record-category reference, not a comparable baseline for
 21/27/45-byte subroutines:
 https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+
+
+## 2026-12-30 extended cross-architecture and Shogi-program survey
+
+### Shared movement tables: a directly relevant historical precedent
+
+The reconstructed ZX81 1K Chess image is reported as 672 bytes of code,
+390 instructions, 24 bytes of lookup tables and 45 bytes of working memory.
+Its disassembly analysis documents a deliberate ordering of the King's move
+table so the same sequence could be reused for the Queen, Rooks, Bishops and
+Black Pawns. This is the same general strategy used by the 20-byte Z80
+selector: define a superset of offsets in a useful order, then let each piece
+reference a contiguous slice rather than storing a separate list.
+
+This is a transferable data-layout idea, not a direct byte-count comparison.
+The 1K Chess implementation is a complete game-like chess program on the
+ZX81 platform, while the 20-byte image is only a selected-source subroutine.
+The reconstruction author also notes a checkmate-reporting discrepancy in
+the emulator port, so feature coverage should be checked independently before
+treating it as a fully compliant chess baseline.
+
+Sources:
+- https://marquisdegeek.com/code_zxchess
+- https://github.com/MarquisdeGeek/1kzxchess
+
+### Measured Intel 8080 port
+
+The same zero-empty vector-list design was assembled and tested on Intel 8080.
+It measures **22 bytes**: 12 bytes of code and the same 10 bytes of direction
+data. The 71-case independent oracle passed under an I8080 CPU model.
+
+The two-byte difference from the 20-byte Z80 implementation comes from the
+loop instruction sequence. Z80 has `DJNZ`, which decrements B and performs a
+relative branch in two bytes. Intel 8080 instead needs `DCR B` (one byte)
+plus `JNZ address` (three bytes). The data representation is unchanged, so
+this comparison isolates the loop-encoding cost in the measured routine.
+
+- 20-byte Z80: [run 52671906430](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52671906430)
+  SHA-256 `431cf0beb2cd1c4630c557e8d67fa4b30461df7028da9b09e676a7c23c65d999`.
+- 22-byte Intel 8080: [run 52674336090](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52674336090)
+  SHA-256 `5174d3aefde6c642a70a3faa7568155fd08d1ca4e157701de4beed57bf772da1`.
+
+The 8080 routine is a genuine subroutine: the test harness places a return
+address on the stack and the RET instruction returns to its caller. The image
+uses ORG 0100h only to establish the flat binary's assembly origin; it does
+not imply DOS/CP/M BDOS services or a platform-specific executable wrapper.
+
+### Game Boy SM83: a useful but still unmeasured target
+
+Pan Docs documents the Game Boy SM83 instruction set as variable length, with
+conditional relative jumps encoded as an opcode plus one displacement byte.
+The SM83 has no Z80-style `DJNZ`; a direct translation of the current loop
+would use `DEC B` followed by `JR NZ,selector`. Since DEC B is one byte and
+JR NZ is two bytes, the same 10-byte data table suggests a **21-byte
+single-source payload** if all other instructions encode as expected.
+This is a static encoding estimate, not an assembled or emulated result.
+The measured target remains 20 B on Z80.
+
+A complete public Game Boy Shogi project provides a separate scale reference.
+Its build uses SDCC's `-msm83 --std-c11 --opt-code-size` target and generates
+a fixed 32,768-byte, no-MBC Game Boy ROM. The project's development log
+classifies a recent final ROM as 20,265 bytes of Shogi engine, 4,928 bytes of
+screen tiles, 3,901 bytes of opening-book data, 3,034 bytes of UI/main-loop
+code, 498 bytes of header/startup, and 142 bytes free. It reports 4,416 bytes
+of static WRAM. The ROM is padded to 32 KiB by the build's `makebin -p -s
+32768` step, so the distributed file length is not the same thing as the
+amount of linked code.
+
+This is a useful complete-program comparator: it contains a human-vs-AI game,
+board interface and Japanese piece graphics, while the 20-byte selector does
+none of those jobs. It demonstrates why the record metric must explicitly
+state whether cartridge headers, padding, UI assets, board setup, runtime
+libraries and OS/ROM services count.
+
+Sources:
+- Pan Docs CPU instruction set: https://gbdev.io/pandocs/CPU_Instruction_Set.html
+- Game Boy Shogi project: https://github.com/select766/gameboy-shogi
+- Its development and ROM-size record: https://github.com/select766/gameboy-shogi/blob/main/docs/development.md
+- Its SDCC build rules: https://github.com/select766/gameboy-shogi/blob/main/Makefile
+
+### 6502 and CP/M: what the search did and did not establish
+
+A published 6502 chess program for the KIM-1 reports 909 bytes of loaded RAM,
+split into 717 bytes of code and 192 bytes of data. It includes search,
+make-move and display work, so it is a complete-program scale reference rather
+than a comparable move-selector payload. The base 6502 also uses a decrement
+plus conditional branch for counted loops; it has no single instruction that
+matches Z80 DJNZ. A 6502 Shogi port has not yet been assembled or measured in
+this repository, so no size ranking is claimed.
+
+CP/M 2.2 offers console services through BDOS, entered with CALL 0005h, and
+loads transient commands at 0100h. These facilities may remove keyboard and
+display routines from a small application, but the BDOS/CCP environment is an
+external execution dependency. Such services cannot be treated as free unless
+the record rules explicitly allow the declared operating-system service to be
+excluded from the measured artifact. The Z80 20-byte routine itself does not
+call CP/M and is not a CP/M application.
+
+Sources:
+- 6502 KIM-1 chess project: https://github.com/maksimKorzh/6502-chess
+- CP/M 2.2 system-call convention: https://www.cpm.z80.de/manuals/archive/cpm22htm/ch5.htm
+- 8080/8085 Assembly Language Programming Manual:
+  https://altairclone.com/downloads/manuals/8080%208085%20Assembly%20Language%20Programming%20Manual.pdf
+
+### Standard Shogi legality reference
+
+The current `lighttransport/tinyshogi` project is a clean-room C11 9×9 engine
+that publicly describes orthodox promotion, drops, nifu, dead-rank drops,
+uchifuzume, check/checkmate, fourfold repetition and perpetual-check detection.
+It also publishes a machine-checked Lean 4 rules specification and C
+implementation proofs. It is not presented as a byte-minimal engine, so its
+repository size must not be mistaken for a compiled executable size. It is a
+useful rules-coverage comparator when expanding this project's small
+components into a valid standalone game.
+
+Source: https://github.com/lighttransport/tinyshogi
