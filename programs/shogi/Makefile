@@ -17,8 +17,10 @@ TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 TERMINAL_I386_FLAGS = $(TERMINAL_FLAGS) -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MOVE_PROMOTE_MID
 TERMINAL_I386_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
+TERMINAL_I386_OVERLAP_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
+	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386-overlap-stage.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-build-i386 terminal-test-i386 terminal-size-i386
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-build-i386 terminal-test-i386 terminal-size-i386 terminal-build-i386-overlap terminal-test-i386-overlap terminal-size-i386-overlap
 
 all: mini-shogi
 
@@ -82,9 +84,36 @@ terminal-size-i386: terminal-build-i386
 	printf "stripped ELF32 bytes: "; wc -c < mini-shogi-terminal-i386-stripped
 	sha256sum mini-shogi-terminal-i386-stripped
 
+# Non-canonical Linux/i386 ELF variant: PHDR starts at file offset 32 and
+# overlaps unused section-header fields. This is Linux-loader-specific.
+terminal-build-i386-overlap: terminal/tiny_terminal.c terminal/start_i386_noreturn.S \
+	terminal/elf-i386-overlap-stage.ld terminal/pack_overlapped_elf32.py \
+	src/position.c src/movegen.c src/shogi.h
+	@set -eu; \
+	stage=mini-shogi-terminal-i386-overlap.stage; \
+	raw=mini-shogi-terminal-i386-overlap.raw; \
+	bin=mini-shogi-terminal-i386-overlap; \
+	$(CC) -m32 $(CPPFLAGS) $(TERMINAL_I386_FLAGS) $(TERMINAL_I386_OVERLAP_LINK) \
+		terminal/tiny_terminal.c terminal/start_i386_noreturn.S src/position.c src/movegen.c \
+		-o $stage; \
+	test -z "$(nm -u $stage)"; \
+	objcopy -O binary --gap-fill=0 $stage $raw; \
+	entry=$(nm -n $stage | awk '$3 == "_start" { print "0x" $1; exit }'); \
+	bss_end=$(nm -n $stage | awk '$3 == "__bss_end" { print "0x" $1; exit }'); \
+	test -n "$entry" && test -n "$bss_end"; \
+	python3 terminal/pack_overlapped_elf32.py $raw $entry $bss_end $bin
+
+terminal-test-i386-overlap: terminal-build-i386-overlap
+	python3 terminal/test.py ./mini-shogi-terminal-i386-overlap
+
+terminal-size-i386-overlap: terminal-test-i386-overlap
+	printf "overlapped ELF32 bytes: "; wc -c < mini-shogi-terminal-i386-overlap
+	sha256sum mini-shogi-terminal-i386-overlap
+
 size:
 	sh bench/measure-size.sh
 
 clean:
 	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped \
-		mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped test-mini-shogi test-history test-rules
+		mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped mini-shogi-terminal-i386-overlap \
+		mini-shogi-terminal-i386-overlap.stage mini-shogi-terminal-i386-overlap.raw test-mini-shogi test-history test-rules
