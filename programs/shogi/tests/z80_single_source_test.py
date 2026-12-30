@@ -122,13 +122,13 @@ def main(path: str):
     cases += 1
 
     for kind in range(1, 9):
-        board = mailbox()
+        board = empty_board()
         source = 6 * 10 + 5
         board[source] = kind
         check(path_data, board, source, f"piece-kind-{kind}")
         cases += 1
 
-    board = mailbox()
+    board = empty_board()
     source = 6 * 10 + 5
     board[source] = 3  # Knight
     for delta in (-11, -10, -9, -1, 1, 9, 10, 11, -21, -19):
@@ -138,7 +138,7 @@ def main(path: str):
 
     rng = random.Random(0x80B)
     for index in range(60):
-        board = mailbox()
+        board = empty_board()
         row = rng.randrange(3, 10)
         col = rng.randrange(1, 8)
         source = row * 10 + col
