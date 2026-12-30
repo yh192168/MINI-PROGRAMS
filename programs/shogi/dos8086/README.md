@@ -47,10 +47,10 @@ passed exact-size checks, byte comparison, and all v79 tests for both builds.
 
 ### NASM optimization-level comparison
 
-The same v79 source was assembled with NASM 3.01 default, \`-O0\`, \`-O1\`,
-\`-O2\`, and \`-Ox\`. Measured sizes were 281 B, 282 B, 324 B, 281 B,
+The same v79 source was assembled with NASM 3.01 default, `-O0`, `-O1`,
+`-O2`, and `-Ox`. Measured sizes were 281 B, 282 B, 324 B, 281 B,
 and 281 B respectively. All five binaries passed the complete v79
-interaction suite. \`-O2\` and \`-Ox\` are byte-identical to the default
+interaction suite. `-O2` and `-Ox` are byte-identical to the default
 281-byte image; neither produced a smaller executable.
 
 [GitHub Actions run 52653921807](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52653921807)
