@@ -680,3 +680,25 @@ The full loop assembled to **20 bytes**: ten bytes of code plus the same ten-byt
 Source references:
 - https://gbdk.org/docs/api/docs_toolchain_settings.html
 - https://fileformats.org/code/program/z80/sm83/
+
+
+## ELF32 versus ELF64 for the complete terminal executable
+
+The complete-game build now has a controlled Linux i386 comparison. In the one-`PT_LOAD` design:
+
+| Container | ELF header | One program header | Fixed header total |
+|---|---:|---:|---:|
+| ELF64 x86-64 | 64 B | 56 B | 120 B |
+| ELF32 i386 | 52 B | 32 B | 84 B |
+
+ELF32 saves 36 fixed bytes before machine-code differences. The measured program-size effect is larger because the i386 compiler also uses 32-bit pointers and registers and emits a smaller code/data image for this workload.
+
+The exact same text-only Shogi interaction test was run against the final stripped/trimmed ELF32 binary. Results:
+
+- i386, GCC 15.2, `-m32 -Oz`: 4,365 B.
+- i386, GCC 15.2, `-m32 -Oz -flto`: **3,948 B**.
+- x86-64, GCC 15.2, compact startup: 4,128 B.
+
+The 3,948 B ELF32 result is 180 bytes (4.36%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. The exact file's SHA-256 is `c9d656d15ce64f2e48476107084df4622e9e1eb220d647db2f77c4a353818ff8`; matrix CI [run 52691978632](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52691978632) built and passed the final interaction test.
+
+This is an executable-format / target-ABI optimization rather than a Shogi rule simplification. The trade-off is runtime compatibility: on x86-64 Linux, the kernel must provide IA32 compatibility. The x86-64 binary remains the fallback. The local analysis container used for artifact inspection did not support execution of ELF32, so the actual runtime pass comes from the GitHub Actions x86-64 Linux runner, not a local run.
