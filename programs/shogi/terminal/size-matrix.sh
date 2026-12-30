@@ -240,6 +240,10 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     build_elf32_min gcc-i386-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_min gcc-i386-stack4-nohlt-short-enums-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fshort-enums -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_min gcc-i386-stack4-nohlt-unsigned-char-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -funsigned-char -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-stack4-nohlt-ebx-callused-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fcall-used-ebx -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-stack4-nohlt-esi-callused-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fcall-used-esi -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-stack4-nohlt-edi-callused-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fcall-used-edi -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-stack4-nohlt-all-callused-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fcall-used-ebx -fcall-used-esi -fcall-used-edi -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     I386_START_SOURCE=$SAVED_I386_START_SOURCE
 else
     printf 'SKIP i386 matrix: GCC -m32 toolchain unavailable\n'
