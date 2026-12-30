@@ -20,7 +20,7 @@ TERMINAL_I386_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
 TERMINAL_I386_OVERLAP_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386-overlap-stage.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-build-i386 terminal-test-i386 terminal-size-i386 terminal-build-i386-overlap terminal-test-i386-overlap terminal-size-i386-overlap
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-build-i386 terminal-test-i386 terminal-size-i386 terminal-build-i386-overlap terminal-test-i386-overlap terminal-size-i386-overlap terminal-hand-bound-test
 
 all: mini-shogi
 
@@ -110,10 +110,18 @@ terminal-size-i386-overlap: terminal-test-i386-overlap
 	printf "overlapped ELF32 bytes: "; wc -c < mini-shogi-terminal-i386-overlap
 	sha256sum mini-shogi-terminal-i386-overlap
 
+# Verify the compile-time hand-count fast path over its proven 0..18 range.
+terminal-hand-bound-test: terminal/hand_bound_test.c terminal/hand_bound_test.py terminal/tiny_terminal.c src/position.c src/movegen.c src/shogi.h
+	$(CC) $(CPPFLAGS) -std=c11 -O2 -DMINI_SHOGI_HAND_COUNTS_LT20 \
+		terminal/hand_bound_test.c src/position.c src/movegen.c \
+		-o mini-shogi-hand-bound-test
+	python3 terminal/hand_bound_test.py ./mini-shogi-hand-bound-test
+
 size:
 	sh bench/measure-size.sh
 
 clean:
 	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped \
 		mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped mini-shogi-terminal-i386-overlap \
-		mini-shogi-terminal-i386-overlap.stage mini-shogi-terminal-i386-overlap.raw test-mini-shogi test-history test-rules
+		mini-shogi-terminal-i386-overlap.stage mini-shogi-terminal-i386-overlap.raw \
+		mini-shogi-hand-bound-test test-mini-shogi test-history test-rules
