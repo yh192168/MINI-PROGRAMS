@@ -527,3 +527,48 @@ The parser consumes the remainder of an overlong line before returning an error;
 - Conventional sectionless ELF32 remains **3,888 bytes**; SHA-256: \`4d0be0afe76949b8ed028180431a0209ba7bd18341dc1f26114978400a2f203e\`.
 
 This buffer reduction did not shorten the executable file; it preserves the 3,872-byte size while bounding the terminal's local input/output buffers exactly to the valid USI protocol lengths.
+
+
+## 2026-12-30 — \`-march=i386\` reduces the tested minimum to 3,860 bytes
+
+### Finding
+
+The existing 3,872-byte overlapped ELF32 candidate was rebuilt with GCC's explicit \`-march=i386\` target. This changes instruction selection and register allocation while retaining the same C code, linker script, overlapped ELF packer, hand-count bound, algebraic mailbox index, bitwise glyph conversion, two-byte Move layout, and six-byte USI buffers.
+
+The result is **3,860 bytes**, a further 12-byte reduction.
+
+### Verified binaries
+
+- Linux/i386 overlapped-header ELF32: **3,860 B**.
+- SHA-256: \`a9b4c4f21ddb4c4cca6dd66cba6ab14cd85ad0ffb2c8fcc36460278c37d27ce6\`.
+- Conventional sectionless ELF32: **3,880 B**.
+- Conventional ELF32 SHA-256: \`7d094c8835e15dd8c3c7e86f3b159839496bc13f707f91b763a5056d2f9c11e9\`.
+- Linux x86-64 alternative: **4,128 B**, SHA-256 \`0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2\`.
+
+The Makefile's i386 flags now include \`-march=i386\`, and the independent size-matrix i386 base uses the same setting. The normal terminal job built the x86-64 alternative, conventional ELF32, and overlapped ELF32; the overlapped candidate passed the same terminal interaction test. The size-matrix independently selected the 3,860-byte overlapped image with the same digest. Both terminal and matrix jobs passed in [CI run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895). The cross-platform C11 workflow passed all 20 Ubuntu/macOS jobs in [run 52733299945](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299945).
+
+### GCC option experiments
+
+All candidates were linked, packed as the same Linux/i386 ELF, and required to pass the terminal interaction test before their sizes were counted.
+
+| Option change | Final bytes | Conclusion |
+|---|---:|---|
+| \`-march=i386\` | **3,860** | Adopted; 12 B smaller |
+| \`-Os\` instead of \`-Oz\` | 3,984 | Reject |
+| \`-flto-partition=one\` | 3,860 | Same image as current profile |
+| \`-fno-tree-dominator-opts\` | 3,880 | Reject |
+| \`-fno-ipa-cp\` | 3,956 | Reject |
+| \`-fno-inline-small-functions\` | 3,860 | Same length; different digest |
+| \`-fpack-struct=1\` | 3,932 | Reject |
+| Function/jump/loop/label alignment set to 1 | 3,860 | Same image as current profile |
+| 99-byte batched board output | 3,888 | Reject; the row-at-a-time output is smaller |
+
+The selected profile targets the original i386 instruction set. That is the intended minimum ISA for this executable; it does not use newer SIMD or later x86 extensions. On modern x86-64 Linux, execution still requires IA32 compatibility support.
+
+### Active build commands
+
+- Minimum-size Linux/i386 ELF: \`make terminal-size-i386-overlap\`.
+- Conventional ELF32 compatibility format: \`make terminal-size-i386\`.
+- Normal x86-64 fallback: \`make terminal-size\`.
+
+Keep these three artifact categories separate in size comparisons: the overlapped ELF is Linux-loader-specific, the conventional ELF32 has standard ELF header metadata, and the x86-64 fallback targets a different ABI.
