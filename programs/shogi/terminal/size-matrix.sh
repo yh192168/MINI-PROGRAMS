@@ -2,6 +2,7 @@
 set -u
 
 CC=${CC:-cc}
+START_SOURCE=${START_SOURCE:-terminal/start.S}
 OUT_DIR=${OUT_DIR:-build/terminal-matrix}
 mkdir -p "$OUT_DIR"
 rm -f "$OUT_DIR"/*
@@ -25,7 +26,7 @@ build()
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
-        terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c \
+        terminal/tiny_terminal.c "$START_SOURCE" src/position.c src/movegen.c \
         -o "$raw" >"$log" 2>&1; then
         printf 'BUILD_FAILED %-28s\n' "$name"
         cat "$log"
@@ -70,7 +71,7 @@ build_elf_min()
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none \
         -Wl,-T,terminal/elf-x86_64.ld \
-        terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c \
+        terminal/tiny_terminal.c "$START_SOURCE" src/position.c src/movegen.c \
         -o "$raw" >"$log" 2>&1; then
         printf 'ELF_BUILD_FAILED %-24s\n' "$name"
         cat "$log"
@@ -168,6 +169,16 @@ if command -v clang >/dev/null 2>&1; then
     build clang-oz-direct-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
     CC=$SAVED_CC
 fi
+
+# Test a smaller _start sequence while keeping the same C game, linker
+# script, stripping, ELF trimming and interaction test.
+SAVED_START_SOURCE=$START_SOURCE
+START_SOURCE=terminal/start_compact.S
+build_elf_min gcc-compact-start "${COMMON[@]}" \
+    -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+    -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+    -DMINI_SHOGI_ASSUME_MOVE_CAPACITY
+START_SOURCE=$SAVED_START_SOURCE
 
 # Clang + LLD + the same one-load linker script. Earlier Clang probes
 # used the generic linker path and therefore did not test this ELF layout.
