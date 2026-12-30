@@ -3389,3 +3389,35 @@ Initial implementation commits:
 - Added a detailed prior-art update covering LeanChess (288 B), Super Micro Chess (455/583 B), 1K ZX Chess (672 B), and Micro-Max's source-size objective in `docs/prior-art-and-techniques.md`.
 - Updated the emulator harness to initialize HL explicitly, preserving the board page in H while allowing the helper to overwrite L.
 - Rechecked the branch diff: 8 commits ahead of `experiment/shogi-mask-selector-20261230`, 0 behind. No GitHub Actions run is currently visible for the candidate commit, so assembly, execution tests, and binary SHA remain pending.
+
+
+## 2026-12-30 — Independent Z80 opcode check and 74-byte DOS DF=0 experiment
+
+### Z80 9-byte candidate: local semantic check
+
+The candidate's expected nine-byte base-Z80 instruction image was manually encoded as:
+
+`1A 13 6F 7E B7 C8 10 F8 C9`
+
+A small local interpreter implementing the exact instructions in that byte sequence was used to exercise the same 71-case input set (standard-start Pawn/Lance, each of the eight unpromoted piece classes, a fully blocked Knight candidate set, and 60 deterministic random boards). **All 71 cases passed** in this local check.
+
+This is a semantic cross-check of the predicted opcode sequence. It is not an assembler run, does not establish the assembled source hash, and does not replace the repository's `z80==1.2.0` assembler/emulator test. In this environment, the `z80` Python package was unavailable and package installation could not reach PyPI. No successful GitHub Actions run was visible for the new workflow at the time of this entry.
+
+### 8086 74-byte DF=0 variant
+
+Added:
+
+- `programs/shogi/dos8086/shogi_first_move_compact_df0.asm`
+- `programs/shogi/tests/shogi_first_move_compact_df0_test.py`
+- `.github/workflows/shogi-dos-df0-74b.yml`
+
+The assembly source was programmatically compared with the verified 75-byte `shogi_first_move_compact.asm`: **the only source-code difference is removal of the first `CLD` instruction**. The expected length is therefore 74 B if NASM encodes all remaining lines identically. The test copy changes the emulator's EFLAGS input from DF=1 to DF=0; it otherwise retains the original 71-case test logic.
+
+The existing 75-byte candidate remains the compatibility control and must continue passing with DF=1. The new 74-byte image has an explicit DF=0 precondition and must not be described as DF-independent or substituted for the 75-byte image where entry DF is unspecified.
+
+### Verification status and environment limits
+
+- The 71-case Z80 opcode-level local test passed.
+- The 74-byte NASM output has **not** been assembled in this environment: NASM is not installed.
+- The 74-byte Unicorn test has **not** been executed in this environment: Unicorn is not installed.
+- GitHub workflow files and their commands are committed, but no run result has been observed. The new 74-byte size/hash and the 9-byte Z80 assembled size/hash remain pending.
