@@ -157,6 +157,12 @@ build_elf_min gcc-one-load-no-tail-no-inline-functions "${COMMON[@]}" -fno-tree-
 build_elf_min gcc-one-load-no-tail-no-ipa-clone "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -fno-ipa-cp-clone -fno-partial-inlining
 
 if command -v clang >/dev/null 2>&1; then
+    printf "\nClang compiler: %s\n" "$(clang --version 2>/dev/null | head -n 1)"
+    if command -v ld.lld >/dev/null 2>&1; then
+        printf "LLD linker: %s\n" "$(ld.lld --version 2>/dev/null | head -n 1)"
+    else
+        printf "LLD linker: not installed (Clang LTO profiles skipped)\n"
+    fi
     CLANG_COMMON=(-std=c11 -Oz -fno-jump-tables -fomit-frame-pointer \
                   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
     SAVED_CC=$CC
