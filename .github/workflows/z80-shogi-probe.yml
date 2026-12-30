@@ -12,6 +12,7 @@ on:
       - "programs/shogi/tests/z80_first_move_signpacked_test.py"
       - "programs/shogi/tests/z80_first_move_signpacked_ret_test.py"
       - "programs/shogi/tests/z80_first_move_signpacked_carry_test.py"
+      - "programs/shogi/tests/z80_first_move_status_b_test.py"
       - "programs/shogi/tests/z80_first_move_packed_test.py"
       - "programs/shogi/tests/z80_first_move_inline_test.py"
       - "programs/shogi/tests/z80_first_move_signpacked_test.py"
@@ -66,6 +67,9 @@ jobs:
       - name: Assemble and test carry-propagating sign-packed Z80 candidate
         run: python programs/shogi/tests/z80_first_move_signpacked_carry_test.py programs/shogi/z80/shogi_first_move_signpacked_carry.asm
 
+      - name: Assemble and test B-status sign-packed Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_status_b_test.py programs/shogi/z80/shogi_first_move_status_b.asm
+
       - name: Upload zero-empty Z80 binary
         uses: actions/upload-artifact@v4
         with:
@@ -78,4 +82,5 @@ jobs:
             build/shogi-z80-first-move-signpacked.bin
             build/shogi-z80-first-move-signpacked-ret.bin
             build/shogi-z80-first-move-signpacked-carry.bin
+            build/shogi-z80-first-move-status-b.bin
           if-no-files-found: error
