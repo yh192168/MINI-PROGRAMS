@@ -15,13 +15,13 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The smallest tested file is a **3,796-byte Linux/i386 ELF32 with an
+The smallest tested file is a **3,792-byte Linux/i386 ELF32 with an
 overlapped program header**, built with GCC 15.2, `-march=i386`,
 `-fpack-struct`, and the terminal parser's passed-input-length path. It
 combines the 64-byte overlapped header region (rather than the ordinary
 84-byte ELF32 header+program-header pair), reordered two-byte `Move` bitfields
 (`from:7, promote:2, to:7`), algebraic mailbox-to-board indexing, bitwise
-piece-glyph conversion with direct lookup for reachable piece codes, reuse of the same glyph-name table for drop parsing, and bounded hand-count formatting. The parser reuses
+piece-glyph conversion with direct lookup for reachable piece codes, reuse of the same glyph-name table for drop parsing, direct reuse of the generated Move for matched human input, and bounded hand-count formatting. The parser reuses
 the input length returned by the line reader instead of scanning for NUL a
 second time. The line reader now uses `n < cap - 1` for its storage bound,
 which is 4 bytes smaller than the previous `n + 1 < cap` condition. The hand-count bound is valid for the standard-start-only
@@ -31,11 +31,11 @@ ELF section-table metadata not needed by the Linux process loader. This is
 deliberately non-canonical and Linux-loader-specific; tools expecting
 conventional ELF metadata may report it as unusual.
 
-- Size: **3,796 bytes**
-- SHA-256: `ca940c1ff7094ef3904557812360dec64f9151b1fd80cddd66af9ca5318c0f25`
+- Size: **3,792 bytes**
+- SHA-256: `d6f83a48609653961d73bbc24893118b7bfbcf5ba7729ec2c48e166acc3c40a7`
 - Reproduction: `make terminal-size-i386-overlap`
 - Verification: Makefile build, packed executable, terminal interaction test,
-  and independent size matrix passed in [CI run 52772995108](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52772995108). The same run also passed the hand-count formatter test for every count from 0 through 18.
+  and independent size matrix passed in [CI run 52775094420](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094420). The same run passed the hand-count, glyph mapping, and all-seven-drop parser tests.
 - Runtime: Linux i386; x86-64 Linux requires IA32 compatibility. Not a macOS or ARM executable.
 
 The conventional, sectionless ELF32 build remains available and reproducible with
@@ -97,7 +97,7 @@ kernel; it is not a bare-metal executable.
 
 | Profile | Bytes | Result |
 |---|---:|---|
-| i386 overlapped-header ELF32 + shared glyph/drop names | **3,796** | smallest tested Linux-specific profile; SHA above |
+| i386 overlapped-header ELF32 + generated-Move reuse | **3,792** | smallest tested Linux-specific profile; SHA above |
 | Conventional i386 ELF32 + `-march=i386 -fpack-struct`, GCC 15.2 | 3,840 | conventional ELF metadata fallback; SHA above |
 | x86-64 ELF64 compact process startup + shared-search, GCC 15.2 | 4,128 | compatibility profile |
 | Previous x86-64 startup + shared-search, proven capacity | 4,144 | historical profile |
@@ -121,7 +121,7 @@ was rebuilt, stripped, trimmed and re-tested in CI run 52733299895.
 
 The active component target is 100 bytes for a caller-board DOS COM move
 generator; that is not a complete playable Shogi game. The smallest verified
-playable file is the 3,796-byte Linux/i386 overlapped ELF32; a 3,812-byte
+playable file is the 3,792-byte Linux/i386 overlapped ELF32; a 3,808-byte
 conventional ELF32 and a 4,128-byte x86-64 build
 remains available for kernels without i386 compatibility. DOS generators are smaller components,
 not complete games. See `../docs/100-byte-target.md` and
