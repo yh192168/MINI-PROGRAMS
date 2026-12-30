@@ -21,6 +21,14 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
 
     if (piece == MAILBOX_OFFBOARD)
         return -1;
+#ifdef MINI_SHOGI_MAILBOX_LINEAR_INDEX
+    row = target / MAILBOX_WIDTH;
+    if (count < capacity) {
+        out[count].from = (uint8_t)from;
+        out[count].to = (uint8_t)(target - 2 * row - 19);
+        out[count].promote = 0;
+    }
+#else
     row = target / MAILBOX_WIDTH - 2;
     file = target % MAILBOX_WIDTH - 1;
     if (count < capacity) {
@@ -28,6 +36,7 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
         out[count].to = (uint8_t)(row * 9 + file);
         out[count].promote = 0;
     }
+#endif
     return count + 1;
 }
 
