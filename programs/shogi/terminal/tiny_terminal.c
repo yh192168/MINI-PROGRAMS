@@ -92,7 +92,11 @@ static const char names[] = ".PLNSGBRKTMCVHD";
 static char glyph(unsigned p)
 {
     unsigned k = PIECE_KIND(p);
+#ifdef MINI_SHOGI_VALID_GLYPH_CODES
+    char c = names[k];
+#else
     char c = k < sizeof(names) - 1 ? names[k] : '?';
+#endif
 #ifdef MINI_SHOGI_GLYPH_FAST
     return (char)(c | ((p & WHITE_BIT) << 1));
 #else
