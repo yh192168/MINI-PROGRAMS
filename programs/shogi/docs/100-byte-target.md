@@ -208,3 +208,21 @@ The same RAM-input assembly source that had previously measured 152 bytes was re
 The `-Ox` output is byte-identical for both candidates in this toolchain. The workflow installs the exact NASM package version and verifies the byte counts, then executes the same independent emulator oracle. This is an assembler/toolchain-specific measured result; the earlier 152-byte build remains in the historical log and must not be silently overwritten.
 
 Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The 100-byte milestone was subsequently reached by the compact selector; this historical 145-byte move-generator candidate remains a separate pseudo-legal component and is not a Guinness-approved record.
+
+
+## Unverified 74-byte DOS COM variant with DF=0 precondition (2026-12-30)
+
+A new experiment copies the verified 75-byte compact entry-point selector and removes only its one-byte `CLD` instruction.
+
+- Source: `dos8086/shogi_first_move_compact_df0.asm`
+- Test: `tests/shogi_first_move_compact_df0_test.py`
+- Expected size: **74 B** (75 B baseline minus the one-byte `CLD`)
+- CPU: 8086, NASM flat DOS COM
+- Board and return ABI: unchanged from the 75-byte compact selector
+- New precondition: **DF=0 on entry**
+- Test plan: 71 independent oracle cases under DF=0; retain the original 75-byte DF=1 test as a compatibility control.
+- Workflow: `.github/workflows/shogi-dos-df0-74b.yml`
+
+This is a deliberately narrower startup-state contract. It is not safe to call this candidate DF-independent: if DF=1, `LODSB` walks the direction table backwards. The baseline's `CLD` instruction is exactly what makes it pass the DF=1 test. The 74-byte candidate should only be accepted for a platform/loader contract that explicitly guarantees DF=0 or for a caller that sets DF before transfer.
+
+The one-byte saving is an arithmetic prediction from deleting a single one-byte instruction; **the 74-byte image, byte-identical `-Ox` output, emulator tests and SHA-256 remain unverified** until the added workflow runs. The 74-byte candidate is not in the verified leaderboard.
