@@ -5,6 +5,7 @@ on:
     branches: ["**"]
     paths:
       - "programs/shogi/i8080/**"
+      - "programs/shogi/i8080/README.md"
       - "programs/shogi/tests/i8080_single_source_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/i8080-shogi-probe.yml"
@@ -33,7 +34,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Intel 8080 assembler and emulator
-        run: python -m pip install "suite8080" "z80==1.2.0"
+        run: python -m pip install "suite8080==0.5.0" "z80==1.2.0"
 
       - name: Assemble and compare with the independent Shogi oracle
         run: python programs/shogi/tests/i8080_single_source_test.py programs/shogi/i8080/shogi_single_source.asm
