@@ -163,14 +163,14 @@ def check(path: str) -> None:
     # A move-less computer side must return through the shared RET with OF=1.
     no_reply = empty_board()
     # Leave only an isolated human pawn and no computer pieces.
-    no_reply[80] = PAWN
+    no_reply[86] = PAWN
     output, replies, board = run(
         path, b"7g7f\r", bytes(no_reply),
         board_base=BOARD_BASE, board_span=WINDOW_SIZE
     )
     if replies:
         raise AssertionError(f"CPU unexpectedly replied on an empty opposing side: {replies!r}")
-    if board[86] != PAWN or board[76] != 0:
+    if board[86] != 0 or board[76] != PAWN:
         raise AssertionError(f"human move was not retained before CPU no-move return: {board[86]}, {board[76]}")
     check_window(board, "CPU no-move shared return")
 
