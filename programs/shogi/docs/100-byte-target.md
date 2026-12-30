@@ -32,16 +32,16 @@ The **63-byte callable payload** is smaller because it omits all register/table-
 
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
-The 95-byte no-`CLD` build was **not accepted**: the emulator test starts with EFLAGS=0x400, which sets DF=1. Because the candidate used `LODSB` without clearing DF, it read the direction table backwards and produced an invalid move. Both accepted candidates execute `CLD` before using string instructions. The CI result confirms that `-Ox` does not improve either candidate under NASM 3.01.
+The 95-byte no-`CLD` entry-point build was **not accepted**: the emulator test deliberately starts with EFLAGS=0x400, which sets DF=1. Because that candidate used `LODSB` without clearing DF or declaring a DF=0 caller precondition, it read the direction table backwards and produced an invalid move. The accepted 75-byte entry-point profile executes `CLD`. The later 68/64/63-byte payloads are explicitly callable routines with a DF=0 precondition, so their tests initialize EFLAGS=0 and do not claim to be self-initializing entry points.
 
 ## Component contract
 
 - File format: flat DOS COM binary; NASM 3.01; strict 8086 instruction set for the current baseline.
 - Input: caller-supplied 10×13 mailbox at segment offset 1001h, with a leading 00h guard at 1000h.
-- Board values: 00h sentinel, 80h empty, 01h–08h Black pieces, 81h–88h White pieces.
+- Board encoding is candidate-specific. The active 75-byte entry-point and 63-byte callable profiles use compact classes: 00h sentinel, 80h empty, 01h–07h Black classes and 81h–87h White classes. Older 91/96-byte candidates use the original eight piece codes.
 - Side: Black only.
 - Move result: candidate-specific ABI. The 75-byte entry-point profile returns source in DI, target in BX and status in CF. The 63-byte preloaded payload returns target in DI, source in BX and status in CF.
-- Direction flag: the component clears DF with `CLD` before `LODSB`; the test deliberately enters with DF=1.
+- Direction flag: the 75-byte entry-point profile executes `CLD`; the 68/64/63-byte callable profiles require the caller to enter with DF=0 and do not clear it. Their tests preload DF=0. The rejected 95-byte experiment omitted `CLD` while assuming DF=0, and failed when entered with DF=1.
 - Movement scope: the current experiment checks one step for every direction, including sliders; it does not trace slider rays.
 - Excluded: board setup, input/output, turn management, captures-to-hand, promotion, drops, king safety, check/checkmate and repetition.
 
