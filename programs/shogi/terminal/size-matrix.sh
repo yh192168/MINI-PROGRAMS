@@ -159,16 +159,37 @@ build_elf_min gcc-one-load-no-tail-no-ipa-clone "${COMMON[@]}" -fno-tree-dominat
 if command -v clang >/dev/null 2>&1; then
     CLANG_COMMON=(-std=c11 -Oz -fno-jump-tables -fomit-frame-pointer \
                   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
-    # Clang is measured without LTO as its linker plugin availability varies.
     SAVED_CC=$CC
     CC=clang
+    # First compare the same pre-link flags as the existing GCC matrix.
     build clang-oz "${CLANG_COMMON[@]}"
     build clang-oz-direct "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK
     build clang-oz-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
     build clang-oz-direct-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+
+    # Then measure the same one-load ELF contract as the 4,144-byte release.
+    build_elf_min clang-one-load "${CLANG_COMMON[@]}"
+    build_elf_min clang-one-load-trusted-generated "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES
+    build_elf_min clang-one-load-shared-search "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
+    build_elf_min clang-one-load-shared-capacity "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_ASSUME_MOVE_CAPACITY
+
+    # LLVM LTO is a separate profile requiring the LLD linker plugin.
+    if command -v ld.lld >/dev/null 2>&1; then
+        build_elf_min clang-lto-shared-search "${CLANG_COMMON[@]}" \
+            -flto -fuse-ld=lld -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+            -DMINI_SHOGI_SHARE_MOVE_SEARCH
+        build_elf_min clang-lto-shared-capacity "${CLANG_COMMON[@]}" \
+            -flto -fuse-ld=lld -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+            -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY
+    else
+        printf 'SKIP clang-lto: ld.lld not installed\n'
+    fi
     CC=$SAVED_CC
 fi
-
 if [ -n "$BEST_FILE" ]; then
     cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-best"
     printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
