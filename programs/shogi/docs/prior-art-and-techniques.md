@@ -105,3 +105,31 @@ GitHub Actions Run #282 verified the relative-direction table optimization at 13
 - lighttransport/tinyshogi: https://github.com/lighttransport/tinyshogi
 
 The external measurements above are reproduced as published claims, not independently rebuilt measurements. No third-party implementation code is copied into MINI-SHOGI by this survey.
+
+
+## 2026-12-30 update: instruction-set sizecoding notes
+
+LeanChess's author documents a useful 80186-specific lesson: `PUSHA` can
+replace eight individual register pushes, while `POPA` restores the saved
+register set more compactly than a long sequence of individual pops. The
+author reports that two applications reduced the program by at least 18 bytes
+and that enabling the 80186 instruction set yielded a further one-byte saving.
+This is a concrete result from a 288-byte DOS COM chess program, not a promise
+that the same instruction helps every small routine.
+
+For the present 81-byte Shogi selector, the nested scan only saves and restores
+one register (`CX`). A single `PUSH CX` plus `POP CX` is already two one-byte
+instructions; replacing that pair with `PUSHA` plus `POPA` is also two bytes
+and saves no space. The 80186 technique becomes attractive only if a different
+register allocation creates several live values that must be saved together.
+Keep the strict-8086 candidate as a baseline, and measure an 80186 variant
+separately rather than assuming that a newer CPU is always smaller.
+
+NASM's jump-size documentation also matters: explicit `SHORT` and `NEAR`
+qualifiers can force encodings, while an unqualified jump lets the assembler
+select an appropriate form. The measured object is still the final byte image,
+so every candidate is assembled, hashed, and run through the same oracle.
+
+References:
+- LeanChess, “The Book of Lean” (80186 `PUSHA/POPA` notes): https://leanchess.github.io/
+- NASM manual, “Optimizing jump lengths and sizes”: https://www.nasm.us/doc/nasm04.html
