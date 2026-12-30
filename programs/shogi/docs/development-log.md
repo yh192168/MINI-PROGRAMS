@@ -3567,3 +3567,23 @@ The source-level startup instruction reduction is 12 bytes; the measured final E
 ### Scope retained
 
 No Shogi rules, move-generation behavior, board interface, or terminal interaction were removed. The same `terminal/test.py` interaction suite passed against the final stripped/trimmed ELF. The game remains standard-start only, deterministic first-legal-action play, and not a full tournament arbiter.
+
+
+## 2026-12-30 — Final controlled compiler/linker comparison
+
+The 4,128-byte `gcc-compact-start` artifact remains the smallest tested complete terminal game in the current matrix.
+
+### Clang + LLD, same one-load ELF layout
+
+- Clang `-Oz`, LLD: **5,814 B**, tested.
+- Clang `-Oz -flto`, LLD: **5,446 B**, tested.
+- Clang `-Oz -flto`, LLD `--icf=all`: **5,446 B**, tested.
+- All three candidates passed the stripped/trimmed executable interaction tests but were larger than the 4,128-byte GCC candidate.
+
+### GCC + LLD
+
+Both GCC+LLD+LTO profiles still failed at link time with an unresolved `tiny_terminal_main` reference, even after adding `-Wl,-u,tiny_terminal_main`. This is a toolchain/LTO visibility issue involving the assembly entry point, not a measured executable-size result; the failed profiles are excluded from the size ranking.
+
+### Best measured profile
+
+The matrix in [run 52691426536](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52691426536) selected `gcc-compact-start` at **4,128 B**, SHA-256 `94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`. Its matrix job and artifact upload completed successfully. No Clang/LLD candidate beat it.
