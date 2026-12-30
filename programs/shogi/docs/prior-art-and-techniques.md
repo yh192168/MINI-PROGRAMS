@@ -460,3 +460,38 @@ useful rules-coverage comparator when expanding this project's small
 components into a valid standalone game.
 
 Source: https://github.com/lighttransport/tinyshogi
+
+
+### Conflicting small-Chess byte claims: keep official and community figures separate
+
+A current check of the Guinness public entry on 2026-12-30 still shows
+**354 bytes**, attributed to Alejandro García and dated 23 September 2022.
+The public page says that records change daily and are not immediately
+published online; therefore 354 B is the currently displayed public figure,
+not a guarantee that it is the live internal target.
+
+A separate ChesSkelet discussion has several different figures:
+- The 2019 Code Golf post says 352 bytes for code and data.
+- A 2019 demo post describes an early 377-byte version.
+- A June 2024 TalkChess post, quoting correspondence with Alex García, calls
+  the Z80 program 269 bytes; the accompanying JavaScript port README describes
+  an initial 268-byte Z80 source.
+  
+These are community statements and do not disclose a common reproducible
+measurement method in the sources checked. They may refer to different
+revisions or different counted artifacts. They must **not** replace the
+officially displayed 354-byte figure or be treated as proof that the official
+record is 269 bytes. The important engineering lesson is to record source
+bytes, assembled code/data image, loader/platform dependencies and complete
+runnable file separately.
+
+Sources:
+- Current Guinness public entry: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+- ChesSkelet JavaScript port and its reference to a 268-byte Z80 source:
+  https://github.com/maksimKorzh/chesskelet-js
+- 2024 forum post referring to 269 bytes:
+  https://talkchess.com/viewtopic.php?t=83927
+- 2019 Code Golf post with 352-byte code/data figure:
+  https://codegolf.stackexchange.com/questions/45179/smallest-chess-program/45513
+- 2019 377-byte demo announcement:
+  https://www.pouet.net/prod.php?which=64962
