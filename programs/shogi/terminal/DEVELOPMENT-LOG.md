@@ -421,3 +421,37 @@ The 3,916-byte file saves **16 bytes** versus conventional ELF32 and **212 bytes
 ### Compatibility warning
 
 This minimum-size file is a deliberately non-canonical ELF32 image. The ELF section-table metadata is overlaid by the program header. It was verified by actual execution on Linux/i386-compatible CI runners, not by portability across all ELF loaders or inspection utilities. Keep the 3,932-byte conventional ELF32 target as the interoperable alternative.
+
+## 2026-12-30 — Integrated minimum reduced again to 3,900 bytes
+
+### Two further code-level optimizations
+
+Starting from the verified 3,916-byte Linux/i386 overlapped-header executable, two independent transformations were measured:
+
+1. **Mailbox-to-board square index.** The mailbox target has the form target = row*11 + file + 1, with two guard rows. The board square is row*9 + file, hence:
+   square = target - 2*(target/11) - 19.
+   The terminal generator now has a compile-time-selected path using this algebraic identity instead of computing both row and file separately. C11 mailbox-board tests on Ubuntu and macOS passed, and the resulting overlapped terminal candidate measured 3,908 B.
+2. **Piece glyph case conversion.** For valid terminal piece codes, p is 0 for empty, 1..14 for Black pieces, and 17..30 for White pieces. Uppercase ASCII piece letters become lowercase by setting bit 5. The optimized glyph expression is c | ((p & WHITE_BIT) << 1), removing a conditional path and arithmetic add. This path is enabled only in the i386 terminal size profile.
+
+The separate fixed-length literal-output experiment was rejected: it measured 3,924 B, larger than the 3,908 B linear-index profile.
+
+### Current integrated result
+
+- Size: **3,900 bytes**.
+- SHA-256: 5bc95955cffd3141f2faa814adc011e00213c33d70d91b1bf9e12fcdc2584e2e.
+- Target: gcc-i386-overlap-stack4-nohlt-lto.
+- Compiler: GCC 15.2.0, -m32 -Oz -flto, 4-byte internal stack boundary, nonreturning i386 exit, MINI_SHOGI_MOVE_PROMOTE_MID, MINI_SHOGI_MAILBOX_LINEAR_INDEX, and MINI_SHOGI_GLYPH_FAST.
+- The normal Makefile target make terminal-size-i386-overlap rebuilt, packed, and executed the exact 3,900-byte file.
+- The independent size matrix selected the same 3,900-byte candidate with the same SHA-256.
+- CI: [run 52728201704](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52728201704), terminal and matrix jobs succeeded.
+- The associated C11 workflow [run 52728201754](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52728201754) passed all jobs, including the mailbox-board tests on Ubuntu and macOS, packed-Move tests, sanitizers, protocol tests, and both-platform build/test jobs.
+
+### Size comparison
+
+| Artifact | Bytes | SHA-256 prefix | Scope |
+|---|---:|---|---|
+| Linux/i386 overlapped-header + linear mailbox index + glyph bit operation | **3,900** | 5bc95955cffd | Smallest tested; Linux-loader-specific |
+| Conventional Linux/i386 ELF32 + reordered Move | 3,932 | 51e4f7e14ce9 | Cleaner ELF interoperability |
+| Linux/x86-64 ELF64 compact startup | 4,128 | 94c71f4a35d0 | Compatibility profile |
+
+The current 3,900-byte image is 32 B smaller than conventional ELF32 and 228 B (5.52%) smaller than the x86-64 alternative. Its ELF section-table fields are overlaid by the program header; treat it as a deliberately non-canonical Linux/i386 executable, not a portable ELF image.
