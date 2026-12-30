@@ -481,8 +481,8 @@ This removes generic decimal division/remainder code from the terminal formatter
 ### Verified build
 
 - Artifact: **3,872-byte** Linux/i386 overlapped-header ELF32.
-- SHA-256: \`04fd77f96fe8e688b3c4a960c05dbef5704fdb4b8fe4e4263ae195447a5f64d7\`.
-- Conventional sectionless ELF32 fallback: **3,888 bytes**, SHA-256 \`9502da61c7432f916d008a99bbb2be8d6f71498b61fb1fc537c5cdecfb9dc18c\`.
+- SHA-256: \`e5255f958e815355ef042648e27704c30d312cefe9e610a61cf6e8ed5ecf89a5\`.
+- Conventional sectionless ELF32 fallback: **3,888 bytes**, SHA-256 \`3c5f037a06c5e3d65a50d53c5bde19c47bee00b4bab1f6a2a8487a075a48b904\`.
 - Linux x86-64 fallback: 4,128 bytes, SHA-256 \`94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577\`.
 - Makefile path rebuilt, packed, and executed the 3,872-byte file; the 0..18 hand-count test also passed in [CI run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411).
 - The independent size matrix selected the same 3,872-byte candidate and the same SHA-256 in that run.
