@@ -1,0 +1,42 @@
+name: SM83 V2 Shogi size probe
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "programs/shogi/sm83/shogi_single_source_v2.s"
+      - "programs/shogi/tests/sm83_single_source_v2_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/sm83-shogi-v2-probe.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "programs/shogi/sm83/shogi_single_source_v2.s"
+      - "programs/shogi/tests/sm83_single_source_v2_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/sm83-shogi-v2-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sm83-selector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install SDCC SM83 assembler and linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sdcc
+      - name: Assemble, assert exact bytes and execute instruction subset
+        run: |
+          python programs/shogi/tests/sm83_single_source_v2_test.py programs/shogi/sm83/shogi_single_source_v2.s
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shogi-sm83-v2-selector
+          path: build/shogi-sm83-v2.bin
+          if-no-files-found: error
