@@ -310,7 +310,11 @@ int tiny_terminal_main(void)
             break;
         }
         literal("=", 1);
+#ifdef MINI_SHOGI_FIXED_REPLY_LENGTH
+        out(move, move[4] == '+' ? 5 : 4);
+#else
         puts1(move);
+#endif
         literal("\n", 1);
         board();
         hand(0); hand(1);
