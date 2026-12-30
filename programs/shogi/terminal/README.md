@@ -15,11 +15,11 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The current verified one-load ELF is **4,096 bytes (4 KiB)** after
+The current verified one-load ELF is **4,080 bytes** after
 stripping and removing non-loadable section metadata. It uses GCC 15.2.0 on
 Ubuntu 26.04, Linux x86-64. The release SHA-256 is
-`2f92d307a3ed857cae7f16f292ee04795abfc337881bff15889b9ecc7f452009`.
-GitHub Actions [terminal run #1620](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52686354838)
+`61843148b2e6491176efaf850f21d67ecc1313d5a4ab3c31a7876589d0e03aa4`.
+GitHub Actions [terminal run #1629](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52686932660)
 passed the terminal interaction tests and size matrix. The selected profile
 is `gcc-shared-search-zeroed-startpos`: it uses the terminal-only
 `MINI_SHOGI_ASSUME_MOVE_CAPACITY`, `MINI_SHOGI_MAILBOX_MEMSET_INIT`, and
@@ -34,12 +34,13 @@ accepted.
 
 | Toolchain profile | Bytes | SHA-256 | Result |
 |---|---:|---|---|
-| GCC 15.2, shared search + capacity proof + mailbox memset + BSS start | **4,096** | `2f92d307a3ed857cae7f16f292ee04795abfc337881bff15889b9ecc7f452009` | Current smallest |
-| GCC 15.2, shared search + capacity proof + mailbox memset | 4,128 | `dc7f02c9c88c946c23898eea41eaa8c5c07a35edc50fccf6c3273cedb331911e` | +32 B |
-| GCC 15.2, shared search + capacity proof, loop initialization | 4,144 | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | +48 B |
-| Clang 21.1.8, shared search + capacity proof + mailbox memset + BSS start | 5,174 | `0d0cde8f1c99154538f3c9e7422ed9482b424c8bcf98ebb46367a8f269599aae` | +1,078 B |
-| Clang 21.1.8, shared search + capacity proof + mailbox memset | 5,238 | `ff8af83b5326f6d01efd59d2c644dcd65403939691dba6d3ee2325733c4e31e7` | +1,142 B |
-| Clang 21.1.8, shared search + capacity proof, loop initialization | 5,254 | `44438d582d5fe34004831242cd4f314e24e2f24ce407427be4da3850f74ff23e` | +1,158 B |
+| GCC 15.2, shared search + capacity proof + mailbox memset + BSS start + symmetric back rank | **4,080** | `61843148b2e6491176efaf850f21d67ecc1313d5a4ab3c31a7876589d0e03aa4` | Current smallest |
+| GCC 15.2, shared search + capacity proof + mailbox memset + BSS start | 4,096 | `2f92d307a3ed857cae7f16f292ee04795abfc337881bff15889b9ecc7f452009` | +16 B |
+| GCC 15.2, shared search + capacity proof + mailbox memset | 4,128 | `dc7f02c9c88c946c23898eea41eaa8c5c07a35edc50fccf6c3273cedb331911e` | +48 B |
+| GCC 15.2, shared search + capacity proof, loop initialization | 4,144 | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | +64 B |
+| Clang 21.1.8, shared search + capacity proof + mailbox memset + BSS start | 5,174 | `0f72d0597608cf0c36e01aeb9f8251ebd7fc003705c946260436cefe74c67737` | +1,094 B |
+| Clang 21.1.8, shared search + capacity proof + mailbox memset | 5,238 | `ff8af83b5326f6d01efd59d2c644dcd65403939691dba6d3ee2325733c4e31e7` | +1,158 B |
+| Clang 21.1.8, shared search + capacity proof, loop initialization | 5,254 | `44438d582d5fe34004831242cd4f314e24e2f24ce407427be4da3850f74ff23e` | +1,174 B |
 | Clang, one-load + shared search | 5,286 | `7f1b63436dd770c13f4aecc1ff1ecae1dff04f0bb3a6d7e01df5c0a8e8c30818` | +1,190 B |
 | Clang, trusted generated moves | 5,526 | `b6393f4a02ed5f3932bdf099e8c213b245aa5a37995cda359c37f8592a7fbab9` | +1,382 B |
 | Clang, baseline one-load | 5,814 | `9c5cf514c19aabfafcfcefa9ce6d0d437fa569f519346b8b95d459ef527725f5` | +1,670 B |
@@ -50,12 +51,10 @@ interaction tests. LLVM LTO was not measured in this CI environment because
 `ld.lld` was not installed; the workflow reports that as a skipped profile,
 not as a failed or tested result.
 
-**Decision:** keep GCC 15.2 for the current release. The GCC
-BSS-start profile is 32 bytes smaller than the 4,128-byte mailbox-`memset`
-profile and 48 bytes smaller than the previous 4,144-byte build. Clang also
-benefits from the BSS-start contract (5,238 to 5,174 bytes), but remains
-1,078 bytes larger than GCC's 4,096-byte minimum. This is a comparison of
-the tested versions and flags, not proof that no other Clang configuration
+**Decision:** keep GCC 15.2 for the current release. The current
+4,080-byte build is 16 bytes smaller than the 4,096-byte BSS-start build.
+Clang's best tested profile remains 1,094 bytes larger. This is a comparison
+of the tested versions and flags, not proof that no other Clang configuration
 can do better.
 
 The terminal uses one first-legal-action search routine for two purposes:
@@ -87,10 +86,11 @@ candidate was run through the same interaction test before it was counted.
 
 | Profile | Bytes | SHA-256 prefix / full hash | Result |
 |---|---:|---|---|
-| GCC 15.2, shared search + capacity proof + mailbox memset + BSS start | **4,096** | `2f92d307a3ed857cae7f16f292ee04795abfc337881bff15889b9ecc7f452009` | Current minimum |
-| GCC 15.2, shared search + capacity proof + mailbox memset | 4,128 | `dc7f02c9c88c946c23898eea41eaa8c5c07a35edc50fccf6c3273cedb331911e` | +32 B |
-| GCC 15.2, shared search + capacity proof, loop initialization | 4,144 | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | +48 B |
-| GCC, shared search, default capacity checks | 4,176 | `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0` | +80 B |
+| GCC 15.2, shared search + capacity proof + memset + BSS start + symmetric back rank | **4,080** | `61843148b2e6491176efaf850f21d67ecc1313d5a4ab3c31a7876589d0e03aa4` | Current minimum |
+| GCC 15.2, shared search + capacity proof + mailbox memset + BSS start | 4,096 | `2f92d307a3ed857cae7f16f292ee04795abfc337881bff15889b9ecc7f452009` | +16 B |
+| GCC 15.2, shared search + capacity proof + mailbox memset | 4,128 | `dc7f02c9c88c946c23898eea41eaa8c5c07a35edc50fccf6c3273cedb331911e` | +48 B |
+| GCC 15.2, shared search + capacity proof, loop initialization | 4,144 | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | +64 B |
+| GCC, shared search, default capacity checks | 4,176 | `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0` | +96 B |
 | GCC, shared search + trusted generated moves | 4,208 | `6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889` | +112 B |
 | GCC, trusted generated moves | 4,496 | `fdb5d98ebf1038b5a1fddcbcdf67744c24110c621d45e6ae0dd4fb0f9bc1cbee` | +400 B |
 | GCC, one-load baseline | 4,816 | `8b8c0882d831889790e33953848cb006fe2fd20a1cda63fe745baf0a996caacb` | +720 B |
@@ -106,16 +106,21 @@ the same freestanding source set, linker script, ELF metadata minimizer, and
 interaction test. `ld.lld` was not installed in the CI image, so LLVM LTO was
 skipped and is not represented as a measured result.
 
-The 4,096-byte release is 32 bytes smaller than the 4,128-byte
-mailbox-`memset` build and 48 bytes smaller than the previous 4,144-byte
-build. The terminal-only `MINI_SHOGI_STARTPOS_ZEROED_STORAGE` contract omits
-the board/hand zero-fill in `position_start`: the terminal passes its
-file-scope static `game` object, which is in ELF BSS and is zeroed by the
-Linux ELF loader before `_start`. The remaining empty board squares and
-hand slots therefore already contain their required zero values. The general
-reference engine does not define this macro and keeps its defensive
-initialization. The move-buffer capacity proof is also terminal-only; the
-independent rules tests reach and verify the 523-candidate upper bound.
+The 4,080-byte release is 16 bytes smaller than the 4,096-byte
+BSS-start build. The back-rank sequence is palindromic
+(`LANCE, KNIGHT, SILVER, GOLD, KING, GOLD, SILVER, KNIGHT, LANCE`), so
+`back_rank[8 - file]` and `back_rank[file]` are identical. Using the direct
+index removes reverse-index arithmetic. A row-wise `memcpy` alternative
+for the board copy was also tested; it produced the same 4,080-byte size, so
+the simpler row/file loop remains selected.
+
+The terminal-only `MINI_SHOGI_STARTPOS_ZEROED_STORAGE` contract omits the
+board/hand zero-fill in `position_start`: the terminal passes its file-scope
+static `game` object, which is in ELF BSS and is zeroed by the Linux ELF
+loader before `_start`. The general reference engine does not define this
+macro and keeps its normal initialization. The move-buffer capacity proof is
+also terminal-only; the independent rules tests reach and verify the
+523-candidate upper bound.
 
 **Toolchain decision:** retain GCC 15.2 for this release. The smallest tested
 Clang artifact is 1,110 bytes larger under the identical executable contract.
@@ -126,7 +131,7 @@ possible Clang configuration is larger.
 ## Size target
 
 The active component target is 100 bytes for a caller-board DOS COM move
-generator; that is not a complete playable Shogi game. The 4,096-byte Linux
+generator; that is not a complete playable Shogi game. The 4,080-byte Linux
 ELF is the verified playable baseline. DOS generators are smaller components,
 not complete games. See `../docs/100-byte-target.md` and
 `../docs/record-definition.md`.
