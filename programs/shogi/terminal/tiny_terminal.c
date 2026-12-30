@@ -340,7 +340,11 @@ int tiny_terminal_main(void)
 #ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
         {
             Position probe = game;
+#ifdef MINI_SHOGI_REUSE_INPUT_REPLY_BUFFER
             if (!reply(&probe, input)) {
+#else
+            if (!reply(&probe, move)) {
+#endif
                 literal("Mate\n", 5);
                 break;
             }
@@ -367,20 +371,28 @@ int tiny_terminal_main(void)
             literal("!\n", 2);
             continue;
         }
-#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
+#ifdef MINI_SHOGI_REUSE_INPUT_REPLY_BUFFER
         if (!reply(&game, input)) {
 #else
-        if (!reply(&game, input)) {
+        if (!reply(&game, move)) {
 #endif
             literal("Win\n", 4);
             board(); hand(0); hand(1);
             break;
         }
         literal("=", 1);
+#ifdef MINI_SHOGI_REUSE_INPUT_REPLY_BUFFER
+#ifdef MINI_SHOGI_FIXED_REPLY_LENGTH
+        out(input, input[4] == '+' ? 5 : 4);
+#else
+        puts1(input);
+#endif
+#else
 #ifdef MINI_SHOGI_FIXED_REPLY_LENGTH
         out(move, move[4] == '+' ? 5 : 4);
 #else
-        puts1(input);
+        puts1(move);
+#endif
 #endif
         literal("\n", 1);
         board();
