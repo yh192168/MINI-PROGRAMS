@@ -903,24 +903,50 @@ DOS 8086 reduced-rule Shogi interaction profile v82 (2026-12-30)
 
 | Version | Optimization | File bytes | SHA-256 | Status |
 |---|---|---:|---|---|
-| v82 | Share the two coordinate-conversion sequences with a CX=2 loop | **278** | \`9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722\` | Current smallest verified |
-| v79 | Share generator success/failure RET via OF-preserving fallthrough | 281 | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Preceding accepted |
+| v82 | Share the two coordinate-conversion sequences with a CX=2 loop | **278** | `9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722` | Current smallest verified |
+| v79 | Share generator success/failure RET via OF-preserving fallthrough | 281 | `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06` | Preceding accepted |
 
-The v82 input parser converts each pair with \`LODSW / SUB AX,5F31h / AAD / STOSB\`.
+The v82 input parser converts each pair with `LODSW / SUB AX,5F31h / AAD / STOSB`.
 The prior binary duplicated that seven-byte sequence twice (14 bytes).
-v82 sets CL=2, runs the sequence once, and uses \`LOOP\` to repeat it
+v82 sets CL=2, runs the sequence once, and uses `LOOP` to repeat it
 (11 bytes total). It saves 3 bytes. DOS AH=0Ah preserves CX and the parser
 starts with CH=0, so the loop ends with CX=0 before the first generator call.
 The emulator test harness explicitly verifies this.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 278-byte outputs.
-SHA-256: \`9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722\`.
+NASM 3.01 default and `-Ox` produce byte-identical 278-byte outputs.
+SHA-256: `9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722`.
 GitHub Actions [run #52656117259](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52656117259)
 passed exact-size checks, binary comparison, all board/movement/input tests,
 CX/CH invariants, consumed-code buffer lifetime, and the first-generator
 CX-zero check for both builds.
 
 v82 retains the 32-KiB DOS segment-memory precondition and reduced-rule
+scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication, and repetition are not implemented.
+
+
+DOS 8086 reduced-rule Shogi interaction profile v83 (2026-12-30)
+
+| Version | Optimization | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| v83 | DI-based board scan, BP-held target pair, shorter [DI] addressing | **276** | `99b007804fe5764ca0eaa250970ed707aa3319cd0d3df71870395306b962d7ad` | Current smallest verified |
+| v82 | Shared two-coordinate conversion loop | 278 | `9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722` | Preceding accepted |
+
+v83 moves the target coordinate pair into BP, freeing DI for the board scan.
+The scan uses MOV AL,[DI]; source-square ownership checks and swaps also
+use [DI]. These encodings are shorter than the prior BP-based memory
+operands because BP requires an explicit displacement byte on 8086.
+The candidate pair is compared register-to-register with BP.
+
+NASM 3.01 default and -Ox produce byte-identical 276-byte outputs.
+SHA-256: `99b007804fe5764ca0eaa250970ed707aa3319cd0d3df71870395306b962d7ad`.
+GitHub Actions [run #52657882980](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52657882980)
+passed exact-size checks, binary comparison, full initial-board and
+interaction tests, long Lance tests, input retry, CPU no-move, CX/CH,
+and overwritten-code lifetime checks for both builds.
+
+v83 retains the 32-KiB DOS segment-memory precondition and reduced-rule
 scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
 dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
 adjudication, and repetition are not implemented.
