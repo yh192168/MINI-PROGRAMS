@@ -74,19 +74,37 @@ kernel; it is not a bare-metal executable.
 
 ## Recent size comparison
 
-| Profile | Bytes | Result |
-|---|---:|---|
-| Shared-search, default GCC pass settings | **4,176** | selected |
-| Shared-search, no dominator opts | 4,192 | +16 B |
-| Shared-search, no tail merge | 4,192 | +16 B |
-| Shared-search, in-place move variant | 4,272 | +96 B |
-| Earlier shared-search profile | 4,208 | previous release |
-| Trusted generated-move profile | 4,496 | previous release |
-| Compact-UI profile | 4,656 | previous release |
-| Original compact ELF | 4,816 | previous release |
+All values below are final stripped one-load Linux x86-64 ELF images. Each
+candidate was run through the same interaction test before it was counted.
 
-All matrix candidates were stripped and run through the same interaction test
-before being measured. The 4,176-byte normal release is tested again by CI.
+| Profile | Bytes | SHA-256 prefix / full hash | Result |
+|---|---:|---|---|
+| GCC 15.2, shared search + proven 523-move capacity | **4,144** | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | Current minimum |
+| GCC, shared search, default capacity checks | 4,176 | `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0` | +32 B |
+| GCC, shared search + trusted generated moves | 4,208 | `6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889` | +64 B |
+| GCC, trusted generated moves | 4,496 | `fdb5d98ebf1038b5b? ` | +352 B |
+| GCC, one-load baseline | 4,816 | `8b8c0882d831889790e33953848cb006fe2fd20a1cda63fe745baf0a996caacb` | +672 B |
+| Clang, shared search + proven capacity | 5,254 | `44438d582d5fe34004831242cd4f314e24e2f24ce407427be4da3850f74ff23e` | +1,110 B |
+| Clang, shared search, default capacity checks | 5,286 | `7f1b63436dd770c13f4aecc1ff1ecae1dff04f0bb3a6d7e01df5c0a8e8c30818` | +1,142 B |
+| Clang, trusted generated moves | 5,526 | `b6393f4a02ed5f3932bdf099e8c213b245aa5a37995cda359c37f8592a7fbab9` | +1,382 B |
+| Clang, one-load baseline | 5,814 | `9c5cf514c19aabfafcfcefa9ce6d0d437fa569f519346b8b95d459ef527725f5` | +1,670 B |
+
+The Clang comparison uses `-Oz`, the same freestanding source set, the same
+linker script, the same ELF metadata minimizer, and the same interaction test.
+LLVM LTO is skipped where `ld.lld` is unavailable; the matrix reports the
+toolchain as absent rather than treating an unbuilt LTO candidate as measured.
+
+The GCC 4,144-byte profile is 32 bytes smaller than the same shared-search
+profile without the proven move-buffer capacity assumption. That assumption
+is restricted to this terminal release: the independent rules test reaches
+and verifies the 523-candidate upper bound. The general reference engine
+retains the defensive capacity checks.
+
+**Toolchain decision:** retain GCC 15.2 for this release. The smallest tested
+Clang artifact is 1,110 bytes larger under the identical executable contract.
+This is a result for the tested versions and flags, not a claim that every
+possible Clang configuration is larger.
+
 
 ## Size target
 
