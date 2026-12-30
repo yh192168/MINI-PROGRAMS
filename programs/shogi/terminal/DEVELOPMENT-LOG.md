@@ -297,3 +297,37 @@ The new entry point relies on the System V AMD64 ABI's guarantee that the initia
 - Normal Makefile release: [CI run 52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719), terminal build, interaction test, and size report successful.
 
 The final stripped/trimmed file passed `terminal/test.py`, including legal move handling, rejection of invalid inputs, board/hands display, CPU reply and clean quit. The old `terminal/start.S` remains in the repository as a conservative startup reference.
+
+
+## 2026-12-30 — ELF32/i386 becomes the smallest verified playable profile: 3,948 bytes
+
+### Implementation
+
+Added a second Linux syscall backend in `terminal/tiny_terminal.c`:
+
+- x86-64 continues using the `syscall` instruction and the x86-64 syscall register ABI.
+- i386 uses `int $0x80` with EAX/EBX/ECX/EDX for the syscall number and arguments.
+
+Added:
+- `terminal/start_i386.S`: i386 process entry and exit.
+- `terminal/elf-i386.ld`: one-`PT_LOAD` ELF32 layout.
+- `terminal/minimize_elf32.py`: removes non-loadable ELF32 section metadata while retaining the single load segment.
+- `terminal-build-i386`, `terminal-test-i386`, `terminal-size-i386` Makefile targets.
+- i386 compiler probes in `terminal/size-matrix.sh`; CI installs `gcc-multilib`.
+
+### Why ELF32 was worth testing
+
+ELF32 has a 52-byte ELF header and one 32-byte program header: **84 bytes** total. The current ELF64 format uses a 64-byte ELF header and one 56-byte program header: **120 bytes** total. This saves 36 fixed container bytes before considering instruction encoding. The 32-bit compiler also uses 32-bit pointers and direct `int 0x80` system calls, so the final result depends on the complete generated image rather than header arithmetic alone.
+
+### Verified result
+
+- Candidate: `gcc-i386-oz-lto`.
+- Compiler: GCC 15.2.0 with `-m32 -Oz -flto`.
+- Format: ELF32 ET_EXEC, EM_386, one PT_LOAD, no section-header table.
+- Final file size: **3,948 bytes**.
+- SHA-256: `c9d656d15ce64f2e48476107084df4622e9e1eb220d647db2f77c4a353818ff8`.
+- Matrix CI: [run 52691978632](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52691978632), successful; its size-matrix job built, trimmed and ran the candidate's terminal interaction tests.
+- Compared with the 4,128-byte x86-64 profile, this is **180 bytes smaller (4.36%)**.
+- A plain GCC i386 `-Oz` build without LTO measured 4,365 bytes, so LTO is material to the result.
+
+The x86-64 4,128-byte build remains available. The 3,948-byte i386 ELF requires an x86 Linux kernel with IA32 compatibility support when run under x86-64. It is not a macOS or ARM executable. The repository's default `terminal-build` remains x86-64 for systems without the multilib toolchain; use `make terminal-size-i386` for the smallest reproducible Linux/x86 profile.
