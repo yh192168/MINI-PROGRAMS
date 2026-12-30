@@ -663,3 +663,20 @@ The SMS Power guide's size tips were checked against the 20-byte and 9-byte sele
 The 9-byte precomputed-target scanner is smaller only because its caller has already expanded geometry into low-byte target addresses. Applying table alignment or another loop idiom cannot remove that contract cost; the caller's list builder and storage must be counted in any combined comparison.
 
 Source: https://www.smspower.org/Development/Z80ProgrammingTechniques
+
+### SM83 auto-increment load as a size optimization
+
+The SM83/Game Boy CPU provides `LD A,(HL+)` (opcode `2A`), which reads a byte through HL and increments HL in the same one-byte instruction. The current 21-byte SM83 selector used separate `LD A,(DE)` and `INC DE` instructions to walk the direction list. Reassigning the board page to D and the target low byte to E permits a shorter access path:
+
+```asm
+ld a,(hl+)
+add a,c
+ld e,a
+ld a,(de)
+```
+
+The proposed full loop is ten bytes of code plus the same ten-byte direction table. The byte-count reduction follows from the one-byte auto-increment load, but the assembler's actual output and oracle tests must still be checked. The official GBDK toolchain documentation identifies `sdasgb` as the Game Boy assembler and `-msm83` as the SDCC target; the opcode table identifies `LD A,(HL+)` as opcode `2A`. <Cite refs={["turn112110search6","turn112110search4","turn112110search36"]} />
+
+Source references:
+- https://gbdk.org/docs/api/docs_toolchain_settings.html
+- https://fileformats.org/code/program/z80/sm83/
