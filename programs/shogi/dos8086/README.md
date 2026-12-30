@@ -18,64 +18,42 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## ## ## ## ## Smallest verified reduced-rule interaction profile: v76 (282 bytes)
+## ## ## ## ## Smallest verified reduced-rule interaction profile: v79 (281 bytes)
 
-- Source: \`shogi_minimal_game_v76.asm\`
+- Source: \`shogi_minimal_game_v79.asm\`
 - Format: DOS COM, strict 8086
 - Assembler: NASM 3.01
-- Size: **282 bytes**
-- SHA-256: \`5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5\`
-- Verification: [GitHub Actions run 52645640111](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52645640111)
+- Size: **281 bytes**
+- SHA-256: \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\`
+- Verification: [GitHub Actions run 52651756503](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52651756503)
 
-v76 removes the separate zero byte immediately before the direction table.
-Previously, the empty-square piece code zero addressed this leading byte via
-\`directions-1\`. v76 reverses the piece-code mapping so code zero addresses
-the final zero terminator of the Rook vector list instead.
+v79 removes the unsuccessful-scan RET immediately before \`.found\`. The
+final \`INC BP\` from \`7FFFh\` to \`8000h\` sets OF=1 for a failed scan;
+successful candidate paths arrive with OF=0. Instead of returning at two
+separate RET instructions, the failed scan now falls through to the same
+\`.found: RET\` instruction as a successful scan. RET preserves OF, so the
+existing caller \`JO\` branches retain their exact meaning. One byte is saved.
 
-The generator now sets SI to \`directions_end-1\`, sign-extends the positive
-piece code with \`CBW\`, and subtracts it from SI. Each piece code is therefore
-the distance from the last table byte back to the beginning of its movement
-list. The arithmetic sequence remains six bytes (same size as the previous
-MOV/CBW/ADD sequence), while the separate leading \`DB 0\` is eliminated.
+The full v79 test suite covers all initial squares and padding, human and
+CPU movement, pawn/bishop/rook captures and blockers, Lance long capture
+and blocked ray, invalid-move retry, CPU no-move termination through the
+shared return, bounded input, CX/CH register assumptions, and the input
+buffer's consumed-code lifetime.
 
-The reverse-indexed piece IDs are:
+NASM 3.01 default and \`-Ox\` produce byte-identical 281-byte files.
+SHA-256: \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\`.
+GitHub Actions [run 52651756503](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52651756503)
+passed exact-size checks, byte comparison, and all v79 tests for both builds.
 
-| Piece | Code |
-|---|---:|
-| Knight | 27 |
-| Silver | 24 |
-| King | 18 |
-| Gold | 15 |
-| Bishop | 9 |
-| Rook | 4 |
-| Lance | 1 |
-| Pawn | 20 |
-
-The opposing Pawn code is \`EBh\`; special rook/bishop squares are updated
-to \`F6h,FBh,04h,09h\`.
-
-The full test suite checks all 81 starting squares, both back ranks, both
-pawn ranks, all four special rook/bishop squares, every empty square, all
-126 sentinel-padding bytes, pawn moves, bishop and rook captures/blockers,
-Lance's full vertical capture and blocked-ray behavior, overlong input,
-failed-move retry, CPU no-move termination, CX preservation, CH=0 at every
-generator entry, and the v75 consumed-code input-buffer lifetime.
-
-NASM 3.01 default and \`-Ox\` produce byte-identical 282-byte files.
-SHA-256: \`5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5\`.
-GitHub Actions [run 52645640111](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52645640111)
-passed exact-size checks, binary comparison and all v76 movement/interaction
-tests for both builds.
-
-**Runtime memory requirement:** v76 retains the page-aligned scan window
+**Runtime memory requirement:** v79 retains the page-aligned scan window
 from v63. The DOS COM data segment must provide writable offsets through
 \`7FFFh\` (at least 32 KiB from the PSP segment base), including
 \`7F00h–7FFFh\`.
 
-v75 is the preceding 283-byte candidate; v74 is 284 B; v73 is 286 B;
-v72 is 287 B; v71 is 289 B; v69/v70 are 290 B; v68 is 293 B;
-v66 is 295 B; v65 is 303 B; v63 is 305 B; v61/v60 are 309 B;
-v59 is 311 B; v58 is 315 B.
+v76 is the preceding 282-byte accepted candidate; v75 is 283 B; v74 is
+284 B; v73 is 286 B; v72 is 287 B; v71 is 289 B; v69/v70 are 290 B;
+v68 is 293 B; v66 is 295 B; v65 is 303 B; v63 is 305 B; v61/v60 are
+309 B; v59 is 311 B; v58 is 315 B.
 
 This remains a reduced-rule movement prototype, not standard Shogi.
 Captures are discarded rather than added to hands; promotion, drops, nifu,
@@ -84,15 +62,31 @@ adjudication and repetition are absent. The 288-byte v4 listed above has a
 different, trusted-input scope and is not the same input-checked interaction
 profile.
 
+## No-gain alternative: v80 (281 bytes)
+
+v80 replaces the sentinel/empty checks with \`INC AL / JZ\` and
+\`CMP AL,1 / JE\`. FFh becomes zero (sentinel), empty 00h becomes one, and
+occupied-piece sign classification remains unchanged because live codes
+and their complements stay on their respective sides of the sign boundary.
+It adds explicit own-piece-blocker and sentinel-edge regressions.
+
+The code is **281 B**, not smaller than v79: 8086 encodes \`CMP AL,imm8\`
+in two bytes, so the substitution is a same-size alternative.
+Default and \`-Ox\` are byte-identical.
+SHA-256: \`ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e\`.
+[CI run 52652261569](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52652261569)
+passed the complete v80 suite for both builds. v79 remains the smallest
+accepted candidate.
+
 ## Preceding accepted profile: v75 (283 bytes)
 
 v75 removes the standalone one-byte DOS input-buffer maximum field by
-reusing the executed \`ADD AX,0F6EDh\` opcode \`05h\`. The buffer's maximum
+reusing the executed `ADD AX,0F6EDh` opcode `05h`. The buffer's maximum
 length is five, and the six bytes DOS writes after it are all startup
 instructions already executed before the first input call. The harness
 proves that control never re-enters the overwritten bytes.
-Default and \`-Ox\` are byte-identical; SHA-256:
-\`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\`.
+Default and `-Ox` are byte-identical; SHA-256:
+`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df`.
 [CI run 52517599311](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52517599311)
 passed after the v75 hash was pinned.
 
