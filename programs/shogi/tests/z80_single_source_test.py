@@ -84,7 +84,7 @@ def assemble(path: str):
 
 def execute(image: bytes, addr: int, table: int, count: int,
             board: bytearray, source: int):
-    if len(image) + addr > BOARD_BASE:
+    if addr < BOARD_BASE + 1 + BOARD_BYTES and BOARD_BASE < addr + len(image):
         raise AssertionError("Z80 program overlaps board workspace")
     machine = Z80Machine()
     machine.set_memory_block(addr, image)
