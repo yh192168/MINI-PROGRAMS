@@ -70,8 +70,8 @@ separate COM entry profile whose scan registers are initialized by the image.
 
 ## What the sizes do not mean
 
-- The 21 B, 27 B, 45 B, 61 B and 75 B entries implement different calling conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
-- The 21 B and 27 B routines test one selected piece. Their caller must select a source and provide a piece-specific direction representation.
+- The 21 B, 27 B, 45 B, 61 B and 75 B entries implement different entry conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
+- The 21 B and 27 B helpers test one selected piece. Their caller must select a source and provide a piece-specific direction representation.
 - The 61 B routine scans a board but does not provide board setup, move input/output, turn management, full move rules, or game adjudication.
 - The 75 B image is an entry-point COM profile but still relies on caller-provided board state.
 - None implements promotion, hands/drops, slider rays, king-safety filtering, checkmate, repetition, or complete Shogi.
