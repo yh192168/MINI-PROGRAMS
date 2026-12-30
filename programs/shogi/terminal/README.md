@@ -15,12 +15,12 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The smallest verified playable terminal artifact is a **3,944-byte ELF32/i386**
+The smallest verified playable terminal artifact is a **3,932-byte ELF32/i386**
 executable after stripping and removing non-loadable section metadata. It uses
-GCC 15.2.0 with `-m32 -Oz -flto`, a 4-byte internal stack-boundary profile,
-a compact non-returning Linux exit path, and a single-load ELF layout.
+GCC 15.2.0 with `-m32 -Oz -flto`, a 4-byte internal stack-boundary profile, a compact non-returning Linux exit
+path, a reordered two-byte `Move` bitfield (`from:7`, `promote:2`, `to:7`), and a single-load ELF layout.
 SHA-256:
-`d46fdb0f03af8c7ab707ca5231155d7198374ec3576efb666e5b51930306e654`.
+`51e4f7e14ce94f06e9925213481036ed6d4f2f177e3e9c043c01bad667549bd8`.
 The exact `gcc-i386-stack4-nohlt-lto` candidate passed the terminal interaction
 test in [size-matrix run 52693118537](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52693118537).
 
@@ -76,7 +76,7 @@ kernel; it is not a bare-metal executable.
 
 | Profile | Bytes | Result |
 |---|---:|---|
-| i386 ELF32 + 4-byte stack ABI + LTO, GCC 15.2 | **3,944** | smallest verified profile; SHA above |
+| i386 ELF32 + 4-byte stack ABI + LTO, GCC 15.2 | **3,932** | smallest verified profile; SHA above |
 | x86-64 ELF64 compact process startup + shared-search, GCC 15.2 | 4,128 | compatibility profile |
 | Previous x86-64 startup + shared-search, proven capacity | 4,144 | historical profile |
 | Shared-search, default GCC pass settings | 4,176 | previous matrix minimum |
