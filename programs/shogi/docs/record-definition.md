@@ -12,7 +12,17 @@ The title wording is provisional. Guinness World Records must review and approve
 
 As checked on 2026-12-23, the Guinness World Records public page for **Smallest chess computer program** lists Alejandro García and a result of **354 bytes**, achieved on 23 September 2022: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme. The page also states that records can change daily and are not immediately published online, so 354 bytes must be described as the result currently displayed on that page, not guaranteed to be the live target.
 
-The public GWR page does not explain what exactly the 354-byte figure counts: for example, source text, assembled machine-code image, executable file, or code plus data. The current MINI-SHOGI benchmark counts the stripped executable file length for specific ELF and Mach-O builds. These are engineering measurements only and **must not be compared numerically with the published 354-byte figure as if they used the same measurement rule**. An official GWR guideline is needed to define the measured artifact, permitted platform, included data/runtime, and verification procedure.
+The public GWR page currently displays 354 bytes (last checked 2026-12-30) but does not explain what exactly that figure counts: for example, source text, assembled machine-code image, executable file, or code plus data. The current MINI-SHOGI benchmark counts the stripped executable file length for specific ELF and Mach-O builds. These are engineering measurements only and **must not be compared numerically with the published 354-byte figure as if they used the same measurement rule**. An official GWR guideline is needed to define the measured artifact, permitted platform, included data/runtime, and verification procedure.
+
+
+There are also community sources that refer to ChesSkelet figures of 268/269
+bytes, 352 bytes and 377 bytes. Those sources do not establish a matching
+measurement method or prove that any of those figures is the officially
+certified result. The present specification therefore treats 354 bytes as
+the value currently displayed on the official Guinness page and flags the
+underlying counted artifact as unknown. See [the prior-art research](prior-art-and-techniques.md#conflicting-small-chess-byte-claims-keep-official-and-community-figures-separate).
+
+
 
 GWR's public criteria require a title to be measurable, breakable, standardisable, verifiable, and based on one variable. Its FAQ additionally requires a proposed title to be substantially different from an existing record; where an idea is similar, GWR may ask the applicant to attempt the existing title instead. Whether a Shogi-specific title is sufficiently distinct is therefore an open approval question, not something this repository can decide. GWR says that after a proposal is accepted, it issues title-specific guidelines describing the rules, measurement method, and evidence requirements. The proposed Shogi title remains unapproved.
 
