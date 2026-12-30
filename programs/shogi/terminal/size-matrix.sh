@@ -232,15 +232,12 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     build_elf32_min gcc-i386-stack4-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_min gcc-i386-regparm3-stack4-lto -std=c11 -Oz -flto -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
 
-    # Test whether removing the post-exit HLT changes only the unreachable
-    # failure path and saves one byte from the startup sequence.
+    # Test whether omitting HLT after the nonreturning Linux SYS_exit
+    # call and reducing internal stack alignment combine to shrink the ELF.
     SAVED_I386_START_SOURCE=$I386_START_SOURCE
     I386_START_SOURCE=terminal/start_i386_noreturn.S
     build_elf32_min gcc-i386-nohlt-lto -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
-    I386_START_SOURCE=$SAVED_I386_START_SOURCE
     build_elf32_min gcc-i386-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
-    SAVED_I386_START_SOURCE=$I386_START_SOURCE
-    I386_START_SOURCE=terminal/start_i386_noreturn.S
     build_elf32_min gcc-i386-stack4-nohlt-short-enums-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fshort-enums -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_min gcc-i386-stack4-nohlt-unsigned-char-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -funsigned-char -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     I386_START_SOURCE=$SAVED_I386_START_SOURCE
