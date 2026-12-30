@@ -187,7 +187,12 @@ static int apply_human(const char *s)
 #endif
     if (n == 4 && s[1] == '*') {
         Drop d;
-#ifdef MINI_SHOGI_DROP_SWITCH
+#ifdef MINI_SHOGI_DROP_PTR_SCAN
+        const char *p = names + 1;
+        while (*p && *p != s[0]) ++p;
+        if (!*p) return 0;
+        d.kind = (uint8_t)(p - names);
+#elif defined(MINI_SHOGI_DROP_SWITCH)
         switch (s[0]) {
         case 'P': d.kind = PAWN; break;
         case 'L': d.kind = LANCE; break;
