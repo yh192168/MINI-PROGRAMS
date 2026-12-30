@@ -18,6 +18,8 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM standard-start move generator | **209 B** | NASM 3.01; initializes start position and emits 30 pseudo-legal board-move pairs |
 | DOS COM first-move selector, self-initializing entry profile | **75 B** | Compact Pawn/Lance class ABI; component only, not a playable game |
 | Z80 raw-binary single-source selector, zero-empty ABI | **20 B** | 10 B code + 10 B direction data; caller selects source/list; not a game |
+| MOS 6502 raw-binary single-source selector | **28 B** | 18 B code + 10 B direction data; caller selects source/list; not a game |
+| SM83/Game Boy raw-binary single-source selector | **21 B** | 11 B code + 10 B direction data; helper only, not full ROM |
 | Z80 raw-binary single-source selector | **21 B** | 11 B code + 10 B direction data; caller selects source/list; not a game |
 | Intel 8080 raw-binary single-source selector | **22 B** | 12 B code + 10 B direction data; caller selects source/list; not a game |
 | DOS COM generic direction-mask selector | **27 B** | Caller supplies source and 10-bit direction mask; CX result ABI; not a game |
