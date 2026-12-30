@@ -35,7 +35,7 @@ The **61-byte register-preloaded COM payload** omits register/table-address setu
 
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
-The 95-byte no-`CLD` entry-point build was **not accepted**: the emulator test deliberately starts with EFLAGS=0x400, which sets DF=1. Because that candidate used `LODSB` without clearing DF or declaring a DF=0 caller precondition, it read the direction table backwards and produced an invalid move. The accepted 75-byte entry-point profile executes `CLD`. The later 68/64/63-byte payloads are explicitly callable routines with a DF=0 precondition, so their tests initialize EFLAGS=0 and do not claim to be self-initializing entry points.
+The 95-byte no-`CLD` entry-point build was **not accepted**: the emulator test deliberately starts with EFLAGS=0x400, which sets DF=1. Because that candidate used `LODSB` without clearing DF or declaring a DF=0 caller precondition, it read the direction table backwards and produced an invalid move. The accepted 75-byte entry-point profile executes `CLD`. The later 68/64/63/61-byte payloads are register-preloaded DOS COM-format images with a DF=0 precondition. Their tests initialize EFLAGS=0; each runs from a preloaded entry state and RET exits through the DOS termination stub rather than returning to an arbitrary application.
 
 ## Related smaller selected-source payloads
 
@@ -45,7 +45,7 @@ The 8086 45-byte piece-aware single-source COM payload, 8086 27-byte generic dir
 
 - File format: flat DOS COM binary; NASM 3.01; strict 8086 instruction set for the current baseline.
 - Input: caller-supplied 10×13 mailbox at segment offset 1001h, with a leading 00h guard at 1000h.
-- Board encoding is candidate-specific. The 75-byte entry-point and 63-byte callable profiles use compact Pawn/Lance and piece classes; the 61-byte preloaded COM profile uses Knight=00h, Black classes 01h–06h, 80h for empty or any White piece, and FFh for sentinels. Older 91/96-byte candidates use the original eight piece codes.
+- Board encoding is candidate-specific. The 75-byte entry-point and 63-byte preloaded COM profiles use compact Pawn/Lance and piece classes; the 61-byte preloaded COM profile uses Knight=00h, Black classes 01h–06h, 80h for empty or any White piece, and FFh for sentinels. Older 91/96-byte candidates use the original eight piece codes.
 - Side: Black only.
 - Move result: candidate-specific ABI. The 75-byte entry-point profile returns source in DI, target in BX and status in CF. The 61-byte register-preloaded COM payload returns target in DI, source in BX and status in CF.
 - Direction flag: the 75-byte entry-point profile executes `CLD`; the 68/64/63/61-byte preloaded COM payloads require the caller to enter with DF=0 and do not clear it. Their tests preload DF=0. The rejected 95-byte experiment omitted `CLD` while assuming DF=0, and failed when entered with DF=1.
