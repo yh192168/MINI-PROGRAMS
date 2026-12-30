@@ -18,6 +18,20 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
+## Tested same-size alternative: v84 (276 bytes)
+
+v84 changes how the computer's two output coordinates are passed through
+the AAM conversion loop. It exchanges AL with DL before the loop, removes
+the in-loop MOV AL,DL, and uses XCHG AL,DH to load the second coordinate.
+The output order remains unchanged and the full v83 movement/output suite
+passes for both builds.
+
+This is **not** a size reduction: 8086 byte-register XCHG encodings take
+two bytes, the same size as the removed MOV. The setup exchange offsets
+the one deleted instruction. Default and -Ox are byte-identical at 276 B.
+SHA-256: `474084af760da6833c67dfe0067d3d5cfcd5dce4ef9bfff5b2226d271e68c255`.
+[CI run 52659131406](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659131406).
+
 ## Smallest verified reduced-rule interaction profile: v83 (276 bytes)
 
 - Source: shogi_minimal_game_v83.asm
