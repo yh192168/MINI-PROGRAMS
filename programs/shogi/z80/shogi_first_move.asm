@@ -17,7 +17,7 @@ scan_loop:
         or a
         jr z,scan_next
         cp 0xff
-        jr z,.next
+        jr z,scan_next
 
         push hl
         dec a
@@ -38,12 +38,12 @@ scan_loop:
         call selector
         jr z,scan_found
         pop hl
-.next:
+scan_next:
         inc l
-        jr nz,.scan
+        jr nz,scan_loop
         scf
         ret
-.found:
+scan_found:
         pop de
         ret
 
