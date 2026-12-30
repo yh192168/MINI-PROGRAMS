@@ -22,7 +22,7 @@ This index inventories the preserved Git branches from the original MINI-SHOGI d
   - SM83 selected-source vector-list selector: **20 B**, 10 B code + 10 B data, 71 oracle cases, CI [52689583139](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583139).
   - DOS 8086 compact selector: **74 B** when entry DF=0, 71 oracle cases; 75 B version remains the DF-independent entry variant. CI [52688770796](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52688770796).
 - Smallest tested complete text-only game: **3,872 B** Linux/i386 overlapped-header ELF32, SHA-256 `04fd77f96fe8e688b3c4a960c05dbef5704fdb4b8fe4e4263ae195447a5f64d7`, Makefile plus size-matrix CI [52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411). The conventional ELF32 fallback is **3,888 B**, SHA-256 `9502da61c7432f916d008a99bbb2be8d6f71498b61fb1fc537c5cdecfb9dc18c`; x86-64 fallback is **4,128 B**, SHA-256 `94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`.
-- The measurements are not interchangeable: each helper excludes caller work under a different ABI; none is a playable Shogi game. The 4,128 B terminal ELF is the complete human-playable artifact measured in this experiment.
+- The measurements are not interchangeable: each helper excludes caller work under a different ABI; none is a playable Shogi game. The 3,872 B Linux/i386 overlapped-header ELF32 is the smallest tested complete human-playable artifact; the 3,888 B conventional ELF32 and 4,128 B x86-64 profiles remain available.
 
 The historical mainline summary below describes the repository state recorded when this branch archive was first assembled. It does not include, or imply acceptance of, the isolated 2026-12-30 follow-up branch above.
 
