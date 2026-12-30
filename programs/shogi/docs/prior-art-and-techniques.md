@@ -246,3 +246,26 @@ record is specifically a ZX Spectrum executable or compare it directly with
 the 63-byte callable Shogi selector. Any Guinness proposal needs its own
 approved category, scope, platform and measurement rules.
 Public record page: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+
+
+## 2026-12-30 update: reuse source-read flags as a piece discriminator
+
+The 61-byte selector moves Knight to compact class zero. The source scan
+already executes `OR AL,AL`, which sets ZF for class zero. The following
+`CBW`, `XLAT`, and `XCHG` instructions preserve those flags, so a later
+`JNZ` can select the Knight's special directions without the extra
+`CMP AL,2`. This is a direct application of flag-liveness analysis:
+the earlier condition result remains available after instructions that do
+not modify flags.
+
+The same ABI collapses empty squares and all White pieces to `80h`, because
+the routine only scans Black sources and needs only an occupancy distinction
+for destinations. Sentinels use `FFh`; a sign-bit-only target test is not
+sufficient because it would accept sentinels too. The verified code instead
+uses `CMP byte [DI],80h / JE` to accept only the shared empty/White value.
+This reinforces a central size-coding rule: simplify the data contract only
+when the omitted distinction is genuinely unused by the measured routine,
+and verify the resulting binary against a richer independent reference.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52665408568
+SHA-256: `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65`.
