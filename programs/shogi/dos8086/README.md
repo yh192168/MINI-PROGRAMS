@@ -74,24 +74,27 @@ caller-board move-selector component described in
 game. The historical 300-byte human-playable target is preserved in
 [docs/300-byte-target.md](../docs/300-byte-target.md).
 
-## Active sub-80-byte component track
+## Active sub-79-byte component track
 
-The best verified candidate is `shogi_first_move_mask.asm`: an 81-byte DOS COM
-component using a shared ten-direction table and per-piece 10-bit masks. It
-receives a caller-supplied 10×13 mailbox and returns a Black-side one-step
-pseudo-legal candidate in BP/BX with status in CF. It omits board setup,
-input/output, slider rays, promotion, drops, king safety and game management.
+The best verified candidate is `shogi_first_move_di.asm`: a 79-byte DOS COM
+component using per-piece 10-bit movement masks and a shared ten-direction
+table. It receives a caller-supplied 10×13 mailbox and returns a Black-side
+one-step pseudo-legal candidate in DI/BX with status in CF. It omits board
+setup, input/output, slider rays, promotion, drops, king safety and game
+management.
 
 | Candidate | NASM size | Verification | SHA-256 |
 |---|---:|---|---|
-| `shogi_first_move_mask.asm` | **81 B** | 71 oracle cases; ordinary and `-Ox` identical | `5c9bf7d5eedaa75e0fdb8eeafc66ee7f98fcfddf10239a1adae613bad24fc9eb` |
+| `shogi_first_move_di.asm` | **79 B** | 71 oracle cases; ordinary and `-Ox` identical | `71ebf94b484ab62dfc0accaba61c46116c86a6b21a057678bf1aa2f2455c1c6b` |
+| `shogi_first_move_di.asm` (before memory TEST) | 80 B | 71 oracle cases; ordinary and `-Ox` identical | `804651fc0a7db154590bcde186a80a270cf0721748f8815e7a0f49bb7acc9381` |
+| `shogi_first_move_mask.asm` | 81 B | 71 oracle cases; ordinary and `-Ox` identical | `5c9bf7d5eedaa75e0fdb8eeafc66ee7f98fcfddf10239a1adae613bad24fc9eb` |
 | `shogi_first_move_90.asm` | 91 B | 71 oracle cases; ordinary and `-Ox` identical | `1a41730230e8d468202c95e955e46534345e082f3c0d59979b88af8f129b984f` |
 | `shogi_first_move_100.asm` | 96 B | 71 oracle cases; ordinary and `-Ox` identical | `a2d93d9c7171da380d9381d1d81227da54d27f5e2c36729586aa192ea0b79f64` |
 | `shogi_ram_movegen.asm` | 145 B | 69 independent board cases | `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8` |
 
-The 81-byte result is verified by [GitHub Actions run 52658302026](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52658302026).
-Both assembled variants passed the independent oracle. This remains a component
-measurement, not a complete Shogi program. The 80-byte goal is not yet achieved.
+The 79-byte result is verified by [GitHub Actions run 52659170482](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659170482).
+Both assembled variants passed the independent oracle. This is a component
+measurement, not a complete Shogi program. The next target is 78 bytes or less.
 Exact input layout, guard bytes and return ABI are specified in
 [docs/100-byte-target.md](../docs/100-byte-target.md).
 
