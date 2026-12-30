@@ -1462,3 +1462,24 @@ removed MOV AL,DL; the extra setup XCHG offsets the deleted MOV.
 
 v84 is retained as a tested output-register alternative. The smallest
 verified input-checked interaction image remains v83 at **276 B**.
+
+
+## 2026-12-30 — v84: alternate coordinate-output register handoff (276 bytes, no size gain)
+
+v84 tries moving the first output coordinate into AL before the AAM loop,
+then using XCHG AL,DH to load the second coordinate after the first pair
+has been printed. It removes the in-loop MOV AL,DL and uses XCHG AL,DL
+before the loop. The source-then-destination output order is unchanged.
+
+This does **not** reduce the binary: 8086 byte-register XCHG instructions
+are two bytes, the same length as MOV AL,DL. The extra setup XCHG offsets
+the deleted MOV. v84 is retained as a tested alternative, not a new minimum.
+
+- v84 size: **276 B** in NASM 3.01 default and -Ox.
+- Default and -Ox are byte-identical.
+- SHA-256: `474084af760da6833c67dfe0067d3d5cfcd5dce4ef9bfff5b2226d271e68c255`.
+- GitHub Actions [run 52659131406](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659131406)
+  passed exact-size checks, byte comparison, the full board/movement/
+  capture/blocker/input/output suite, and both build profiles.
+
+The accepted minimum remains v83 at **276 B**.
