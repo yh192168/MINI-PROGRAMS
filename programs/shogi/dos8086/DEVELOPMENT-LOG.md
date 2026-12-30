@@ -588,3 +588,20 @@ loop/status routine.
 The 27-byte and 45-byte routines are narrower selected-source helpers, not
 smaller full-board scans. Their exact contracts are catalogued in
 [the cross-architecture microcomponent matrix](../docs/microcomponent-size-matrix.md).
+
+
+## 2026-12-30 — terminology clarification for the 8086 probe images
+
+The 68/64/63/61-byte 8086 test images are **register-preloaded DOS COM-format
+payloads**, not ordinary functions callable by an application. In the Unicorn
+test harness, the entry registers are prepared directly, PSP:0000 contains
+the DOS INT 20h termination stub, and the final RET exits to that stub. The
+caller-side register setup and compact-board preparation are outside each
+payload byte count. The 75-byte profile is the separate COM entry profile
+that initializes its own scan registers, although it still expects a board
+prepared at the documented mailbox address.
+
+The 27-byte and 45-byte 8086 images use the same test-entry convention:
+preloaded registers followed by RET to the DOS termination stub. The 21-byte
+Z80 image differs: it is a genuine subroutine in the Z80 harness, with a valid
+return address pushed on the stack before execution.
