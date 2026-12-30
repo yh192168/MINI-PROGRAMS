@@ -760,3 +760,29 @@ This keeps the same matching requirement and shared legal-move validation path. 
 The Makefile rebuilt the overlapped image, passed the complete terminal interaction tests, and reproduced the exact 3,792-byte result and hash. The 0..18 hand-count test, all-reachable-glyph test, and all-seven-legal-drop parser test also passed. The independent size matrix selected the same 3,792-byte candidate in [CI run 52775094420](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094420). All 20 Ubuntu/macOS C11 jobs passed in [run 52775094383](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094383).
 
 The selected candidate is 4 bytes smaller than the previous 3,796-byte build, 16 bytes smaller than conventional ELF32, and 336 bytes (8.14%) smaller than the x86-64 alternative. The overlapped ELF container remains Linux/i386-specific and non-canonical.
+
+
+## 2026-12-30 — Generated-Move reuse brings the terminal to 3,788 bytes
+
+### Human input parser optimization
+
+The human parser already generates a pseudo-legal Move array and checks whether the user's parsed from/to pair matches one of those candidates. The earlier implementation then reconstructed a separate Move structure from the parsed input and passed the new object to the legal-move function.
+
+The terminal-specific `MINI_SHOGI_USE_GENERATED_MOVE_INPUT` path now reuses the matching generated candidate. It sets only the candidate's promotion bit based on whether the input ends with '+', then passes that candidate directly to `position_apply_legal_move()`. The source/destination match, promotion validation, mandatory-promotion checks, king safety, and all other legal-move validation remain in the shared apply path.
+
+The general C11 reference implementation does not enable this terminal-only macro.
+
+### Drop parser comparison
+
+A separate experiment changed drop-piece lookup from the seven-entry name-table search to a switch over P/L/N/S/G/B/R. This switch version measured **3,828 bytes**, compared with **3,788 bytes** for the shared glyph-name-table lookup, so the switch was rejected. The dedicated test compiled the switch variant and successfully parsed/applied all seven legal drop-piece types, while rejecting an unknown letter and invalid coordinate.
+
+### Verified artifacts
+
+- Linux/i386 overlapped-header ELF32: **3,788 bytes**.
+- SHA-256: 2911daa8b466477719835337b7ab7be467b25858949dc5bedc56e57cf3c3dec5.
+- Conventional sectionless ELF32: **3,808 bytes**, SHA-256 2c3af731d14abd0f07d722f65b51767f4c20a48ff0b4261b9e054c521bb4715b.
+- Linux x86-64 ELF64: **4,128 bytes**, SHA-256 0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2.
+
+The Makefile rebuilt and executed the 3,788-byte overlapped image and passed all terminal-specific tests: interaction, 0..18 hand-count formatting, every reachable glyph code, and all seven drop parser tokens. The independent size matrix selected the same candidate and hash in [CI run 52776100585](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52776100585). All 20 Ubuntu/macOS C11 jobs passed in [run 52776100452](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52776100452).
+
+The generated-Move reuse saves **4 bytes** relative to the previous 3,792-byte build. The new 3,788-byte minimum is 20 bytes smaller than conventional ELF32 and 340 bytes (8.24%) smaller than the x86-64 alternative.
