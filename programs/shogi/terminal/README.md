@@ -16,7 +16,7 @@ The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
 The smallest tested file is a **3,860-byte Linux/i386 ELF32 with an
-overlapped program header**. It combines the 64-byte overlapped header region
+overlapped program header**, built with GCC 15.2 and `-march=i386`. It combines the 64-byte overlapped header region
 (rather than the ordinary 84-byte ELF32 header+program-header pair), reordered
 two-byte `Move` bitfields (`from:7, promote:2, to:7`), algebraic mailbox-to-
 board indexing, bitwise piece-glyph conversion, and bounded hand-count
@@ -111,7 +111,7 @@ before being measured. The 3,880-byte conventional ELF32 and 3,860-byte overlapp
 candidates both passed Makefile build and interaction tests in CI run 52733299895;
 the size matrix independently selected 3,860 bytes. The C11 Ubuntu/macOS test
 workflow also passed all 20 jobs in [run 52733299945](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299945). The 4,128-byte x86-64 Makefile release
-was rebuilt, stripped, trimmed and re-tested in CI run 52690980719.
+was rebuilt, stripped, trimmed and re-tested in CI run 52733299895.
 
 ## Size target
 
