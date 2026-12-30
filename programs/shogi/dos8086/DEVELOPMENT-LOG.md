@@ -442,3 +442,49 @@ This remains a caller-board, Black-side one-step pseudo-legal component.
 It does not initialize the board, read or print moves, trace sliders, handle
 promotion, drops, king safety, checkmate or repetition. It is not a playable
 standard-Shogi program. The next component target is 74 bytes or less.
+
+
+## 2026-12-30 — 68-byte preloaded-register payload (verified)
+
+The 75-byte entry-point profile initializes its mailbox pointer, scan count
+and direction flag. A callable version moves those preconditions to the
+caller: DI=mailbox start, CX=130 and DF=0. The 68-byte payload retains the
+absolute mask/direction table references and returns source in DI, target in
+BX, CF=0 on a candidate and CF=1 otherwise.
+
+GitHub Actions [run 52661587572](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661587572)
+used NASM 3.01; ordinary and `-Ox` outputs were both **68 bytes**, byte-identical,
+and each passed the independent 71-case oracle.
+SHA-256: `22a34e44ffb88c46555c0644e6ec03f9bd589a2d27de9a2d5e2a1503e14876b5`.
+
+## 2026-12-30 — 64-byte XLAT payload (verified)
+
+A one-byte `XLAT` replaced the longer indexed mask load. The caller supplies
+BX=the eight-byte piece-mask table base and BP=the direction-table base, in
+addition to DI=board, CX=130 and DF=0. XLAT reads DS:[BX+AL] into AL and does
+not modify flags; `XCHG AX,DX` then transfers the mask into DX while preserving
+the comparison flags for the Knight special case.
+
+GitHub Actions [run 52663583948](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52663583948)
+used NASM 3.01; ordinary and `-Ox` outputs were both **64 bytes**, byte-identical,
+and both passed 71 oracle cases.
+SHA-256: `be4a98c3ac351b247e1f5acd98536886efa09c59916019fb603ba5f96ca06a14`.
+
+## 2026-12-30 — 63-byte XLAT payload with no dummy zero entry (verified)
+
+The 64-byte XLAT table had an unused zero mask at index zero because the
+source scan admitted the 00h mailbox sentinel. The source test was changed
+from `JS` to `JLE`: with `OR AL,AL`, this skips both sign-bit-set empty/White
+cells and the zero sentinel. The table can therefore omit its index-zero
+dummy byte. BX is passed as `piece_masks-1`, so class 1 still indexes the first
+real mask byte. The remaining seven mask entries and ten direction offsets
+are unchanged.
+
+GitHub Actions [run 52663894986](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52663894986)
+used NASM 3.01; ordinary and `-Ox` outputs were both **63 bytes**, byte-identical,
+and both passed 71 independent oracle cases.
+SHA-256: `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2`.
+
+The 63-byte result is a preloaded callable payload, not a self-initializing
+COM entry point or a playable Shogi program. The caller's register/table setup
+must be measured or reported separately.
