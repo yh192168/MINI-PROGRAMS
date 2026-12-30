@@ -2,6 +2,23 @@
 
 static Position game;
 
+#if defined(__i386__)
+/* Linux i386 syscall ABI: eax=number, ebx=fd, ecx=buffer, edx=count. */
+static long rd(void *p, unsigned long n)
+{
+    long r;
+    __asm__ volatile("int $0x80" : "=a"(r) : "0"(3L), "b"(0L), "c"(p), "d"(n) : "memory");
+    return r;
+}
+
+static long wr(const void *p, unsigned long n)
+{
+    long r;
+    __asm__ volatile("int $0x80" : "=a"(r) : "0"(4L), "b"(1L), "c"(p), "d"(n) : "memory");
+    return r;
+}
+#else
+/* Linux x86-64 syscall ABI: rax=number, rdi=fd, rsi=buffer, rdx=count. */
 static long rd(void *p, unsigned long n)
 {
     long r;
@@ -15,6 +32,7 @@ static long wr(const void *p, unsigned long n)
     __asm__ volatile("syscall" : "=a"(r) : "0"(1L), "D"(1L), "S"(p), "d"(n) : "rcx", "r11", "memory");
     return r;
 }
+#endif
 
 static void out(const char *s, unsigned long n)
 {
