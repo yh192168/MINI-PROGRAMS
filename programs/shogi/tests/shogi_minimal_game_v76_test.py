@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v76 direction-table compaction: start position, bishop and rook regressions."""
+"""v76 reverse-indexed direction table: initial board, movement, and Lance regressions."""
 from pathlib import Path
 import sys
 
