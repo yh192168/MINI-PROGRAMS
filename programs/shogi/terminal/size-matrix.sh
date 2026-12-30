@@ -170,7 +170,7 @@ build_elf32_overlap_min()
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
         -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_MOVE_PROMOTE_MID -march=i386 -DMINI_SHOGI_REPLY_PROMOTION_LOOP \
-        -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -DMINI_SHOGI_GLYPH_FAST -DMINI_SHOGI_VALID_GLYPH_CODES -DMINI_SHOGI_HAND_COUNTS_LT20 -DMINI_SHOGI_LINE_N_LT_CAP_MINUS_ONE -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -DMINI_SHOGI_GLYPH_FAST -DMINI_SHOGI_VALID_GLYPH_CODES -DMINI_SHOGI_REUSE_GLYPH_NAMES -DMINI_SHOGI_HAND_COUNTS_LT20 -DMINI_SHOGI_LINE_N_LT_CAP_MINUS_ONE -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
         -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none \
@@ -333,7 +333,6 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     build_elf32_overlap_min gcc-i386-overlap-pack-struct-4-lto -std=c11 -Oz -flto -fpack-struct=4 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-fixed-reply-length-lto -std=c11 -Oz -flto -fpack-struct=1 -DMINI_SHOGI_FIXED_REPLY_LENGTH -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-pass-input-length-lto -std=c11 -Oz -flto -fpack-struct=1 -DMINI_SHOGI_PASS_INPUT_LENGTH -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
-    build_elf32_overlap_min gcc-i386-overlap-reuse-glyph-names-lto -std=c11 -Oz -flto -fpack-struct=1 -DMINI_SHOGI_PASS_INPUT_LENGTH -DMINI_SHOGI_REUSE_GLYPH_NAMES -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-line-n-lt5-lto -std=c11 -Oz -flto -fpack-struct=1 -DMINI_SHOGI_PASS_INPUT_LENGTH -DMINI_SHOGI_LINE_N_LT5 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-square-unsigned-range-lto -std=c11 -Oz -flto -fpack-struct=1 -DMINI_SHOGI_PASS_INPUT_LENGTH -DMINI_SHOGI_SQUARE_UNSIGNED_RANGE -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-both-length-optimizations-lto -std=c11 -Oz -flto -fpack-struct=1 -DMINI_SHOGI_FIXED_REPLY_LENGTH -DMINI_SHOGI_PASS_INPUT_LENGTH -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
