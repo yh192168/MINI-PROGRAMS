@@ -702,3 +702,33 @@ The dynamic-capacity expression is preferred over the hard-coded five-byte limit
 The Makefile rebuilt and executed the overlapped ELF, passed the terminal interaction tests, and passed the hand-count 0..18 test. The independent size matrix selected the same 3,820-byte file with the same SHA-256. Both jobs passed in [CI run 52770139208](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52770139208). All 20 Ubuntu/macOS C11 jobs passed in [run 52770139115](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52770139115).
 
 The new minimum is 16 bytes below the conventional ELF32 image and 308 bytes (7.46%) below the x86-64 profile. The overlapped-header format remains Linux/i386-specific; the 3,836-byte conventional ELF32 is retained as the cleaner ELF-inspection alternative.
+
+
+## 2026-12-30 — Shared glyph/drop names reduce the terminal to 3,796 bytes
+
+### Change
+
+The terminal already had a table used to render board pieces:
+
+- index 0: `.` for empty;
+- indexes 1..14: uppercase piece letters.
+
+Drop parsing separately embedded a second seven-character string, `PLNSGBR`. The terminal-only option `MINI_SHOGI_REUSE_GLYPH_NAMES` now uses `names[k + 1]` for the drop parser, removing the duplicate literal data. The existing hand-kind ordering maps PAWN..ROOK to indexes 1..7, so the lookup order is identical.
+
+The glyph routine also uses direct `names[k]` lookup under `MINI_SHOGI_VALID_GLYPH_CODES`. This avoids a fallback range check for piece kinds that cannot occur in the standard-start terminal game. The dedicated `terminal-glyph-test` calls the actual function for EMPTY, every Black piece kind, and every White piece kind. It confirms that the direct table lookup and bitwise lowercase conversion produce the expected ASCII characters.
+
+The dedicated `terminal-drop-parser-test` constructs a legal position for each hand piece, parses and applies all seven valid tokens (P/L/N/S/G/B/R), and checks the resulting board piece, consumed hand count, and side-to-move. It also rejects an unknown piece letter and an invalid coordinate. The test is run by the terminal CI workflow.
+
+### Verified result
+
+- Linux/i386 overlapped-header ELF32: **3,796 bytes**.
+- SHA-256: ca940c1ff7094ef3904557812360dec64f9151b1fd80cddd66af9ca5318c0f25.
+- Conventional ELF32: **3,812 bytes**, SHA-256 ae425c73bc5a8d1a1bd9369fae5b8c75200f97dfa856d9a6e82f843a0331c482.
+- Linux x86-64 ELF64: **4,128 bytes**, SHA-256 0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2.
+- Makefile built and executed the exact 3,796-byte image; the independent size matrix selected the same byte count and SHA-256 in [CI run 52772995108](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52772995108).
+- The terminal job passed the normal interaction tests, hand-count range 0..18, all reachable glyph codes, and all seven legal drop parser tests.
+- All 20 Ubuntu/macOS C11 jobs passed in [run 52772995169](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52772995169).
+
+Sharing the name table saves **8 bytes** versus the 3,804-byte direct-glyph-only executable. The 3,796-byte image is 16 bytes smaller than conventional ELF32 and 332 bytes (8.04%) smaller than the x86-64 fallback.
+
+The valid-piece-code shortcut is specific to the standard-start terminal binary. A generic engine that imports arbitrary or unvalidated positions must retain the invalid-kind fallback and should not enable this compile-time assumption.
