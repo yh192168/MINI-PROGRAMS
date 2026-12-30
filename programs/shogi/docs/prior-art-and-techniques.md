@@ -243,7 +243,7 @@ The Guinness World Records public page lists the current published
 García on 23 September 2022, but the public page does not disclose the target
 machine or a complete byte-counting methodology. Do not assume that the
 record is specifically a ZX Spectrum executable or compare it directly with
-the 63-byte callable Shogi selector. Any Guinness proposal needs its own
+the 63-byte preloaded COM Shogi payload. Any Guinness proposal needs its own
 approved category, scope, platform and measurement rules.
 Public record page: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
 
