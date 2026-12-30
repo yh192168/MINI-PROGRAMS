@@ -548,3 +548,43 @@ smallest accepted result under the current caller ABI.
 This is a useful negative result: a caller-preloaded pointer is not free if the
 routine consumes or mutates that pointer. The full contract must include the
 lifetime of every register across inner and outer loops.
+
+
+## 2026-12-30 — 45-byte 8086 piece-aware single-source selector (verified)
+
+`shogi_single_source_xlat.asm` receives the source square and compact piece
+class from its caller, then checks the one-step destinations for that piece.
+It includes the seven-byte piece-mask table and ten-byte signed direction
+table. It does not scan the board to select a source piece.
+
+- NASM 3.01, strict 8086, ordinary image: **45 bytes**.
+- NASM `-Ox` image: **45 bytes**, byte-identical.
+- SHA-256: `4b75a0d3f224fabe608b504b7d7532a16f37cf1a6ac60207a6e409cf3ac5ddaf`.
+- Both exact images passed **71 independent oracle cases**.
+- CI: [run 52666568010](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52666568010).
+- ABI: DS=board/tables, BX=piece-mask base, SI=direction-table base,
+  DI=selected source square, AL=compact piece class, CX=10, DF=0.
+  Success returns target in BX and source in DI with CF=0; no target sets CF=1.
+
+## 2026-12-30 — 27-byte 8086 generic direction-mask selector (verified)
+
+`shogi_mask_direction_xlat3.asm` removes all piece-class lookup logic. The
+caller supplies the selected source square and ten-bit direction mask in DX.
+The 27-byte flat image includes the ten-byte direction table and a 17-byte
+loop/status routine.
+
+- NASM 3.01, strict 8086, ordinary image: **27 bytes**.
+- NASM `-Ox` image: **27 bytes**, byte-identical.
+- SHA-256: `1f1b9af7b6173412e5d568e353ac9c1c17931a020dcf061fc20e586bbea1897a`.
+- Both exact images passed **71 independent oracle cases**.
+- CI: [run 52667698024](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52667698024).
+- ABI: DS=board/directions, SI=direction-table base, DI=source square,
+  DX=10-bit mask, CX=10, DF=0. On success BX=target and CX>0; on exhaustion
+  CX=0. CF is unspecified.
+- Address constraint: the code uses `ADD BL,AL`, so source and every tested
+  target must stay within one 256-byte page. The tested mailbox satisfies it.
+- The caller's piece-to-mask conversion and source selection are excluded.
+
+The 27-byte and 45-byte routines are narrower selected-source helpers, not
+smaller full-board scans. Their exact contracts are catalogued in
+[the cross-architecture microcomponent matrix](../docs/microcomponent-size-matrix.md).
