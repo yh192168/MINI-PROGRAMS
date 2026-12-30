@@ -218,3 +218,17 @@ The harness is [`tests/z80_precomputed_target_scan_test.py`](../tests/z80_precom
 The new source `dos8086/shogi_first_move_compact_df0.asm` is identical to the verified 75-byte compact entry source except that it removes the one-byte `CLD` at entry. Its expected size is 74 B, with the same mailbox, piece-class mapping, one-step-only movement and register return convention. The new test harness sets EFLAGS=0 and exercises the 71-case oracle set; the original 75-byte test remains the DF=1 control.
 
 This reduces the measured image by one byte only by narrowing the entry-state contract. The DF=0 precondition must be supplied by the caller/platform; it is not guaranteed by this routine. A DF=1 caller makes `LODSB` traverse the direction table in reverse. The candidate remains unverified until NASM 3.01 produces an exact 74-byte image and the Unicorn tests pass. See [the 74-byte DF=0 experiment notes](100-byte-target.md#unverified-74-byte-dos-com-variant-with-df0-precondition-2026-12-30).
+
+## Unverified SM83 auto-increment selector candidate
+
+A second SM83 version uses the Game Boy instruction `LD A,(HL+)` to load a direction byte and increment the vector pointer in one byte. The board page is kept in D, the candidate's low byte is placed in E, and the board square is read with `LD A,(DE)`. This replaces the prior SM83 sequence `LD A,(DE); INC DE; ... LD L,A; LD A,(HL)` with an SM83-specific arrangement.
+
+- Source: `sm83/shogi_single_source_v2.s`
+- Expected image: **20 B** (10 B code + 10 B direction data)
+- Expected code bytes: `2A 81 5F 1A B7 C8 05 20 F7 C9`
+- Caller ABI: HL=direction-list pointer; C=source low byte; D=board-page high byte; B=direction count (1..8); E is overwritten.
+- Return: B>0 and DE=target when found; B=0 when all candidates are blocked.
+- Test: 71 oracle cases, exact linked-image assertion, and a small interpreter for the nine SM83 opcodes used by the helper.
+- Verification: local opcode-level test passed 71 cases; SDCC/SDASGB assembly and linked-image SHA-256 are **pending** because the toolchain is not installed in the local container. The CI workflow has been added but no run result has been observed.
+
+This candidate is not yet a verified 20-byte SM83 result. It is a component-only one-step selector; it does not trace sliding rays or implement full Shogi rules. Do not replace the verified 21-byte SM83 entry in the size table until the configured assembly/test workflow passes.
