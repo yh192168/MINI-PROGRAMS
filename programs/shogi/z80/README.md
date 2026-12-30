@@ -49,12 +49,14 @@ The maintained test uses the independent, emulator-independent Shogi move oracle
 
 ## Full-board selector variants
 
-Four Z80 profiles now search the compact board for the first source
+Six Z80 profiles now search the compact board for the first source
 piece with an available one-step candidate. These remove the requirement that
 the caller select a source square before calling the helper.
 
 | Source | Size | Caller board format | Oracle tests | SHA-256 |
 |---|---:|---|---:|---|
+| `shogi_first_move_signpacked_carry.asm` | **48 B** | Carry-propagating sentinel scan; C=source, HL=target | 132 | `f41f411150704b36102095bd52d29b62cc3b11c832020e2d66bed28e6d035e79` |
+| `shogi_first_move_signpacked_ret.asm` | **49 B** | Direct `RET Z` on target found; C=source, HL=target | 132 | `e0f730bd9e6892dccb02ae8a2ea177a487c0865062370e6a533cd8d1868ffe65` |
 | `shogi_first_move_signpacked.asm` | **51 B** | Sign-bit board classification; packed count/offset; returns source low byte in C | 132 | `24af795d9cd4933d6c5a863460da8340045f7d63a8193377fc20a941936c8d28` |
 | `shogi_first_move_inline.asm` | **53 B** | Same packed board; inlined candidate loop; returns source low byte in C | 132 | `5924415c21dd5772ec9083163bfd8c775833ab65a8cedac7ae1fe49da2d4cd37` |
 | `shogi_first_move_packed.asm` | **60 B** | Packed direction-count/offset metadata in each Black piece byte | 132 | `60757bc740b39ddfe39b0984e27bd161c9d6e729c2134771d359d78bf3f720ce` |
@@ -64,6 +66,48 @@ All are raw Z80 code/data images assembled at ORG `8000h`, scanned against a
 256-byte page at `2000h`, and compared with the independent Shogi move oracle.
 The exact candidates and both 132-case test runs are in
 [Z80 CI run #50](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679636034) and [the later inlined-selector run](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52680415210).
+
+### 48-byte carry-propagating sign-packed profile
+
+The 48-byte profile retains the 51-byte board encoding and direct success
+return, then removes the explicit `SCF` used by the no-candidate path.
+
+- Image size: **48 bytes**.
+- SHA-256:
+  `f41f411150704b36102095bd52d29b62cc3b11c832020e2d66bed28e6d035e79`.
+- Verification: 132 oracle cases passed in
+  [Z80 CI run #?](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52683152942).
+
+The scan tests the source byte using `CP 80h; JR C,scan_next`. Empty squares
+(`00h`) and the sentinel/padding (`7Fh`) are below `80h`, so the compare
+sets carry and the branch skips them. Black-piece metadata bytes are
+`80h..FFh`, so they proceed to candidate checking.
+
+Candidate target checking uses `OR A; RET Z`. `OR A` clears carry before
+the successful return, so a found move returns with carry clear. If no
+candidate is found, the scan is guaranteed to reach board offset `FFh`,
+which the caller must reserve as `7Fh` sentinel/padding. The final
+`CP 80h` sets carry, and the subsequent `INC L` / `JR NZ` preserve it
+when L wraps to zero. The ordinary final `RET` therefore returns carry set
+for no move. This replaces the 49-byte variant's explicit `SCF` with a
+carry value already produced by the required final sentinel check.
+
+This ABI has a strict memory precondition: all 256 bytes of the scan page
+must be supplied, and offset `FFh` must be non-Black sentinel/padding. A
+caller that uses a different page layout must preserve that final sentinel.
+
+### 49-byte direct-return sign-packed profile
+
+The 49-byte candidate is the 51-byte sign-packed version with the successful
+branch shortened. The inner test is `OR A; RET Z` rather than
+`OR A; JR Z,scan_found` followed by a separate `RET`. The target address
+already resides in HL, and `OR A` also guarantees carry clear on success.
+
+- Image size: **49 bytes**.
+- SHA-256:
+  `e0f730bd9e6892dccb02ae8a2ea177a487c0865062370e6a533cd8d1868ffe65`.
+- Verification: 132 oracle cases passed in
+  [Z80 CI run #?](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52683152942).
 
 ### 51-byte sign-packed profile
 
@@ -82,7 +126,7 @@ encoding and the source-piece skip test.
 - Size: **51 bytes**; SHA-256
   `24af795d9cd4933d6c5a863460da8340045f7d63a8193377fc20a941936c8d28`.
 - Verification: 132 independent oracle cases passed in
-  [Z80 CI run #90](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52682557651).
+  [Z80 CI run #90](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52682557651) and [the six-candidate Z80 run](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52683152942).
 
 The board scan uses `OR A; JP P,scan_next`: both zero-valued empty/White
 squares and the positive `7Fh` sentinel are skipped in four bytes. Every
