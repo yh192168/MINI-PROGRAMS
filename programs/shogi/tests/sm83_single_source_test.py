@@ -74,16 +74,26 @@ def assemble(source_path: str) -> tuple[bytes, int]:
         capture_output=True,
         text=True,
     )
-    subprocess.run(
-        [
-            "sdcc", "-msm83", "--no-std-crt0",
-            "--code-loc", "0x8000", "--data-loc", "0xc000",
-            "-o", str(ihex), str(rel),
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            [
+                "sdcc", "-msm83", "--no-std-crt0",
+                "--code-loc", "0x8000", "--data-loc", "0xc000",
+                "-o", str(ihex), str(rel),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(
+            "SDCC link failed; stdout=" + repr(exc.stdout)
+            + "; stderr=" + repr(exc.stderr)
+        ) from exc
+    if result.stdout:
+        print(result.stdout)
+    if result.stderr:
+        print(result.stderr)
     memory = parse_ihex(ihex)
     addresses = sorted(memory)
     if not addresses:
