@@ -2,7 +2,7 @@
 
 vector_ptr = $00
 source_low = $02
-board_page = $2000
+board_page = $2001
 
 .segment "CODE"
 selector:
