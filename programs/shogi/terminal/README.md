@@ -89,10 +89,10 @@ candidate was run through the same interaction test before it was counted.
 | Clang, trusted generated moves | 5,526 | `b6393f4a02ed5f3932bdf099e8c213b245aa5a37995cda359c37f8592a7fbab9` | +1,382 B |
 | Clang, one-load baseline | 5,814 | `9c5cf514c19aabfafcfcefa9ce6d0d437fa569f519346b8b95d459ef527725f5` | +1,670 B |
 
-The Clang comparison uses `-Oz`, the same freestanding source set, the same
-linker script, the same ELF metadata minimizer, and the same interaction test.
-LLVM LTO is skipped where `ld.lld` is unavailable; the matrix reports the
-toolchain as absent rather than treating an unbuilt LTO candidate as measured.
+The Clang comparison used Ubuntu Clang **21.1.8 (6ubuntu1)** with `-Oz`,
+the same freestanding source set, linker script, ELF metadata minimizer, and
+interaction test. `ld.lld` was not installed in the CI image, so LLVM LTO was
+skipped and is not represented as a measured result.
 
 The GCC 4,144-byte profile is 32 bytes smaller than the same shared-search
 profile without the proven move-buffer capacity assumption. That assumption
