@@ -623,3 +623,34 @@ A terminal-only one-bit promotion field (from:7, promote:1, to:7) still occupied
 | Linux/x86-64 ELF64 | 4,128 | 0cdf177014c6 | Compatibility fallback |
 
 The minimum-size image is 20 bytes below conventional ELF32 and 288 bytes (6.98%) below the x86-64 profile. Keep the conventional and x86-64 forms for environments where the non-canonical overlapped ELF container is unsuitable.
+
+
+## 2026-12-30 — Passing the parsed input length reduces the terminal ELF to 3,824 bytes
+
+### Change
+
+The terminal line reader already returns the number of input characters. Before this change, apply_human ignored that result and scanned the NUL-terminated string a second time to determine whether the action was a four-character drop, four-character move, or five-character promoted move.
+
+The terminal-only compile option MINI_SHOGI_PASS_INPUT_LENGTH changes apply_human to accept the length returned by line(). The main loop passes that existing value directly. This removes the redundant scan without changing the parser's accepted syntax, the six-byte input buffer, or error handling. Overlong inputs are still rejected by line() before the parser is called.
+
+### Measured alternatives
+
+| Variant | Bytes | Result |
+|---|---:|---|
+| Existing packed-structure baseline | 3,840 | Previous minimum |
+| Fixed-length CPU reply output only | 3,852 | Reject; longer |
+| Passed input length only | **3,824** | Adopted; 16 B smaller |
+| Both optimizations together | 3,836 | Reject; 12 B larger than input-length only |
+
+The fixed-length reply experiment used the fact that normal moves and drops occupy four characters, while promoted moves occupy five. It replaced the generic puts1 length scan with a test of move[4]. Under this compiler profile, the conditional and call changes outweighed the eliminated scan. Combining it with the input-length handoff also remained larger.
+
+### Verified artifacts
+
+- Linux/i386 overlapped-header ELF32: **3,824 bytes**.
+- SHA-256: cf7d66c2b5e0455ef80ad397c33cc1c1cfaa4b41bde879092af8deb9f1a7db43.
+- Conventional sectionless ELF32: **3,840 bytes**, SHA-256 795d68f23b33c1743b35eef173c496f85d63c4c72c3ada65a27f30d6a7175f63.
+- Linux x86-64 ELF64: **4,128 bytes**, SHA-256 0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2.
+
+The Makefile rebuilt the standard ELF32 and overlapped ELF32, passed both interaction tests, and reproduced the exact 3,824-byte size and hash. The 0..18 hand-count test also passed. The independent size matrix selected the same 3,824-byte candidate in [CI run 52767498127](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52767498127). The C11 workflow passed all 20 Ubuntu/macOS jobs in [run 52767498072](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52767498072).
+
+The 3,824-byte file is 16 bytes smaller than conventional ELF32 and 304 bytes (7.36%) smaller than the x86-64 alternative. It remains a Linux/i386-specific non-canonical ELF image because the program header overlaps section-table metadata.
