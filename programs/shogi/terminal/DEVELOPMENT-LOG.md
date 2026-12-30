@@ -331,3 +331,26 @@ ELF32 has a 52-byte ELF header and one 32-byte program header: **84 bytes** tota
 - A plain GCC i386 `-Oz` build without LTO measured 4,365 bytes, so LTO is material to the result.
 
 The x86-64 4,128-byte build remains available. The 3,948-byte i386 ELF requires an x86 Linux kernel with IA32 compatibility support when run under x86-64. It is not a macOS or ARM executable. The repository's default `terminal-build` remains x86-64 for systems without the multilib toolchain; use `make terminal-size-i386` for the smallest reproducible Linux/x86 profile.
+
+
+## 2026-12-30 — Further i386 reduction to 3,944 bytes
+
+The initial ELF32 profile was 3,948 B. A second i386 size-matrix iteration tested:
+
+- `-mregparm=3`: no change.
+- `-mpreferred-stack-boundary=2 -mincoming-stack-boundary=2`: reduced the image to 3,944 B.
+- Omitting `HLT` after Linux `SYS_exit`: by itself also produced 3,944 B.
+- Combining the 4-byte internal stack boundary with the non-returning exit stub did not reduce beyond 3,944 B; the combined binary was 3,944 B.
+- `-fshort-enums` and `-funsigned-char` changed some code bytes but did not reduce the total file length.
+
+The selected 3,944-byte candidate is `gcc-i386-stack4-nohlt-lto`:
+
+- GCC 15.2.0, `-m32 -Oz -flto`.
+- `-mpreferred-stack-boundary=2 -mincoming-stack-boundary=2` for the fully internal C ABI.
+- `terminal/start_i386_noreturn.S`; Linux `SYS_exit` does not return, so the trailing `HLT` is unnecessary.
+- ELF32 single `PT_LOAD`, stripped and trimmed.
+- SHA-256: `d46fdb0f03af8c7ab707ca5231155d7198374ec3576efb666e5b51930306e654`.
+- 3,944 bytes; **4 bytes below** the previous 3,948-byte profile and **184 bytes below** the 4,128-byte x86-64 profile.
+- CI: [run 52693118537](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52693118537), size-matrix job successful; candidate passed the same terminal interaction test.
+
+The Makefile's `terminal-build-i386` and `terminal-size-i386` targets now use this candidate's startup source and stack-boundary flags. The subsequent terminal CI run is required to certify that the exact Makefile path reproduces the matrix artifact.
