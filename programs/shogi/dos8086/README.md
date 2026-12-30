@@ -18,7 +18,60 @@ v4 uses compact file-row coordinates and an occupancy-bit test. Its human move
 input is trusted: it does not reject empty source squares, wrong-side pieces,
 or friendly-occupied destinations.
 
-## ## ## ## ## Smallest verified reduced-rule interaction profile: v79 (281 bytes)
+## Smallest verified reduced-rule interaction profile: v83 (276 bytes)
+
+- Source: shogi_minimal_game_v83.asm
+- Format: DOS COM, strict 8086
+- Assembler: NASM 3.01
+- Size: **276 bytes**
+- SHA-256: `99b007804fe5764ca0eaa250970ed707aa3319cd0d3df71870395306b962d7ad`
+- Verification: [GitHub Actions run 52657882980](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52657882980)
+
+v83 moves the board scan cursor to DI and stores the parsed target coordinate
+pair in BP. The parser loads the pair with MOV BP,[DI-2]; the generator
+then initializes DI to the mailbox base. The scan reads a square with
+MOV AL,[DI], and source-piece classification and board updates use [DI]
+rather than [BP].
+
+On 8086, the BP-based zero-displacement memory form requires an explicit
+displacement byte, whereas the DI-based form does not. The source read,
+XOR ownership test, and both XCHG instructions are therefore shorter.
+The candidate pair is compared against BP as a register rather than the
+prior memory operand. The scan cursor still advances at the overflow-tested
+boundary, and the move generator preserves OF for its shared success/failure
+return.
+
+NASM 3.01 default and -Ox produce byte-identical 276-byte files.
+SHA-256: `99b007804fe5764ca0eaa250970ed707aa3319cd0d3df71870395306b962d7ad`.
+GitHub Actions [run 52657882980](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52657882980)
+passed exact-size checks, byte comparison, initial board validation,
+pawn/bishop/rook movement and capture blockers, long Lance movement,
+invalid-move retry, CPU no-move termination, CX/CH register invariants,
+and consumed-code input-buffer lifetime checks for both binaries.
+
+**Runtime memory requirement:** v83 retains the page-aligned scan window
+introduced in v63. The DOS COM data segment must provide writable offsets
+through 7FFFh (at least 32 KiB from the PSP segment base), including
+7F00h–7FFFh.
+
+v82 is the preceding 278-byte accepted candidate; v79 is 281 B; v80 is a
+same-size alternative; v76 is 282 B; v75 is 283 B; v74 is 284 B.
+
+This remains a reduced-rule movement prototype, not standard Shogi.
+Captures are discarded rather than added to hands; promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication and repetition are absent.
+
+## Preceding accepted candidate: v82 (278 bytes)
+
+v82 combines the two repeated coordinate conversion sequences into one
+CX=2 loop, reducing the executable by three bytes from v79. Its default
+and -Ox builds are byte-identical at 278 B and passed the full test suite,
+including an assertion that the first move-generator entry sees CX=0000h.
+SHA-256: 9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722.
+[CI run 52656117259](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52656117259).
+
+## Preceding accepted candidate: v79 (281 bytes)
 
 - Source: `shogi_minimal_game_v79.asm`
 - Format: DOS COM, strict 8086
@@ -61,8 +114,8 @@ from v63. The DOS COM data segment must provide writable offsets through
 `7FFFh` (at least 32 KiB from the PSP segment base), including
 `7F00h–7FFFh`.
 
-v76 is the preceding 282-byte accepted candidate; v75 is 283 B; v74 is
-284 B; v73 is 286 B; v72 is 287 B; v71 is 289 B; v69/v70 are 290 B;
+v82 is 278 B; v76 is 282 B; v75 is 283 B; v74 is 284 B; v73 is 286 B;
+v72 is 287 B; v71 is 289 B; v69/v70 are 290 B;
 v68 is 293 B; v66 is 295 B; v65 is 303 B; v63 is 305 B; v61/v60 are
 309 B; v59 is 311 B; v58 is 315 B.
 
