@@ -24,6 +24,32 @@ passed the exact terminal interaction tests. The tested size matrix selected
 `gcc-shared-search-proven-capacity`, also 4,144 bytes with the same hash.
 The normal Makefile release target now enables the terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY` proof flag; it uses default GCC pass settings.
 
+## GCC vs Clang executable-size cross-check
+
+The terminal size-matrix CI now compares the same stripped, one-load Linux
+x86-64 ELF contract under GCC and Clang. Every candidate is passed through the
+same `terminal/test.py` interaction suite before its final byte count is
+accepted.
+
+| Toolchain profile | Bytes | SHA-256 | Result |
+|---|---:|---|---|
+| GCC 15.2, shared search + proven 523-move capacity | **4,144** | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | Current smallest |
+| Clang, one-load + shared search + proven capacity | 5,254 | `44438d582d5fe34004831242cd4f314e24e2f24ce407427be4da3850f74ff23e` | +1,110 B |
+| Clang, one-load + shared search | 5,286 | `7f1b63436dd770c13f4aecc1ff1ecae1dff04f0bb3a6d7e01df5c0a8e8c30818` | +1,142 B |
+| Clang, trusted generated moves | 5,526 | `b6393f4a02ed5f3932bdf099e8c213b245aa5a37995cda359c37f8592a7fbab9` | +1,382 B |
+| Clang, baseline one-load | 5,814 | `9c5cf514c19aabfafcfcefa9ce6d0d437fa569f519346b8b95d459ef527725f5` | +1,670 B |
+
+The Clang comparison used `-Oz`, the same freestanding/no-libc source set,
+the same linker script, the same ELF metadata minimizer, and the same
+interaction tests. LLVM LTO was not measured in this CI environment because
+`ld.lld` was not installed; the workflow reports that as a skipped profile,
+not as a failed or tested result.
+
+**Decision:** keep GCC 15.2 for the current release. Clang is a useful
+independent cross-check, but its smallest tested binary is 1,110 bytes larger
+under this exact build contract. This is a measured toolchain comparison,
+not proof that no Clang configuration can ever do better.
+
 The terminal uses one first-legal-action search routine for two purposes:
 it checks for a human-side legal action on a temporary position copy and
 selects/applies the computer's first legal action on the live position.
