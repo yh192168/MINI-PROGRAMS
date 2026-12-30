@@ -103,6 +103,57 @@ build_elf_min()
     fi
 }
 
+build_elf32_min()
+{
+    name=$1
+    shift
+    raw="$OUT_DIR/$name.raw"
+    bin="$OUT_DIR/$name"
+    log="$OUT_DIR/$name.log"
+    if ! "$CC" -m32 -Isrc "$@" \
+        -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+        -fno-unwind-tables -fno-asynchronous-unwind-tables \
+        -ffunction-sections -fdata-sections \
+        -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
+        -nostdlib -static -no-pie -Wl,-e,_start \
+        -Wl,--gc-sections -Wl,--build-id=none \
+        -Wl,-T,terminal/elf-i386.ld \
+        terminal/tiny_terminal.c terminal/start_i386.S src/position.c src/movegen.c \
+        -o "$raw" >"$log" 2>&1; then
+        printf 'ELF32_BUILD_FAILED %-21s\n' "$name"
+        cat "$log"
+        return
+    fi
+    if [ -n "$(nm -u "$raw" 2>/dev/null)" ]; then
+        printf 'ELF32_UNDEFINED_SYMBOLS %-15s\n' "$name"
+        return
+    fi
+    cp "$raw" "$bin"
+    strip --strip-all "$bin" || return
+    if ! python3 terminal/minimize_elf32.py "$bin" >>"$log" 2>&1; then
+        printf 'ELF32_TRIM_FAILED %-21s\n' "$name"
+        cat "$log"
+        return
+    fi
+    if ! python3 terminal/test.py "$bin" >>"$log" 2>&1; then
+        printf 'ELF32_TEST_FAILED %-21s\n' "$name"
+        cat "$log"
+        return
+    fi
+    bytes=$(wc -c < "$bin" | tr -d ' ')
+    hash=$(sha256sum "$bin" | awk '{print $1}')
+    printf '%-28s %6s bytes  %s\n' "$name" "$bytes" "$hash"
+    if [ "$bytes" -lt "$BEST" ]; then
+        BEST=$bytes
+        BEST_NAME=$name
+        BEST_FILE=$bin
+    fi
+}
+
+
 COMMON=(-std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
         -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
 printf 'Compiler: %s\n' "$("$CC" --version 2>/dev/null | head -n 1)"
@@ -168,6 +219,16 @@ if command -v clang >/dev/null 2>&1; then
     build clang-oz-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
     build clang-oz-direct-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
     CC=$SAVED_CC
+fi
+
+# Compare 32-bit Linux i386 ELF. Its 52-byte ELF header plus 32-byte
+# program header save 36 fixed bytes versus ELF64; compiler output decides
+# whether that fixed saving survives the 32-bit code-generation trade-off.
+if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 2>&1; then
+    build_elf32_min gcc-i386-oz -std=c11 -Oz -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-oz-lto -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+else
+    printf 'SKIP i386 matrix: GCC -m32 toolchain unavailable\n'
 fi
 
 # Test a smaller _start sequence while keeping the same C game, linker
