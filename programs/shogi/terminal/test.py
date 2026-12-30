@@ -12,7 +12,7 @@ def run(commands):
     assert p.returncode == 0, (p.returncode, p.stdout, p.stderr)
     return p.stdout
 
-s = run("7g7e\n7g7f+\nP*7f\n7g7f\nq\n")
+s = run("123456\n1234567\n12345678\n7g7e\n7g7f+\nP*7f\n7g7f\nq\n")
 assert "SHOGI\n" in s, repr(s)
 assert "> " in s
 assert re.search(r"(?m)^[a-i].{9}$", s), s
