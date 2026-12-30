@@ -14,7 +14,7 @@ BOARD_BASE = 0x2000
 BOARD = BOARD_BASE + 1
 CODE_BYTES = 10
 EXPECTED_IMAGE = bytes.fromhex(
-    "2a 81 5f 1a b7 c8 05 20 f7 "
+    "2a 81 5f 1a b7 c8 05 20 f7 c9 "
     "ff 01 0a f6 f5 f7 09 0b eb ed"
 )
 TABLES = {
