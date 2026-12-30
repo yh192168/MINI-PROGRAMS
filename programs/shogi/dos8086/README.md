@@ -76,21 +76,21 @@ game. The historical 300-byte human-playable target is preserved in
 
 ## Active 100-byte component track
 
-The new files `shogi_first_move_100.asm` and `shogi_first_move_90.asm` explore
-a component that receives a caller-supplied 10×13 mailbox and returns one
-Black-side one-step move candidate. It omits board initialization, input/output,
-sliding rays, promotion, drops, king safety and game management.
+The files `shogi_first_move_100.asm` and `shogi_first_move_90.asm` receive a
+caller-supplied 10×13 mailbox and return one Black-side one-step move candidate.
+They omit board initialization, input/output, sliding rays, promotion, drops,
+king safety and game management.
 
-| Candidate | NASM size | Current status |
-|---|---:|---|
-| `shogi_first_move_100.asm` | 95 B | Assembles; an earlier GitHub Actions oracle run reported a randomized-board mismatch. The candidate is not accepted yet. |
-| `shogi_first_move_90.asm` | Awaiting CI | Register-return variant (BP/BX/CF); same oracle suite added. |
-| `shogi_ram_movegen.asm` | 145 B | Previous verified generalized-input move-list component. |
+| Candidate | NASM size | Verification | SHA-256 |
+|---|---:|---|---|
+| `shogi_first_move_90.asm` | **91 B** | 71 independent oracle cases; ordinary and `-Ox` identical | `1a41730230e8d468202c95e955e46534345e082f3c0d59979b88af8f129b984f` |
+| `shogi_first_move_100.asm` | 96 B | 71 independent oracle cases; ordinary and `-Ox` identical | `a2d93d9c7171da380d9381d1d81227da54d27f5e2c36729586aa192ea0b79f64` |
+| `shogi_ram_movegen.asm` | 145 B | 69 independent board cases | `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8` |
 
-The 95-byte result is only a size measurement, not a verified result. The
-current 100-byte target is not achieved until the machine code passes the
-independent move oracle. Exact input layout, guard bytes and return ABI are
-specified in [docs/100-byte-target.md](../docs/100-byte-target.md).
+The 91-byte result is verified by [GitHub Actions run 52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353).
+It is a component measurement, not a complete Shogi program. The exact input
+layout, guard bytes and return ABI are specified in
+[docs/100-byte-target.md](../docs/100-byte-target.md).
 
 ## Other component and prototype sizes
 
