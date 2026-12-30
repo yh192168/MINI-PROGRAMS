@@ -67,7 +67,7 @@ build_elf_min()
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_HAND_COUNTS_LT20 \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_HAND_COUNTS_LT20 -march=i386 \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none \
@@ -169,7 +169,7 @@ build_elf32_overlap_min()
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_MOVE_PROMOTE_MID \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_MOVE_PROMOTE_MID -march=i386 \
         -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -DMINI_SHOGI_GLYPH_FAST -DMINI_SHOGI_HAND_COUNTS_LT20 -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
         -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
@@ -323,7 +323,6 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     # i386 compiler/code-generation alternatives; every candidate is linked,
     # packed, and run through the same terminal interaction test.
     build_elf32_overlap_min gcc-i386-overlap-os-lto -std=c11 -Os -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
-    build_elf32_overlap_min gcc-i386-overlap-march386-lto -std=c11 -Oz -flto -march=i386 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-lto-partition-one -std=c11 -Oz -flto -flto-partition=one -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-no-dominator-lto -std=c11 -Oz -flto -fno-tree-dominator-opts -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-no-ipa-cp-lto -std=c11 -Oz -flto -fno-ipa-cp -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
