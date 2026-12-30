@@ -64,7 +64,7 @@ the caller select a source square before calling the helper.
 
 All are raw Z80 code/data images assembled at ORG `8000h`, scanned against a
 256-byte page at `2000h`, and compared with the independent Shogi move oracle.
-The exact candidates and both 132-case test runs are in
+The exact candidates and their 132-case test runs are in
 [Z80 CI run #50](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679636034) and [the later inlined-selector run](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52680415210).
 
 ### 48-byte carry-propagating sign-packed profile
@@ -215,14 +215,14 @@ the executable includes the extra mapping table.
 ### Scope boundary
 
 Neither full-board selector is a complete Shogi game or a full legal-move
-generator. Both select the first *one-step pseudo-legal* candidate. Sliding
+generator. All six select the first *one-step pseudo-legal* candidate. Sliding
 pieces are represented by their first adjacent step only; there is no ray
 tracing, promotion choice, hand/drop logic, king-safety filtering, check
 evasion, uchifuzume, repetition, text input/output, turn loop, or game-end
 adjudication. Board construction and conversion into the compact 256-byte
 representation are caller work and are not counted in the executable.
 
-The 51-byte sign-packed result is currently the smallest full-board selector. The 53-byte and 60-byte packed profiles provide alternative metadata/return ABIs. The 60-byte result is smaller than the 79-byte version under its specified
+The 48-byte carry-propagating sign-packed result is currently the smallest full-board selector. The 49-byte direct-return and 51-byte sign-packed profiles provide alternative status/return ABIs; the 53-byte and 60-byte packed profiles provide alternative metadata/return ABIs. The 60-byte result is smaller than the 79-byte version under its specified
 prepacked-board ABI. It is not automatically smaller once caller-side board
 conversion is included. The 4,144-byte Linux x86-64 terminal game remains
 the separate human-playable standard-start profile.
