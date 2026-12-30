@@ -66,8 +66,10 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
                 if actual & 0xFF00:
                     raise AssertionError(f"DOS AH=0Ah returned with CH nonzero: CX={actual:#06x}")
                 dos_cx_before[0] = None
-            # MOV BP,board is the first instruction of the move generator.
-            if bytes(machine.mem_read(address, size)) == b"\xbd\x00\x7f":
+            # Recognize the first scan instruction for either register allocation:
+            # MOV BP,board in v82 and MOV AL,[DI] in the DI-scanning variants.
+            instruction = bytes(machine.mem_read(address, size))
+            if instruction in (b"\xbd\x00\x7f", b"\x8a\x05"):
                 cx = machine.reg_read(UC_X86_REG_CX)
                 if cx & 0xFF00:
                     raise AssertionError(f"move generator entered with CH nonzero: CX={cx:#06x}")
