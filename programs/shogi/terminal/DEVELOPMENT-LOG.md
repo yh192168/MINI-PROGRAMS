@@ -382,3 +382,42 @@ Both assembled to 3,932 bytes. The first was selected because it preserves \`fro
 Compared with the previous 3,944-byte profile, the two-byte structure layout change saves **12 bytes** in the final executable. The structure remains two bytes and keeps a two-bit promotion field; values greater than one remain representable and can still be rejected by existing validation logic. No Shogi rule or user-visible command was removed.
 
 The default x86-64 build remains the 4,128-byte fallback. The i386 Makefile release now enables \`MINI_SHOGI_MOVE_PROMOTE_MID\` in \`TERMINAL_I386_FLAGS\`.
+
+## 2026-12-30 — Integrated minimum reaches 3,916 bytes; Makefile recipe fixed
+
+### What changed
+
+The 3,924-byte overlapped-header candidate and the 3,932-byte conventional ELF32 Move-reordered candidate were not yet a combined build. The size-matrix overlap builder was then updated to include MINI_SHOGI_MOVE_PROMOTE_MID as well. This integrated profile measured **3,916 bytes**, rather than the earlier arithmetic prediction of 3,912 bytes.
+
+The selected Move remains two bytes with fields from:7, promote:2, to:7. The ELF container remains the Linux/i386-specific overlapped-header layout: the only PT_LOAD program header starts at file offset 32, overlaps unused section-header metadata, and maps the load segment starting at file offset 52.
+
+### Makefile failure and correction
+
+The first Makefile reproduction failed before packing the executable. GNU Make expanded single-dollar shell variables such as $stage, $raw, $entry, and $3 before Bash received the recipe. The packer consequently received malformed values (ntry rather than a hexadecimal entry address).
+
+The recipe was fixed by escaping shell variable and command substitutions as $$stage, $$(...), and $$3. No changes to the ELF packer or linker layout were needed for this Makefile failure.
+
+### Final measurement
+
+- Exact file size: **3,916 bytes**.
+- SHA-256: 90e045047e010c7f8f200597c4cc9bf861b715e4f99bdf448ad7ffb8f09e0e09.
+- Candidate: gcc-i386-overlap-stack4-nohlt-lto.
+- Compiler: GCC 15.2.0, -m32 -Oz -flto, 4-byte internal stack-boundary profile, nonreturning i386 exit stub, MINI_SHOGI_MOVE_PROMOTE_MID.
+- Build method A: make terminal-size-i386-overlap; packer output, 3,916-byte file, and terminal interaction test all succeeded.
+- Build method B: independent terminal/size-matrix.sh overlap candidate also measured 3,916 bytes and the same SHA-256.
+- CI: [run 52726496884](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52726496884), both terminal and size-matrix jobs successful.
+- The C11 cross-platform test workflow associated with the same source revision completed its functional jobs successfully; packed-move tests passed on Ubuntu and macOS, along with the sanitizer, mailbox, move-direction, and protocol jobs.
+
+### Corrected size comparison
+
+| Artifact | Bytes | SHA-256 prefix | Notes |
+|---|---:|---|---|
+| Linux/i386 overlapped-header + reordered Move | **3,916** | 90e045047e01 | Smallest tested; Linux loader-specific |
+| Conventional Linux/i386 ELF32 + reordered Move | 3,932 | 51e4f7e14ce9 | Easier to inspect with standard ELF tools |
+| Linux/x86-64 ELF64 compact startup | 4,128 | 94c71f4a35d0 | Compatibility profile |
+
+The 3,916-byte file saves **16 bytes** versus conventional ELF32 and **212 bytes (5.14%)** versus the 4,128-byte ELF64 profile. The 3,912-byte estimate was not achieved; all project records now use the measured 3,916-byte result.
+
+### Compatibility warning
+
+This minimum-size file is a deliberately non-canonical ELF32 image. The ELF section-table metadata is overlaid by the program header. It was verified by actual execution on Linux/i386-compatible CI runners, not by portability across all ELF loaders or inspection utilities. Keep the 3,932-byte conventional ELF32 target as the interoperable alternative.
