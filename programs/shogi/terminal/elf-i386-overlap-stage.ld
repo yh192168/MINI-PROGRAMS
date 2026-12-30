@@ -25,20 +25,20 @@ SECTIONS
         *(.text.*)
     } :image
 
-    .rodata : AT(LOADADDR(.text) + SIZEOF(.text))
+    .rodata : AT(ADDR(.rodata) - 0x00200000)
     {
         *(.rodata)
         *(.rodata.*)
     } :image
 
-    .data : AT(LOADADDR(.rodata) + SIZEOF(.rodata))
+    .data : AT(ADDR(.data) - 0x00200000)
     {
         *(.data)
         *(.data.*)
     } :image
 
     __bss_start = .;
-    .bss (NOLOAD) : AT(LOADADDR(.data) + SIZEOF(.data))
+    .bss (NOLOAD) : AT(ADDR(.bss) - 0x00200000)
     {
         *(.bss)
         *(.bss.*)
