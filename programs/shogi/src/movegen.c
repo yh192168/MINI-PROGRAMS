@@ -17,11 +17,15 @@ static int mailbox_add(const uint8_t *board, Move *out, int capacity,
 {
     uint8_t piece = board[target];
     int row;
+#ifndef MINI_SHOGI_MAILBOX_LINEAR_INDEX
     int file;
+#endif
 
     if (piece == MAILBOX_OFFBOARD)
         return -1;
 #ifdef MINI_SHOGI_MAILBOX_LINEAR_INDEX
+    /* target = row*11 + file+1 with two guard rows.
+       Thus square = row*9 + file = target - 2*row - 19. */
     row = target / MAILBOX_WIDTH;
     if (count < capacity) {
         out[count].from = (uint8_t)from;
