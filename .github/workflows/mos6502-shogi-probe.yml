@@ -1,0 +1,52 @@
+name: MOS 6502 Shogi size probe
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "programs/shogi/mos6502/**"
+      - "programs/shogi/tests/mos6502_single_source_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/mos6502-shogi-probe.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "programs/shogi/mos6502/**"
+      - "programs/shogi/tests/mos6502_single_source_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/mos6502-shogi-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mos6502-selector:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ca65 linker and py65 emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cc65
+          python -m pip install "py65==1.2.0"
+
+      - name: Assemble and compare with independent Shogi oracle
+        run: >-
+          python programs/shogi/tests/mos6502_single_source_test.py
+          programs/shogi/mos6502/shogi_single_source.s
+          programs/shogi/mos6502/shogi6502.cfg
+
+      - name: Upload exact 6502 binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-6502-single-source
+          path: build/shogi6502.bin
+          if-no-files-found: error
