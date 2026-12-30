@@ -44,12 +44,12 @@ For sliders, ray tracing is unnecessary when the contract asks only for one avai
 The maintained test uses the independent, emulator-independent Shogi move oracle. It assembles the exact source, checks the 20-byte output, executes it in the Z80 emulator, and compares the returned target with the oracle.
 
 - 71 deterministic cases passed.
-- Includes the standard-position pawn and lance, each of the eight unpromoted piece kinds, a fully blocked knight, and 60 seeded random boards.
+- Includes the standard-position pawn and lance, all 14 piece kinds (including promoted minors, Horse and Dragon), a fully blocked knight, and 60 seeded random boards.
 - The binary was uploaded as a GitHub Actions artifact in the same run.
 
 ## Limits and comparison
 
-This component does not scan the board for a source piece. The caller must select the piece, choose the direction-list pointer and count, and initialize the registers. It handles Black-side unpromoted piece types only. It does not initialize a board, read input, print output, enumerate every move, handle promotion, drops, hands, king safety, check/checkmate, repetition, or game management.
+This component does not scan the board for a source piece. The caller must select the piece, choose the direction-list pointer and count, and initialize the registers. It handles Black-side piece kinds 1 through 14. The caller maps promoted minors to the Gold direction list and Horse/Dragon to the eight-neighbor list; this works because the selector only needs one adjacent legal destination. It does not initialize a board, read input, print output, enumerate every move, handle promotion choice, drops, hands, king safety, check/checkmate, repetition, or game management.
 
 The 26-byte 8086 comparator in `../dos8086/shogi_single_source_abi.asm` implements the same selected-source operation and passed the same 71-case oracle suite. Its full 16-bit address addition is less restrictive than the Z80 candidate's same-page layout. The 91-byte 8086 selector is a different, larger contract: it scans the board and selects the first move itself. Do not rank these as identical interfaces.
 
