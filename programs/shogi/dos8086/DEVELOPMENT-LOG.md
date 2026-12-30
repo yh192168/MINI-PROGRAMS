@@ -247,3 +247,304 @@ repetition. This is a component, not a playable standard-Shogi program.
 The previous no-`CLD` 95-byte candidate remains rejected because it fails
 when the entry direction flag is set. NASM `-Ox` did not reduce either
 accepted candidate.
+
+
+## 2026-12-30 — 81-byte mask-table selector (verified)
+
+The caller-board first-move selector was reduced from 91 B to 81 B by replacing
+the per-piece offset/list representation with a 10-bit mask for each piece and
+one shared ten-byte signed-delta table.
+
+The first mask-table draft assembled to 82 B but failed the random-12 oracle
+case. The direction pointer advanced twice on a set mask bit whose target was
+not available: `LODSB` had already incremented SI, then the shared skip label
+incremented it again. That candidate was rejected.
+
+The corrected 84 B version used separate paths to advance the pointer exactly
+once and passed all 71 oracle cases. The final 81 B version simplified the loop
+further: `LODSB` now executes on every iteration, so the direction pointer
+advances regardless of the mask bit; `JNC` skips only the destination check.
+This removed the explicit pointer increment and the extra jump.
+
+GitHub Actions [run 52658302026](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52658302026)
+used NASM 3.01 and passed both the ordinary and `-Ox` builds through the
+independent 71-case first-move oracle.
+
+- Ordinary binary: **81 bytes**.
+- NASM `-Ox` binary: **81 bytes**, byte-identical.
+- SHA-256 for both: `5c9bf7d5eedaa75e0fdb8eeafc66ee7f98fcfddf10239a1adae613bad24fc9eb`.
+- Input: caller-supplied 10×13 mailbox with leading guard at 1000h.
+- Output: BP=source address, BX=destination address, CF=0 on a candidate; CF=1 when no candidate exists.
+- Scope: Black side only; all listed piece kinds use one-step offsets, including sliders. No promotion, hands, drops, king safety, checkmate, or repetition.
+
+The table payload is 28 B (18 B of 16-bit masks plus 10 B of direction deltas),
+compared with 46 B for the earlier 9-byte piece-offset table plus 37-byte
+variable-length direction lists. The 18-byte data reduction is partly offset
+by mask extraction and iteration code. The final binary is 10 B smaller than
+the 91-byte baseline. The active next threshold is below 80 B; it has not been
+achieved.
+
+
+## 2026-12-30 — 79-byte DI-return selector (verified)
+
+The 81-byte mask selector still read its source square through BP. In 16-bit
+8086 addressing, the ModR/M combination that would mean `[BP]` with no
+displacement is reserved for direct `disp16` addressing. A true `[BP]`
+operand therefore needs an explicit zero disp8 byte, while `[DI]` has a
+no-displacement encoding. Moving the board scan pointer from BP to DI removes
+that extra displacement byte. This produced an 80-byte candidate.
+
+The exact byte-count reason is documented in the 8086 addressing-mode
+references:
+- Steve Morse, *The 8086/8088* (BP zero-displacement exception):
+  https://stevemorse.org/8086/8086.pdf
+- 8086/8088 addressing table (DI no-displacement entry):
+  https://mitchwaite.com/wp-content/uploads/2023/11/1982-80868088-Microprocessor-Primer.pdf
+
+The 80-byte build was verified in GitHub Actions
+[run 52659029104](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659029104):
+ordinary and NASM `-Ox` output were byte-identical, SHA-256
+`804651fc0a7db154590bcde186a80a270cf0721748f8815e7a0f49bb7acc9381`,
+and each binary passed all 71 independent oracle cases.
+
+A further one-byte reduction replaced:
+
+```asm
+mov al,[bx]
+or al,al
+js .emit
+```
+
+with:
+
+```asm
+test byte [bx],0x80
+js .emit
+```
+
+Only bit 7 is needed: empty squares (80h) and White pieces (81h–88h)
+have the sign bit set, while the sentinel (00h) and Black pieces (01h–08h)
+have it clear.
+`TEST` computes the AND only to set flags and does not write the result back,
+so the temporary AL load and OR are unnecessary.
+
+The 79-byte build was verified in GitHub Actions
+[run 52659170482](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659170482):
+- NASM 3.01 ordinary output: **79 bytes**.
+- NASM 3.01 `-Ox` output: **79 bytes**, byte-identical.
+- SHA-256 for both: `71ebf94b484ab62dfc0accaba61c46116c86a6b21a057678bf1aa2f2455c1c6b`.
+- Both exact binaries passed **71 independent oracle cases**.
+- Result ABI: DI=source address, BX=target address, CF=0 on a candidate; CF=1 if none.
+
+This is still only a caller-board, Black-side one-step pseudo-legal selector.
+Sliders are not ray-traced, and the program does not implement board setup,
+input/output, promotion, hands/drops, king safety, checkmate, or repetition.
+It is not a playable standard-Shogi program. The next component target is
+78 bytes; it has not yet been achieved.
+
+
+## 2026-12-30 — 77-byte 8-bit regular-mask selector (verified)
+
+The 79-byte candidate stored nine 10-bit movement masks in 18 bytes and used
+a shared ten-entry direction table. Inspection showed that the two
+non-adjacent offsets (the Knight jumps) are only used by the Knight; all other
+piece types use only the eight adjacent offsets.
+
+The new candidate stores a one-byte mask for each piece type:
+`00,02,02,00,A7,5F,A5,5A,FF`. The eight adjacent direction bytes come first in
+the shared table, followed by the two Knight jump offsets. For the Knight
+(piece code 3), the candidate places 03h in DH, setting mask bits 8 and 9 so
+the same ten-iteration loop handles its two special jumps. For other pieces
+DH is cleared and DL supplies the eight adjacent-direction bits. This reduces
+the mask table from 18 bytes to 9 bytes.
+
+The extra Knight discrimination and high-byte setup add code. The total image
+was measured, not inferred from the table saving: **77 bytes**, two bytes
+smaller than the 79-byte DI candidate.
+
+GitHub Actions [run 52659972318](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659972318)
+passed ordinary and NASM `-Ox` builds through the independent 71-case oracle.
+
+- Ordinary DOS COM: **77 bytes**.
+- NASM `-Ox` DOS COM: **77 bytes**, byte-identical.
+- SHA-256 for both: `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c`.
+- Result ABI: DI=source address, BX=target address, CF=0 on a candidate; CF=1 if none.
+
+This remains a caller-board, Black-side one-step pseudo-legal selector.
+Sliders are not ray-traced, and the program does not implement board setup,
+human input/output, promotion, hands/drops, king safety, checkmate or repetition.
+It is not a playable standard-Shogi program. The next component target is
+76 bytes or less; it has not yet been achieved.
+
+
+## 2026-12-30 — 76-byte mask selector with AL-side compare (verified)
+
+The 77-byte candidate compared the piece code in SI using `cmp si,3`. In
+16-bit x86 encoding this immediate comparison takes three bytes. The original
+piece code is still in AL after the source-square read, so the experiment moves
+the comparison before `CBW` and uses `cmp al,3`, a two-byte encoding.
+
+The critical ordering is:
+
+```asm
+xor dh,dh
+cmp al,3
+cbw
+xchg ax,si
+mov dl,[piece_masks+si]
+jne .regular
+mov dh,3
+```
+
+`CBW`, `XCHG` and `MOV` do not modify the flags set by `CMP`; the
+`JNE` therefore still tests the piece-code comparison after the indexed
+mask load. Clearing DH occurs before CMP so that it does not overwrite the
+comparison flags.
+
+GitHub Actions [run 52660454967](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52660454967)
+passed the ordinary and NASM `-Ox` candidates through the independent 71-case
+oracle.
+
+- Ordinary DOS COM: **76 bytes**.
+- NASM `-Ox` DOS COM: **76 bytes**, byte-identical.
+- SHA-256 for both: `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020`.
+- Result ABI: DI=source address, BX=target address, CF=0 on a candidate; CF=1 if none.
+
+This remains a caller-board, Black-side one-step pseudo-legal selector and
+not a playable standard-Shogi program. The next component target is 75 bytes
+or less; it has not yet been achieved.
+
+
+## 2026-12-30 — 75-byte compact Pawn/Lance class selector (verified)
+
+The 76-byte standard piece-code candidate stores a nine-byte mask table.
+The Pawn and Lance masks are identical for this deliberately restricted
+one-step selector: both move only one step forward. A new input ABI maps
+Pawn and Lance to a shared class code 1, then maps Knight, Silver, Gold,
+Bishop, Rook and King to classes 2 through 7. Empty squares retain 80h,
+sentinels retain 00h, and side remains in bit 7.
+
+The lookup table is reduced from nine entries to eight bytes:
+`00,02,00,A7,5F,A5,5A,FF`. The caller performs the class conversion before
+calling the component. This is a different input ABI from the 76-byte
+candidate, so the result is reported separately rather than described as
+a transparent optimization for an unchanged caller.
+
+GitHub Actions [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703)
+verified the ordinary and NASM `-Ox` images with the same independent oracle:
+- Ordinary DOS COM: **75 bytes**.
+- NASM `-Ox` DOS COM: **75 bytes**, byte-identical.
+- SHA-256 for both: `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
+- Each exact binary passed **71 oracle cases**.
+- Return ABI: DI=source address, BX=target address, CF=0 on a candidate; CF=1 if none.
+
+This remains a caller-board, Black-side one-step pseudo-legal component.
+It does not initialize the board, read or print moves, trace sliders, handle
+promotion, drops, king safety, checkmate or repetition. It is not a playable
+standard-Shogi program. The next component target is 74 bytes or less.
+
+
+## 2026-12-30 — 68-byte preloaded-register payload (verified)
+
+The 75-byte entry-point profile initializes its mailbox pointer, scan count
+and direction flag. A callable version moves those preconditions to the
+caller: DI=mailbox start, CX=130 and DF=0. The 68-byte payload retains the
+absolute mask/direction table references and returns source in DI, target in
+BX, CF=0 on a candidate and CF=1 otherwise.
+
+GitHub Actions [run 52661587572](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661587572)
+used NASM 3.01; ordinary and `-Ox` outputs were both **68 bytes**, byte-identical,
+and each passed the independent 71-case oracle.
+SHA-256: `22a34e44ffb88c46555c0644e6ec03f9bd589a2d27de9a2d5e2a1503e14876b5`.
+
+## 2026-12-30 — 64-byte XLAT payload (verified)
+
+A one-byte `XLAT` replaced the longer indexed mask load. The caller supplies
+BX=the eight-byte piece-mask table base and BP=the direction-table base, in
+addition to DI=board, CX=130 and DF=0. XLAT reads DS:[BX+AL] into AL and does
+not modify flags; `XCHG AX,DX` then transfers the mask into DX while preserving
+the comparison flags for the Knight special case.
+
+GitHub Actions [run 52663583948](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52663583948)
+used NASM 3.01; ordinary and `-Ox` outputs were both **64 bytes**, byte-identical,
+and both passed 71 oracle cases.
+SHA-256: `be4a98c3ac351b247e1f5acd98536886efa09c59916019fb603ba5f96ca06a14`.
+
+## 2026-12-30 — 63-byte XLAT payload with no dummy zero entry (verified)
+
+The 64-byte XLAT table had an unused zero mask at index zero because the
+source scan admitted the 00h mailbox sentinel. The source test was changed
+from `JS` to `JLE`: with `OR AL,AL`, this skips both sign-bit-set empty/White
+cells and the zero sentinel. The table can therefore omit its index-zero
+dummy byte. BX is passed as `piece_masks-1`, so class 1 still indexes the first
+real mask byte. The remaining seven mask entries and ten direction offsets
+are unchanged.
+
+GitHub Actions [run 52663894986](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52663894986)
+used NASM 3.01; ordinary and `-Ox` outputs were both **63 bytes**, byte-identical,
+and both passed 71 independent oracle cases.
+SHA-256: `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2`.
+
+The 63-byte result is a preloaded callable payload, not a self-initializing
+COM entry point or a playable Shogi program. The caller's register/table setup
+must be measured or reported separately.
+
+
+## 2026-12-30 — 61-byte occupancy-only XLAT payload (verified)
+
+The 63-byte preloaded payload used Pawn/Lance=1, Knight=2, then Silver
+through King=3..7. It spent two bytes on `CMP AL,2` to identify the Knight.
+The source scan already executes `OR AL,AL`; its ZF flag is preserved by
+`CBW`, `XLAT`, and `XCHG AX,DX`. The new ABI maps Knight to class zero
+and uses `JNZ` after the XLAT/XCHG sequence. A zero result from the original
+source read therefore identifies the Knight, without a separate CMP.
+
+The rest of the occupancy ABI is intentionally collapsed:
+- Black: Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6.
+- Empty and every White piece: `80h`.
+- Sentinel: `FFh`.
+
+This is valid only for this first-candidate selector: it scans Black pieces,
+does not need to distinguish the individual White piece type, and only needs
+to know whether a destination is empty or White-occupied. The caller converts
+the original board into this occupancy-only representation; that conversion
+is not included in the 61-byte code image.
+
+The first 61-byte draft used `TEST [DI],80h / JS` for target availability.
+It failed random oracle case 2 because `FFh` sentinel cells also have bit 7
+set, so they were incorrectly treated as empty/White targets. That draft was
+rejected. The verified variant uses `CMP byte [DI],80h / JE`, which accepts
+only the shared empty/White value and rejects both sentinels and Black pieces.
+The replacement has the same five-byte instruction length.
+
+GitHub Actions [run 52665408568](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52665408568)
+verified the exact normal and NASM `-Ox` outputs:
+- Ordinary DOS COM callable payload: **61 bytes**.
+- NASM `-Ox` callable payload: **61 bytes**, byte-identical.
+- SHA-256 for both: `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65`.
+- Both exact binaries passed **71 independent oracle cases**.
+- ABI: DS addresses board/tables; BX=piece-mask base; BP=direction base;
+  DI=mailbox; CX=130; DF=0. On success DI=target, BX=source, CF=0.
+
+The 61-byte image is a callable payload, not a self-initializing COM entry
+point or a playable Shogi program. The next target is 60 bytes.
+
+
+## 2026-12-30 — rejected 59-byte SI-preload experiment
+
+A further experiment attempted to remove the two-byte `PUSH BP / POP SI`
+sequence by having the caller preload SI with the direction-table base.
+The image assembled to 59 bytes, but failed the random-2 oracle case.
+
+Reason: `LODSB` advances SI for each of the ten direction entries. The next
+Black source square therefore needs SI reset to the beginning of the direction
+table. Preloading SI only establishes the initial pointer; it does not preserve
+a reusable base. A second base register is still required, plus a two-byte
+copy back to SI. Replacing `PUSH BP / POP SI` with `MOV SI,BP` is also two
+bytes, so this does not reduce the payload. The 59-byte candidate was rejected
+and removed from the CI matrix; the verified 61-byte XLAT payload remains the
+smallest accepted result under the current caller ABI.
+
+This is a useful negative result: a caller-preloaded pointer is not free if the
+routine consumes or mutates that pointer. The full contract must include the
+lifetime of every register across inner and outer loops.

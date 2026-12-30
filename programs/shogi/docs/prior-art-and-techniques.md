@@ -105,3 +105,167 @@ GitHub Actions Run #282 verified the relative-direction table optimization at 13
 - lighttransport/tinyshogi: https://github.com/lighttransport/tinyshogi
 
 The external measurements above are reproduced as published claims, not independently rebuilt measurements. No third-party implementation code is copied into MINI-SHOGI by this survey.
+
+
+## 2026-12-30 update: instruction-set sizecoding notes
+
+LeanChess's author documents a useful 80186-specific lesson: `PUSHA` can
+replace eight individual register pushes, while `POPA` restores the saved
+register set more compactly than a long sequence of individual pops. The
+author reports that two applications reduced the program by at least 18 bytes
+and that enabling the 80186 instruction set yielded a further one-byte saving.
+This is a concrete result from a 288-byte DOS COM chess program, not a promise
+that the same instruction helps every small routine.
+
+For the present 81-byte Shogi selector, the nested scan only saves and restores
+one register (`CX`). A single `PUSH CX` plus `POP CX` is already two one-byte
+instructions; replacing that pair with `PUSHA` plus `POPA` is also two bytes
+and saves no space. The 80186 technique becomes attractive only if a different
+register allocation creates several live values that must be saved together.
+Keep the strict-8086 candidate as a baseline, and measure an 80186 variant
+separately rather than assuming that a newer CPU is always smaller.
+
+NASM's jump-size documentation also matters: explicit `SHORT` and `NEAR`
+qualifiers can force encodings, while an unqualified jump lets the assembler
+select an appropriate form. The measured object is still the final byte image,
+so every candidate is assembled, hashed, and run through the same oracle.
+
+References:
+- LeanChess, “The Book of Lean” (80186 `PUSHA/POPA` notes): https://leanchess.github.io/
+- NASM manual, “Optimizing jump lengths and sizes”: https://www.nasm.us/doc/nasm04.html
+
+
+## 2026-12-30 update: separate the two Knight jumps from adjacent masks
+
+The 10-bit mask selector stored nine 16-bit masks (18 bytes). Inspection
+showed that two of the ten direction offsets are Knight jumps and are only
+used by the Knight; all other pieces use the remaining eight adjacent
+directions.
+
+A tested DOS COM variant stores one byte per piece for the eight adjacent
+directions (9 bytes), then appends the two Knight offsets to the shared
+direction table. The Knight path sets bits 8 and 9 in DH; non-Knight pieces
+clear DH and use DL. The existing ten-step shift/LODSB loop is shared. The
+result is a 77-byte component, two bytes smaller than the 79-byte version.
+
+This is a measured compression of the data model, not a claim that arbitrary
+bit packing is always beneficial. The extra dispatch and decoding code is
+included in the final byte count. Both ordinary and NASM `-Ox` builds pass
+the same 71-case independent oracle. The result is still a narrowly scoped
+component, not a playable Shogi game.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659972318
+SHA-256: `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c`.
+
+
+## 2026-12-30 update: compare before flag-preserving instructions
+
+The 77-byte eight-bit-mask selector compared the piece code in SI with
+`cmp si,3` (three bytes). Since the original piece code was still in AL
+before `CBW`, the comparison can be moved earlier and encoded as
+`cmp al,3` (two bytes). `CBW`, `XCHG` and `MOV` preserve the flags, so
+the conditional branch can remain after the indexed mask load. The high
+byte is cleared before the comparison, avoiding a later flag-clobbering
+instruction. This gives a measured one-byte reduction to 76 B.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52660454967
+NASM 3.01 ordinary and `-Ox` binaries are both 76 bytes, byte-identical,
+and pass the independent 71-case oracle.
+SHA-256: `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020`.
+
+
+## 2026-12-30 update: unify Pawn and Lance in a one-step component ABI
+
+For the first-move selector, Pawn and Lance have identical one-step movement
+masks. A compact caller-side encoding can map both original piece codes to a
+shared class. That removes one duplicate mask-table entry.
+
+This optimization changes the component input ABI: callers must map
+Pawn/Lance to class 1, Knight to 2, Silver to 3, Gold to 4, Bishop to 5,
+Rook to 6, and King to 7. Side remains encoded in bit 7; empty and sentinel
+values are unchanged. It should not be compared as an unchanged-input ABI
+against the 76-byte candidate. The complete component image measures 75 bytes,
+and both ordinary and NASM `-Ox` variants pass the independent 71-case oracle.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703
+SHA-256: `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
+
+
+## 2026-12-30 update: XLAT lookup and caller-preloaded ABI
+
+The 8086/8088 documentation confirms that `XLAT` is a one-byte table lookup:
+the AL value is used as an unsigned index from DS:BX, the selected byte is
+loaded back into AL, and flags are unaffected. In this selector, the compact
+piece class in AL indexes the mask table; `XCHG AX,DX` transfers the looked-up
+mask into DX while preserving the earlier comparison flags. This saves bytes
+relative to forming an index register and loading from an absolute indexed
+address. See the Intel manuals and the official instruction reference:
+- Intel 8086 Family Users Manual, XLAT description and one-byte length:
+  https://bitsavers.trailing-edge.com/components/intel/8086/9800722-03_The_8086_Family_Users_Manual_Oct79.pdf
+- Intel instruction reference, XLAT operation and flags:
+  https://intel.github.io/SDM/instruction/XLAT-XLATB.html
+
+The 64-byte version kept a dummy mask at index zero for the 00h sentinel.
+The 63-byte version changes the source skip from `JS` to `JLE` after
+`OR AL,AL`, which excludes both negative values and zero. The dummy byte is
+removed, and BX is biased to one byte before the table so class 1 still reads
+the first real entry. That makes the 63-byte version a narrower callable ABI:
+BX, BP, DI, CX and DF must already be initialized by the caller. The exact
+63-byte result, including initialized tables, passes 71 independent oracle
+cases in both standard and NASM `-Ox` builds.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52663894986
+SHA-256: `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2`.
+
+## 2026-12-30 update: 8086 versus Z80 research implications
+
+Zilog's official Z80 manual documents two-byte `DJNZ`, block instructions
+such as two-byte `LDIR`, and the extra register-pair operations available to
+the Z80. Size-coding references also note that on some Z80 targets, `DJNZ`
+is one byte smaller than `DEC B; JR NZ`, while `CPL` and `ADD A,A` can
+replace longer equivalents. These are useful candidates for a separate
+Z80 build, but they do not guarantee a smaller Shogi selector: the Z80 has
+different memory-indirect restrictions, and computing signed 16-bit mailbox
+targets or looking up a mask still costs bytes.
+- ZiLOG, Z80 CPU User's Manual: https://www.zilog.com/docs/z80/z80cpu_um.pdf
+- CPCWiki, Z80 optimization notes: https://cpcwiki.eu/index.php/Z80
+
+The 48K ZX Spectrum is a possible Z80 host because its 16 KB ROM includes
+keyboard, character-output and screen routines that machine-code programs can
+call. Those are external ROM services, not bytes inside the program, and
+must be declared as platform dependencies rather than silently counted as
+free logic. A source-checked ROM reference lists the relevant fixed routines
+and register contracts:
+https://code198x.com/vault/reference/zx-spectrum-rom-disassembly/
+
+The Guinness World Records public page lists the current published
+"Smallest chess computer program" measurement as 354 bytes by Alejandro
+García on 23 September 2022, but the public page does not disclose the target
+machine or a complete byte-counting methodology. Do not assume that the
+record is specifically a ZX Spectrum executable or compare it directly with
+the 63-byte callable Shogi selector. Any Guinness proposal needs its own
+approved category, scope, platform and measurement rules.
+Public record page: https://www.guinnessworldrecords.com/world-records/598436-smallest-chess-computer-programme
+
+
+## 2026-12-30 update: reuse source-read flags as a piece discriminator
+
+The 61-byte selector moves Knight to compact class zero. The source scan
+already executes `OR AL,AL`, which sets ZF for class zero. The following
+`CBW`, `XLAT`, and `XCHG` instructions preserve those flags, so a later
+`JNZ` can select the Knight's special directions without the extra
+`CMP AL,2`. This is a direct application of flag-liveness analysis:
+the earlier condition result remains available after instructions that do
+not modify flags.
+
+The same ABI collapses empty squares and all White pieces to `80h`, because
+the routine only scans Black sources and needs only an occupancy distinction
+for destinations. Sentinels use `FFh`; a sign-bit-only target test is not
+sufficient because it would accept sentinels too. The verified code instead
+uses `CMP byte [DI],80h / JE` to accept only the shared empty/White value.
+This reinforces a central size-coding rule: simplify the data contract only
+when the omitted distinction is genuinely unused by the measured routine,
+and verify the resulting binary against a richer independent reference.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52665408568
+SHA-256: `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65`.

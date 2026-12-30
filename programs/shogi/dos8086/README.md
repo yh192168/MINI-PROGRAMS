@@ -67,30 +67,53 @@ restrictions, king safety, check evasion, uchifuzume, checkmate or repetition.
 The computer returns a deterministic one-step pseudo-legal reply; it does not
 search for a winning move. Captures are discarded.
 
-These interaction prototypes are retained as a separate playable-loop
-benchmark. They are not the active 100-byte track. The active target is a
-caller-board move-selector component described in
-[docs/100-byte-target.md](../docs/100-byte-target.md); it is not a complete
-game. The historical 300-byte human-playable target is preserved in
-[docs/300-byte-target.md](../docs/300-byte-target.md).
+These interaction prototypes are retained as a separate game-loop
+benchmark. The smaller selector experiments are documented separately below
+and in [docs/100-byte-target.md](../docs/100-byte-target.md); they are not
+complete games. The historical 300-byte human-playable target is preserved
+in [docs/300-byte-target.md](../docs/300-byte-target.md).
 
-## Active 100-byte component track
+## Entry-point COM profile: 75 bytes
 
-The files `shogi_first_move_100.asm` and `shogi_first_move_90.asm` receive a
-caller-supplied 10×13 mailbox and return one Black-side one-step move candidate.
-They omit board initialization, input/output, sliding rays, promotion, drops,
-king safety and game management.
+The smallest self-initializing candidate is `shogi_first_move_compact.asm`,
+a 75-byte DOS COM flat image. It initializes DI/CX/DF itself, but receives a
+caller-supplied compact 10×13 mailbox. The compact ABI maps Pawn/Lance=1,
+Knight=2, Silver=3, Gold=4, Bishop=5, Rook=6, King=7; 80h is empty and 00h
+is sentinel. It returns source in DI, destination in BX, status in CF.
+It remains a one-step pseudo-legal selector, not a playable Shogi game.
 
 | Candidate | NASM size | Verification | SHA-256 |
 |---|---:|---|---|
-| `shogi_first_move_90.asm` | **91 B** | 71 independent oracle cases; ordinary and `-Ox` identical | `1a41730230e8d468202c95e955e46534345e082f3c0d59979b88af8f129b984f` |
-| `shogi_first_move_100.asm` | 96 B | 71 independent oracle cases; ordinary and `-Ox` identical | `a2d93d9c7171da380d9381d1d81227da54d27f5e2c36729586aa192ea0b79f64` |
-| `shogi_ram_movegen.asm` | 145 B | 69 independent board cases | `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8` |
+| `shogi_first_move_compact.asm` | **75 B** | 71 oracle cases; ordinary and `-Ox` identical | `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e` |
+| `shogi_first_move_8mask_v2.asm` | 76 B | 71 oracle cases; ordinary and `-Ox` identical | `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020` |
+| `shogi_first_move_8mask.asm` | 77 B | 71 oracle cases; ordinary and `-Ox` identical | `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c` |
 
-The 91-byte result is verified by [GitHub Actions run 52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353).
-It is a component measurement, not a complete Shogi program. The exact input
-layout, guard bytes and return ABI are specified in
-[docs/100-byte-target.md](../docs/100-byte-target.md).
+The 75-byte result is verified by [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703).
+
+## Preloaded callable payload profile: 61 bytes
+
+The smallest tested payload, `shogi_first_move_xlat3.asm`, is not a
+self-initializing COM entry point. The caller preloads BX=piece-mask table
+base, BP=direction-table base, DI=mailbox start, CX=130 and DF=0. DS must
+address the mailbox and both tables.
+
+This version uses a deliberately narrow occupancy ABI:
+Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6;
+`80h` represents either an empty square or any White piece; `FFh` is a
+sentinel. It returns DI=target, BX=source and CF=0; no candidate returns CF=1.
+The caller's setup and original-board-to-compact conversion are not included
+in the 61-byte payload count.
+
+| Candidate | NASM size | Verification | SHA-256 |
+|---|---:|---|---|
+| `shogi_first_move_xlat3.asm` | **61 B** | 71 oracle cases; ordinary and `-Ox` identical | `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65` |
+| `shogi_first_move_xlat2.asm` | 63 B | 71 oracle cases; ordinary and `-Ox` identical | `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2` |
+| `shogi_first_move_xlat.asm` | 64 B | 71 oracle cases; ordinary and `-Ox` identical | `be4a98c3ac351b247e1f5acd98536886efa09c59916019fb603ba5f96ca06a14` |
+| `shogi_first_move_preloaded.asm` | 68 B | 71 oracle cases; ordinary and `-Ox` identical | `22a34e44ffb88c46555c0644e6ec03f9bd589a2d27de9a2d5e2a1503e14876b5` |
+
+The 61-byte candidate is verified by [run 52665408568](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52665408568). The first 61-byte draft failed random case 2 because a sign-bit-only target test treated `FFh` sentinel cells as available. The verified version uses exact `80h` equality, preserving the same five-byte test/branch cost while rejecting sentinels. It removes the separate Knight compare by reusing the zero flag set during the source read.
+
+This is a callable payload, not a standalone game or an entry-point executable. It does not distinguish empty destinations from captures, does not retain White-piece identities, and still treats sliders as one-step pieces. See [docs/100-byte-target.md](../docs/100-byte-target.md) for the full ABI.
 
 ## Other component and prototype sizes
 
