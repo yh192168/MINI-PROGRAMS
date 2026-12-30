@@ -15,7 +15,7 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The smallest tested file is a **3,872-byte Linux/i386 ELF32 with an
+The smallest tested file is a **3,860-byte Linux/i386 ELF32 with an
 overlapped program header**. It combines the 64-byte overlapped header region
 (rather than the ordinary 84-byte ELF32 header+program-header pair), reordered
 two-byte `Move` bitfields (`from:7, promote:2, to:7`), algebraic mailbox-to-
@@ -27,16 +27,16 @@ section-table metadata not needed by the Linux process loader. This is
 deliberately non-canonical and Linux-loader-specific; tools expecting
 conventional ELF metadata may report it as unusual.
 
-- Size: **3,872 bytes**
-- SHA-256: `c925241707794dcb965454a24fbdcd70c887ca0b9b6e1ad35fce9dc45660c681`
+- Size: **3,860 bytes**
+- SHA-256: `a9b4c4f21ddb4c4cca6dd66cba6ab14cd85ad0ffb2c8fcc36460278c37d27ce6`
 - Reproduction: `make terminal-size-i386-overlap`
 - Verification: Makefile build, packed executable, terminal interaction test,
-  and independent size matrix passed in [CI run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411). The same run also passed the hand-count formatter test for every count from 0 through 18.
+  and independent size matrix passed in [CI run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411). The same run also passed the hand-count formatter test for every count from 0 through 18.
 - Runtime: Linux i386; x86-64 Linux requires IA32 compatibility. Not a macOS or ARM executable.
 
 The conventional, sectionless ELF32 build remains available and reproducible with
-`make terminal-size-i386`: **3,888 bytes**, SHA-256
-`4d0be0afe76949b8ed028180431a0209ba7bd18341dc1f26114978400a2f203e`.
+`make terminal-size-i386`: **3,880 bytes**, SHA-256
+`7d094c8835e15dd8c3c7e86f3b159839496bc13f707f91b763a5056d2f9c11e9`.
 Prefer that format when compatibility with standard ELF inspection tools is
 more important than the last 16 bytes.
 
@@ -55,7 +55,7 @@ not run on ARM Linux without emulation.
 
 The x86-64 alternative remains available through `make terminal-size`:
 **4,128 bytes**, SHA-256
-`94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`,
+`0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2`,
 verified in [terminal run 52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719).
 It uses `terminal/start_compact.S`, which relies on the System V AMD64 ABI's
 16-byte process-entry stack alignment, omits unneeded RBP initialization,
@@ -93,8 +93,8 @@ kernel; it is not a bare-metal executable.
 
 | Profile | Bytes | Result |
 |---|---:|---|
-| i386 overlapped-header ELF32 + hand-count bound, GCC 15.2 | **3,872** | smallest tested Linux-specific profile; SHA above |
-| Conventional i386 ELF32 + 4-byte stack ABI + hand-count bound, GCC 15.2 | 3,888 | conventional ELF metadata fallback; SHA above |
+| i386 overlapped-header ELF32 + hand-count bound, GCC 15.2 | **3,860** | smallest tested Linux-specific profile; SHA above |
+| Conventional i386 ELF32 + 4-byte stack ABI + hand-count bound, GCC 15.2 | 3,880 | conventional ELF metadata fallback; SHA above |
 | x86-64 ELF64 compact process startup + shared-search, GCC 15.2 | 4,128 | compatibility profile |
 | Previous x86-64 startup + shared-search, proven capacity | 4,144 | historical profile |
 | Shared-search, default GCC pass settings | 4,176 | previous matrix minimum |
@@ -107,16 +107,16 @@ kernel; it is not a bare-metal executable.
 | Original compact ELF | 4,816 | previous release |
 
 All matrix candidates were stripped and run through the same interaction test
-before being measured. The 3,888-byte conventional ELF32 and 3,872-byte overlapped ELF32
+before being measured. The 3,880-byte conventional ELF32 and 3,860-byte overlapped ELF32
 candidates both passed Makefile build and interaction tests in CI run 52729740411;
-the size matrix independently selected 3,872 bytes. The 4,128-byte x86-64 Makefile release
+the size matrix independently selected 3,860 bytes. The 4,128-byte x86-64 Makefile release
 was rebuilt, stripped, trimmed and re-tested in CI run 52690980719.
 
 ## Size target
 
 The active component target is 100 bytes for a caller-board DOS COM move
 generator; that is not a complete playable Shogi game. The smallest verified
-playable file is the 3,872-byte Linux/i386 overlapped ELF32; a 3,888-byte
+playable file is the 3,860-byte Linux/i386 overlapped ELF32; a 3,880-byte
 conventional ELF32 and a 4,128-byte x86-64 build
 remains available for kernels without i386 compatibility. DOS generators are smaller components,
 not complete games. See `../docs/100-byte-target.md` and
