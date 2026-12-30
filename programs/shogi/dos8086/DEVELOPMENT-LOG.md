@@ -283,3 +283,60 @@ variable-length direction lists. The 18-byte data reduction is partly offset
 by mask extraction and iteration code. The final binary is 10 B smaller than
 the 91-byte baseline. The active next threshold is below 80 B; it has not been
 achieved.
+
+
+## 2026-12-30 — 79-byte DI-return selector (verified)
+
+The 81-byte mask selector still read its source square through BP. In 16-bit
+8086 addressing, the ModR/M combination that would mean `[BP]` with no
+displacement is reserved for direct `disp16` addressing. A true `[BP]`
+operand therefore needs an explicit zero disp8 byte, while `[DI]` has a
+no-displacement encoding. Moving the board scan pointer from BP to DI removes
+that extra displacement byte. This produced an 80-byte candidate.
+
+The exact byte-count reason is documented in the 8086 addressing-mode
+references:
+- Steve Morse, *The 8086/8088* (BP zero-displacement exception):
+  https://stevemorse.org/8086/8086.pdf
+- 8086/8088 addressing table (DI no-displacement entry):
+  https://mitchwaite.com/wp-content/uploads/2023/11/1982-80868088-Microprocessor-Primer.pdf
+
+The 80-byte build was verified in GitHub Actions
+[run 52659029104](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659029104):
+ordinary and NASM `-Ox` output were byte-identical, SHA-256
+`804651fc0a7db154590bcde186a80a270cf0721748f8815e7a0f49bb7acc9381`,
+and each binary passed all 71 independent oracle cases.
+
+A further one-byte reduction replaced:
+
+```asm
+mov al,[bx]
+or al,al
+js .emit
+```
+
+with:
+
+```asm
+test byte [bx],0x80
+js .emit
+```
+
+Only bit 7 is needed: a positive value denotes a candidate empty/opponent
+square, while the sentinel and friendly-occupied values have the sign bit set.
+`TEST` computes the AND only to set flags and does not write the result back,
+so the temporary AL load and OR are unnecessary.
+
+The 79-byte build was verified in GitHub Actions
+[run 52659170482](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659170482):
+- NASM 3.01 ordinary output: **79 bytes**.
+- NASM 3.01 `-Ox` output: **79 bytes**, byte-identical.
+- SHA-256 for both: `71ebf94b484ab62dfc0accaba61c46116c86a6b21a057678bf1aa2f2455c1c6b`.
+- Both exact binaries passed **71 independent oracle cases**.
+- Result ABI: DI=source address, BX=target address, CF=0 on a candidate; CF=1 if none.
+
+This is still only a caller-board, Black-side one-step pseudo-legal selector.
+Sliders are not ray-traced, and the program does not implement board setup,
+input/output, promotion, hands/drops, king safety, checkmate, or repetition.
+It is not a playable standard-Shogi program. The next component target is
+78 bytes; it has not yet been achieved.
