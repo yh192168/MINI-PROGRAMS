@@ -16,14 +16,14 @@ BOARD_BYTES = 130
 SENTINEL = 0x0f
 
 TABLES = {
-    1: ("vectors_silver", 1, 1),  # The shared F6 byte is at offset +1.
-    2: ("vectors_silver", 1, 1),
+    1: ("vectors_common", 3, 1),  # Pawn and Lance share -10.
+    2: ("vectors_common", 3, 1),
     3: ("vectors_knight", 0, 2),
-    4: ("vectors_silver", 0, 5),
-    5: ("vectors_gold", 0, 6),
-    6: ("vectors_bishop", 0, 4),
-    7: ("vectors_rook", 0, 4),
-    8: ("vectors_gold", 0, 8),  # Gold's six bytes + two king-only moves.
+    4: ("vectors_common", 3, 5),  # Silver: -10,-11,-9,+9,+11.
+    5: ("vectors_common", 0, 6),  # Gold: orthogonals + forward diagonals.
+    6: ("vectors_common", 4, 4),  # Bishop's four adjacent diagonals.
+    7: ("vectors_common", 0, 4),  # Rook's four orthogonals.
+    8: ("vectors_common", 0, 8),  # King: all adjacent directions.
 }
 
 
@@ -48,9 +48,9 @@ def assemble(path: str):
     if len(blocks) != 1:
         raise AssertionError(f"expected one binary block, got {len(blocks)}")
     addr, image = blocks[0]
-    if len(image) != 29:
+    if len(image) != 21:
         raise AssertionError(
-            f"unexpected Z80 image size: {len(image)} bytes (expected 29)")
+            f"unexpected Z80 image size: {len(image)} bytes (expected 21)")
     Path("build").mkdir(exist_ok=True)
     Path("build/shogi-z80-single-source.bin").write_bytes(image)
     digest = hashlib.sha256(image).hexdigest()
