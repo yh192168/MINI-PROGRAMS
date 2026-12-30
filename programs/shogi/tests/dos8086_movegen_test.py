@@ -7,6 +7,7 @@ from pathlib import Path
 import random
 import sys
 
+from shogi_move_oracle import BACK, empty_board, expected_moves, start_position
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
 from unicorn.x86_const import (
     UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES,
@@ -23,90 +24,6 @@ BOARD_BYTES = WIDTH * ROWS
 STATE = BOARD + BOARD_BYTES
 MOVES = 0x1200
 SENTINEL = 0x0F
-BACK = [2, 3, 4, 5, 8, 5, 4, 3, 2]
-
-
-def empty_board() -> bytearray:
-    b = bytearray([SENTINEL] * BOARD_BYTES)
-    for row in range(2, 11):
-        for col in range(0, 9):
-            b[row * WIDTH + col] = 0
-    return b
-
-
-def start_position() -> bytearray:
-    b = empty_board()
-    b[2 * WIDTH:2 * WIDTH + 9] = bytes(p | 128 for p in BACK)
-    b[3 * WIDTH + 1] = 135
-    b[3 * WIDTH + 7] = 134
-    b[4 * WIDTH:4 * WIDTH + 9] = bytes([129] * 9)
-    b[8 * WIDTH:8 * WIDTH + 9] = bytes([1] * 9)
-    b[9 * WIDTH + 1] = 6
-    b[9 * WIDTH + 7] = 7
-    b[10 * WIDTH:10 * WIDTH + 9] = bytes(BACK)
-    return b
-
-
-def move_vectors(kind: int, side: int):
-    f = 1 if side else -1
-    step = lambda dr, dc: (dr * f, dc, 1)
-    ray = lambda dr, dc: (dr * f, dc, 9)
-    gold = [
-        step(1, -1), step(1, 0), step(1, 1),
-        step(0, -1), step(0, 1), step(-1, 0),
-    ]
-    if kind == 1:
-        return [step(1, 0)]
-    if kind == 2:
-        return [ray(1, 0)]
-    if kind == 3:
-        return [step(2, -1), step(2, 1)]
-    if kind == 4:
-        return [step(1, -1), step(1, 0), step(1, 1),
-                step(-1, -1), step(-1, 1)]
-    if kind in (5, 9, 10, 11, 12):
-        return gold
-    if kind == 6:
-        return [ray(-1, -1), ray(-1, 1), ray(1, -1), ray(1, 1)]
-    if kind == 7:
-        return [ray(-1, 0), ray(0, -1), ray(0, 1), ray(1, 0)]
-    if kind == 8:
-        return [step(dr, dc) for dr in (-1, 0, 1)
-                for dc in (-1, 0, 1) if (dr, dc) != (0, 0)]
-    if kind == 13:
-        return ([ray(-1, -1), ray(-1, 1), ray(1, -1), ray(1, 1)]
-                + [step(-1, 0), step(0, -1), step(0, 1), step(1, 0)])
-    if kind == 14:
-        return ([ray(-1, 0), ray(0, -1), ray(0, 1), ray(1, 0)]
-                + [step(-1, -1), step(-1, 1), step(1, -1), step(1, 1)])
-    raise AssertionError(f"invalid piece kind {kind}")
-
-
-def expected_moves(board: bytearray, side: int):
-    out = []
-    for row in range(2, 11):
-        for col in range(0, 9):
-            src = row * WIDTH + col
-            piece = board[src]
-            if piece in (0, SENTINEL) or ((piece >> 7) & 1) != side:
-                continue
-            kind = piece & 15
-            for dr, dc, limit in move_vectors(kind, side):
-                rr, cc = row, col
-                for _ in range(limit):
-                    rr += dr
-                    cc += dc
-                    dst = rr * WIDTH + cc
-                    occupant = board[dst]
-                    if occupant == SENTINEL:
-                        break
-                    if occupant:
-                        if ((occupant >> 7) & 1) != side:
-                            out.append((src, dst))
-                        break
-                    out.append((src, dst))
-    return out
-
 
 def run_program(program: bytes, board: bytearray | None, side: int):
     if len(program) >= BOARD - LOAD:
