@@ -99,7 +99,7 @@ address the mailbox and both tables.
 This version uses a deliberately narrow occupancy ABI:
 Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6;
 `80h` represents either an empty square or any White piece; `FFh` is a
-sentinel. It returns DI=target, BX=source and CF=0; no candidate returns CF=1.
+sentinel. It returns DI=target, BX=source and CF=0; no candidate returns CF=1. The test harness preloads the registers and RET exits through the DOS termination stub at PSP:0000.
 The test harness preloads the registers; board construction and original-board-to-compact conversion are not included in the 61-byte payload count. The image is executed as a DOS COM-format payload, with RET returning to the DOS termination stub at PSP:0000.
 
 | Candidate | NASM size | Verification | SHA-256 |
@@ -111,7 +111,7 @@ The test harness preloads the registers; board construction and original-board-t
 
 The 61-byte candidate is verified by [run 52665408568](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52665408568). The first 61-byte draft failed random case 2 because a sign-bit-only target test treated `FFh` sentinel cells as available. The verified version uses exact `80h` equality, preserving the same five-byte test/branch cost while rejecting sentinels. It removes the separate Knight compare by reusing the zero flag set during the source read.
 
-This is a callable payload, not a standalone game or an entry-point executable. It does not distinguish empty destinations from captures, does not retain White-piece identities, and still treats sliders as one-step pieces. See [docs/100-byte-target.md](../docs/100-byte-target.md) for the full ABI.
+This is a register-preloaded DOS COM-format payload, not a self-initializing entry-point executable or a function returning to an arbitrary application. It does not distinguish empty destinations from captures, does not retain White-piece identities, and still treats sliders as one-step pieces. See [docs/100-byte-target.md](../docs/100-byte-target.md) for the full ABI.
 
 ## Smaller selected-source preloaded COM payloads
 
