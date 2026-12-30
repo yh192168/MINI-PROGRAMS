@@ -5,7 +5,8 @@
 ;   DE = piece-specific signed-offset list
 ;   B = number of offsets (must be 1..8)
 ;   HL = source address, DE points at list; board shares H page.
-; Board bytes: 80h = empty or White-occupied; all other values blocked.
+; Board bytes: 00h = empty or White-occupied; FFh = sentinel; Black pieces nonzero.
+; The caller collapses empty and White squares to zero before entry.
 ; Return: Z set and HL=target when found; Z clear and B=0 when none.
 ; Direction lists and this routine are included in the binary.
 ; Caller-side source selection / register setup is excluded.
