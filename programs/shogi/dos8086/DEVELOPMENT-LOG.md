@@ -528,3 +528,23 @@ verified the exact normal and NASM `-Ox` outputs:
 
 The 61-byte image is a callable payload, not a self-initializing COM entry
 point or a playable Shogi program. The next target is 60 bytes.
+
+
+## 2026-12-30 — rejected 59-byte SI-preload experiment
+
+A further experiment attempted to remove the two-byte `PUSH BP / POP SI`
+sequence by having the caller preload SI with the direction-table base.
+The image assembled to 59 bytes, but failed the random-2 oracle case.
+
+Reason: `LODSB` advances SI for each of the ten direction entries. The next
+Black source square therefore needs SI reset to the beginning of the direction
+table. Preloading SI only establishes the initial pointer; it does not preserve
+a reusable base. A second base register is still required, plus a two-byte
+copy back to SI. Replacing `PUSH BP / POP SI` with `MOV SI,BP` is also two
+bytes, so this does not reduce the payload. The 59-byte candidate was rejected
+and removed from the CI matrix; the verified 61-byte XLAT payload remains the
+smallest accepted result under the current caller ABI.
+
+This is a useful negative result: a caller-preloaded pointer is not free if the
+routine consumes or mutates that pointer. The full contract must include the
+lifetime of every register across inner and outer loops.
