@@ -200,20 +200,31 @@ static int apply_human(const char *s)
     }
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
     {
-        Move m, candidates[SHOGI_MAX_MOVES];
+#if !defined(MINI_SHOGI_USE_GENERATED_MOVE_INPUT)
+        Move m;
+#endif
+        Move candidates[SHOGI_MAX_MOVES];
         uint8_t from, to;
         int count, i;
         if (!square(s[0], s[1], &from) || !square(s[2], s[3], &to)) return 0;
+#if !defined(MINI_SHOGI_USE_GENERATED_MOVE_INPUT)
         m.from = from;
         m.to = to;
         m.promote = (uint8_t)(n == 5);
+#endif
         count = generate_pseudo_legal(&game, candidates, SHOGI_MAX_MOVES);
         #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
         if (count < 0 || count > SHOGI_MAX_MOVES) return 0;
 #endif
         for (i = 0; i < count; ++i)
-            if (candidates[i].from == from && candidates[i].to == to)
+            if (candidates[i].from == from && candidates[i].to == to) {
+#ifdef MINI_SHOGI_USE_GENERATED_MOVE_INPUT
+                candidates[i].promote = (uint8_t)(n == 5);
+                return position_apply_legal_move(&game, candidates[i]);
+#else
                 return position_apply_legal_move(&game, m);
+#endif
+            }
         return 0;
     }
 }
