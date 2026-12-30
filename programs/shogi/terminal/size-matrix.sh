@@ -3,6 +3,7 @@ set -u
 
 CC=${CC:-cc}
 START_SOURCE=${START_SOURCE:-terminal/start.S}
+I386_START_SOURCE=${I386_START_SOURCE:-terminal/start_i386.S}
 OUT_DIR=${OUT_DIR:-build/terminal-matrix}
 mkdir -p "$OUT_DIR"
 rm -f "$OUT_DIR"/*
@@ -121,7 +122,7 @@ build_elf32_min()
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none \
         -Wl,-T,terminal/elf-i386.ld \
-        terminal/tiny_terminal.c terminal/start_i386.S src/position.c src/movegen.c \
+        terminal/tiny_terminal.c "$I386_START_SOURCE" src/position.c src/movegen.c \
         -o "$raw" >"$log" 2>&1; then
         printf 'ELF32_BUILD_FAILED %-21s\n' "$name"
         cat "$log"
@@ -227,6 +228,16 @@ fi
 if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 2>&1; then
     build_elf32_min gcc-i386-oz -std=c11 -Oz -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_min gcc-i386-oz-lto -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-regparm3-lto -std=c11 -Oz -flto -mregparm=3 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-stack4-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-regparm3-stack4-lto -std=c11 -Oz -flto -mregparm=3 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+
+    # Test whether removing the post-exit HLT changes only the unreachable
+    # failure path and saves one byte from the startup sequence.
+    SAVED_I386_START_SOURCE=$I386_START_SOURCE
+    I386_START_SOURCE=terminal/start_i386_noreturn.S
+    build_elf32_min gcc-i386-nohlt-lto -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    I386_START_SOURCE=$SAVED_I386_START_SOURCE
 else
     printf 'SKIP i386 matrix: GCC -m32 toolchain unavailable\n'
 fi
