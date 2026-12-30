@@ -7,6 +7,7 @@
 ;   D0h = Gold/promoted minor, B4h = Bishop, B0h = Rook
 ;   F0h = King/Horse/Dragon
 ; Bit 7 marks a Black piece. Bits 4..6 encode count-1; bits 0..3 vector offset.
+; Sentinel 7Fh keeps the sign bit clear so JP P skips it in 3 bytes.
 ; Found: C=source low byte, HL=target, carry clear. No move: carry set.
 ; One-step pseudo-legal candidates only; no slider ray tracing.
 
