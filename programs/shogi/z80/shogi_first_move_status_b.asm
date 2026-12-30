@@ -1,0 +1,51 @@
+; Z80 sign-packed full-board selector returning status in B.
+; Raw image at 8000h; call first_move at 800Ah.
+; Caller supplies a 256-byte page at 2000h:
+;   00h = empty or White-occupied
+;   7Fh = ordinary sentinel and unused page padding
+;   80h = special final sentinel at offset FFh (one-step dummy entry)
+;   83h = Pawn/Lance, 98h = Knight, C3h = Silver
+;   D0h = Gold/promoted minor, B4h = Bishop, B0h = Rook
+;   F0h = King/Horse/Dragon
+; Bit 7 marks a Black piece. Bits 4..6 encode count-1; bits 0..3 vector offset.
+; Found: B>0, C=source low byte, HL=target.
+; No move: B=0. One-step candidates only; no slider ray tracing.
+
+        org 0x8000
+vectors:
+        db 0xff,0x01,0x0a,0xf6,0xf5,0xf7,0x09,0x0b
+        db 0xeb,0xed
+
+first_move:
+        ld d,0x80
+        ld hl,0x2000
+scan_loop:
+        ld a,(hl)
+        ld b,a
+        add a,a
+        jr nc,scan_next
+        ld c,l
+        and 0x0f
+        ld e,a
+        ld a,b
+        rrca
+        rrca
+        rrca
+        rrca
+        and 0x07
+        inc a
+        ld b,a
+selector:
+        ld a,(de)
+        inc de
+        add a,c
+        ld l,a
+        ld a,(hl)
+        or a
+        ret z
+        djnz selector
+        ld l,c
+scan_next:
+        inc l
+        jr nz,scan_loop
+        ret
