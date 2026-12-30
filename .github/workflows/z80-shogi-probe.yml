@@ -7,6 +7,7 @@ on:
       - "programs/shogi/z80/**"
       - "programs/shogi/tests/z80_single_source_v2_test.py"
       - "programs/shogi/tests/z80_first_move_test.py"
+      - "programs/shogi/tests/z80_first_move_packed_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
@@ -43,6 +44,9 @@ jobs:
       - name: Assemble and test integrated full-board Z80 candidate
         run: python programs/shogi/tests/z80_first_move_test.py programs/shogi/z80/shogi_first_move.asm
 
+      - name: Assemble and test packed-board full-board Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_packed_test.py programs/shogi/z80/shogi_first_move_packed.asm
+
       - name: Upload zero-empty Z80 binary
         uses: actions/upload-artifact@v4
         with:
@@ -50,4 +54,5 @@ jobs:
           path: |
             build/shogi-z80-single-source-v2.bin
             build/shogi-z80-first-move.bin
+            build/shogi-z80-first-move-packed.bin
           if-no-files-found: error
