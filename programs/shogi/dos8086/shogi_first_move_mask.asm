@@ -35,8 +35,10 @@ start:
     mov al,[bx]
     or al,al
     js .emit
+    jmp short .loop
 .skip:
     inc si
+.loop:
     loop .direction
     pop cx
 .next:
