@@ -13,9 +13,10 @@ org 0x100
 
 selector:
     cld
+    mov dl,bl
 .loop:
     lodsb
-    add al,bl
+    add al,dl
     mov bl,al
     mov al,[bx]
     or al,al
