@@ -857,21 +857,21 @@ DOS 8086 reduced-rule Shogi interaction profile v79/v80 (2026-12-30)
 
 | Version | Optimization | File bytes | SHA-256 | Status |
 |---|---|---:|---|---|
-| v79 | Share successful and unsuccessful move-generator RET | **281** | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Current smallest verified |
-| v80 | INC-based sentinel/empty classification | 281 | \`ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e\` | Verified no-gain alternative |
+| v79 | Share successful and unsuccessful move-generator RET | **281** | `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06` | Current smallest verified |
+| v80 | INC-based sentinel/empty classification | 281 | `ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e` | Verified no-gain alternative |
 
-v79 removes the failed-scan RET and falls through to the existing \`.found\`
+v79 removes the failed-scan RET and falls through to the existing `.found`
 RET. The failed path retains OF=1 after the final INC BP; successful paths
 reach the same RET with OF=0. RET preserves flags, so the caller's JO checks
 remain correct. This saves one byte compared with v76 (282 B).
 
-v80 replaces \`CMP AL,FFh / JE\` and \`TEST AL,AL / JZ\` with
-\`INC AL / JZ\` and \`CMP AL,1 / JE\`. On 8086 the accumulator-specific
-\`CMP AL,imm8\` encoding is two bytes, so both sequences have the same size.
+v80 replaces `CMP AL,FFh / JE` and `TEST AL,AL / JZ` with
+`INC AL / JZ` and `CMP AL,1 / JE`. On 8086 the accumulator-specific
+`CMP AL,imm8` encoding is two bytes, so both sequences have the same size.
 The suite adds own-piece blocking and FFh-sentinel-edge checks; v80 remains
 281 B and is not promoted over v79.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical outputs for both
+NASM 3.01 default and `-Ox` produce byte-identical outputs for both
 versions. GitHub Actions [run #52652261569](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52652261569)
 passed full movement, capture/blocker, input, CPU no-move, CX/CH, and
 buffer-lifetime tests for both build modes.
@@ -881,3 +881,19 @@ scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
 dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
 adjudication, and repetition are not implemented.
 
+
+
+NASM 3.01 optimization-level sweep for the v79 source (2026-12-30)
+
+| Option | File bytes | SHA-256 | Test result |
+|---|---:|---|---|
+| default | 281 | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Passed |
+| \`-O0\` | 282 | \`6ad9b6774a1b57b6ee82d06bb1a58e9a42a50553308401d2febffe076936b2c9\` | Passed |
+| \`-O1\` | 324 | \`3768e6631bcac187d2e1e3232b9b07b40fd94331722804c1a468978c7ae33f6f\` | Passed |
+| \`-O2\` | 281 | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Passed |
+| \`-Ox\` | 281 | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Passed |
+
+[GitHub Actions run 52653921807](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52653921807)
+assembled and tested every profile. NASM \`-O2\` and \`-Ox\` both emit the
+same 281-byte executable as the default configuration. No optimization
+level improves the existing v79 minimum.
