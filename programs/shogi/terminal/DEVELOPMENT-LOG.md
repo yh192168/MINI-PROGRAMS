@@ -732,3 +732,31 @@ The dedicated `terminal-drop-parser-test` constructs a legal position for each h
 Sharing the name table saves **8 bytes** versus the 3,804-byte direct-glyph-only executable. The 3,796-byte image is 16 bytes smaller than conventional ELF32 and 332 bytes (8.04%) smaller than the x86-64 fallback.
 
 The valid-piece-code shortcut is specific to the standard-start terminal binary. A generic engine that imports arbitrary or unvalidated positions must retain the invalid-kind fallback and should not enable this compile-time assumption.
+
+
+## 2026-12-30 — Reusing the generated human Move reduces the terminal to 3,792 bytes
+
+### Change
+
+The human input path already generates the current side's pseudo-legal Move array to verify that the parsed source/destination pair is a possible board move. The previous code then assembled a second Move structure from the parsed squares and promotion suffix, and passed that copy to the legal-move function.
+
+The terminal-specific option `MINI_SHOGI_USE_GENERATED_MOVE_INPUT` now reuses the matching candidate:
+
+1. Parse the source and destination coordinates as before.
+2. Generate the pseudo-legal Move candidates as before.
+3. Find the candidate whose `from` and `to` fields match the input.
+4. Set only that candidate's `promote` field from the optional '+' suffix.
+5. Pass the generated candidate directly to `position_apply_legal_move()`.
+
+This keeps the same matching requirement and shared legal-move validation path. The candidate came from `generate_pseudo_legal()`, so its board indices and initial non-promoted field are already initialized. Promotion-zone checks, mandatory promotion, king-safety checks, and rejection of unavailable promotion are still performed by the existing apply function. The general reference engine does not enable this terminal-only macro.
+
+### Verified result
+
+- Linux/i386 overlapped-header ELF32: **3,792 bytes**.
+- SHA-256: d6f83a48609653961d73bbc24893118b7bfbcf5ba7729ec2c48e166acc3c40a7.
+- Conventional sectionless ELF32: **3,808 bytes**, SHA-256 1255cba5236acb16ebd135bbf9e867ab40a0c79656c044764032460f632d9930.
+- Linux x86-64 ELF64: **4,128 bytes**, SHA-256 0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2.
+
+The Makefile rebuilt the overlapped image, passed the complete terminal interaction tests, and reproduced the exact 3,792-byte result and hash. The 0..18 hand-count test, all-reachable-glyph test, and all-seven-legal-drop parser test also passed. The independent size matrix selected the same 3,792-byte candidate in [CI run 52775094420](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094420). All 20 Ubuntu/macOS C11 jobs passed in [run 52775094383](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52775094383).
+
+The selected candidate is 4 bytes smaller than the previous 3,796-byte build, 16 bytes smaller than conventional ELF32, and 336 bytes (8.14%) smaller than the x86-64 alternative. The overlapped ELF container remains Linux/i386-specific and non-canonical.
