@@ -9,6 +9,7 @@ Research snapshot: 2026-12-30. These are **measured helper payloads/subroutines*
 | `shogi_single_source.asm` | Z80 raw binary, ORG 8000h | **21 B** | Tests one caller-selected Black piece's one-step destinations using its vector list | 11 B loop + 10 B shared vector data (8 common offsets + 2 Knight offsets) | Source selection; HL/C/DE/B setup; board initialization; loader or BASIC stub | 71 independent oracle cases; SHA-256 `a0d399ee2bd0d90b3058c46e0c94edad66fbf72e04a8f89e097df2154c6fd63e`; [CI run 52669668077](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52669668077) |
 | `shogi_single_source_v2.asm` | Z80 raw binary, ORG 8000h | **20 B** | Same selected-source one-step selector, with zero-empty board encoding | 10 B loop + 10 B shared vector data | Source selection; vector-list pointer/count and HL/C setup; board compaction/initialization; loader | 71 independent oracle cases; SHA-256 `431cf0beb2cd1c4630c557e8d67fa4b30461df7028da9b09e676a7c23c65d999`; [CI run 52671906430](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52671906430) |
 | `shogi_single_source.asm` Intel 8080 port | Intel 8080 COM-format raw image, ORG 0100h | **22 B** | Same selected-source one-step selector using 8080 instructions | 12 B loop + 10 B shared vector data | Source selection; vector-list pointer/count and HL/C setup; board compaction/initialization; ROM/RAM loader | 71 independent oracle cases; SHA-256 `5174d3aefde6c642a70a3faa7568155fd08d1ca4e157701de4beed57bf772da1`; [CI run 52674336090](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52674336090) |
+| `shogi_single_source.s` MOS 6502 port | MOS 6502 raw binary, ORG 8000h | **28 B** | Same selected-source one-step selector using a zero-page vector pointer and an indexed board page | 18 B code + 10 B shared vector data | Source selection; vector pointer/source-low/Y setup; board initialization; loader | 71 independent oracle cases; SHA-256 `71f182c139ea7ff6e7c4d192b0337f4f6b19a641a1bc69d9a4eceded30cf382d`; [CI run 52678136003](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52678136003) |
 | `shogi_mask_direction_xlat3.asm` | 8086 DOS COM-format preloaded payload, NASM 3.01 | **27 B** | Tests one caller-selected Black piece against a caller-supplied 10-bit direction mask | 17 B code + 10 B direction offsets | Source selection; piece-to-mask conversion; register setup; board initialization | 71 cases; ordinary and `-Ox` identical; SHA-256 `1f1b9af7b6173412e5d568e353ac9c1c17931a020dcf061fc20e586bbea1897a`; [CI run 52667698024](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52667698024) |
 | `shogi_single_source_xlat.asm` | 8086 DOS COM-format preloaded payload, NASM 3.01 | **45 B** | Tests one caller-selected Black piece using a compact piece class | Code + 7 B mask table + 10 B direction table | Source selection; register setup; board initialization | 71 cases; ordinary and `-Ox` identical; SHA-256 `4b75a0d3f224fabe608b504b7d7532a16f37cf1a6ac60207a6e409cf3ac5ddaf`; [CI run 52666568010](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52666568010) |
 | `shogi_first_move_xlat3.asm` | 8086 DOS COM-format preloaded payload, NASM 3.01 | **61 B** | Scans the caller's 10×13 mailbox and returns a Black one-step candidate | Code + piece-mask and direction tables | Register setup; original-board-to-occupancy conversion; board initialization | 71 cases; ordinary and `-Ox` identical; SHA-256 `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65`; [CI run 52665408568](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52665408568) |
@@ -61,6 +62,33 @@ The 10 data bytes are one shared eight-direction sequence plus the two Knight ju
 The code depends on the caller keeping the source and candidate target squares in the same 256-byte page because only L is updated. The vector list is read through DE and may reside elsewhere in the 64KB address space. The 21-byte image does not select a source piece, choose its vector slice, initialise a board, read input, display a move, trace slider rays, handle promotion/hands/drops/check, or start itself through a platform loader.
 
 Zilog's official manual specifies that DJNZ decrements B, uses a two-byte relative encoding, and leaves condition flags unaffected. That is the key to this loop: the Z flag from `CP 80h` survives DJNZ, so the same one-byte `RET Z` can signal a found candidate without a separate status instruction. See [Zilog Z80 CPU User Manual, DJNZ, page 278](https://www.zilog.com/docs/z80/um0080.pdf#page=292).
+
+### MOS 6502 28-byte selected-source selector
+
+The 6502 port uses the same zero-empty mailbox encoding and the same 10-byte
+direction data as the 20-byte Z80 and 22-byte 8080 profiles. It is assembled
+with ca65/ld65 and executed with py65; the test drives a real JSR/RTS call.
+
+The 18-byte code uses a zero-page vector pointer, a zero-page source offset,
+Y as the reverse loop index, and absolute-indexed board reads:
+`LDA (vector_ptr),Y; CLC; ADC source_low; TAX; LDA board_page,X; BEQ found;
+DEY; BPL selector; SEC; RTS; found: CLC; RTS`.
+
+The caller places the selected list pointer in zero page $00/$01, the source
+offset in $02, and count-minus-one in Y. The source and all target squares
+must fit the one 256-byte board page at $2001. The routine returns target
+offset in X and status in carry (C=0 found, C=1 no candidate). Direction data
+is 8 common offsets plus two Knight jumps.
+
+- Image: `programs/shogi/mos6502/shogi_single_source.s`
+- Size: **28 bytes** (18 code + 10 data)
+- Toolchain: cc65 2.19 ca65/ld65; emulator: py65 1.2.0
+- SHA-256: `71f182c139ea7ff6e7c4d192b0337f4f6b19a641a1bc69d9a4eceded30cf382d`
+- Verification: 71 independent cases passed in [CI run 52678136003](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52678136003).
+
+The 6502 version is 8 bytes larger than the 20-byte Z80 version and 6 bytes
+larger than the 22-byte 8080 translation under the measured ABI. It is not a
+full-board scanner or standalone application.
 
 ### Intel 8080 22-byte selected-source selector
 
@@ -137,8 +165,8 @@ separate COM entry profile whose scan registers are initialized by the image.
 
 ## What the sizes do not mean
 
-- The 20 B Z80, 21 B Z80, 22 B 8080, 27 B 8086, 45 B 8086, 61 B 8086 and 75 B 8086 entries implement different entry conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
-- The 20/21 B Z80, 22 B 8080, 27 B 8086 and 45 B 8086 helpers test one selected piece. Their caller must select a source and provide a piece-specific direction representation.
+- The 20 B Z80, 21 B Z80, 22 B 8080, 28 B 6502, 27 B 8086, 45 B 8086, 61 B 8086 and 75 B 8086 entries implement different entry conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
+- The 20/21 B Z80, 22 B 8080, 28 B 6502, 27 B 8086 and 45 B 8086 helpers test one selected piece. Their caller must select a source and provide a piece-specific direction representation.
 - The 61 B routine scans a board but does not provide board setup, move input/output, turn management, full move rules, or game adjudication.
 - The 75 B image is an entry-point COM profile but still relies on caller-provided board state.
 - None implements promotion, hands/drops, slider rays, king-safety filtering, checkmate, repetition, or complete Shogi.
