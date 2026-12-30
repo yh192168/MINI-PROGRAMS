@@ -6,6 +6,7 @@ on:
     paths:
       - "programs/shogi/z80/**"
       - "programs/shogi/tests/z80_single_source_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
     branches: [main]
