@@ -14,8 +14,10 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 	-DSHOGI_MAX_MOVES=523
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
+TERMINAL_I386_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
+	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-build-i386 terminal-test-i386 terminal-size-i386
 
 all: mini-shogi
 
@@ -55,8 +57,33 @@ terminal-size: terminal-build
 terminal-size-matrix:
 	bash terminal/size-matrix.sh
 
+# Smaller 32-bit Linux ABI build. Requires GCC multilib headers/toolchain
+# and an x86 Linux kernel with i386 compatibility when run on x86-64.
+terminal-build-i386: terminal/tiny_terminal.c terminal/start_i386.S src/position.c src/movegen.c src/shogi.h
+	$(CC) -m32 $(CPPFLAGS) $(TERMINAL_FLAGS) $(TERMINAL_I386_LINK) \
+		terminal/tiny_terminal.c terminal/start_i386.S src/position.c src/movegen.c \
+		-o mini-shogi-terminal-i386
+
+terminal-test-i386: terminal-build-i386
+	test -z "$(nm -u mini-shogi-terminal-i386)"
+	python3 terminal/test.py ./mini-shogi-terminal-i386
+	cp mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped
+	strip --strip-all mini-shogi-terminal-i386-stripped
+	python3 terminal/minimize_elf32.py mini-shogi-terminal-i386-stripped
+	python3 terminal/test.py ./mini-shogi-terminal-i386-stripped
+
+terminal-size-i386: terminal-build-i386
+	printf "unstripped bytes: "; wc -c < mini-shogi-terminal-i386
+	cp mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped
+	strip --strip-all mini-shogi-terminal-i386-stripped
+	python3 terminal/minimize_elf32.py mini-shogi-terminal-i386-stripped
+	python3 terminal/test.py ./mini-shogi-terminal-i386-stripped
+	printf "stripped ELF32 bytes: "; wc -c < mini-shogi-terminal-i386-stripped
+	sha256sum mini-shogi-terminal-i386-stripped
+
 size:
 	sh bench/measure-size.sh
 
 clean:
-	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped test-mini-shogi test-history test-rules
+	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped \
+		mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped test-mini-shogi test-history test-rules
