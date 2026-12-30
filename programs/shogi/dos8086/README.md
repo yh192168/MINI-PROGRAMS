@@ -32,6 +32,18 @@ the one deleted instruction. Default and -Ox are byte-identical at 276 B.
 SHA-256: `474084af760da6833c67dfe0067d3d5cfcd5dce4ef9bfff5b2226d271e68c255`.
 [CI run 52659131406](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659131406).
 
+## Tested same-size alternative: v84 (276 bytes)
+
+v84 exchanges AL with DL before the AAM output loop, removes MOV AL,DL
+from the loop, and uses XCHG AL,DH to load the second coordinate after
+printing the first. The displayed move remains in source-then-destination
+order and the complete v83 regression suite passes for both builds.
+
+This does not reduce the executable: 8086 byte-register XCHG takes two
+bytes, the same length as the removed MOV. Default and -Ox are identical
+at 276 B. SHA-256: `474084af760da6833c67dfe0067d3d5cfcd5dce4ef9bfff5b2226d271e68c255`.
+[CI run 52659131406](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659131406).
+
 ## Smallest verified reduced-rule interaction profile: v83 (276 bytes)
 
 - Source: shogi_minimal_game_v83.asm
