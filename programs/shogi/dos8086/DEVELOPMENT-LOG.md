@@ -322,8 +322,9 @@ test byte [bx],0x80
 js .emit
 ```
 
-Only bit 7 is needed: a positive value denotes a candidate empty/opponent
-square, while the sentinel and friendly-occupied values have the sign bit set.
+Only bit 7 is needed: empty squares (80h) and White pieces (81h–88h)
+have the sign bit set, while the sentinel (00h) and Black pieces (01h–08h)
+have it clear.
 `TEST` computes the AND only to set flags and does not write the result back,
 so the temporary AL load and OR are unnecessary.
 
@@ -340,3 +341,37 @@ Sliders are not ray-traced, and the program does not implement board setup,
 input/output, promotion, hands/drops, king safety, checkmate, or repetition.
 It is not a playable standard-Shogi program. The next component target is
 78 bytes; it has not yet been achieved.
+
+
+## 2026-12-30 — 77-byte 8-bit regular-mask selector (verified)
+
+The 79-byte candidate stored nine 10-bit movement masks in 18 bytes and used
+a shared ten-entry direction table. Inspection showed that the two
+non-adjacent offsets (the Knight jumps) are only used by the Knight; all other
+piece types use only the eight adjacent offsets.
+
+The new candidate stores a one-byte mask for each piece type:
+`00,02,02,00,A7,5F,A5,5A,FF`. The eight adjacent direction bytes come first in
+the shared table, followed by the two Knight jump offsets. For the Knight
+(piece code 3), the candidate places 03h in DH, setting mask bits 8 and 9 so
+the same ten-iteration loop handles its two special jumps. For other pieces
+DH is cleared and DL supplies the eight adjacent-direction bits. This reduces
+the mask table from 18 bytes to 9 bytes.
+
+The extra Knight discrimination and high-byte setup add code. The total image
+was measured, not inferred from the table saving: **77 bytes**, two bytes
+smaller than the 79-byte DI candidate.
+
+GitHub Actions [run 52659972318](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659972318)
+passed ordinary and NASM `-Ox` builds through the independent 71-case oracle.
+
+- Ordinary DOS COM: **77 bytes**.
+- NASM `-Ox` DOS COM: **77 bytes**, byte-identical.
+- SHA-256 for both: `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c`.
+- Result ABI: DI=source address, BX=target address, CF=0 on a candidate; CF=1 if none.
+
+This remains a caller-board, Black-side one-step pseudo-legal selector.
+Sliders are not ray-traced, and the program does not implement board setup,
+human input/output, promotion, hands/drops, king safety, checkmate or repetition.
+It is not a playable standard-Shogi program. The next component target is
+76 bytes or less; it has not yet been achieved.
