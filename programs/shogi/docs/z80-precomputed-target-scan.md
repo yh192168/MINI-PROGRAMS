@@ -1,7 +1,7 @@
 # Z80 precomputed-target scan experiment
 
 Date: 2026-12-30  
-Status: **candidate added; execution verification pending**
+Status: **verified 9-byte Z80 helper; CI run 52687703490 passed 71 oracle cases**
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Expected raw instruction sequence:
 | `RET` | `C9` | 1 |
 | **Expected total** | | **9** |
 
-The expected byte count is an instruction-encoding calculation, not yet an assembler-measured result. The test harness asserts exactly 9 bytes and emits a SHA-256 when CI runs.
+The expected byte count is confirmed by the assembled raw image. The exact binary is 9 bytes with SHA-256 `38f88f800278a0b301a692f29ffd0d1d511d73daa9f6fb80fdd0facc9ba8f236`.
 
 ## ABI
 
@@ -61,7 +61,7 @@ python -m pip install "z80==1.2.0"
 python programs/shogi/tests/z80_precomputed_target_scan_test.py programs/shogi/z80/shogi_precomputed_target_scan.asm
 ```
 
-Until a successful CI run records the exact image length and hash, this remains an **unverified candidate**, not a verified 9-byte result.
+The candidate was assembled and tested successfully in [GitHub Actions run 52687703490](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52687703490). The test reported 9 bytes, the SHA-256 above, and 71 oracle cases passed. It is now a verified 9-byte *helper* under the narrow caller-precomputed-target ABI; it is not a complete Shogi move generator or playable game.
 
 ## Decision rule
 
