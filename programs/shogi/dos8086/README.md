@@ -115,6 +115,30 @@ The 61-byte candidate is verified by [run 52665408568](https://github.com/yh1921
 
 This is a callable payload, not a standalone game or an entry-point executable. It does not distinguish empty destinations from captures, does not retain White-piece identities, and still treats sliders as one-step pieces. See [docs/100-byte-target.md](../docs/100-byte-target.md) for the full ABI.
 
+## Smaller selected-source callable helpers
+
+These helpers are narrower than the 61-byte full-board scanner: the caller
+has already selected the source square.
+
+| Candidate | NASM size | Contract | SHA-256 |
+|---|---:|---|---|
+| `shogi_mask_direction_xlat3.asm` | **27 B** | Caller-supplied DX direction mask; CX status; 10-byte direction table | `1f1b9af7b6173412e5d568e353ac9c1c17931a020dcf061fc20e586bbea1897a` |
+| `shogi_single_source_xlat.asm` | **45 B** | Caller-supplied source square and compact piece class; includes mask and direction tables | `4b75a0d3f224fabe608b504b7d7532a16f37cf1a6ac60207a6e409cf3ac5ddaf` |
+
+Both ordinary and NASM `-Ox` outputs were byte-identical and each build
+passed 71 independent oracle cases. The 27-byte helper has a strict page-local
+address contract because it updates only BL when adding a signed vector to DI;
+the source and every target must stay in the same 256-byte page. Its caller
+must precompute the direction mask. The 45-byte helper performs the mask
+lookup itself but still relies on the caller to choose a source piece. Neither
+initializes a board, scans for a source, handles sliding rays, promotion,
+hands/drops or king safety.
+
+- 27-byte helper: [GitHub Actions run 52667698024](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52667698024).
+- 45-byte helper: [GitHub Actions run 52666568010](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52666568010).
+- Cross-architecture comparison, including the 21-byte Z80 single-source
+  routine: [microcomponent size matrix](../docs/microcomponent-size-matrix.md).
+
 ## Other component and prototype sizes
 
 | Source | Size | Contract |
