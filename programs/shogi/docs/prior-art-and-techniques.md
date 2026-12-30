@@ -156,3 +156,19 @@ component, not a playable Shogi game.
 
 Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659972318
 SHA-256: `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c`.
+
+
+## 2026-12-30 update: compare before flag-preserving instructions
+
+The 77-byte eight-bit-mask selector compared the piece code in SI with
+`cmp si,3` (three bytes). Since the original piece code was still in AL
+before `CBW`, the comparison can be moved earlier and encoded as
+`cmp al,3` (two bytes). `CBW`, `XCHG` and `MOV` preserve the flags, so
+the conditional branch can remain after the indexed mask load. The high
+byte is cleared before the comparison, avoiding a later flag-clobbering
+instruction. This gives a measured one-byte reduction to 76 B.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52660454967
+NASM 3.01 ordinary and `-Ox` binaries are both 76 bytes, byte-identical,
+and pass the independent 71-case oracle.
+SHA-256: `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020`.
