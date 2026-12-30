@@ -121,7 +121,7 @@ def check(path_data, board: bytearray, source: int, label: str):
         raise AssertionError(
             f"{label}: target {target} not in oracle list {expected}")
     value = board[target]
-    if value not in (0, 0x80) and not (0x81 <= value <= 0x88):
+    if value not in (0, 0x80) and not (0x81 <= value <= 0x8e):
         raise AssertionError(f"{label}: target is blocked ({value:#x})")
 
 
