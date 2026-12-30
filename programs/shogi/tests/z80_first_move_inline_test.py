@@ -45,9 +45,9 @@ def assemble(path: str):
     addr, image = blocks[0]
     if addr != ORG:
         raise AssertionError(f"unexpected origin: {addr:#x}")
-    if len(image) != 55:
+    if len(image) != 53:
         raise AssertionError(
-            f"unexpected inline packed Z80 image: {len(image)} bytes (expected 55)")
+            f"unexpected inline packed Z80 image: {len(image)} bytes (expected 53)")
     Path("build").mkdir(exist_ok=True)
     Path("build/shogi-z80-first-move-inline.bin").write_bytes(image)
     digest = hashlib.sha256(image).hexdigest()
@@ -69,7 +69,7 @@ def execute(path_data, board: bytearray):
     machine.run()
     if not machine.halted:
         raise AssertionError("Z80 inline packed selector did not return")
-    source = machine.de - BOARD_BASE
+    source = machine.c
     target = machine.hl - BOARD_BASE
     found = not bool(machine.f & 0x01)
     return found, source, target, machine.f
