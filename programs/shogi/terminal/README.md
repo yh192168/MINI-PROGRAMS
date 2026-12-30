@@ -82,7 +82,7 @@ candidate was run through the same interaction test before it was counted.
 | GCC 15.2, shared search + proven 523-move capacity | **4,144** | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | Current minimum |
 | GCC, shared search, default capacity checks | 4,176 | `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0` | +32 B |
 | GCC, shared search + trusted generated moves | 4,208 | `6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889` | +64 B |
-| GCC, trusted generated moves | 4,496 | `fdb5d98ebf1038b5b? ` | +352 B |
+| GCC, trusted generated moves | 4,496 | `fdb5d98ebf1038b5a1fddcbcdf67744c24110c621d45e6ae0dd4fb0f9bc1cbee` | +352 B |
 | GCC, one-load baseline | 4,816 | `8b8c0882d831889790e33953848cb006fe2fd20a1cda63fe745baf0a996caacb` | +672 B |
 | Clang, shared search + proven capacity | 5,254 | `44438d582d5fe34004831242cd4f314e24e2f24ce407427be4da3850f74ff23e` | +1,110 B |
 | Clang, shared search, default capacity checks | 5,286 | `7f1b63436dd770c13f4aecc1ff1ecae1dff04f0bb3a6d7e01df5c0a8e8c30818` | +1,142 B |
