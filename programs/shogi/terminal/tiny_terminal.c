@@ -121,8 +121,17 @@ static void hand(int side)
         if (!c) continue;
         b[n++] = ' ';
         b[n++] = names[k + 1];
+#ifdef MINI_SHOGI_HAND_COUNTS_LT20
+        /* Standard-start material bounds every hand-kind count below 20. */
+        if (c >= 10) {
+            b[n++] = '1';
+            c -= 10;
+        }
+        b[n++] = (char)('0' + c);
+#else
         if (c >= 10) b[n++] = (char)('0' + c / 10);
         b[n++] = (char)('0' + c % 10);
+#endif
     }
     if (n == 2) b[n++] = '-';
     b[n++] = '\n';
