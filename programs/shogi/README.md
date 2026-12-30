@@ -23,6 +23,7 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM multi-check prototype | **307 B** | v13; also rejects friendly-occupied destinations; reduced rules |
 | DOS COM movement-geometry prototype | **475 B** | v3 historical candidate; pseudo-legal movement vectors and sliding rays; reduced rules |
 | DOS COM current reduced-rule interaction profile | **276 B** | v83; use DI as board cursor and BP as target pair to shorten 8086 memory operands; inherits v63 32-KiB memory requirement; reduced rules |
+| DOS COM no-gain alternative | 276 B | v84; alternate coordinate-output register handoff, tested but same size as v83 |
 | DOS COM preceding reduced-rule interaction profile | 278 B | v82; share two coordinate conversions via CX=2 loop |
 | DOS COM preceding reduced-rule interaction profile | 281 B | v79; share move-generator success/failure RET via OF-preserving fallthrough |
 
