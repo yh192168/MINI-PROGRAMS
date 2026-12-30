@@ -47,6 +47,79 @@ The maintained test uses the independent, emulator-independent Shogi move oracle
 - Includes the standard-position pawn and lance, all 14 piece kinds (including promoted minors, Horse and Dragon), a fully blocked knight, and 60 seeded random boards.
 - The binary was uploaded as a GitHub Actions artifact in the same run.
 
+## Full-board selector variants
+
+Two additional Z80 profiles now search the compact board for the first source
+piece with an available one-step candidate. These remove the requirement that
+the caller select a source square before calling the helper.
+
+| Source | Size | Caller board format | Oracle tests | SHA-256 |
+|---|---:|---|---:|---|
+| `shogi_first_move_packed.asm` | **60 B** | Packed direction-count/offset metadata in each Black piece byte | 132 | `60757bc740b39ddfe39b0984e27bd161c9d6e729c2134771d359d78bf3f720ce` |
+| `shogi_first_move.asm` | **79 B** | Compact piece classes 1..7, with an embedded class-to-vector table | 132 | `f7713a24a3bfd9db87358ef270f91627723755a81cd359065b08aa8a07b1d40a` |
+
+Both are raw Z80 code/data images assembled at ORG `8000h`, scanned against a
+256-byte page at `2000h`, and compared with the independent Shogi move oracle.
+The exact candidates and both 132-case test runs are in
+[Z80 CI run #50](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679636034).
+
+### 60-byte packed-board profile
+
+The 60-byte image begins with the 10-byte direction data. The entry point is
+`first_move` at `800Ah`; call that address, not the vector-data base at
+`8000h`.
+
+The caller prepares a 256-byte board page at `2000h`. Empty squares and White
+pieces are encoded as `00h`; sentinels and unused page padding are `FFh`.
+Black piece bytes encode the direction-list length in the high nibble and
+the start offset in the low nibble:
+
+| Piece class | Byte | Direction slice |
+|---|---:|---|
+| Pawn / Lance | `13h` | Common table + 3, count 1 |
+| Knight | `28h` | Knight table + 0, count 2 |
+| Silver | `53h` | Common table + 3, count 5 |
+| Gold / promoted minor | `60h` | Common table + 0, count 6 |
+| Bishop | `44h` | Common table + 4, count 4 |
+| Rook | `40h` | Common table + 0, count 4 |
+| King / Horse / Dragon | `80h` | Common table + 0, count 8 |
+
+The program initializes the direction-table page register, scans the full
+256-byte board page, decodes the two nibbles from the piece byte, and calls
+the same short selector loop. On success it returns source address in DE,
+target address in HL, and carry clear. If no source has an available
+candidate, carry is set. The caller must preserve the compact board encoding
+and the page layout.
+
+The key reduction from 79 to 60 bytes is **removing the 14-byte piece lookup
+table**. The 79-byte version reads a class ID and looks up an offset/count
+pair. The 60-byte version stores that pair directly in the board byte, so
+the decode replaces table addressing. This saves 19 executable/data bytes
+at the cost of a more specialised caller-side board representation.
+
+### 79-byte compact-class profile
+
+This version stores a simple class ID (1..7) in the board, then uses an
+embedded 14-byte table of offset/count pairs. It enters at `8000h`, scans
+the same 256-byte page, and has the same source/target return convention.
+Its board format is easier to construct than the nibble-packed variant, but
+the executable includes the extra mapping table.
+
+### Scope boundary
+
+Neither full-board selector is a complete Shogi game or a full legal-move
+generator. Both select the first *one-step pseudo-legal* candidate. Sliding
+pieces are represented by their first adjacent step only; there is no ray
+tracing, promotion choice, hand/drop logic, king-safety filtering, check
+evasion, uchifuzume, repetition, text input/output, turn loop, or game-end
+adjudication. Board construction and conversion into the compact 256-byte
+representation are caller work and are not counted in the executable.
+
+The 60-byte result is smaller than the 79-byte version under its specified
+prepacked-board ABI. It is not automatically smaller once caller-side board
+conversion is included. The 4,144-byte Linux x86-64 terminal game remains
+the separate human-playable standard-start profile.
+
 ## Limits and comparison
 
 This component does not scan the board for a source piece. The caller must select the piece, choose the direction-list pointer and count, and initialize the registers. It handles Black-side piece kinds 1 through 14. The caller maps promoted minors to the Gold direction list and Horse/Dragon to the eight-neighbor list; this works because the selector only needs one adjacent legal destination. It does not initialize a board, read input, print output, enumerate every move, handle promotion choice, drops, hands, king safety, check/checkmate, repetition, or game management.
