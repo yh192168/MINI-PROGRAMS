@@ -49,12 +49,14 @@ The maintained test uses the independent, emulator-independent Shogi move oracle
 
 ## Full-board selector variants
 
-Six Z80 profiles now search the compact board for the first source
+Eight Z80 profiles now search the compact board for the first source
 piece with an available one-step candidate. These remove the requirement that
 the caller select a source square before calling the helper.
 
 | Source | Size | Caller board format | Oracle tests | SHA-256 |
 |---|---:|---|---:|---|
+| `shogi_first_move_compact_meta.asm` | **47 B** | Reordered vector table; count in low nibble, offset in high bits; B status | 132 | `d5a13ea8cb9a10a13a9cdbb4f459ea301a3f228a87080088502dca9fdd0ce0cf` |
+| `shogi_first_move_status_b.asm` | 48 B | Sign-packed board; B>0 found, B=0 no move; special final sentinel | 132 | `93b43a4aac6d3f7948310d0bef135302aafd5799dea018644235dbb83d7265bc` |
 | `shogi_first_move_signpacked_carry.asm` | **48 B** | Carry-propagating sentinel scan; C=source, HL=target | 132 | `f41f411150704b36102095bd52d29b62cc3b11c832020e2d66bed28e6d035e79` |
 | `shogi_first_move_signpacked_ret.asm` | **49 B** | Direct `RET Z` on target found; C=source, HL=target | 132 | `e0f730bd9e6892dccb02ae8a2ea177a487c0865062370e6a533cd8d1868ffe65` |
 | `shogi_first_move_signpacked.asm` | **51 B** | Sign-bit board classification; packed count/offset; returns source low byte in C | 132 | `24af795d9cd4933d6c5a863460da8340045f7d63a8193377fc20a941936c8d28` |
@@ -66,6 +68,61 @@ All are raw Z80 code/data images assembled at ORG `8000h`, scanned against a
 256-byte page at `2000h`, and compared with the independent Shogi move oracle.
 The exact candidates and their 132-case test runs are in
 [Z80 CI run #50](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52679636034) and [the later inlined-selector run](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52680415210).
+
+### 47-byte compact-metadata B-status profile
+
+This is the smallest verified full-board Z80 selector in the current matrix.
+It changes the direction data order and metadata layout so both fields can be
+decoded without an increment instruction.
+
+- Size: **47 bytes**.
+- SHA-256:
+  `d5a13ea8cb9a10a13a9cdbb4f459ea301a3f228a87080088502dca9fdd0ce0cf`.
+- Verification: 132 independent oracle cases passed in
+  [Z80 CI run #133](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52684635552).
+- Entry: `first_move` at `800Ah`; 10 bytes of vector data precede it.
+- Board page: `2000h..20FFh`.
+- Return: `B>0` means a candidate was found; `B=0` means no candidate.
+  On success, C is the source low byte and HL is the target address.
+
+The direction data is reordered to place the two Knight offsets first, followed
+by the eight common offsets:
+
+`EB ED FF 01 0A F6 F5 F7 09 0B`
+
+The piece byte stores the vector-data offset in bits 4..6 and the direction
+count (1..8, not count-minus-one) in bits 0..3. Bit 7 remains the Black-piece
+marker. This gives the following encoding:
+
+| Piece class | Byte | Vector offset | Count |
+|---|---:|---:|---:|
+| Pawn / Lance | `D1h` | 5 | 1 |
+| Knight | `82h` | 0 | 2 |
+| Silver | `D5h` | 5 | 5 |
+| Gold / promoted minor | `A6h` | 2 | 6 |
+| Bishop | `E4h` | 6 | 4 |
+| Rook | `A4h` | 2 | 4 |
+| King / Horse / Dragon | `A8h` | 2 | 8 |
+
+Empty/White squares are `00h`; ordinary sentinel and unused padding bytes
+are `7Fh`. Offset `FFh` is reserved for a dummy one-entry marker `81h`.
+Its direction is Knight offset `FFh` (−21), so it checks offset `EAh`,
+which is ordinary `7Fh` padding and cannot be accepted. This final dummy
+entry forces B to decrement to zero after an exhaustive scan with no move.
+When a real target is found, `RET Z` exits before DJNZ, leaving B positive.
+
+The size reduction comes from two related encoding choices. First, moving
+the Knight vectors to offset zero makes the remaining shared vectors start at
+offset two, so all piece lists begin at offsets 0, 2, 5, or 6. These fit in
+three bits. Second, storing the direction count directly as 1..8 in the low
+nibble removes the `INC A` required by the earlier count-minus-one encoding.
+The source byte is preserved in E temporarily; the sign-bit test uses
+`ADD A,A; JR NC`, and the two packed fields are then extracted into E/B.
+
+This uses a different ABI from the 48-byte carry-return variant: the no-move
+status is in B rather than carry, and the final board byte must be the
+`81h` dummy marker with `7Fh` at the preceding `EAh` target cell. The
+caller must build this exact 256-byte page representation.
 
 ### 48-byte carry-propagating sign-packed profile
 
@@ -215,14 +272,14 @@ the executable includes the extra mapping table.
 ### Scope boundary
 
 Neither full-board selector is a complete Shogi game or a full legal-move
-generator. All six select the first *one-step pseudo-legal* candidate. Sliding
+generator. All eight select the first *one-step pseudo-legal* candidate. Sliding
 pieces are represented by their first adjacent step only; there is no ray
 tracing, promotion choice, hand/drop logic, king-safety filtering, check
 evasion, uchifuzume, repetition, text input/output, turn loop, or game-end
 adjudication. Board construction and conversion into the compact 256-byte
 representation are caller work and are not counted in the executable.
 
-The 48-byte carry-propagating sign-packed result is currently the smallest full-board selector. The 49-byte direct-return and 51-byte sign-packed profiles provide alternative status/return ABIs; the 53-byte and 60-byte packed profiles provide alternative metadata/return ABIs. The 60-byte result is smaller than the 79-byte version under its specified
+The 47-byte compact-metadata B-status result is currently the smallest full-board selector. The 48-byte carry-return variant is an alternative ABI that avoids the special dummy marker and returns status in carry. The 49-byte direct-return and 51-byte sign-packed profiles provide alternative status/return ABIs; the 53-byte and 60-byte packed profiles provide alternative metadata/return ABIs. The 60-byte result is smaller than the 79-byte version under its specified
 prepacked-board ABI. It is not automatically smaller once caller-side board
 conversion is included. The 4,144-byte Linux x86-64 terminal game remains
 the separate human-playable standard-start profile.
