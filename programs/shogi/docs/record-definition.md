@@ -99,6 +99,25 @@ Secondary measurements (reported separately):
 - Compiler-specific tricks are allowed only if they are documented and the resulting executable remains independently runnable and verifiable.
 - No precomputed opponent moves, remote service, hidden helper executable, or undeclared external data may be used.
 
+## Component measurements versus a Shogi-playing program
+
+The 21-byte Z80, 27-byte 8086, 45-byte 8086, 61-byte 8086 and 75-byte
+8086 images in [the microcomponent size matrix](microcomponent-size-matrix.md)
+are engineering subroutine measurements only. They do not satisfy the
+standalone-program criteria above: they require a caller to prepare a board
+and/or select a source piece and provide masks/vector pointers, and they omit
+the complete Shogi rules and multi-ply game interface. Their caller setup,
+board construction, loader and platform services are not included in those
+payload sizes. They must not be described as a 21-byte, 27-byte, 45-byte,
+61-byte or 75-byte complete Shogi computer program, nor compared directly
+with the published 354-byte chess entry as a record claim.
+
+A future record candidate must include all code and data needed by the
+approved specification in the exact runnable artifact. Helper results can
+guide implementation, but the record size is the complete final executable
+plus any required assets or runtime components according to Guinness's
+eventual written measurement rules.
+
 ## 7. Open decisions
 
 The protocol choice is resolved: the project uses a documented USI core subset. The current implementation is not yet fully USI-feature-compatible; see `docs/usi-protocol.md`.
