@@ -1,0 +1,49 @@
+name: SM83 Shogi size probe
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "programs/shogi/sm83/**"
+      - "programs/shogi/tests/sm83_single_source_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/sm83-shogi-probe.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "programs/shogi/sm83/**"
+      - "programs/shogi/tests/sm83_single_source_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/sm83-shogi-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sm83-selector:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SDCC and opcode-compatible emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sdcc
+          python -m pip install "z80==1.2.0"
+
+      - name: Assemble, link and compare with independent Shogi oracle
+        run: python programs/shogi/tests/sm83_single_source_test.py programs/shogi/sm83/shogi_single_source.s
+
+      - name: Upload exact SM83 image
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-sm83-single-source
+          path: build/shogi-sm83.bin
+          if-no-files-found: error
