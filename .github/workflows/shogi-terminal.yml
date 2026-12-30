@@ -30,6 +30,8 @@ jobs:
         run: make -C programs/shogi terminal-size
       - name: Build, trim and test minimum-size i386 ELF
         run: make -C programs/shogi terminal-size-i386
+      - name: Build and test Linux-specific overlapped-header i386 ELF
+        run: make -C programs/shogi terminal-size-i386-overlap
 
 
   size-matrix:
