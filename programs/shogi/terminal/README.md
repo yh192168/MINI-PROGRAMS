@@ -15,20 +15,20 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The smallest tested file is a **3,916-byte Linux/i386 ELF32 with an
+The smallest tested file is a **3,900-byte Linux/i386 ELF32 with an
 overlapped program header**. It combines two independent size reductions:
 the 64-byte overlapped header region (rather than the ordinary 84-byte ELF32
 header+program-header pair), and the reordered two-byte `Move` bitfield
-(`from:7, promote:2, to:7`). The single `PT_LOAD` program header starts at
+(`from:7, promote:2, to:7`), algebraic mailbox-to-board index, and bitwise piece-glyph conversion. The single `PT_LOAD` program header starts at
 file offset 32 and overwrites ELF section-table metadata not needed by the
 Linux process loader. This is deliberately non-canonical and Linux-loader-
 specific; tools expecting conventional ELF metadata may report it as unusual.
 
-- Size: **3,916 bytes**
-- SHA-256: `90e045047e010c7f8f200597c4cc9bf861b715e4f99bdf448ad7ffb8f09e0e09`
+- Size: **3,900 bytes**
+- SHA-256: `5bc95955cffd3141f2faa814adc011e00213c33d70d91b1bf9e12fcdc2584e2e`
 - Reproduction: `make terminal-size-i386-overlap`
 - Verification: both the Makefile terminal job and independent size matrix passed
-  in [CI run 52726496884](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52726496884).
+  in [CI run 52728201704](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52726496884).
 - Runtime: Linux i386; x86-64 Linux requires IA32 compatibility. Not a macOS or ARM executable.
 
 The conventional, sectionless ELF32 build remains available and reproducible with
@@ -90,7 +90,7 @@ kernel; it is not a bare-metal executable.
 
 | Profile | Bytes | Result |
 |---|---:|---|
-| i386 overlapped-header ELF32 + reordered Move, GCC 15.2 | **3,916** | smallest tested Linux-specific profile; SHA above |
+| i386 overlapped-header ELF32 + reordered Move, GCC 15.2 | **3,900** | smallest tested Linux-specific profile; SHA above |
 | Conventional i386 ELF32 + 4-byte stack ABI + reordered Move, GCC 15.2 | 3,932 | portable ELF metadata fallback; SHA above |
 | x86-64 ELF64 compact process startup + shared-search, GCC 15.2 | 4,128 | compatibility profile |
 | Previous x86-64 startup + shared-search, proven capacity | 4,144 | historical profile |
