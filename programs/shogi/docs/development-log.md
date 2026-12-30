@@ -3430,3 +3430,20 @@ A second local check now executes the exact nine-byte image `1A 13 6F 7E B7 C8 1
 The repository test was also tightened to compare the assembler output byte-for-byte against this exact nine-byte sequence, not just check `len(image) == 9`.
 
 Environment check: `nasm`, `unicorn`, and the Python `z80` package are absent in the local execution container. Therefore the local run is an opcode-interpreter verification only. The actual `z80==1.2.0` assembly/emulator test and the NASM/Unicorn 74-byte DOS test still require their configured GitHub Actions runners. Neither candidate has been promoted to the verified size table.
+
+## 2026-12-30 — SM83 auto-increment selector candidate
+
+### Design
+
+Added `programs/shogi/sm83/shogi_single_source_v2.s`, an SM83-specific selector that uses `LD A,(HL+)` (opcode `2A`) to read and advance the direction-list pointer in one byte. The register assignment changes from the prior SM83 selector: HL points to the direction list, C contains the source low byte, D contains the board high byte, B contains the direction count, and E is overwritten with the target low byte.
+
+Expected code bytes: `2A 81 5F 1A B7 C8 05 20 F7 C9` (10 bytes), followed by the unchanged 10-byte direction table, for an expected 20-byte raw linked image. This is one byte smaller than the previous 21-byte SM83 helper and ties the 20-byte Z80 candidate, but it is a different instruction-set-specific calling convention.
+
+### Verification work added
+
+- `programs/shogi/tests/sm83_single_source_v2_test.py`: builds with SDASGB/SDCC, asserts the exact 20-byte image, then executes its exact opcode subset in a minimal SM83 instruction interpreter and compares moves against the shared Shogi oracle.
+- `.github/workflows/sm83-shogi-v2-probe.yml`: installs SDCC, runs the assembly and 71-case test, and uploads the raw image.
+
+### Local result and limitations
+
+A local instruction interpreter executed the exact expected 20-byte image for **71 differential cases** (initial-position pawn/lance, all eight unpromoted piece kinds, a fully blocked Knight, and 60 deterministic random boards). The harness script also passes Python syntax compilation. However, SDCC/SDASGB is not installed in the local container, so the source has not yet been assembled there and the linked image/hash have not been observed. No successful GitHub Actions run is yet visible. The candidate remains unverified and is not included in the verified-size leaderboard.
