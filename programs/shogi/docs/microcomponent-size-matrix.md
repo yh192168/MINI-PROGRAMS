@@ -26,10 +26,12 @@ piece are encoded as `00h`, Black pieces remain nonzero, and sentinels remain
 `FFh`. This allows replacing the two-byte `CP 80h` with the one-byte
 `OR A`.
 
-The return status is **B**, not Z alone. If an available target is found,
-`RET Z` returns while B is still positive. If all vector entries are
-exhausted, `DJNZ` has reduced B to zero. The caller must treat B=0 as no
-candidate. The test compares both outcomes against the same 71-case oracle.
+The return status can be read directly from **Z**. If an available target is
+found, `RET Z` returns with Z=1 while B is still positive. If all vector
+entries are blocked, the final `OR A` leaves Z=0 and `DJNZ` preserves that
+flag while reducing B to zero. Thus Z=1 means found and Z=0 means no candidate;
+B=0 also confirms that the full list was exhausted. The 71-case test checks
+both the result flag and the remaining counter.
 
 - Image: `programs/shogi/z80/shogi_single_source_v2.asm`
 - Size: **20 bytes** (10 code + 10 data)
