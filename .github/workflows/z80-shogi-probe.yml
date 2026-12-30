@@ -1,0 +1,44 @@
+name: Z80 Shogi size probe
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "programs/shogi/z80/**"
+      - "programs/shogi/tests/z80_single_source_test.py"
+      - ".github/workflows/z80-shogi-probe.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "programs/shogi/z80/**"
+      - "programs/shogi/tests/z80_single_source_test.py"
+      - ".github/workflows/z80-shogi-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  z80-selector:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Z80 assembler and emulator
+        run: python -m pip install "z80==1.2.0"
+
+      - name: Assemble and compare with the independent Shogi oracle
+        run: python programs/shogi/tests/z80_single_source_test.py programs/shogi/z80/shogi_single_source.asm
+
+      - name: Upload exact Z80 binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-z80-single-source
+          path: build/shogi-z80-single-source.bin
+          if-no-files-found: error
