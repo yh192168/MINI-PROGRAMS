@@ -243,7 +243,8 @@ static int reply(Position *p, char *text)
 
 int tiny_terminal_main(void)
 {
-    char input[8], move[8];
+    /* Longest valid USI move is 5 bytes; both buffers need one NUL. */
+    char input[6], move[6];
     position_start(&game);
     literal("SHOGI\n", 6);
     board();
