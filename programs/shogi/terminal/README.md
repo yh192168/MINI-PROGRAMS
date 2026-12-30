@@ -31,7 +31,7 @@ conventional ELF metadata may report it as unusual.
 - SHA-256: `a9b4c4f21ddb4c4cca6dd66cba6ab14cd85ad0ffb2c8fcc36460278c37d27ce6`
 - Reproduction: `make terminal-size-i386-overlap`
 - Verification: Makefile build, packed executable, terminal interaction test,
-  and independent size matrix passed in [CI run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411). The same run also passed the hand-count formatter test for every count from 0 through 18.
+  and independent size matrix passed in [CI run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895). The same run also passed the hand-count formatter test for every count from 0 through 18.
 - Runtime: Linux i386; x86-64 Linux requires IA32 compatibility. Not a macOS or ARM executable.
 
 The conventional, sectionless ELF32 build remains available and reproducible with
@@ -41,22 +41,22 @@ Prefer that format when compatibility with standard ELF inspection tools is
 more important than the last 16 bytes.
 
 
-Build the smallest profile on Debian/Ubuntu x86 with GCC multilib installed:
+Build the smallest Linux/i386 profile on Debian/Ubuntu x86 with GCC multilib installed:
 
 ```sh
 sudo apt-get install gcc-multilib
-make terminal-size-i386
-./mini-shogi-terminal-i386-stripped
+make terminal-size-i386-overlap
+./mini-shogi-terminal-i386-overlap
 ```
 
-The i386 executable uses Linux `int 0x80` system calls. On an x86-64 kernel it
+The minimum profile is compiled with `-march=i386`, uses Linux `int 0x80` system calls, and does not require instructions newer than the original i386 ISA. On an x86-64 kernel it
 requires IA32 compatibility support; it is not a macOS executable and does
 not run on ARM Linux without emulation.
 
 The x86-64 alternative remains available through `make terminal-size`:
 **4,128 bytes**, SHA-256
 `0cdf177014c62ac502c0a4027c7200ded631d4eba9edc9281754c1b16d5316c2`,
-verified in [terminal run 52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719).
+verified in [terminal run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895).
 It uses `terminal/start_compact.S`, which relies on the System V AMD64 ABI's
 16-byte process-entry stack alignment, omits unneeded RBP initialization,
 and loads the exit syscall number into AL because `tiny_terminal_main`
@@ -93,14 +93,14 @@ kernel; it is not a bare-metal executable.
 
 | Profile | Bytes | Result |
 |---|---:|---|
-| i386 overlapped-header ELF32 + hand-count bound, GCC 15.2 | **3,860** | smallest tested Linux-specific profile; SHA above |
-| Conventional i386 ELF32 + 4-byte stack ABI + hand-count bound, GCC 15.2 | 3,880 | conventional ELF metadata fallback; SHA above |
+| i386 overlapped-header ELF32 + `-march=i386`, GCC 15.2 | **3,860** | smallest tested Linux-specific profile; SHA above |
+| Conventional i386 ELF32 + `-march=i386`, GCC 15.2 | 3,880 | conventional ELF metadata fallback; SHA above |
 | x86-64 ELF64 compact process startup + shared-search, GCC 15.2 | 4,128 | compatibility profile |
 | Previous x86-64 startup + shared-search, proven capacity | 4,144 | historical profile |
 | Shared-search, default GCC pass settings | 4,176 | previous matrix minimum |
-| Shared-search, no dominator opts | 4,192 | +64 B vs current |
-| Shared-search, no tail merge | 4,192 | +64 B vs current |
-| Shared-search, in-place move variant | 4,272 | +144 B vs current |
+| Shared-search, no dominator opts | 4,192 | historical x86-64 variant |
+| Shared-search, no tail merge | 4,192 | historical x86-64 variant |
+| Shared-search, in-place move variant | 4,272 | historical x86-64 variant |
 | Earlier shared-search profile | 4,208 | previous release |
 | Trusted generated-move profile | 4,496 | previous release |
 | Compact-UI profile | 4,656 | previous release |
@@ -108,8 +108,9 @@ kernel; it is not a bare-metal executable.
 
 All matrix candidates were stripped and run through the same interaction test
 before being measured. The 3,880-byte conventional ELF32 and 3,860-byte overlapped ELF32
-candidates both passed Makefile build and interaction tests in CI run 52729740411;
-the size matrix independently selected 3,860 bytes. The 4,128-byte x86-64 Makefile release
+candidates both passed Makefile build and interaction tests in CI run 52733299895;
+the size matrix independently selected 3,860 bytes. The C11 Ubuntu/macOS test
+workflow also passed all 20 jobs in [run 52733299945](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299945). The 4,128-byte x86-64 Makefile release
 was rebuilt, stripped, trimmed and re-tested in CI run 52690980719.
 
 ## Size target
