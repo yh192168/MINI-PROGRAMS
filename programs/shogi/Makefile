@@ -20,7 +20,7 @@ TERMINAL_I386_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
 TERMINAL_I386_OVERLAP_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386-overlap-stage.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-build-i386 terminal-test-i386 terminal-size-i386 terminal-build-i386-overlap terminal-test-i386-overlap terminal-size-i386-overlap terminal-glyph-test terminal-hand-bound-test
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-build-i386 terminal-test-i386 terminal-size-i386 terminal-build-i386-overlap terminal-test-i386-overlap terminal-size-i386-overlap terminal-glyph-test terminal-hand-bound-test terminal-drop-parser-test
 
 all: mini-shogi
 
@@ -123,6 +123,13 @@ terminal-glyph-test: terminal/glyph_test.c terminal/tiny_terminal.c src/shogi.h
 		-Wl,--gc-sections terminal/glyph_test.c -o mini-shogi-glyph-test
 	./mini-shogi-glyph-test
 
+# Verify terminal input parsing for all seven legal drop-piece letters.
+terminal-drop-parser-test: terminal/drop_parser_test.c terminal/tiny_terminal.c src/position.c src/movegen.c src/shogi.h
+	$(CC) $(CPPFLAGS) -std=c11 -O2 -ffunction-sections -fdata-sections \
+		-Wl,--gc-sections terminal/drop_parser_test.c src/position.c src/movegen.c \
+		-o mini-shogi-drop-parser-test
+	./mini-shogi-drop-parser-test
+
 size:
 	sh bench/measure-size.sh
 
@@ -130,4 +137,4 @@ clean:
 	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped \
 		mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped mini-shogi-terminal-i386-overlap \
 		mini-shogi-terminal-i386-overlap.stage mini-shogi-terminal-i386-overlap.raw \
-		mini-shogi-hand-bound-test mini-shogi-glyph-test test-mini-shogi test-history test-rules
+		mini-shogi-hand-bound-test mini-shogi-glyph-test mini-shogi-drop-parser-test test-mini-shogi test-history test-rules
