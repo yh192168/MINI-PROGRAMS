@@ -66,3 +66,14 @@ Until a successful CI run records the exact image length and hash, this remains 
 ## Decision rule
 
 Keep this ABI only if the measured combined cost (helper + candidate-list data + caller-side target-list generation attributable to this call) beats the 20-byte reusable direction-list helper for a clearly stated workload. It is not a playable Shogi program and does not implement full Shogi rules.
+
+
+### Exact opcode assertion added
+
+The Z80 test now checks both the nine-byte length and the exact expected byte sequence:
+
+```text
+1A 13 6F 7E B7 C8 10 F8 C9
+```
+
+This catches an assembler-output mismatch that a size-only assertion would miss. It still does not count as an executed CI result until the `z80==1.2.0` test job runs.
