@@ -18,7 +18,7 @@ INPUT = 0x1310
 OUTPUT = bytearray()
 
 
-def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130, assert_ch_zero_at_generator: bool = False, assert_input_after_image: bool = False, assert_input_in_consumed_code: bool = False):
+def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: int = BOARD, board_span: int = 130, assert_ch_zero_at_generator: bool = False, assert_input_after_image: bool = False, assert_input_in_consumed_code: bool = False, assert_first_generator_cx_zero: bool = False):
     image = Path(path).read_bytes()
     if len(image) > board_base - LOAD:
         raise AssertionError(f"COM image overlaps board RAM: {len(image)} bytes")
@@ -42,6 +42,7 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
     executed_before_input = set()
     input_started = [False]
     input_overwrite_range = set()
+    generator_entries = [0]
 
     def on_code(machine, address, size, _data):
         if assert_input_in_consumed_code:
@@ -70,6 +71,11 @@ def run(path: str, keys: bytes, board_setup: bytes | None = None, board_base: in
                 cx = machine.reg_read(UC_X86_REG_CX)
                 if cx & 0xFF00:
                     raise AssertionError(f"move generator entered with CH nonzero: CX={cx:#06x}")
+                if assert_first_generator_cx_zero and generator_entries[0] == 0 and cx != 0:
+                    raise AssertionError(
+                        f"first move-generator entry must consume both coordinate conversions: CX={cx:#06x}"
+                    )
+                generator_entries[0] += 1
         # The Shogi ray loop's unsegmented MOV AL,[BX] must always address the
         # 10x13 mailbox, including its sentinel border. This catches 8-bit
         # offset wraparound in the v13 low-byte stepping experiment.
