@@ -696,9 +696,20 @@ ELF32 saves 36 fixed bytes before machine-code differences. The measured program
 The exact same text-only Shogi interaction test was run against the final stripped/trimmed ELF32 binary. Results:
 
 - i386, GCC 15.2, `-m32 -Oz`: 4,365 B.
-- i386, GCC 15.2, `-m32 -Oz -flto` with 4-byte internal stack boundary, nonreturning exit stub, and reordered two-byte `Move` bitfields (`from:7`, `promote:2`, `to:7`): **3,932 B**.
+- i386, GCC 15.2, `-m32 -Oz -flto` with 4-byte internal stack boundary, nonreturning exit stub, and reordered two-byte `Move` bitfields (`from:7`, `promote:2`, `to:7`): **3,932 B** in conventional sectionless ELF32; **3,916 B** with the Linux/i386 overlapped-header container.
 - x86-64, GCC 15.2, compact startup: 4,128 B.
 
-The 3,932 B ELF32 result is 196 bytes (4.75%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. The exact file's SHA-256 is `51e4f7e14ce94f06e9925213481036ed6d4f2f177e3e9c043c01bad667549bd8`; the i386 compiler matrix passed 71 oracle-style terminal interaction checks in [run 52694181283](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52694181283), and the default Makefile's i386 build/strip/trim/test path reproduced the same 3,932-byte length and hash in [terminal CI run 52695134819](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52695134819). The improvement from 3,944 to 3,932 B came solely from changing the order of two-byte `Move` bitfields: `from:7`, `promote:2`, `to:7`. This retains two bits for promotion values, preserving validation of out-of-range promotion values while reducing generated code under this GCC/i386 build.
+The conventional 3,932 B ELF32 result is 196 bytes (4.75%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. SHA-256: `51e4f7e14ce94f06e9925213481036ed6d4f2f177e3e9c043c01bad667549bd8`; the i386 compiler matrix passed in [run 52694181283](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52694181283), and the Makefile reproduction passed [run 52695134819](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52695134819). The reordered two-byte `Move` bitfields (`from:7`, `promote:2`, `to:7`) retain two bits for promotion values, preserving validation of out-of-range promotion values while reducing generated code under this GCC/i386 build.
+
+### Linux/i386 overlapped-header container
+
+A further container-format experiment places the single 32-byte `PT_LOAD` program header at file offset 32, overlapping the ELF section-table metadata fields that Linux's process loader does not need when no section table exists. The load segment begins at file offset 52 and virtual address `0x00200034`; the packed file keeps the first 64 bytes as the ELF/program-header region. This is a non-canonical Linux/i386 executable format, not a portable ELF optimization.
+
+- Integrated candidate: **3,916 B**, combining the overlapped-header format and the reordered 2-byte `Move` layout.
+- SHA-256: `90e045047e010c7f8f200597c4cc9bf861b715e4f99bdf448ad7ffb8f09e0e09`.
+- The Makefile target `make terminal-size-i386-overlap` built, packed, and executed the file; the size-matrix independently measured the same 3,916-byte candidate. Both jobs passed in [CI run 52726496884](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52726496884).
+- Compared with conventional 3,932 B ELF32, the integrated container saves a further **16 B**. Compared with the 4,128 B ELF64 alternative, it saves **212 B (5.14%)**.
+
+The `PT_LOAD` header uses the overlapped `e_shoff`/section-header metadata fields, so general-purpose ELF tools may reject, warn about, or misreport the file. The process loader was tested on Linux/i386-compatible CI runners. Keep the conventional 3,932 B ELF32 profile as the cleaner interoperability option; the 3,916 B form is the measured minimum-size artifact.
 
 This is an executable-format / target-ABI optimization rather than a Shogi rule simplification. The trade-off is runtime compatibility: on x86-64 Linux, the kernel must provide IA32 compatibility. The x86-64 binary remains the fallback. The local analysis container used for artifact inspection did not support execution of ELF32, so the actual runtime pass comes from the GitHub Actions x86-64 Linux runner, not a local run.
