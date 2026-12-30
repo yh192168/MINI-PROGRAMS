@@ -19,7 +19,7 @@ CODE_BYTES = 12
 TABLES = {
     1: (3, 1),  # Pawn/Lance: shared forward offset.
     2: (3, 1),
-    3: (10, 2), # Knight.
+    3: (8, 2),  # Knight table starts after eight shared directions.
     4: (3, 5),  # Silver.
     5: (0, 6),  # Gold.
     6: (4, 4),  # Bishop.
