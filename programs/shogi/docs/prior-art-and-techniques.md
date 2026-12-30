@@ -699,7 +699,7 @@ The exact same text-only Shogi interaction test was run against the final stripp
 - i386, GCC 15.2, `-m32 -Oz -flto` with 4-byte internal stack boundary, nonreturning exit stub, reordered two-byte `Move` bitfields, algebraic mailbox index, bitwise glyph conversion, and bounded hand-count formatting: **3,888 B** in conventional sectionless ELF32; **3,872 B** with the Linux/i386 overlapped-header container.
 - x86-64, GCC 15.2, compact startup: 4,128 B.
 
-The conventional 3,888 B ELF32 result is 240 bytes (5.81%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. SHA-256: `9502da61c7432f916d008a99bbb2be8d6f71498b61fb1fc537c5cdecfb9dc18c`; the conventional i386 Makefile build, strip, trim and interaction test passed in [run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411). The reordered two-byte `Move` bitfields (`from:7`, `promote:2`, `to:7`) retain two bits for promotion values, preserving validation of out-of-range promotion values while reducing generated code under this GCC/i386 build.
+The conventional 3,888 B ELF32 result is 240 bytes (5.81%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. SHA-256: `3c5f037a06c5e3d65a50d53c5bde19c47bee00b4bab1f6a2a8487a075a48b904`; the conventional i386 Makefile build, strip, trim and interaction test passed in [run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411). The reordered two-byte `Move` bitfields (`from:7`, `promote:2`, `to:7`) retain two bits for promotion values, preserving validation of out-of-range promotion values while reducing generated code under this GCC/i386 build.
 
 ### Linux/i386 overlapped-header container
 
@@ -714,7 +714,7 @@ The current integrated candidate is **3,872 B**, combining:
 
 The hand-count optimization is guarded by `MINI_SHOGI_HAND_COUNTS_LT20`; its test exercised every value from 0 through 18 and matched the exact expected hand output. It must not be enabled for a build that accepts arbitrary externally supplied positions or broken piece inventories. The bitwise glyph path relies on the terminal's reachable piece-code invariant: empty is exactly 0; Black pieces are 1..14; White pieces are 17..30. The unused code 16 is not created by standard-start play.
 
-- SHA-256: `04fd77f96fe8e688b3c4a960c05dbef5704fdb4b8fe4e4263ae195447a5f64d7`.
+- SHA-256: `e5255f958e815355ef042648e27704c30d312cefe9e610a61cf6e8ed5ecf89a5`.
 - Makefile: `make terminal-size-i386-overlap` built, packed, and executed the 3,872-byte file; the matrix selected the same candidate in [CI run 52729740411](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52729740411).
 - The same CI run's `terminal-hand-bound-test` passed all 19 counts (0..18).
 - Compared with conventional 3,888 B ELF32, this saves **16 B**. Compared with 4,128 B ELF64, it saves **256 B (6.20%)**.
