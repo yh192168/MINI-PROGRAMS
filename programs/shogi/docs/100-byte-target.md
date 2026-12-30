@@ -2,7 +2,7 @@
 
 ## Current objective
 
-The original milestone was **100 bytes for a flat DOS COM entry-point component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. It was exceeded by the **75-byte entry-point profile**. The smallest verified DOS 8086 full-board scanning register-preloaded COM payload is **61 bytes** and uses a narrower, caller-preloaded occupancy ABI. The next targets on this specific 8086 full-board track are 74 bytes for the entry-point profile and 60 bytes for the preloaded full-board selector. Smaller 8086, Z80 and Intel 8080 helpers exist, but accept a selected source piece or precomputed direction mask and therefore belong to separate calling-contract categories. The current smallest selected-source result is 20 B on Z80; its 21 B predecessor uses the earlier 80h-empty encoding. The equivalent Intel 8080 port measures 22 B. The [cross-architecture microcomponent matrix](microcomponent-size-matrix.md) records those separately. None of these components is a complete Shogi game: they do not read human input, print moves, implement full Shogi rules, or search strategically.
+The original milestone was **100 bytes for a flat DOS COM entry-point component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. The smallest verified self-initializing entry-point profile is now **74 bytes under an explicit DF=0 entry precondition**; the **75-byte profile remains the DF-independent entry variant** because it executes `CLD`. The smallest verified DOS 8086 full-board scanning register-preloaded COM payload remains **61 bytes** and uses a narrower, caller-preloaded occupancy ABI. The 74-byte and 61-byte results have different caller contracts and are not interchangeable. Smaller Z80, SM83 and Intel 8080 helpers exist, including a 9-byte Z80 scanner that receives precomputed candidate addresses, but they belong to separate calling-contract categories. The smallest equivalent selected-source vector-list helpers are 20 bytes on Z80 and SM83; the Intel 8080 port measures 22 bytes. The [cross-architecture microcomponent matrix](microcomponent-size-matrix.md) records those separately. None of these components is a complete Shogi game: they do not read human input, print moves, implement full Shogi rules, or search strategically.
 
 The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,144-byte Linux terminal program remains the most useful human-playable standard-start baseline, but it is a separately scoped USI subset rather than a fully adjudicated tournament engine.
 
@@ -15,6 +15,7 @@ The 300-byte human-playable target has been suspended as the active optimization
 | `shogi_first_move_xlat.asm` | 64 B | Verified preloaded ABI; XLAT; zero-entry mask table; 71 cases | `be4a98c3ac351b247e1f5acd98536886efa09c59916019fb603ba5f96ca06a14` |
 | `shogi_first_move_preloaded.asm` | 68 B | Verified preloaded DI/CX/DF ABI; direct indexed table; 71 cases | `22a34e44ffb88c46555c0644e6ec03f9bd589a2d27de9a2d5e2a1503e14876b5` |
 | `shogi_first_move_compact.asm` | **75 B** | Verified self-initializing entry-point profile; compact Pawn/Lance class input; 71 cases | `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e` |
+| `shogi_first_move_compact_df0.asm` | **74 B** | Verified entry-point profile; requires DF=0 on entry; all 71 cases passed | `69d9eac1882a7c19d49e708b4b8b7d42fc0da75ea091bedd7a0178edd8f0b88f` |
 | `shogi_first_move_8mask_v2.asm` | **76 B** | Verified; AL-side compare, 8-bit masks plus Knight mask; DI/BX/CF; 71 cases | `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020` |
 | `shogi_first_move_8mask.asm` | 77 B | Verified; 8-bit regular masks plus separate Knight mask; DI/BX/CF; 71 cases | `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c` |
 | `shogi_first_move_di.asm` | 79 B | Verified; DI/BX/CF result ABI; 71 oracle cases | `71ebf94b484ab62dfc0accaba61c46116c86a6b21a057678bf1aa2f2455c1c6b` |
@@ -30,6 +31,8 @@ GitHub Actions [run 52665408568](https://github.com/yh192168/MINI-PROGRAMS/actio
 The 63-byte predecessor retains separate White-piece classes and an empty-square marker. Its verification remains recorded in [run 52663894986](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52663894986), SHA-256 `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2`.
 
 The **75-byte entry-point profile** remains the smallest self-initializing COM candidate in this series. It uses the compact piece classes Pawn/Lance=1, Knight=2, Silver=3, Gold=4, Bishop=5, Rook=6, King=7; the caller supplies this encoded board at the fixed mailbox address. Its ordinary and `-Ox` images both passed 71 cases in [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703), SHA-256 `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
+
+The **74-byte DF=0 entry-point profile** is a one-byte-shorter derivative of the 75-byte source. Its only code change is removal of `CLD`; therefore it has a strict **DF=0 on entry** precondition. NASM 3.01 assembled 74 bytes, and `-Ox` produced an identical image. The 75-byte control passed with DF=1, while the 74-byte variant passed with DF=0; both passed 71 independent oracle cases in [run 52688770796](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52688770796). SHA-256: `69d9eac1882a7c19d49e708b4b8b7d42fc0da75ea091bedd7a0178edd8f0b88f`. Do not use the 74-byte result where the entry DF is unknown; the 75-byte version is the compatible fallback.
 
 The **61-byte register-preloaded COM payload** omits register/table-address setup and additionally uses an occupancy-only board ABI. Caller preconditions: DS addresses the board and code tables; BX=`piece_masks` (base of the seven-byte mask table); BP=direction-table base; DI=mailbox start; CX=130; DF=0. Black classes are Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6. Empty squares and every White piece are collapsed to `80h`; sentinel cells are `FFh`. On success it returns DI=target, BX=source, CF=0; on no move it returns CF=1. This ABI intentionally discards White-piece identity and does not distinguish a capture from an empty destination; that information is not needed by this one-step candidate selector. It is separate from the 75-byte entry-point and 63-byte preloaded COM profiles.
 
@@ -210,19 +213,18 @@ The `-Ox` output is byte-identical for both candidates in this toolchain. The wo
 Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The 100-byte milestone was subsequently reached by the compact selector; this historical 145-byte move-generator candidate remains a separate pseudo-legal component and is not a Guinness-approved record.
 
 
-## Unverified 74-byte DOS COM variant with DF=0 precondition (2026-12-30)
+## Verified 74-byte DOS COM variant with DF=0 precondition (2026-12-30)
 
-A new experiment copies the verified 75-byte compact entry-point selector and removes only its one-byte `CLD` instruction.
+The 74-byte candidate is a derivative of the verified 75-byte compact entry-point selector. Its only source change is removal of the one-byte `CLD` instruction.
 
-- Source: `dos8086/shogi_first_move_compact_df0.asm`
-- Test: `tests/shogi_first_move_compact_df0_test.py`
-- Expected size: **74 B** (75 B baseline minus the one-byte `CLD`)
-- CPU: 8086, NASM flat DOS COM
-- Board and return ABI: unchanged from the 75-byte compact selector
-- New precondition: **DF=0 on entry**
-- Test plan: 71 independent oracle cases under DF=0; retain the original 75-byte DF=1 test as a compatibility control.
-- Workflow: `.github/workflows/shogi-dos-df0-74b.yml`
+- Source: [`dos8086/shogi_first_move_compact_df0.asm`](../dos8086/shogi_first_move_compact_df0.asm)
+- Test: [`tests/shogi_first_move_compact_df0_test.py`](../tests/shogi_first_move_compact_df0_test.py)
+- Exact size: **74 B**; the `-Ox` build is byte-identical.
+- CPU/toolchain: 8086, NASM 3.01, flat DOS COM.
+- Board and return ABI: unchanged from the 75-byte compact selector.
+- Entry precondition: **DF=0**.
+- Verification: the 75-byte control passed 71 cases with DF=1; the 74-byte candidate passed 71 independent oracle cases with DF=0.
+- CI: [run 52688770796](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52688770796).
+- SHA-256: `69d9eac1882a7c19d49e708b4b8b7d42fc0da75ea091bedd7a0178edd8f0b88f`.
 
-This is a deliberately narrower startup-state contract. It is not safe to call this candidate DF-independent: if DF=1, `LODSB` walks the direction table backwards. The baseline's `CLD` instruction is exactly what makes it pass the DF=1 test. The 74-byte candidate should only be accepted for a platform/loader contract that explicitly guarantees DF=0 or for a caller that sets DF before transfer.
-
-The one-byte saving is an arithmetic prediction from deleting a single one-byte instruction; **the 74-byte image, byte-identical `-Ox` output, emulator tests and SHA-256 remain unverified** until the added workflow runs. The 74-byte candidate is not in the verified leaderboard.
+The saving is exactly the removal of `CLD`, not a reduction in movement logic. If DF=1, `LODSB` traverses the direction table backwards, so this is not a DF-independent executable. The 75-byte profile remains the safer variant when the entry direction flag is unspecified. Both are one-step pseudo-legal selectors, not playable Shogi programs.
