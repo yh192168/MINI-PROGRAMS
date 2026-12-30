@@ -15,23 +15,39 @@ or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
 The computer plays White and selects the first legal action; it does not
 search or evaluate strategy. The compact board and hands are plain ASCII.
 
-The current verified one-load ELF is **4,128 bytes** after stripping and
-removing non-loadable section metadata. It uses GCC 15.2.0 on Ubuntu 26.04,
-Linux x86-64. The release SHA-256 is
-`94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`.
-GitHub Actions [terminal run 52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719)
-passed the exact terminal interaction tests; [size-matrix run 52690824272](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690824272)
-also assembled and tested the same 4,128-byte candidate. The matrix-selected
-profile is `gcc-compact-start`.
+The smallest verified playable terminal artifact is a **3,948-byte ELF32/i386**
+executable after stripping and removing non-loadable section metadata. It uses
+GCC 15.2.0 with `-m32`, LTO and a single-load ELF layout on Ubuntu 26.04.
+SHA-256:
+`c9d656d15ce64f2e48476107084df4622e9e1eb220d647db2f77c4a353818ff8`.
+The candidate `gcc-i386-oz-lto` passed the same terminal interaction test in
+[size-matrix run 52691978632](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52691978632).
 
-The Makefile uses `terminal/start_compact.S`. This omits a redundant stack
-realignment because the System V AMD64 ABI guarantees 16-byte alignment at
-process entry. The call then gives the C function the ABI-required entry
-alignment. It also omits RBP initialization because this build has no frame
-pointers or unwind tables, and uses a byte-sized syscall-number load because
-`tiny_terminal_main` returns zero. These changes are tested by the same
-post-strip interaction tests. The terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY`
-flag remains guarded by the documented 523-slot capacity proof.
+Build the smallest profile on Debian/Ubuntu x86 with GCC multilib installed:
+
+```sh
+sudo apt-get install gcc-multilib
+make terminal-size-i386
+./mini-shogi-terminal-i386-stripped
+```
+
+The i386 executable uses Linux `int 0x80` system calls. On an x86-64 kernel it
+requires IA32 compatibility support; it is not a macOS executable and does
+not run on ARM Linux without emulation.
+
+The x86-64 alternative remains available through `make terminal-size`:
+**4,128 bytes**, SHA-256
+`94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`,
+verified in [terminal run 52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719).
+It uses `terminal/start_compact.S`, which relies on the System V AMD64 ABI's
+16-byte process-entry stack alignment, omits unneeded RBP initialization,
+and loads the exit syscall number into AL because `tiny_terminal_main`
+returns zero. The terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY` flag remains
+guarded by the documented 523-slot capacity proof.
+
+The normal `make terminal-build` target intentionally remains the x86-64
+build for systems without multilib. Use the explicit i386 target when minimum
+file size is the priority.
 
 The terminal uses one first-legal-action search routine for two purposes:
 it checks for a human-side legal action on a temporary position copy and
@@ -59,8 +75,9 @@ kernel; it is not a bare-metal executable.
 
 | Profile | Bytes | Result |
 |---|---:|---|
-| Compact process startup + shared-search, GCC 15.2 | **4,128** | current release; SHA above |
-| Previous startup + shared-search, proven capacity | 4,144 | previous release |
+| i386 ELF32 + shared-search + LTO, GCC 15.2 | **3,948** | smallest verified profile; SHA above |
+| x86-64 ELF64 compact process startup + shared-search, GCC 15.2 | 4,128 | compatibility profile |
+| Previous x86-64 startup + shared-search, proven capacity | 4,144 | historical profile |
 | Shared-search, default GCC pass settings | 4,176 | previous matrix minimum |
 | Shared-search, no dominator opts | 4,192 | +64 B vs current |
 | Shared-search, no tail merge | 4,192 | +64 B vs current |
