@@ -1,9 +1,24 @@
 #include "shogi.h"
 
 #include <stddef.h>
+#include <string.h>
 
 void position_start(Position *p)
 {
+#ifdef MINI_SHOGI_STARTPOS_BOARD_IMAGE
+    static const uint8_t initial_board[SHOGI_SQUARES] = {
+        18, 19, 20, 21, 24, 21, 20, 19, 18,
+         0, 23,  0,  0,  0,  0,  0, 22,  0,
+        17, 17, 17, 17, 17, 17, 17, 17, 17,
+         0,  0,  0,  0,  0,  0,  0,  0,  0,
+         0,  0,  0,  0,  0,  0,  0,  0,  0,
+         0,  0,  0,  0,  0,  0,  0,  0,  0,
+         1,  1,  1,  1,  1,  1,  1,  1,  1,
+         0,  6,  0,  0,  0,  0,  0,  7,  0,
+         2,  3,  4,  5,  8,  5,  4,  3,  2
+    };
+    memcpy(p->board, initial_board, sizeof initial_board);
+#else
     static const uint8_t back_rank[9] = {
         LANCE, KNIGHT, SILVER, GOLD, KING, GOLD, SILVER, KNIGHT, LANCE
     };
@@ -37,6 +52,7 @@ void position_start(Position *p)
             ? MAKE_PIECE(0, black_hand_rank[file]) : EMPTY;
         p->board[8 * 9 + file] = MAKE_PIECE(0, back_rank[file]);
     }
+#endif
 
     p->side_to_move = 0;
 #ifndef MINI_SHOGI_NO_MOVE_NUMBER
