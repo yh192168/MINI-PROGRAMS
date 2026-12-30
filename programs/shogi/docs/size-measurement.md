@@ -950,3 +950,20 @@ v83 retains the 32-KiB DOS segment-memory precondition and reduced-rule
 scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
 dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
 adjudication, and repetition are not implemented.
+
+
+DOS 8086 no-gain alternative v84 (2026-12-30)
+
+| Version | Optimization | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| v84 | Alternate AL/DL/DH coordinate-output register handoff | 276 | `474084af760da6833c67dfe0067d3d5cfcd5dce4ef9bfff5b2226d271e68c255` | Tested, same size as v83 |
+
+v84 removes the repeated MOV AL,DL from the output loop by exchanging the
+source coordinate into AL before the loop and using XCHG AL,DH after each
+printed pair. Byte-register XCHG is two bytes on 8086, so this substitution
+does not shorten the executable. The default and -Ox binaries are
+byte-identical at 276 B and pass the full test suite.
+
+[GitHub Actions run #52659131406](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659131406)
+passed the v84 board, movement, capture/blocker, input, CPU response, and
+output tests for both builds. v83 remains the smallest verified candidate.
