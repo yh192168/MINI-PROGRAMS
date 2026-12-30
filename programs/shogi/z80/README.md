@@ -76,7 +76,7 @@ return, then removes the explicit `SCF` used by the no-candidate path.
 - SHA-256:
   `f41f411150704b36102095bd52d29b62cc3b11c832020e2d66bed28e6d035e79`.
 - Verification: 132 oracle cases passed in
-  [Z80 CI run #?](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52683152942).
+  [Z80 CI run #104](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52683152942).
 
 The scan tests the source byte using `CP 80h; JR C,scan_next`. Empty squares
 (`00h`) and the sentinel/padding (`7Fh`) are below `80h`, so the compare
@@ -107,7 +107,7 @@ already resides in HL, and `OR A` also guarantees carry clear on success.
 - SHA-256:
   `e0f730bd9e6892dccb02ae8a2ea177a487c0865062370e6a533cd8d1868ffe65`.
 - Verification: 132 oracle cases passed in
-  [Z80 CI run #?](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52683152942).
+  [Z80 CI run #104](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52683152942).
 
 ### 51-byte sign-packed profile
 
