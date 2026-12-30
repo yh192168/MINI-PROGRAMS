@@ -172,3 +172,20 @@ Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52660454967
 NASM 3.01 ordinary and `-Ox` binaries are both 76 bytes, byte-identical,
 and pass the independent 71-case oracle.
 SHA-256: `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020`.
+
+
+## 2026-12-30 update: unify Pawn and Lance in a one-step component ABI
+
+For the first-move selector, Pawn and Lance have identical one-step movement
+masks. A compact caller-side encoding can map both original piece codes to a
+shared class. That removes one duplicate mask-table entry.
+
+This optimization changes the component input ABI: callers must map
+Pawn/Lance to class 1, Knight to 2, Silver to 3, Gold to 4, Bishop to 5,
+Rook to 6, and King to 7. Side remains encoded in bit 7; empty and sentinel
+values are unchanged. It should not be compared as an unchanged-input ABI
+against the 76-byte candidate. The complete component image measures 75 bytes,
+and both ordinary and NASM `-Ox` variants pass the independent 71-case oracle.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703
+SHA-256: `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
