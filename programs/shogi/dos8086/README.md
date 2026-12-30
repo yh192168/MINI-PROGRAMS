@@ -74,33 +74,43 @@ caller-board move-selector component described in
 game. The historical 300-byte human-playable target is preserved in
 [docs/300-byte-target.md](../docs/300-byte-target.md).
 
-## Active sub-75-byte component track
+## Entry-point COM profile: 75 bytes
 
-The best verified candidate is `shogi_first_move_compact.asm`: a **75-byte**
-DOS COM component using one-byte masks for the eight adjacent directions
-and a separate two-bit mask for the two Knight jumps. To save one more byte
-in the lookup table, Pawn and Lance are represented by a shared input class.
-The caller maps original piece codes as follows: Pawn/Lance=1, Knight=2,
-Silver=3, Gold=4, Bishop=5, Rook=6, King=7. Empty remains 80h and the sentinel
-remains 00h; side is still carried in bit 7. The component returns a
-Black-side one-step pseudo-legal candidate in DI/BX with status in CF.
-It omits board setup, input/output, slider rays, promotion, drops, king safety
-and game management.
+The smallest self-initializing candidate is `shogi_first_move_compact.asm`,
+a 75-byte DOS COM flat image. It initializes DI/CX/DF itself, but receives a
+caller-supplied compact 10×13 mailbox. The compact ABI maps Pawn/Lance=1,
+Knight=2, Silver=3, Gold=4, Bishop=5, Rook=6, King=7; 80h is empty and 00h
+is sentinel. It returns source in DI, destination in BX, status in CF.
+It remains a one-step pseudo-legal selector, not a playable Shogi game.
 
 | Candidate | NASM size | Verification | SHA-256 |
 |---|---:|---|---|
 | `shogi_first_move_compact.asm` | **75 B** | 71 oracle cases; ordinary and `-Ox` identical | `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e` |
 | `shogi_first_move_8mask_v2.asm` | 76 B | 71 oracle cases; ordinary and `-Ox` identical | `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020` |
 | `shogi_first_move_8mask.asm` | 77 B | 71 oracle cases; ordinary and `-Ox` identical | `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c` |
-| `shogi_first_move_di.asm` | 79 B | 71 oracle cases; ordinary and `-Ox` identical | `71ebf94b484ab62dfc0accaba61c46116c86a6b21a057678bf1aa2f2455c1c6b` |
-| `shogi_first_move_mask.asm` | 81 B | 71 oracle cases; ordinary and `-Ox` identical | `5c9bf7d5eedaa75e0fdb8eeafc66ee7f98fcfddf10239a1adae613bad24fc9eb` |
-| `shogi_first_move_90.asm` | 91 B | 71 oracle cases; ordinary and `-Ox` identical | `1a41730230e8d468202c95e955e46534345e082f3c0d59979b88af8f129b984f` |
 
-The 75-byte result is verified by [GitHub Actions run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703).
-Both assembled variants passed the independent oracle. This is a component
-measurement, not a complete Shogi program. The next target is 74 bytes or less.
-Exact input layout, compact piece-class mapping, and return ABI are specified
-in [docs/100-byte-target.md](../docs/100-byte-target.md).
+The 75-byte result is verified by [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703).
+
+## Preloaded callable payload profile: 63 bytes
+
+The 63-byte candidate, `shogi_first_move_xlat2.asm`, is not self-initializing.
+The caller preloads BX=`piece_masks-1`, BP=direction-table base, DI=mailbox
+start, CX=130 and DF=0. DS must address the mailbox and both tables. The board
+uses the same compact piece classes. The routine returns DI=target, BX=source
+and CF=0; no candidate returns CF=1. The caller's setup is not included in the
+63-byte count, so this must never be presented as a standalone 63-byte game.
+
+| Candidate | NASM size | Verification | SHA-256 |
+|---|---:|---|---|
+| `shogi_first_move_xlat2.asm` | **63 B** | 71 oracle cases; ordinary and `-Ox` identical | `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2` |
+| `shogi_first_move_xlat.asm` | 64 B | 71 oracle cases; ordinary and `-Ox` identical | `be4a98c3ac351b247e1f5acd98536886efa09c59916019fb603ba5f96ca06a14` |
+| `shogi_first_move_preloaded.asm` | 68 B | 71 oracle cases; ordinary and `-Ox` identical | `22a34e44ffb88c46555c0644e6ec03f9bd589a2d27de9a2d5e2a1503e14876b5` |
+
+The 63-byte candidate is verified by [run 52663894986](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52663894986).
+It removes the class-zero mask byte by skipping zero sentinel cells before
+`XLAT`; BX is biased one byte before the table so class 1 reads the first
+mask. The exact ABI and board encoding are documented in
+[docs/100-byte-target.md](../docs/100-byte-target.md).
 
 ## Other component and prototype sizes
 
