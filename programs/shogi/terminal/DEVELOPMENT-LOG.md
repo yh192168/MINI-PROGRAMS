@@ -572,3 +572,23 @@ The selected profile targets the original i386 instruction set. That is the inte
 - Normal x86-64 fallback: \`make terminal-size\`.
 
 Keep these three artifact categories separate in size comparisons: the overlapped ELF is Linux-loader-specific, the conventional ELF32 has standard ELF header metadata, and the x86-64 fallback targets a different ABI.
+
+## 2026-12-30 — i386 tuning audit confirms -march=i386 as the smallest target
+
+A follow-up matrix varied the tuning CPU while holding the minimum ISA fixed at -march=i386. Every candidate used the same one-PT_LOAD overlapped ELF packer and terminal interaction test.
+
+| Variant | Final bytes | Outcome |
+|---|---:|---|
+| -mtune=i386 | 3,860 | Same hash as current baseline |
+| -mtune=i486 | 3,860 | Same size, different hash |
+| -mtune=pentium | 3,888 | Larger |
+| -mtune=i686 | 3,912 | Larger |
+| -mno-align-stringops | 3,860 | Same hash as current baseline |
+
+No tuning CPU reduced the executable below 3,860 bytes. -mtune=i386 and -mno-align-stringops reproduce the current baseline byte-for-byte, while -mtune=i486 generates a different file of the same length. Keep the simpler -march=i386 profile without an additional -mtune override.
+
+The same run rechecked other GCC variants: -Os measured 3,984 B, -fno-tree-dominator-opts 3,868 B, -fno-ipa-cp 3,960 B, -fpack-struct=1 3,920 B, and the batched-board-output candidate 3,876 B. -flto-partition=one, -fno-inline-small-functions, and alignment-to-one candidates all remained at 3,860 B; none reduced it further.
+
+- Terminal Makefile and size matrix jobs both passed in [run 52734290570](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52734290570).
+- The C11 cross-platform workflow passed all 20 Ubuntu/macOS jobs in [run 52734290597](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52734290597).
+- Current minimum remains 3,860 B, SHA-256 a9b4c4f21ddb4c4cca6dd66cba6ab14cd85ad0ffb2c8fcc36460278c37d27ce6.
