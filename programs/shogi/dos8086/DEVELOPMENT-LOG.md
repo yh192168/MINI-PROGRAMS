@@ -247,3 +247,39 @@ repetition. This is a component, not a playable standard-Shogi program.
 The previous no-`CLD` 95-byte candidate remains rejected because it fails
 when the entry direction flag is set. NASM `-Ox` did not reduce either
 accepted candidate.
+
+
+## 2026-12-30 — 81-byte mask-table selector (verified)
+
+The caller-board first-move selector was reduced from 91 B to 81 B by replacing
+the per-piece offset/list representation with a 10-bit mask for each piece and
+one shared ten-byte signed-delta table.
+
+The first mask-table draft assembled to 82 B but failed the random-12 oracle
+case. The direction pointer advanced twice on a set mask bit whose target was
+not available: `LODSB` had already incremented SI, then the shared skip label
+incremented it again. That candidate was rejected.
+
+The corrected 84 B version used separate paths to advance the pointer exactly
+once and passed all 71 oracle cases. The final 81 B version simplified the loop
+further: `LODSB` now executes on every iteration, so the direction pointer
+advances regardless of the mask bit; `JNC` skips only the destination check.
+This removed the explicit pointer increment and the extra jump.
+
+GitHub Actions [run 52658302026](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52658302026)
+used NASM 3.01 and passed both the ordinary and `-Ox` builds through the
+independent 71-case first-move oracle.
+
+- Ordinary binary: **81 bytes**.
+- NASM `-Ox` binary: **81 bytes**, byte-identical.
+- SHA-256 for both: `5c9bf7d5eedaa75e0fdb8eeafc66ee7f98fcfddf10239a1adae613bad24fc9eb`.
+- Input: caller-supplied 10×13 mailbox with leading guard at 1000h.
+- Output: BP=source address, BX=destination address, CF=0 on a candidate; CF=1 when no candidate exists.
+- Scope: Black side only; all listed piece kinds use one-step offsets, including sliders. No promotion, hands, drops, king safety, checkmate, or repetition.
+
+The table payload is 28 B (18 B of 16-bit masks plus 10 B of direction deltas),
+compared with 46 B for the earlier 9-byte piece-offset table plus 37-byte
+variable-length direction lists. The 18-byte data reduction is partly offset
+by mask extraction and iteration code. The final binary is 10 B smaller than
+the 91-byte baseline. The active next threshold is below 80 B; it has not been
+achieved.
