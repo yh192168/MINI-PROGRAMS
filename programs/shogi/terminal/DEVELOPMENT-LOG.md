@@ -654,3 +654,17 @@ The fixed-length reply experiment used the fact that normal moves and drops occu
 The Makefile rebuilt the standard ELF32 and overlapped ELF32, passed both interaction tests, and reproduced the exact 3,824-byte size and hash. The 0..18 hand-count test also passed. The independent size matrix selected the same 3,824-byte candidate in [CI run 52767498127](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52767498127). The C11 workflow passed all 20 Ubuntu/macOS jobs in [run 52767498072](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52767498072).
 
 The 3,824-byte file is 16 bytes smaller than conventional ELF32 and 304 bytes (7.36%) smaller than the x86-64 alternative. It remains a Linux/i386-specific non-canonical ELF image because the program header overlaps section-table metadata.
+
+
+## 2026-12-30 — Unsigned square-range check rejected
+
+An alternate square parser converted file/rank characters to unsigned zero-based offsets and checked each offset against 8 before computing the square index. This was intended to replace the signed lower/upper character comparisons with compact range checks.
+
+The candidate was compiled only behind MINI_SHOGI_SQUARE_UNSIGNED_RANGE, leaving the selected Makefile profile unchanged. The same terminal interaction and hand-bound tests passed, but the size matrix measured **3,836 bytes**, 12 bytes larger than the 3,824-byte passed-input-length baseline. It was rejected.
+
+- Baseline: 3,824 B, SHA-256 cf7d66c2b5e0455ef80ad397c33cc1c1cfaa4b41bde879092af8deb9f1a7db43.
+- Unsigned range candidate: 3,836 B, SHA-256 2f92bbbe8f6135070408ea8bacb12864682347b8ad0cd37af46ec0c01759dee0.
+- Terminal and size-matrix jobs passed in [CI run 52768550977](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52768550977).
+- The C11 Ubuntu/macOS workflow passed all 20 jobs in [run 52768550978](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52768550978).
+
+The signed character checks therefore remain in the selected implementation. The compile-time alternative is retained as a measured experiment, not enabled by the Makefile.
