@@ -1247,3 +1247,43 @@ v75 retains the 32-KiB DOS COM segment-memory precondition from v63 and the
 reduced-rule Shogi limitations: capture-to-hand, promotion, drops, nifu,
 dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
 adjudication, and repetition are not implemented.
+
+
+## 2026-12-30 — v76: use the final direction terminator as the empty-piece sentinel (282 bytes)
+
+In the previous layout, the empty-piece type zero indexed the byte
+immediately before \`directions\`, which was a separate \`DB 0\`. v76 reverses
+the piece-code mapping: each piece code is now the distance from the final
+direction-table terminator back to that piece's list start.
+
+The generator now calculates the pointer as
+\`SI = directions_end - 1 - piece_code\`, using
+\`MOV SI,directions_end-1 / CBW / SUB SI,AX\`. Empty squares have code zero,
+so they point directly at the last \`00h\` terminator (the Rook list's
+terminator). The standalone leading \`DB 0\` is removed. The \`SUB SI,AX\`
+instruction is the same size as the prior \`ADD SI,AX\`, making this a net
+one-byte data reduction.
+
+All piece IDs are reassigned to the new reverse offsets:
+- Knight 27, Silver 24, King 18, Gold 15.
+- Bishop 9, Rook 4, Lance 1, Pawn 20.
+- Opposing Pawn is \`EBh\`; the four special rook/bishop squares use
+  \`F6h,FBh,04h,09h\`.
+
+The v76 test suite validates every starting square, all existing pawn/
+bishop/rook interaction tests, both Lance long-capture and blocked-ray
+behavior, bounded/overlong input, retry after an invalid move, CPU no-move
+termination, CX preservation, CH=0 at every generator entry, and the
+consumed-code input-buffer lifetime. Default and \`-Ox\` are byte-identical.
+
+- v76 size: **282 B** in NASM 3.01 default and \`-Ox\`.
+- SHA-256: \`5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5\`.
+- GitHub Actions [run 52645640111](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52645640111)
+  passed exact-size checks, byte comparison, and all v76 tests for both
+  binaries.
+
+v76 retains the v63 32-KiB DOS COM segment-memory precondition and remains
+a reduced-rule Shogi-like movement prototype, not standard Shogi:
+capture-to-hand, promotion, drops, nifu, dead-rank restrictions, king
+safety/check evasion, pawn-drop mate, checkmate adjudication and repetition
+are not implemented.
