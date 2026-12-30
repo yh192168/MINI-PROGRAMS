@@ -413,3 +413,32 @@ oracle.
 This remains a caller-board, Black-side one-step pseudo-legal selector and
 not a playable standard-Shogi program. The next component target is 75 bytes
 or less; it has not yet been achieved.
+
+
+## 2026-12-30 — 75-byte compact Pawn/Lance class selector (verified)
+
+The 76-byte standard piece-code candidate stores a nine-byte mask table.
+The Pawn and Lance masks are identical for this deliberately restricted
+one-step selector: both move only one step forward. A new input ABI maps
+Pawn and Lance to a shared class code 1, then maps Knight, Silver, Gold,
+Bishop, Rook and King to classes 2 through 7. Empty squares retain 80h,
+sentinels retain 00h, and side remains in bit 7.
+
+The lookup table is reduced from nine entries to eight bytes:
+`00,02,00,A7,5F,A5,5A,FF`. The caller performs the class conversion before
+calling the component. This is a different input ABI from the 76-byte
+candidate, so the result is reported separately rather than described as
+a transparent optimization for an unchanged caller.
+
+GitHub Actions [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703)
+verified the ordinary and NASM `-Ox` images with the same independent oracle:
+- Ordinary DOS COM: **75 bytes**.
+- NASM `-Ox` DOS COM: **75 bytes**, byte-identical.
+- SHA-256 for both: `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
+- Each exact binary passed **71 oracle cases**.
+- Return ABI: DI=source address, BX=target address, CF=0 on a candidate; CF=1 if none.
+
+This remains a caller-board, Black-side one-step pseudo-legal component.
+It does not initialize the board, read or print moves, trace sliders, handle
+promotion, drops, king safety, checkmate or repetition. It is not a playable
+standard-Shogi program. The next component target is 74 bytes or less.
