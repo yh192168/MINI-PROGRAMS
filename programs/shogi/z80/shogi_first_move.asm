@@ -12,10 +12,10 @@
 
 first_move:
         ld hl,0x2000
-.scan:
+scan_loop:
         ld a,(hl)
         or a
-        jr z,.next
+        jr z,scan_next
         cp 0xff
         jr z,.next
 
@@ -36,7 +36,7 @@ first_move:
         ld c,l
         push hl
         call selector
-        jr z,.found
+        jr z,scan_found
         pop hl
 .next:
         inc l
