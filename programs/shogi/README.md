@@ -21,7 +21,6 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | DOS COM generic direction-mask selector | **27 B** | Caller supplies source and 10-bit direction mask; CX result ABI; not a game |
 | DOS COM piece-aware single-source selector | **45 B** | Caller supplies source and piece class; mask/vector tables included; not a game |
 | DOS COM first-move selector, full-board occupancy-only preloaded payload | **61 B** | Scans compact 10×13 board; preloaded ABI; not standalone |
-| DOS COM first-move selector, occupancy-only preloaded payload | **61 B** | Knight=0; empty/White=80h; FFh sentinel; preloaded ABI; not standalone |
 | DOS COM first-move selector, preloaded payload (historical) | **63 B** | BX/BP/DI/CX/DF preloaded ABI; not standalone and not a game |
 | DOS COM RAM-input move generator | **145 B** | NASM 3.01; caller-supplied mailbox board; pseudo-legal board moves |
 | DOS COM minimum interaction prototype | **288 B** | NASM 3.01; reduced-rule human input/computer reply; not standard Shogi |
