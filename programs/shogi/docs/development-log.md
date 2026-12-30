@@ -3381,3 +3381,11 @@ Initial implementation commits:
 - `a3a72e78e06e5c15108d4451e62df0a604b7385e` — differential test
 - `c59047ddf1a56a564d0603f245810578858a1cb7` — CI workflow
 - `32d40f7151f3b1ecd578bfe63bb458b77a491fb1` — experiment documentation
+
+
+### Follow-up documentation and harness review
+
+- Added the unverified ABI candidate to `docs/microcomponent-size-matrix.md` in a separate section; the verified leaderboard remains unchanged.
+- Added a detailed prior-art update covering LeanChess (288 B), Super Micro Chess (455/583 B), 1K ZX Chess (672 B), and Micro-Max's source-size objective in `docs/prior-art-and-techniques.md`.
+- Updated the emulator harness to initialize HL explicitly, preserving the board page in H while allowing the helper to overwrite L.
+- Rechecked the branch diff: 8 commits ahead of `experiment/shogi-mask-selector-20261230`, 0 behind. No GitHub Actions run is currently visible for the candidate commit, so assembly, execution tests, and binary SHA remain pending.
