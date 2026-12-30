@@ -34,6 +34,8 @@ jobs:
         run: make -C programs/shogi terminal-size-i386-overlap
       - name: Verify standard-start hand counts for the bounded formatter
         run: make -C programs/shogi terminal-hand-bound-test
+      - name: Verify glyph mapping for all reachable terminal piece codes
+        run: make -C programs/shogi terminal-glyph-test
 
 
   size-matrix:
