@@ -177,10 +177,12 @@ This is the smallest self-initialising DOS COM entry profile in the current 8086
 
 ## Execution and return conventions
 
-The Z80 20-byte and 21-byte images, and the Intel 8080 22-byte image, are true
-subroutine payloads: the test harness places a return address on the stack
-(a caller would normally use CALL), and each routine RETurns to that address.
-They have no board setup or loader.
+The Z80 20-byte and 21-byte images, the SM83 21-byte image, the Intel
+8080 22-byte image, and the MOS 6502 28-byte image are true subroutine
+payloads. The Z80/SM83/8080 harnesses provide a valid return address on the
+stack for RET; the 6502 harness enters through JSR and returns through RTS.
+They have no board setup or loader. The SM83 test exercises the shared base
+opcode subset in a Z80 emulator, not a full Game Boy startup environment.
 
 The 8086 27-byte, 45-byte and 61-byte images are tested as flat DOS COM-format
 payloads with the entry registers preloaded by the emulator. The harness places
