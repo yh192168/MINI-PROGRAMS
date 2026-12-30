@@ -13,6 +13,19 @@ This index inventories the preserved Git branches from the original MINI-SHOGI d
 - Historical RAM-input measurement: **152 bytes** with the earlier NASM toolchain.
 - None of these three small assembly candidates is a complete playable Shogi program or a Guinness-certified record.
 
+## 2026-12-30 — isolated cross-architecture size follow-up
+
+- Branch: [`experiment/z80-precomputed-target-scan-20261230`](https://github.com/yh192168/MINI-PROGRAMS/tree/experiment/z80-precomputed-target-scan-20261230)
+- Base: `experiment/shogi-mask-selector-20261230`; this work is isolated and is **not merged into main**.
+- New verified components:
+  - Z80 precomputed-target scanner: **9 B**, 71 oracle cases, CI [52687703490](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52687703490). It receives caller-expanded target addresses; not a move generator.
+  - SM83 selected-source vector-list selector: **20 B**, 10 B code + 10 B data, 71 oracle cases, CI [52689583139](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583139).
+  - DOS 8086 compact selector: **74 B** when entry DF=0, 71 oracle cases; 75 B version remains the DF-independent entry variant. CI [52688770796](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52688770796).
+- Complete text-only game regression: **4,144 B** Linux x86-64 stripped/trimmed ELF, unchanged SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`, CI [52689583084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583084).
+- The measurements are not interchangeable: each helper excludes caller work under a different ABI; none is a playable Shogi game. The 4,144 B terminal ELF remains the complete human-playable artifact measured in this experiment.
+
+The historical mainline summary below describes the repository state recorded when this branch archive was first assembled. It does not include, or imply acceptance of, the isolated 2026-12-30 follow-up branch above.
+
 ## Complete preserved branch inventory
 
 GitHub returned 155 branch references across two pages on 2026-12-26. The commit SHA is included so each source snapshot can be identified even if a branch is later renamed.
