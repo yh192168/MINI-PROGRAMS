@@ -18,12 +18,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install GCC multilib for the minimum-size i386 release
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib
       - name: Build text-only freestanding game
         run: make -C programs/shogi terminal-build
       - name: Test executable
         run: make -C programs/shogi terminal-test
       - name: Report executable size and hash
         run: make -C programs/shogi terminal-size
+      - name: Build, trim and test minimum-size i386 ELF
+        run: make -C programs/shogi terminal-size-i386
 
 
   size-matrix:
