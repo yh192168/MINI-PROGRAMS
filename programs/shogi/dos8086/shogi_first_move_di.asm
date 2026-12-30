@@ -2,7 +2,7 @@ bits 16
 cpu 8086
 org 0x100
 
-; 80-byte-track DI-return addressing experiment: return one Black pseudo-legal adjacent move.
+; sub-80-byte DI-return addressing experiment: return one Black pseudo-legal adjacent move.
 ; Caller supplies a 10x13 mailbox at 1001h with a guard at 1000h.
 ; 00 = sentinel, 80h = empty, 01..08 = Black, 81h..88h = White.
 ; Sliders are one-step only. No promotion, hands, drops or king-safety test.
@@ -32,8 +32,7 @@ start:
     jnc .loop
     mov bx,di
     add bl,al
-    mov al,[bx]
-    or al,al
+    test byte [bx],0x80
     js .emit
 .loop:
     loop .direction
