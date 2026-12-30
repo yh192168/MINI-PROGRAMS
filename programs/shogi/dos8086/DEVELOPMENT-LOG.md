@@ -375,3 +375,41 @@ Sliders are not ray-traced, and the program does not implement board setup,
 human input/output, promotion, hands/drops, king safety, checkmate or repetition.
 It is not a playable standard-Shogi program. The next component target is
 76 bytes or less; it has not yet been achieved.
+
+
+## 2026-12-30 — 76-byte mask selector with AL-side compare (verified)
+
+The 77-byte candidate compared the piece code in SI using `cmp si,3`. In
+16-bit x86 encoding this immediate comparison takes three bytes. The original
+piece code is still in AL after the source-square read, so the experiment moves
+the comparison before `CBW` and uses `cmp al,3`, a two-byte encoding.
+
+The critical ordering is:
+
+```asm
+xor dh,dh
+cmp al,3
+cbw
+xchg ax,si
+mov dl,[piece_masks+si]
+jne .regular
+mov dh,3
+```
+
+`CBW`, `XCHG` and `MOV` do not modify the flags set by `CMP`; the
+`JNE` therefore still tests the piece-code comparison after the indexed
+mask load. Clearing DH occurs before CMP so that it does not overwrite the
+comparison flags.
+
+GitHub Actions [run 52660454967](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52660454967)
+passed the ordinary and NASM `-Ox` candidates through the independent 71-case
+oracle.
+
+- Ordinary DOS COM: **76 bytes**.
+- NASM `-Ox` DOS COM: **76 bytes**, byte-identical.
+- SHA-256 for both: `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020`.
+- Result ABI: DI=source address, BX=target address, CF=0 on a candidate; CF=1 if none.
+
+This remains a caller-board, Black-side one-step pseudo-legal selector and
+not a playable standard-Shogi program. The next component target is 75 bytes
+or less; it has not yet been achieved.
