@@ -16,14 +16,14 @@ BOARD_BYTES = 130
 SENTINEL = 0x0f
 
 TABLES = {
-    1: ("vectors_pawn", 1),
-    2: ("vectors_pawn", 1),
-    3: ("vectors_knight", 2),
-    4: ("vectors_silver", 5),
-    5: ("vectors_gold", 6),
-    6: ("vectors_bishop", 4),
-    7: ("vectors_rook", 4),
-    8: ("vectors_king", 8),
+    1: ("vectors_silver", 1, 1),  # The shared F6 byte is at offset +1.
+    2: ("vectors_silver", 1, 1),
+    3: ("vectors_knight", 0, 2),
+    4: ("vectors_silver", 0, 5),
+    5: ("vectors_gold", 0, 6),
+    6: ("vectors_bishop", 0, 4),
+    7: ("vectors_rook", 0, 4),
+    8: ("vectors_gold", 0, 8),  # Gold's six bytes + two king-only moves.
 }
 
 
@@ -48,16 +48,16 @@ def assemble(path: str):
     if len(blocks) != 1:
         raise AssertionError(f"expected one binary block, got {len(blocks)}")
     addr, image = blocks[0]
-    if len(image) != 41:
+    if len(image) != 29:
         raise AssertionError(
-            f"unexpected Z80 image size: {len(image)} bytes (expected 41)")
+            f"unexpected Z80 image size: {len(image)} bytes (expected 29)")
     Path("build").mkdir(exist_ok=True)
     Path("build/shogi-z80-single-source.bin").write_bytes(image)
     digest = hashlib.sha256(image).hexdigest()
     print(f"Z80 image: {len(image)} bytes; SHA-256 {digest}")
     tables = {
-        kind: (code.get_symbol(symbol).evaluate(), count)
-        for kind, (symbol, count) in TABLES.items()
+        kind: (code.get_symbol(symbol).evaluate() + offset, count)
+        for kind, (symbol, offset, count) in TABLES.items()
     }
     return addr, image, tables
 
@@ -126,7 +126,7 @@ def main(path: str):
     board = start_position()
     check(path_data, board, 80, "start-pawn")
     cases += 1
-    check(path_data, board, 100, "start-rook")
+    check(path_data, board, 100, "start-lance")
     cases += 1
 
     for kind in range(1, 9):
