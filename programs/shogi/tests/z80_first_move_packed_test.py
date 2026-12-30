@@ -45,9 +45,9 @@ def assemble(path: str):
     addr, image = blocks[0]
     if addr != ORG:
         raise AssertionError(f"unexpected origin: {addr:#x}")
-    if len(image) != 61:
+    if len(image) != 60:
         raise AssertionError(
-            f"unexpected packed Z80 image: {len(image)} bytes (expected 61)")
+            f"unexpected packed Z80 image: {len(image)} bytes (expected 60)")
     Path("build").mkdir(exist_ok=True)
     Path("build/shogi-z80-first-move-packed.bin").write_bytes(image)
     digest = hashlib.sha256(image).hexdigest()
