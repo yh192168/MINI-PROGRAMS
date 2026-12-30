@@ -24,7 +24,7 @@ start:
     cmp al,2
     cbw
     xchg ax,si
-    mov dl,[piece_masks-1+si]
+    mov dl,[piece_masks+si]
     jne .regular
     mov dh,3
 .regular:
@@ -54,7 +54,7 @@ start:
 ; Pawn/Lance and Knight; the caller maps original piece codes 1,2 -> 1 and
 ; 3..8 -> 2..7. Knight class 2 uses mask 0x0300 in DH.
 piece_masks:
-    db 2,0,0xa7,0x5f,0xa5,0x5a,0xff
+    db 0,2,0,0xa7,0x5f,0xa5,0x5a,0xff
 
 ; Eight adjacent offsets followed by the two knight jumps.
 directions:
