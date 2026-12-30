@@ -325,8 +325,12 @@ static int reply(Position *p, char *text)
 
 int tiny_terminal_main(void)
 {
-    /* Longest valid USI move is 5 bytes; both buffers need one NUL. */
+    /* Longest valid USI move is 5 bytes; one NUL byte is required. */
+#ifdef MINI_SHOGI_REUSE_INPUT_REPLY_BUFFER
+    char input[6];
+#else
     char input[6], move[6];
+#endif
     position_start(&game);
     literal("SHOGI\n", 6);
     board();
@@ -336,7 +340,7 @@ int tiny_terminal_main(void)
 #ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
         {
             Position probe = game;
-            if (!reply(&probe, move)) {
+            if (!reply(&probe, input)) {
                 literal("Mate\n", 5);
                 break;
             }
@@ -364,9 +368,9 @@ int tiny_terminal_main(void)
             continue;
         }
 #ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
-        if (!reply(&game, move)) {
+        if (!reply(&game, input)) {
 #else
-        if (!reply(&game, move)) {
+        if (!reply(&game, input)) {
 #endif
             literal("Win\n", 4);
             board(); hand(0); hand(1);
@@ -376,7 +380,7 @@ int tiny_terminal_main(void)
 #ifdef MINI_SHOGI_FIXED_REPLY_LENGTH
         out(move, move[4] == '+' ? 5 : 4);
 #else
-        puts1(move);
+        puts1(input);
 #endif
         literal("\n", 1);
         board();
