@@ -222,6 +222,17 @@ static int reply(Position *p, char *text)
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
+#ifdef MINI_SHOGI_REPLY_PROMOTION_LOOP
+        for (unsigned promote = 0; promote < 2; ++promote) {
+            Position next = *p;
+            m[i].promote = promote;
+            if (position_apply_legal_move(&next, m[i])) {
+                *p = next;
+                format_move(m[i], text);
+                return 1;
+            }
+        }
+#else
         Position next = *p;
         m[i].promote = 0;
         if (position_apply_legal_move(&next, m[i])) {
@@ -236,6 +247,7 @@ static int reply(Position *p, char *text)
             format_move(m[i], text);
             return 1;
         }
+#endif
     }
     n = generate_pseudo_legal_drops(p, d, SHOGI_MAX_MOVES);
     #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
