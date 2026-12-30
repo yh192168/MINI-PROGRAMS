@@ -5,13 +5,14 @@ import random
 import sys
 
 from z80 import Asm, SourceFile, Z80Machine
-from dos8086_movegen_test import BACK, expected_moves
+from shogi_move_oracle import BACK, empty_board, expected_moves, start_position
 
 ORG = 0x8000
 RETURN = 0x0200
 BOARD_BASE = 0x2000
 BOARD = BOARD_BASE + 1
 BOARD_BYTES = 130
+SENTINEL = 0x0f
 
 TABLES = {
     1: ("vectors_pawn", 1),
@@ -25,42 +26,13 @@ TABLES = {
 }
 
 
-def mailbox():
-    board = bytearray(BOARD_BYTES)
-    for row in range(2, 11):
-        board[row * 10:row * 10 + 9] = bytes([0x80] * 9)
-    return board
-
-
-def start_position():
-    board = mailbox()
-    board[20:29] = bytes(piece | 0x80 for piece in BACK)
-    board[31] = 0x87
-    board[37] = 0x86
-    board[40:49] = bytes([0x81] * 9)
-    board[80:89] = bytes([0x81] * 9)
-    board[91] = 6
-    board[97] = 7
-    board[100:109] = bytes(BACK)
-    return board
-
-
-def oracle_board(board: bytearray) -> bytearray:
-    converted = bytearray(board)
-    for index, value in enumerate(converted):
-        if value == 0:
-            converted[index] = 0x0f
-        elif value == 0x80:
-            converted[index] = 0
-    return converted
-
 
 def compact_board(board: bytearray) -> bytearray:
     result = bytearray(board)
     for index, value in enumerate(result):
-        if value == 0:
+        if value == SENTINEL:
             result[index] = 0xff
-        elif value & 0x80:
+        elif value == 0 or value & 0x80:
             result[index] = 0x80
         else:
             result[index] = value
