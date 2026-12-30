@@ -20,19 +20,19 @@ or friendly-occupied destinations.
 
 ## ## ## ## ## Smallest verified reduced-rule interaction profile: v79 (281 bytes)
 
-- Source: \`shogi_minimal_game_v79.asm\`
+- Source: `shogi_minimal_game_v79.asm`
 - Format: DOS COM, strict 8086
 - Assembler: NASM 3.01
 - Size: **281 bytes**
-- SHA-256: \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\`
+- SHA-256: `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06`
 - Verification: [GitHub Actions run 52651756503](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52651756503)
 
-v79 removes the unsuccessful-scan RET immediately before \`.found\`. The
-final \`INC BP\` from \`7FFFh\` to \`8000h\` sets OF=1 for a failed scan;
+v79 removes the unsuccessful-scan RET immediately before `.found`. The
+final `INC BP` from `7FFFh` to `8000h` sets OF=1 for a failed scan;
 successful candidate paths arrive with OF=0. Instead of returning at two
 separate RET instructions, the failed scan now falls through to the same
-\`.found: RET\` instruction as a successful scan. RET preserves OF, so the
-existing caller \`JO\` branches retain their exact meaning. One byte is saved.
+`.found: RET` instruction as a successful scan. RET preserves OF, so the
+existing caller `JO` branches retain their exact meaning. One byte is saved.
 
 The full v79 test suite covers all initial squares and padding, human and
 CPU movement, pawn/bishop/rook captures and blockers, Lance long capture
@@ -40,15 +40,26 @@ and blocked ray, invalid-move retry, CPU no-move termination through the
 shared return, bounded input, CX/CH register assumptions, and the input
 buffer's consumed-code lifetime.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 281-byte files.
-SHA-256: \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\`.
+NASM 3.01 default and `-Ox` produce byte-identical 281-byte files.
+SHA-256: `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06`.
 GitHub Actions [run 52651756503](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52651756503)
 passed exact-size checks, byte comparison, and all v79 tests for both builds.
 
+### NASM optimization-level comparison
+
+The same v79 source was assembled with NASM 3.01 default, \`-O0\`, \`-O1\`,
+\`-O2\`, and \`-Ox\`. Measured sizes were 281 B, 282 B, 324 B, 281 B,
+and 281 B respectively. All five binaries passed the complete v79
+interaction suite. \`-O2\` and \`-Ox\` are byte-identical to the default
+281-byte image; neither produced a smaller executable.
+
+[GitHub Actions run 52653921807](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52653921807)
+contains the exact size/hash output and successful tests for all five builds.
+
 **Runtime memory requirement:** v79 retains the page-aligned scan window
 from v63. The DOS COM data segment must provide writable offsets through
-\`7FFFh\` (at least 32 KiB from the PSP segment base), including
-\`7F00h–7FFFh\`.
+`7FFFh` (at least 32 KiB from the PSP segment base), including
+`7F00h–7FFFh`.
 
 v76 is the preceding 282-byte accepted candidate; v75 is 283 B; v74 is
 284 B; v73 is 286 B; v72 is 287 B; v71 is 289 B; v69/v70 are 290 B;
@@ -64,16 +75,16 @@ profile.
 
 ## No-gain alternative: v80 (281 bytes)
 
-v80 replaces the sentinel/empty checks with \`INC AL / JZ\` and
-\`CMP AL,1 / JE\`. FFh becomes zero (sentinel), empty 00h becomes one, and
+v80 replaces the sentinel/empty checks with `INC AL / JZ` and
+`CMP AL,1 / JE`. FFh becomes zero (sentinel), empty 00h becomes one, and
 occupied-piece sign classification remains unchanged because live codes
 and their complements stay on their respective sides of the sign boundary.
 It adds explicit own-piece-blocker and sentinel-edge regressions.
 
-The code is **281 B**, not smaller than v79: 8086 encodes \`CMP AL,imm8\`
+The code is **281 B**, not smaller than v79: 8086 encodes `CMP AL,imm8`
 in two bytes, so the substitution is a same-size alternative.
-Default and \`-Ox\` are byte-identical.
-SHA-256: \`ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e\`.
+Default and `-Ox` are byte-identical.
+SHA-256: `ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e`.
 [CI run 52652261569](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52652261569)
 passed the complete v80 suite for both builds. v79 remains the smallest
 accepted candidate.
