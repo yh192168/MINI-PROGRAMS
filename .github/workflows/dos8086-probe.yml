@@ -436,8 +436,8 @@ jobs:
           test "$(wc -c < build/shogi-minimal-game-v77.com)" -eq 281
           test "$(wc -c < build/shogi-minimal-game-v77-opt.com)" -eq 281
           cmp build/shogi-minimal-game-v77.com build/shogi-minimal-game-v77-opt.com
-          test "$(wc -c < build/shogi-minimal-game-v78.com)" -eq 281
-          test "$(wc -c < build/shogi-minimal-game-v78-opt.com)" -eq 281
+          test "$(wc -c < build/shogi-minimal-game-v78.com)" -eq 282
+          test "$(wc -c < build/shogi-minimal-game-v78-opt.com)" -eq 282
           cmp build/shogi-minimal-game-v78.com build/shogi-minimal-game-v78-opt.com
           test "$(wc -c < build/shogi-minimal-game-v53.com)" -eq 323
           test "$(wc -c < build/shogi-minimal-game-v53-opt.com)" -eq 323
