@@ -5,7 +5,6 @@ on:
     branches: ["**"]
     paths:
       - "programs/shogi/z80/**"
-      - "programs/shogi/tests/z80_single_source_test.py"
       - "programs/shogi/tests/z80_single_source_v2_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
@@ -35,18 +34,8 @@ jobs:
       - name: Install Z80 assembler and emulator
         run: python -m pip install "z80==1.2.0"
 
-      - name: Assemble and compare with the independent Shogi oracle
-        run: python programs/shogi/tests/z80_single_source_test.py programs/shogi/z80/shogi_single_source.asm
-
       - name: Assemble and compare zero-empty encoding with the independent Shogi oracle
         run: python programs/shogi/tests/z80_single_source_v2_test.py programs/shogi/z80/shogi_single_source_v2.asm
-
-      - name: Upload exact Z80 binary
-        uses: actions/upload-artifact@v4
-        with:
-          name: shogi-z80-single-source
-          path: build/shogi-z80-single-source.bin
-          if-no-files-found: error
 
       - name: Upload zero-empty Z80 binary
         uses: actions/upload-artifact@v4
