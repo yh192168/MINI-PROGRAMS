@@ -244,6 +244,10 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     build_elf32_min gcc-i386-stack4-nohlt-esi-callused-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fcall-used-esi -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_min gcc-i386-stack4-nohlt-edi-callused-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fcall-used-edi -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_min gcc-i386-stack4-nohlt-all-callused-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fcall-used-ebx -fcall-used-esi -fcall-used-edi -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    # Keep the two-byte Move ABI but test different bitfield ordering.
+    # All access remains field-based; only the bit positions change.
+    build_elf32_min gcc-i386-stack4-nohlt-promote-mid-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MOVE_PROMOTE_MID -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
+    build_elf32_min gcc-i386-stack4-nohlt-to-first-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_MOVE_TO_FIRST -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     I386_START_SOURCE=$SAVED_I386_START_SOURCE
 else
     printf 'SKIP i386 matrix: GCC -m32 toolchain unavailable\n'
