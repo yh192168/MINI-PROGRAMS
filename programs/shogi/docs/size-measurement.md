@@ -825,11 +825,11 @@ DOS 8086 reduced-rule Shogi interaction profile v76 (2026-12-30)
 
 | Version | Optimization | File bytes | SHA-256 | Status |
 |---|---|---:|---|---|
-| v76 | Reverse piece-code offsets; reuse final direction terminator for empty squares | **282** | \`5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5\` | Current smallest verified |
-| v75 | Reuse executed ADD opcode 05h as DOS input-buffer maximum | 283 | \`5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df\` | Verified |
+| v76 | Reverse piece-code offsets; reuse final direction terminator for empty squares | **282** | `5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5` | Current smallest verified |
+| v75 | Reuse executed ADD opcode 05h as DOS input-buffer maximum | 283 | `5671b0aa6476af97cd8e3a0c16172885682e51555247118ba2262ca5ab0ef5df` | Verified |
 
 v76 removes the leading zero byte before the direction table. The generator
-now uses \`SI = directions_end-1 - piece_code\`. Empty-square code zero
+now uses `SI = directions_end-1 - piece_code`. Empty-square code zero
 addresses the final Rook-list terminator; all piece IDs are reassigned as
 backward distances from this byte. The code sequence uses MOV/CBW/SUB,
 which is the same size as MOV/CBW/ADD in v75, so the removed sentinel byte
@@ -840,13 +840,43 @@ Pawn/Bishop/Rook movement, Lance's long capture and blocker behavior,
 input/retry handling, CPU no-move behavior, CX/CH ABI assumptions, and
 the v75 input-buffer code-lifetime assertions.
 
-NASM 3.01 default and \`-Ox\` produce byte-identical 282-byte outputs.
-SHA-256: \`5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5\`.
+NASM 3.01 default and `-Ox` produce byte-identical 282-byte outputs.
+SHA-256: `5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5`.
 GitHub Actions [run #52645640111](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52645640111)
 passed exact-size, byte comparison, full interaction and movement tests for
 both builds.
 
 v76 retains the 32-KiB DOS segment-memory precondition and reduced-rule
+scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication, and repetition are not implemented.
+
+
+
+DOS 8086 reduced-rule Shogi interaction profile v79/v80 (2026-12-30)
+
+| Version | Optimization | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| v79 | Share successful and unsuccessful move-generator RET | **281** | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Current smallest verified |
+| v80 | INC-based sentinel/empty classification | 281 | \`ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e\` | Verified no-gain alternative |
+
+v79 removes the failed-scan RET and falls through to the existing \`.found\`
+RET. The failed path retains OF=1 after the final INC BP; successful paths
+reach the same RET with OF=0. RET preserves flags, so the caller's JO checks
+remain correct. This saves one byte compared with v76 (282 B).
+
+v80 replaces \`CMP AL,FFh / JE\` and \`TEST AL,AL / JZ\` with
+\`INC AL / JZ\` and \`CMP AL,1 / JE\`. On 8086 the accumulator-specific
+\`CMP AL,imm8\` encoding is two bytes, so both sequences have the same size.
+The suite adds own-piece blocking and FFh-sentinel-edge checks; v80 remains
+281 B and is not promoted over v79.
+
+NASM 3.01 default and \`-Ox\` produce byte-identical outputs for both
+versions. GitHub Actions [run #52652261569](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52652261569)
+passed full movement, capture/blocker, input, CPU no-move, CX/CH, and
+buffer-lifetime tests for both build modes.
+
+v79 retains the 32-KiB DOS segment-memory precondition and reduced-rule
 scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
 dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
 adjudication, and repetition are not implemented.
