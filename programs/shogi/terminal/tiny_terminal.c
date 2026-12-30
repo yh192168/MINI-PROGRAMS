@@ -1,6 +1,22 @@
 #include "shogi.h"
 
+#ifdef MINI_SHOGI_STATIC_START_POSITION
+static Position game = {
+    .board = {
+        18, 19, 20, 21, 24, 21, 20, 19, 18,
+         0, 23,  0,  0,  0,  0,  0, 22,  0,
+        17, 17, 17, 17, 17, 17, 17, 17, 17,
+         0,  0,  0,  0,  0,  0,  0,  0,  0,
+         0,  0,  0,  0,  0,  0,  0,  0,  0,
+         0,  0,  0,  0,  0,  0,  0,  0,  0,
+         1,  1,  1,  1,  1,  1,  1,  1,  1,
+         0,  6,  0,  0,  0,  0,  0,  7,  0,
+         2,  3,  4,  5,  8,  5,  4,  3,  2
+    }
+};
+#else
 static Position game;
+#endif
 
 static long rd(void *p, unsigned long n)
 {
@@ -202,7 +218,9 @@ static int reply(Position *p, char *text)
 int tiny_terminal_main(void)
 {
     char input[8], move[8];
+#ifndef MINI_SHOGI_STATIC_START_POSITION
     position_start(&game);
+#endif
     puts1("SHOGI\n");
     board();
     hand(0); hand(1);
