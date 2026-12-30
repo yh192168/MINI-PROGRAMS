@@ -67,7 +67,7 @@ build_elf_min()
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_HAND_COUNTS_LT20 -march=i386 \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_HAND_COUNTS_LT20 -march=i386 -DMINI_SHOGI_REPLY_PROMOTION_LOOP \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none \
@@ -169,7 +169,7 @@ build_elf32_overlap_min()
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_MOVE_PROMOTE_MID -march=i386 \
+        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_MOVE_PROMOTE_MID -march=i386 -DMINI_SHOGI_REPLY_PROMOTION_LOOP \
         -DMINI_SHOGI_MAILBOX_LINEAR_INDEX -DMINI_SHOGI_GLYPH_FAST -DMINI_SHOGI_HAND_COUNTS_LT20 -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
         -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
@@ -345,7 +345,6 @@ if "$CC" -m32 -x c -c /dev/null -o "$OUT_DIR/i386-toolchain-check.o" >/dev/null 
     build_elf32_overlap_min gcc-i386-overlap-no-tree-ter-lto -std=c11 -Oz -flto -march=i386 -fno-tree-ter -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-no-ipa-ra-lto -std=c11 -Oz -flto -march=i386 -fno-ipa-ra -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-static-buffers-lto -std=c11 -Oz -flto -march=i386 -DMINI_SHOGI_STATIC_MOVE_BUFFERS -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
-    build_elf32_overlap_min gcc-i386-overlap-promotion-loop-lto -std=c11 -Oz -flto -march=i386 -DMINI_SHOGI_REPLY_PROMOTION_LOOP -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-align-one-lto -std=c11 -Oz -flto -falign-functions=1 -falign-jumps=1 -falign-loops=1 -falign-labels=1 -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-batch-board-lto -std=c11 -Oz -flto -DMINI_SHOGI_BATCH_BOARD_OUTPUT -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
     build_elf32_overlap_min gcc-i386-overlap-literal-out-stack4-nohlt-lto -std=c11 -Oz -flto -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -DMINI_SHOGI_LITERAL_OUT -fno-jump-tables -fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
