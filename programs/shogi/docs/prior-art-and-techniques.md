@@ -635,3 +635,31 @@ Source: https://sites.google.com/view/minishogi/engines/petit-shogi
 2. Use the independent move oracle for every architecture-specific helper.
 3. Evaluate each Z80 coding idiom only against the assembled byte count and the full caller-plus-data contract.
 4. Preserve a modern standard-rule C11 implementation as a correctness reference; do not mistake its feature scope or README claims for a size result.
+
+
+### LeanChess source-level review: when 80186 PUSHA/POPA actually helps
+
+I inspected the public `leanchess/leanchess/LC.ASM` source, not only its published size table. The source uses the `.186` assembler target and has nested search/move routines that preserve broad general-register state with `PUSHA`/`POPA`. This explains why the 80186 extension is useful there: one-byte whole-register save/restore instructions replace several individual stack operations.
+
+This does **not** imply that replacing every `PUSH`/`POP` in MINI-SHOGI will help. The 61-byte and 75-byte selector profiles preserve only a small number of registers around their inner loop. A single `PUSH CX`/`POP CX` pair already costs two bytes, the same as `PUSHA`/`POPA`, while the whole-register form would also restore registers that the selector intentionally returns as move outputs. The compact 74-byte DF=0 variant is therefore not a PUSHA/POPA port; its only predicted reduction is the explicit one-byte `CLD` under a narrower entry-state contract.
+
+LeanChess's source is also a useful example of padded-board representation, byte-sized piece classes, vector tables and a deliberately tiny UI. Its own feature list explicitly omits several chess rules, so its 288-byte figure is a compact-playable benchmark with a narrower contract, not a full-FIDE comparison.
+
+Source code: https://github.com/leanchess/leanchess/blob/master/LC.ASM
+
+### Z80 technique audit against the current selectors
+
+The SMS Power guide's size tips were checked against the 20-byte and 9-byte selector designs:
+
+| Technique | Existing state | Decision |
+|---|---|---|
+| `DJNZ` for an 8-bit counter | Already used in both helpers | No change |
+| `OR A` / `AND A` rather than `CP 0` | 20-byte and 9-byte helpers already use `OR A` | No change |
+| 256-byte page indexing via H:L | Already used for the board page; the helper sets L to the target low byte | Preserve ABI |
+| `JP` instead of `CALL ...; RET` | No redundant call/return pair in either helper | No change |
+| `XOR A` instead of `LD A,0` | Neither hot path requires a separate zero-load | No change |
+| Shadow registers / extra registers | Would require another caller-state convention | Not yet justified |
+
+The 9-byte precomputed-target scanner is smaller only because its caller has already expanded geometry into low-byte target addresses. Applying table alignment or another loop idiom cannot remove that contract cost; the caller's list builder and storage must be counted in any combined comparison.
+
+Source: https://www.smspower.org/Development/Z80ProgrammingTechniques
