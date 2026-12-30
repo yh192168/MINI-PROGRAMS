@@ -17,7 +17,7 @@ assert "SHOGI\n" in s, repr(s)
 assert "> " in s
 assert re.search(r"(?m)^[a-i].{9}$", s), s
 assert re.search(r"> =[1-9][a-i][1-9][a-i]\+?", s), s
-assert s.count("!\n") >= 3, s
+assert s.count("!\n") >= 6, s
 assert "B:" in s and "W:" in s
 
 s = run("q\n")
