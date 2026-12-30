@@ -31,9 +31,9 @@ test: mini-shogi tests/test.c tests/history_test.c tests/rules_test.c src/positi
 	./test-rules
 	sh tests/protocol_test.sh ./mini-shogi
 
-terminal-build: terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c src/shogi.h
+terminal-build: terminal/tiny_terminal.c terminal/start_compact.S src/position.c src/movegen.c src/shogi.h
 	$(CC) $(CPPFLAGS) $(TERMINAL_FLAGS) $(TERMINAL_LINK) \
-		terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c \
+		terminal/tiny_terminal.c terminal/start_compact.S src/position.c src/movegen.c \
 		-o mini-shogi-terminal
 
 terminal-test: terminal-build
