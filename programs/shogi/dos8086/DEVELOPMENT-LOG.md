@@ -1292,14 +1292,14 @@ are not implemented.
 ## 2026-12-30 — v79: share the move-generator RET instruction (281 bytes)
 
 The move generator returned on an unsuccessful full scan with a RET
-immediately before the \`.found\` label, and successful move discovery used
-a second RET at \`.found\`. Both paths already rely on OF to communicate their
-result: an unsuccessful scan ends after \`INC BP\` changes \`7FFFh\` to
-\`8000h\` (OF=1), while successful paths reach \`.found\` with OF=0.
+immediately before the `.found` label, and successful move discovery used
+a second RET at `.found`. Both paths already rely on OF to communicate their
+result: an unsuccessful scan ends after `INC BP` changes `7FFFh` to
+`8000h` (OF=1), while successful paths reach `.found` with OF=0.
 
 The first RET was redundant. Removing it makes the unsuccessful scan fall
-through to the same \`.found: RET\` used by successful paths. RET does not
-modify OF, so the caller's \`JO\` checks still distinguish retry/termination
+through to the same `.found: RET` used by successful paths. RET does not
+modify OF, so the caller's `JO` checks still distinguish retry/termination
 from a valid move. This saves one byte.
 
 The v79 test suite checks successful human moves, CPU replies, failed-human
@@ -1308,33 +1308,58 @@ squares, pawn/bishop/rook movement and capture blockers, Lance long capture
 and blocker behavior, input limits, CX/CH invariants, and the consumed-code
 input buffer lifetime.
 
-- v79 size: **281 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\`.
+- v79 size: **281 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06`.
 - GitHub Actions [run 52651756503](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52651756503)
   passed exact-size, byte comparison, and the full v79 test suite for both
   binaries.
 
 ## 2026-12-30 — v80: INC-based square classification, same size (281 bytes)
 
-v80 tries replacing the \`CMP AL,FFh / JE\` sentinel test and
-\`TEST AL,AL / JZ\` empty-square test with \`INC AL / JZ\` and
-\`CMP AL,1 / JE\`. The increment maps the FFh sentinel to zero and an empty
+v80 tries replacing the `CMP AL,FFh / JE` sentinel test and
+`TEST AL,AL / JZ` empty-square test with `INC AL / JZ` and
+`CMP AL,1 / JE`. The increment maps the FFh sentinel to zero and an empty
 square to one. For occupied pieces, incrementing the byte does not change
 its sign because all live piece codes are in 01h–1Bh and their opposing
 complements remain E4h–FEh; the existing XOR/sign ownership check therefore
 continues to classify same-side and enemy pieces correctly.
 
-The substitution does **not** reduce size. On 8086, \`CMP AL,imm8\` has a
+The substitution does **not** reduce size. On 8086, `CMP AL,imm8` has a
 two-byte accumulator-specific encoding, so the original two comparisons
 and the replacement sequence both take eight bytes including branches.
 v80 is retained as a same-size alternative with explicit own-piece blocker
 and FFh sentinel-edge tests.
 
-- v80 size: **281 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e\`.
+- v80 size: **281 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e`.
 - GitHub Actions [run 52652261569](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52652261569)
   passed both v79 and v80 tests for both build modes.
 
 The accepted minimum is v79 at **281 B**. v80 does not supersede it.
+
+
+## NASM 3.01 optimization-level sweep for v79 (2026-12-30)
+
+The same v79 source was assembled with NASM's explicit optimization levels.
+All four additional build profiles passed the complete v79 emulator test
+suite. The measured output sizes were:
+
+| NASM option | Size | SHA-256 | Result |
+|---|---:|---|---|
+| default | 281 B | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Baseline |
+| \`-O0\` | 282 B | \`6ad9b6774a1b57b6ee82d06bb1a58e9a42a50553308401d2febffe076936b2c9\` | +1 B |
+| \`-O1\` | 324 B | \`3768e6631bcac187d2e1e3232b9b07b40fd94331722804c1a468978c7ae33f6f\` | +43 B |
+| \`-O2\` | 281 B | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Same as baseline |
+| \`-Ox\` | 281 B | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Same as baseline |
+
+GitHub Actions [run 52653921807](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52653921807)
+assembled all profiles, measured their exact sizes and hashes, and passed
+the complete test suite for default, \`-Ox\`, \`-O0\`, \`-O1\`, and \`-O2\`.
+The workflow now pins the size and SHA-256 of each explicit optimization
+level and checks that \`-O2\` is byte-identical to default.
+
+The sweep did not improve the 281-byte minimum. NASM \`-O2\` and \`-Ox\`
+produce the smallest verified image; \`-O0\` is one byte larger and
+\`-O1\` is substantially larger for this source.
