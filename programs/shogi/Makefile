@@ -110,6 +110,13 @@ terminal-size-i386-overlap: terminal-test-i386-overlap
 	printf "overlapped ELF32 bytes: "; wc -c < mini-shogi-terminal-i386-overlap
 	sha256sum mini-shogi-terminal-i386-overlap
 
+# Test the standard-start hand-count upper bound before using the fast formatter.
+terminal-hand-bound-test: terminal/hand_bound_test.c terminal/hand_bound_test.py terminal/tiny_terminal.c src/position.c src/movegen.c src/shogi.h
+	$(CC) $(CPPFLAGS) -std=c11 -O2 -DMINI_SHOGI_HAND_COUNTS_LT20 \
+		terminal/hand_bound_test.c src/position.c src/movegen.c \
+		-o mini-shogi-hand-bound-test
+	python3 terminal/hand_bound_test.py ./mini-shogi-hand-bound-test
+
 # Verify the compile-time hand-count fast path over its proven 0..18 range.
 terminal-hand-bound-test: terminal/hand_bound_test.c terminal/hand_bound_test.py terminal/tiny_terminal.c src/position.c src/movegen.c src/shogi.h
 	$(CC) $(CPPFLAGS) -std=c11 -O2 -DMINI_SHOGI_HAND_COUNTS_LT20 \
