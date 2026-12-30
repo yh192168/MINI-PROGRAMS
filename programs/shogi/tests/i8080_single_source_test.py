@@ -43,12 +43,22 @@ def compact_board(board: bytearray) -> bytearray:
 def assemble(source_path: str) -> bytes:
     output = Path("build/shogi-i8080-single-source.com")
     output.parent.mkdir(exist_ok=True)
-    subprocess.run(
-        ["asm80", "-o", str(output), source_path],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            ["asm80", "-o", str(output), source_path],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(
+            "asm80 failed; stdout=" + repr(exc.stdout)
+            + "; stderr=" + repr(exc.stderr)
+        ) from exc
+    if result.stdout:
+        print(result.stdout)
+    if result.stderr:
+        print(result.stderr)
     image = output.read_bytes()
     if len(image) != 22:
         raise AssertionError(f"expected 22-byte 8080 image, got {len(image)}")
