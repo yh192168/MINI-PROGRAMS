@@ -130,6 +130,7 @@ build_elf_min gcc-one-load-shared-search-default "${COMMON[@]}" -DMINI_SHOGI_TRU
 build_elf_min gcc-shared-search-proven-capacity "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY
 build_elf_min gcc-shared-search-mailbox-memset "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT
 build_elf_min gcc-shared-search-zeroed-startpos "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STARTPOS_ZEROED_STORAGE
+build_elf_min gcc-shared-search-zeroed-startpos-memcpy-rows "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STARTPOS_ZEROED_STORAGE -DMINI_SHOGI_MAILBOX_MEMCPY_ROWS
 build_elf_min gcc-shared-search-mailbox-memset-memcpy-rows "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_MAILBOX_MEMCPY_ROWS
 build_elf_min gcc-one-load-shared-search-no-dom "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
 build_elf_min gcc-one-load-shared-search-no-tail "${COMMON[@]}" -fno-tree-tail-merge -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
@@ -188,6 +189,10 @@ if command -v clang >/dev/null 2>&1; then
     build_elf_min clang-one-load-shared-capacity-mailbox-memset "${CLANG_COMMON[@]}" \
         -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
         -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT
+    build_elf_min clang-one-load-shared-capacity-zeroed-startpos "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT \
+        -DMINI_SHOGI_STARTPOS_ZEROED_STORAGE
 
     # LLVM LTO is a separate profile requiring the LLD linker plugin.
     if command -v ld.lld >/dev/null 2>&1; then
