@@ -488,3 +488,43 @@ SHA-256: `d5f83ecfdfef74cdbeb8675cfa652108b60e7dbf6d508f2acea1f4710ba3bbb2`.
 The 63-byte result is a preloaded callable payload, not a self-initializing
 COM entry point or a playable Shogi program. The caller's register/table setup
 must be measured or reported separately.
+
+
+## 2026-12-30 — 61-byte occupancy-only XLAT payload (verified)
+
+The 63-byte preloaded payload used Pawn/Lance=1, Knight=2, then Silver
+through King=3..7. It spent two bytes on `CMP AL,2` to identify the Knight.
+The source scan already executes `OR AL,AL`; its ZF flag is preserved by
+`CBW`, `XLAT`, and `XCHG AX,DX`. The new ABI maps Knight to class zero
+and uses `JNZ` after the XLAT/XCHG sequence. A zero result from the original
+source read therefore identifies the Knight, without a separate CMP.
+
+The rest of the occupancy ABI is intentionally collapsed:
+- Black: Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6.
+- Empty and every White piece: `80h`.
+- Sentinel: `FFh`.
+
+This is valid only for this first-candidate selector: it scans Black pieces,
+does not need to distinguish the individual White piece type, and only needs
+to know whether a destination is empty or White-occupied. The caller converts
+the original board into this occupancy-only representation; that conversion
+is not included in the 61-byte code image.
+
+The first 61-byte draft used `TEST [DI],80h / JS` for target availability.
+It failed random oracle case 2 because `FFh` sentinel cells also have bit 7
+set, so they were incorrectly treated as empty/White targets. That draft was
+rejected. The verified variant uses `CMP byte [DI],80h / JE`, which accepts
+only the shared empty/White value and rejects both sentinels and Black pieces.
+The replacement has the same five-byte instruction length.
+
+GitHub Actions [run 52665408568](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52665408568)
+verified the exact normal and NASM `-Ox` outputs:
+- Ordinary DOS COM callable payload: **61 bytes**.
+- NASM `-Ox` callable payload: **61 bytes**, byte-identical.
+- SHA-256 for both: `80c4de88eb525f3b42a8b8839b48759cb6fb6dcb6b7ade7b79d7542f6863dd65`.
+- Both exact binaries passed **71 independent oracle cases**.
+- ABI: DS addresses board/tables; BX=piece-mask base; BP=direction base;
+  DI=mailbox; CX=130; DF=0. On success DI=target, BX=source, CF=0.
+
+The 61-byte image is a callable payload, not a self-initializing COM entry
+point or a playable Shogi program. The next target is 60 bytes.
