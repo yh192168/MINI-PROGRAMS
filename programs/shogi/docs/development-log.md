@@ -2945,7 +2945,7 @@ This is a separate Linux x86-64 candidate, not a replacement for the portable fu
 ### Files added and changed
 
 - `src/tiny_linux.c`: added a small USI-facing input/output loop using direct Linux x86-64 `read` and `write` syscalls. It handles `usi`, `isready`, `usinewgame`, `position startpos [moves ...]`, `go`, `quit`, and a minimal `go mate` not-implemented response. It chooses the first move accepted by the existing full legal-move validation path.
-- `src/tiny_linux_start.S`: added a freestanding ELF entry point that calls `tiny_linux_main` and terminates through the Linux `exit` syscall.
+- `src/tiny_linux_start.S`: added a freestanding ELF entry point that calls `tiny_terminal_main` and terminates through the Linux `exit` syscall.
 - `src/notation.c`: added `MINI_SHOGI_FREESTANDING` guards so the standard-start build avoids ctype dependencies and uses a small local token-length loop instead of `strlen`. The ordinary build retains the prior case-insensitive SFEN-related behavior.
 - `tests/freestanding_test.sh`: added protocol tests for engine identity/readiness, standard-start move replay, legal move responses, `usinewgame`, rejection of arbitrary SFEN, and resignation after an invalid position.
 - `bench/measure-size.sh`: added a Linux x86-64-only freestanding profile built with `-ffreestanding -fno-builtin -nostdlib -static`. It verifies the raw and stripped executables, checks `nm -u` for unresolved symbols, and reports zero dynamic dependencies.
