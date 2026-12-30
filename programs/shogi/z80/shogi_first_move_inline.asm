@@ -34,7 +34,6 @@ scan_loop:
         rrca
         and 0x0f
         ld b,a
-        push hl
 selector:
         ld a,(de)
         inc de
@@ -44,12 +43,11 @@ selector:
         or a
         jr z,scan_found
         djnz selector
-        pop hl
+        ld l,c
 scan_next:
         inc l
         jr nz,scan_loop
         scf
         ret
 scan_found:
-        pop de
         ret
