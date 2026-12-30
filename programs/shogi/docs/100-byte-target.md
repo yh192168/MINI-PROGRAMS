@@ -2,7 +2,7 @@
 
 ## Current objective
 
-The original milestone was **100 bytes for a flat DOS COM entry-point component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. It was exceeded by the **75-byte entry-point profile**. The smallest verified DOS 8086 full-board scanning callable payload is **61 bytes** and uses a narrower, caller-preloaded occupancy ABI. The next targets on this specific 8086 full-board track are 74 bytes for the entry-point profile and 60 bytes for the preloaded full-board selector. Smaller 8086 and Z80 helpers exist, but accept a selected source piece or precomputed direction mask and therefore belong to separate calling-contract categories. The [cross-architecture microcomponent matrix](microcomponent-size-matrix.md) records those separately. None of these components is a complete Shogi game: they do not read human input, print moves, implement full Shogi rules, or search strategically.
+The original milestone was **100 bytes for a flat DOS COM entry-point component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. It was exceeded by the **75-byte entry-point profile**. The smallest verified DOS 8086 full-board scanning register-preloaded COM payload is **61 bytes** and uses a narrower, caller-preloaded occupancy ABI. The next targets on this specific 8086 full-board track are 74 bytes for the entry-point profile and 60 bytes for the preloaded full-board selector. Smaller 8086 and Z80 helpers exist, but accept a selected source piece or precomputed direction mask and therefore belong to separate calling-contract categories. The [cross-architecture microcomponent matrix](microcomponent-size-matrix.md) records those separately. None of these components is a complete Shogi game: they do not read human input, print moves, implement full Shogi rules, or search strategically.
 
 The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,144-byte Linux terminal program remains the most useful human-playable standard-start baseline, but it is a separately scoped USI subset rather than a fully adjudicated tournament engine.
 
@@ -31,13 +31,13 @@ The 63-byte predecessor retains separate White-piece classes and an empty-square
 
 The **75-byte entry-point profile** remains the smallest self-initializing COM candidate in this series. It uses the compact piece classes Pawn/Lance=1, Knight=2, Silver=3, Gold=4, Bishop=5, Rook=6, King=7; the caller supplies this encoded board at the fixed mailbox address. Its ordinary and `-Ox` images both passed 71 cases in [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703), SHA-256 `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
 
-The **61-byte register-preloaded COM payload** omits register/table-address setup and additionally uses an occupancy-only board ABI. Caller preconditions: DS addresses the board and code tables; BX=`piece_masks` (base of the seven-byte mask table); BP=direction-table base; DI=mailbox start; CX=130; DF=0. Black classes are Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6. Empty squares and every White piece are collapsed to `80h`; sentinel cells are `FFh`. On success it returns DI=target, BX=source, CF=0; on no move it returns CF=1. This ABI intentionally discards White-piece identity and does not distinguish a capture from an empty destination; that information is not needed by this one-step candidate selector. It is separate from the 75-byte entry-point and 63-byte callable profiles.
+The **61-byte register-preloaded COM payload** omits register/table-address setup and additionally uses an occupancy-only board ABI. Caller preconditions: DS addresses the board and code tables; BX=`piece_masks` (base of the seven-byte mask table); BP=direction-table base; DI=mailbox start; CX=130; DF=0. Black classes are Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6. Empty squares and every White piece are collapsed to `80h`; sentinel cells are `FFh`. On success it returns DI=target, BX=source, CF=0; on no move it returns CF=1. This ABI intentionally discards White-piece identity and does not distinguish a capture from an empty destination; that information is not needed by this one-step candidate selector. It is separate from the 75-byte entry-point and 63-byte preloaded COM profiles.
 
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
 The 95-byte no-`CLD` entry-point build was **not accepted**: the emulator test deliberately starts with EFLAGS=0x400, which sets DF=1. Because that candidate used `LODSB` without clearing DF or declaring a DF=0 caller precondition, it read the direction table backwards and produced an invalid move. The accepted 75-byte entry-point profile executes `CLD`. The later 68/64/63-byte payloads are explicitly callable routines with a DF=0 precondition, so their tests initialize EFLAGS=0 and do not claim to be self-initializing entry points.
 
-## Related smaller callable helpers
+## Related smaller selected-source payloads
 
 The 8086 45-byte piece-aware single-source COM payload, 8086 27-byte generic direction-mask COM payload, and Z80 21-byte vector-list subroutine are smaller but do not scan the board for a source piece. Their input contracts and exact byte accounting are in the [cross-architecture microcomponent matrix](microcomponent-size-matrix.md). They must not be described as smaller full-board selectors or playable Shogi programs.
 
@@ -45,10 +45,10 @@ The 8086 45-byte piece-aware single-source COM payload, 8086 27-byte generic dir
 
 - File format: flat DOS COM binary; NASM 3.01; strict 8086 instruction set for the current baseline.
 - Input: caller-supplied 10×13 mailbox at segment offset 1001h, with a leading 00h guard at 1000h.
-- Board encoding is candidate-specific. The 75-byte entry-point and 63-byte callable profiles use compact Pawn/Lance and piece classes; the 61-byte callable profile uses Knight=00h, Black classes 01h–06h, 80h for empty or any White piece, and FFh for sentinels. Older 91/96-byte candidates use the original eight piece codes.
+- Board encoding is candidate-specific. The 75-byte entry-point and 63-byte callable profiles use compact Pawn/Lance and piece classes; the 61-byte preloaded COM profile uses Knight=00h, Black classes 01h–06h, 80h for empty or any White piece, and FFh for sentinels. Older 91/96-byte candidates use the original eight piece codes.
 - Side: Black only.
-- Move result: candidate-specific ABI. The 75-byte entry-point profile returns source in DI, target in BX and status in CF. The 61-byte preloaded payload returns target in DI, source in BX and status in CF.
-- Direction flag: the 75-byte entry-point profile executes `CLD`; the 68/64/63/61-byte callable profiles require the caller to enter with DF=0 and do not clear it. Their tests preload DF=0. The rejected 95-byte experiment omitted `CLD` while assuming DF=0, and failed when entered with DF=1.
+- Move result: candidate-specific ABI. The 75-byte entry-point profile returns source in DI, target in BX and status in CF. The 61-byte register-preloaded COM payload returns target in DI, source in BX and status in CF.
+- Direction flag: the 75-byte entry-point profile executes `CLD`; the 68/64/63/61-byte preloaded COM payloads require the caller to enter with DF=0 and do not clear it. Their tests preload DF=0. The rejected 95-byte experiment omitted `CLD` while assuming DF=0, and failed when entered with DF=1.
 - Movement scope: the current experiment checks one step for every direction, including sliders; it does not trace slider rays.
 - Excluded: board setup, input/output, turn management, captures-to-hand, promotion, drops, king safety, check/checkmate and repetition.
 
@@ -69,7 +69,7 @@ The 63-byte image is a register-preloaded DOS COM-format payload, not a self-ini
 
 The 64-byte predecessor retained a dummy zero mask at table index zero and used a sign-only source skip. The 63-byte version uses `JLE` to skip zero sentinel and negative empty/White cells, allowing the dummy byte to be removed. Both images are independently tested against the same 71 cases.
 
-## Preloaded 61-byte occupancy-only callable ABI
+## Preloaded 61-byte occupancy-only COM-payload ABI
 
 The 61-byte image is a register-preloaded DOS COM-format payload, not a self-initializing COM entry point or a normal function-call subroutine. Its input contract is narrower than the 63-byte profile because it collapses all opponent pieces and empty squares into one occupancy value:
 
