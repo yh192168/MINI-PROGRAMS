@@ -1370,13 +1370,13 @@ produce the smallest verified image; `-O0` is one byte larger and
 The input parser converted the two USI coordinates with two copies of the
 same seven-byte sequence:
 
-\`LODSW / SUB AX,5F31h / AAD / STOSB\`
+`LODSW / SUB AX,5F31h / AAD / STOSB`
 
 Each sequence reads one pair of ASCII characters, converts the file/rank
 pair to the mailbox coordinate byte, and writes the compacted result into
 the input buffer. The duplicate was replaced with one loop:
 
-\`MOV CL,2 / LODSW / SUB AX,5F31h / AAD / STOSB / LOOP\`
+`MOV CL,2 / LODSW / SUB AX,5F31h / AAD / STOSB / LOOP`
 
 The loop body is seven bytes and the setup/branch cost four bytes, for
 eleven bytes total instead of fourteen. This removes **three bytes**.
@@ -1390,9 +1390,9 @@ to the existing checks that DOS AH=0Ah preserves CX, CH remains zero at
 every generator entry, and the consumed-code input buffer is not executed
 after it is overwritten.
 
-- v82 size: **278 B** in NASM 3.01 default and \`-Ox\`.
-- Default and \`-Ox\` are byte-identical.
-- SHA-256: \`9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722\`.
+- v82 size: **278 B** in NASM 3.01 default and `-Ox`.
+- Default and `-Ox` are byte-identical.
+- SHA-256: `9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722`.
 - GitHub Actions [run 52656117259](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52656117259)
   passed exact-size checks, byte comparison, the full v79 movement/interaction
   matrix, and the new first-generator-CX-zero assertion for both binaries.
@@ -1401,3 +1401,39 @@ v82 retains the 32-KiB DOS COM segment-memory precondition and the reduced
 Shogi rule scope. It is not standard Shogi: captures are discarded, and
 promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
 pawn-drop mate, checkmate adjudication, and repetition are not implemented.
+
+
+## 2026-12-30 — v83: use DI for the board cursor and BP for the target pair (276 bytes)
+
+v82 kept the source-square cursor in BP and the user's target coordinate
+pair in the input buffer. That required BP-based zero-displacement memory
+operands, which encode with an extra displacement byte on the 8086.
+v83 changes the register allocation:
+
+- The parsed target pair is loaded once into BP with MOV BP,[DI-2].
+- DI becomes the board scan cursor, initialized to board.
+- The scan reads the current square with MOV AL,[DI] and advances DI
+  at the existing scan continuation.
+- The source-piece ownership check and source-square exchange use
+  [DI], which has a shorter 8086 encoding than [BP].
+- The generated candidate pair is built from DI and compared directly
+  with BP using a register-register comparison.
+
+This removes the scan's MOV SI,BP / LODSB pair in favor of the shorter
+MOV AL,[DI], shortens the source-piece XOR and both source-square XCHG
+instructions, and replaces the memory target comparison with a
+register-register comparison. The one-time MOV BP,[DI-2] load is smaller
+than the combined savings.
+
+- v83 size: **276 B** in NASM 3.01 default and -Ox.
+- Default and -Ox are byte-identical.
+- SHA-256: 99b007804fe5764ca0eaa250970ed707aa3319cd0d3df71870395306b962d7ad.
+- GitHub Actions [run 52657882980](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52657882980)
+  passed exact-size and byte-comparison checks plus the full initial-board,
+  movement, capture/blocker, long Lance, failed-input retry, CPU no-move,
+  CX/CH, and consumed-code input-buffer lifetime suite for both builds.
+
+v83 retains the 32-KiB DOS COM segment-memory precondition and all v82
+reduced-rule limitations. It is not standard Shogi: captures are discarded,
+and promotion, drops, nifu, dead-rank restrictions, king safety/check
+evasion, pawn-drop mate, checkmate adjudication, and repetition are absent.
