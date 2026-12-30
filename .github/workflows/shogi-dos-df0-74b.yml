@@ -1,0 +1,66 @@
+name: Shogi DOS COM 74-byte DF0 selector experiment
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "programs/shogi/dos8086/shogi_first_move_compact.asm"
+      - "programs/shogi/dos8086/shogi_first_move_compact_df0.asm"
+      - "programs/shogi/tests/shogi_first_move_compact_test.py"
+      - "programs/shogi/tests/shogi_first_move_compact_df0_test.py"
+      - "programs/shogi/tests/dos8086_movegen_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/shogi-dos-df0-74b.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "programs/shogi/dos8086/shogi_first_move_compact.asm"
+      - "programs/shogi/dos8086/shogi_first_move_compact_df0.asm"
+      - "programs/shogi/tests/shogi_first_move_compact_test.py"
+      - "programs/shogi/tests/shogi_first_move_compact_df0_test.py"
+      - "programs/shogi/tests/dos8086_movegen_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/shogi-dos-df0-74b.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-df-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm=3.01-1 python3-venv
+          test "$(nasm -v)" = "NASM version 3.01"
+      - name: Install Unicorn
+        run: |
+          python3 -m venv build/venv
+          build/venv/bin/python -m pip install --upgrade pip
+          build/venv/bin/python -m pip install unicorn
+      - name: Assemble baseline and DF=0 candidate
+        run: |
+          mkdir -p build
+          nasm -f bin programs/shogi/dos8086/shogi_first_move_compact.asm -o build/shogi-compact-75.com
+          nasm -f bin programs/shogi/dos8086/shogi_first_move_compact_df0.asm -o build/shogi-compact-df0.com
+          nasm -Ox -f bin programs/shogi/dos8086/shogi_first_move_compact_df0.asm -o build/shogi-compact-df0-opt.com
+          test "$(wc -c < build/shogi-compact-75.com)" -eq 75
+          test "$(wc -c < build/shogi-compact-df0.com)" -eq 74
+          cmp build/shogi-compact-df0.com build/shogi-compact-df0-opt.com
+          sha256sum build/shogi-compact-75.com build/shogi-compact-df0.com
+      - name: Run DF=1 compatibility baseline
+        run: |
+          build/venv/bin/python programs/shogi/tests/shogi_first_move_compact_test.py build/shogi-compact-75.com
+      - name: Run DF=0 candidate tests
+        run: |
+          build/venv/bin/python programs/shogi/tests/shogi_first_move_compact_df0_test.py build/shogi-compact-df0.com
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shogi-dos-compact-75b-vs-df0-74b
+          path: |
+            build/shogi-compact-75.com
+            build/shogi-compact-df0.com
+          if-no-files-found: error
