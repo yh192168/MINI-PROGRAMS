@@ -67,12 +67,11 @@ restrictions, king safety, check evasion, uchifuzume, checkmate or repetition.
 The computer returns a deterministic one-step pseudo-legal reply; it does not
 search for a winning move. Captures are discarded.
 
-These interaction prototypes are retained as a separate playable-loop
-benchmark. They are not the active 100-byte track. The active target is a
-caller-board move-selector component described in
-[docs/100-byte-target.md](../docs/100-byte-target.md); it is not a complete
-game. The historical 300-byte human-playable target is preserved in
-[docs/300-byte-target.md](../docs/300-byte-target.md).
+These interaction prototypes are retained as a separate game-loop
+benchmark. The smaller selector experiments are documented separately below
+and in [docs/100-byte-target.md](../docs/100-byte-target.md); they are not
+complete games. The historical 300-byte human-playable target is preserved
+in [docs/300-byte-target.md](../docs/300-byte-target.md).
 
 ## Entry-point COM profile: 75 bytes
 
