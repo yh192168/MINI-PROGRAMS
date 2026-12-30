@@ -91,22 +91,22 @@ candidate was run through the same interaction test before it was counted.
 
 | Profile | Bytes | SHA-256 prefix / full hash | Result |
 |---|---:|---|---|
-| GCC 15.2, shared search + capacity proof + mailbox memset + sparse BSS start | **4,048** | `368fb14b20a8dbb19dd41b03ef57d3dd37d0962cb35c62c3d77e428df21bcc56` | Current minimum |
+| GCC 15.2, sparse BSS start + mailbox memset | **4,048** | `368fb14b20a8dbb19dd41b03ef57d3dd37d0962cb35c62c3d77e428df21bcc56` | Current minimum |
 | GCC 15.2, static 81-byte start-board image | 4,064 | `009c66951beada8df59764c2e2a3cc7387ad49be1dbdd374bdbbd0513efa89b0` | +16 B |
 | GCC 15.2, symmetric back rank + BSS start | 4,080 | `61843148b2e6491176efaf850f21d67ecc1313d5a4ab3c31a7876589d0e03aa4` | +32 B |
 | GCC 15.2, BSS start + reverse index | 4,096 | `2f92d307a3ed857cae7f16f292ee04795abfc337881bff15889b9ecc7f452009` | +48 B |
 | GCC 15.2, mailbox memset + explicit start clearing | 4,128 | `dc7f02c9c88c946c23898eea41eaa8c5c07a35edc50fccf6c3273cedb331911e` | +80 B |
 | GCC 15.2, loop initialization baseline | 4,144 | `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2` | +96 B |
-| GCC, shared search, default capacity checks | 4,176 | `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0` | +96 B |
-| GCC, shared search + trusted generated moves | 4,208 | `6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889` | +112 B |
-| GCC, trusted generated moves | 4,496 | `fdb5d98ebf1038b5a1fddcbcdf67744c24110c621d45e6ae0dd4fb0f9bc1cbee` | +400 B |
-| GCC, one-load baseline | 4,816 | `8b8c0882d831889790e33953848cb006fe2fd20a1cda63fe745baf0a996caacb` | +720 B |
-| Clang, shared search + capacity proof + mailbox memset + BSS start | 5,174 | `0d0cde8f1c99154538f3c9e7422ed9482b424c8bcf98ebb46367a8f269599aae` | +1,078 B |
-| Clang, shared search + capacity proof + mailbox memset | 5,238 | `ff8af83b5326f6d01efd59d2c644dcd65403939691dba6d3ee2325733c4e31e7` | +1,142 B |
-| Clang, shared search + proven capacity | 5,254 | `44438d582d5fe34004831242cd4f314e24e2f24ce407427be4da3850f74ff23e` | +1,158 B |
-| Clang, shared search, default capacity checks | 5,286 | `7f1b63436dd770c13f4aecc1ff1ecae1dff04f0bb3a6d7e01df5c0a8e8c30818` | +1,190 B |
-| Clang, trusted generated moves | 5,526 | `b6393f4a02ed5f3932bdf099e8c213b245aa5a37995cda359c37f8592a7fbab9` | +1,430 B |
-| Clang, one-load baseline | 5,814 | `9c5cf514c19aabfafcfcefa9ce6d0d437fa569f519346b8b95d459ef527725f5` | +1,718 B |
+| GCC, shared search, default capacity checks | 4,176 | `e577a0d8a5bec8ddc66a2cc396dba03f33c5292d3281d9e3ddbbd3bf0ad67bc0` | +128 B |
+| GCC, shared search + trusted generated moves | 4,208 | `6700d52a10de3b71caed95501837af26d730dbc679db05f008de82f2e907b889` | +160 B |
+| GCC, trusted generated moves | 4,496 | `fdb5d98ebf1038b5a1fddcbcdf67744c24110c621d45e6ae0dd4fb0f9bc1cbee` | +448 B |
+| GCC, one-load baseline | 4,816 | `8b8c0882d831889790e33953848cb006fe2fd20a1cda63fe745baf0a996caacb` | +768 B |
+| Clang, shared search + capacity proof + mailbox memset + BSS start (non-sparse) | 5,174 | `0d0cde8f1c99154538f3c9e7422ed9482b424c8bcf98ebb46367a8f269599aae` | +1,126 B |
+| Clang, shared search + capacity proof + mailbox memset | 5,238 | `ff8af83b5326f6d01efd59d2c644dcd65403939691dba6d3ee2325733c4e31e7` | +1,190 B |
+| Clang, shared search + proven capacity | 5,254 | `44438d582d5fe34004831242cd4f314e24e2f24ce407427be4da3850f74ff23e` | +1,206 B |
+| Clang, shared search, default capacity checks | 5,286 | `7f1b63436dd770c13f4aecc1ff1ecae1dff04f0bb3a6d7e01df5c0a8e8c30818` | +1,238 B |
+| Clang, trusted generated moves | 5,526 | `b6393f4a02ed5f3932bdf099e8c213b245aa5a37995cda359c37f8592a7fbab9` | +1,478 B |
+| Clang, one-load baseline | 5,814 | `9c5cf514c19aabfafcfcefa9ce6d0d437fa569f519346b8b95d459ef527725f5` | +1,766 B |
 
 The Clang comparison used Ubuntu Clang **21.1.8 (6ubuntu1)** with `-Oz`,
 the same freestanding source set, linker script, ELF metadata minimizer, and
