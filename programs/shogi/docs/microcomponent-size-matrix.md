@@ -32,7 +32,7 @@ ret
 
 The 10 data bytes are one shared eight-direction sequence plus the two Knight jumps. The caller points DE at the correct contiguous slice and sets B to its length. HL is the source address and C preserves its low byte; H remains the page for all candidate targets. The board uses `80h` for an empty or White-occupied square and any other value for a blocked square. A found destination returns with Z set and HL equal to the destination. No found destination returns with Z clear and B equal to zero.
 
-The code depends on the caller keeping source, target, and direction data addressable in the same 256-byte page. The 21-byte image does not select a source piece, choose its vector slice, initialise a board, read input, display a move, trace slider rays, handle promotion/hands/drops/check, or start itself through a platform loader.
+The code depends on the caller keeping the source and candidate target squares in the same 256-byte page because only L is updated. The vector list is read through DE and may reside elsewhere in the 64KB address space. The 21-byte image does not select a source piece, choose its vector slice, initialise a board, read input, display a move, trace slider rays, handle promotion/hands/drops/check, or start itself through a platform loader.
 
 Zilog's official manual specifies that DJNZ decrements B, uses a two-byte relative encoding, and leaves condition flags unaffected. That is the key to this loop: the Z flag from `CP 80h` survives DJNZ, so the same one-byte `RET Z` can signal a found candidate without a separate status instruction. See [Zilog Z80 CPU User Manual, DJNZ, page 278](https://www.zilog.com/docs/z80/um0080.pdf#page=292).
 
@@ -56,7 +56,7 @@ This is the smallest self-initialising DOS COM entry profile in the current 8086
 
 ## What the sizes do not mean
 
-- The 21 B, 27 B, 45 B, 61 B and 75 B entries implement different calling conventions and different amounts of source selection. They are **not directly comparable as complete programs**.
+- The 21 B, 27 B, 45 B, 61 B and 75 B entries implement different calling conventions and different amounts of source selection. Their raw helper sizes are useful engineering measurements, but they are **not directly comparable as complete programs**.
 - The 21 B and 27 B routines test one selected piece. Their caller must select a source and provide a piece-specific direction representation.
 - The 61 B routine scans a board but does not provide board setup, move input/output, turn management, full move rules, or game adjudication.
 - The 75 B image is an entry-point COM profile but still relies on caller-provided board state.
