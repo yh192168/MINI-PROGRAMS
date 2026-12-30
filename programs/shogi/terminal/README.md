@@ -35,7 +35,7 @@ conventional ELF metadata may report it as unusual.
 - SHA-256: `ca940c1ff7094ef3904557812360dec64f9151b1fd80cddd66af9ca5318c0f25`
 - Reproduction: `make terminal-size-i386-overlap`
 - Verification: Makefile build, packed executable, terminal interaction test,
-  and independent size matrix passed in [CI run 52772995108](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52770139208). The same run also passed the hand-count formatter test for every count from 0 through 18.
+  and independent size matrix passed in [CI run 52772995108](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52772995108). The same run also passed the hand-count formatter test for every count from 0 through 18.
 - Runtime: Linux i386; x86-64 Linux requires IA32 compatibility. Not a macOS or ARM executable.
 
 The conventional, sectionless ELF32 build remains available and reproducible with
