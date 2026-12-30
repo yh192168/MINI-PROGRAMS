@@ -10,6 +10,9 @@ on:
       - "programs/shogi/tests/z80_first_move_packed_test.py"
       - "programs/shogi/tests/z80_first_move_inline_test.py"
       - "programs/shogi/tests/z80_first_move_signpacked_test.py"
+      - "programs/shogi/tests/z80_first_move_packed_test.py"
+      - "programs/shogi/tests/z80_first_move_inline_test.py"
+      - "programs/shogi/tests/z80_first_move_signpacked_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
@@ -58,7 +61,7 @@ jobs:
       - name: Upload zero-empty Z80 binary
         uses: actions/upload-artifact@v4
         with:
-          name: shogi-z80-single-source-v2
+          name: shogi-z80-selector-candidates
           path: |
             build/shogi-z80-single-source-v2.bin
             build/shogi-z80-first-move.bin
