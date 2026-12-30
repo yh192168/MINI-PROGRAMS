@@ -1348,18 +1348,56 @@ suite. The measured output sizes were:
 
 | NASM option | Size | SHA-256 | Result |
 |---|---:|---|---|
-| default | 281 B | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Baseline |
-| \`-O0\` | 282 B | \`6ad9b6774a1b57b6ee82d06bb1a58e9a42a50553308401d2febffe076936b2c9\` | +1 B |
-| \`-O1\` | 324 B | \`3768e6631bcac187d2e1e3232b9b07b40fd94331722804c1a468978c7ae33f6f\` | +43 B |
-| \`-O2\` | 281 B | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Same as baseline |
-| \`-Ox\` | 281 B | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Same as baseline |
+| default | 281 B | `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06` | Baseline |
+| `-O0` | 282 B | `6ad9b6774a1b57b6ee82d06bb1a58e9a42a50553308401d2febffe076936b2c9` | +1 B |
+| `-O1` | 324 B | `3768e6631bcac187d2e1e3232b9b07b40fd94331722804c1a468978c7ae33f6f` | +43 B |
+| `-O2` | 281 B | `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06` | Same as baseline |
+| `-Ox` | 281 B | `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06` | Same as baseline |
 
 GitHub Actions [run 52653921807](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52653921807)
 assembled all profiles, measured their exact sizes and hashes, and passed
-the complete test suite for default, \`-Ox\`, \`-O0\`, \`-O1\`, and \`-O2\`.
+the complete test suite for default, `-Ox`, `-O0`, `-O1`, and `-O2`.
 The workflow now pins the size and SHA-256 of each explicit optimization
-level and checks that \`-O2\` is byte-identical to default.
+level and checks that `-O2` is byte-identical to default.
 
-The sweep did not improve the 281-byte minimum. NASM \`-O2\` and \`-Ox\`
-produce the smallest verified image; \`-O0\` is one byte larger and
-\`-O1\` is substantially larger for this source.
+The sweep did not improve the 281-byte minimum. NASM `-O2` and `-Ox`
+produce the smallest verified image; `-O0` is one byte larger and
+`-O1` is substantially larger for this source.
+
+
+## 2026-12-30 — v82: share the two coordinate-conversion sequences (278 bytes)
+
+The input parser converted the two USI coordinates with two copies of the
+same seven-byte sequence:
+
+\`LODSW / SUB AX,5F31h / AAD / STOSB\`
+
+Each sequence reads one pair of ASCII characters, converts the file/rank
+pair to the mailbox coordinate byte, and writes the compacted result into
+the input buffer. The duplicate was replaced with one loop:
+
+\`MOV CL,2 / LODSW / SUB AX,5F31h / AAD / STOSB / LOOP\`
+
+The loop body is seven bytes and the setup/branch cost four bytes, for
+eleven bytes total instead of fourteen. This removes **three bytes**.
+
+The parser already receives CX preserved by DOS AH=0Ah, and CH is zero
+under the existing initialization and ABI invariant. Setting CL to two
+therefore makes CX=0002h. Two iterations consume it to CX=0000h before
+the first move-generator call. The v82 test harness adds an explicit
+assertion that the first move-generator entry sees CX=0000h, in addition
+to the existing checks that DOS AH=0Ah preserves CX, CH remains zero at
+every generator entry, and the consumed-code input buffer is not executed
+after it is overwritten.
+
+- v82 size: **278 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722\`.
+- GitHub Actions [run 52656117259](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52656117259)
+  passed exact-size checks, byte comparison, the full v79 movement/interaction
+  matrix, and the new first-generator-CX-zero assertion for both binaries.
+
+v82 retains the 32-KiB DOS COM segment-memory precondition and the reduced
+Shogi rule scope. It is not standard Shogi: captures are discarded, and
+promotion, drops, nifu, dead-rank restrictions, king safety/check evasion,
+pawn-drop mate, checkmate adjudication, and repetition are not implemented.
