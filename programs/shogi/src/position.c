@@ -8,11 +8,8 @@ void position_start(Position *p)
         LANCE, KNIGHT, SILVER, GOLD, KING, GOLD, SILVER, KNIGHT, LANCE
     };
     /* Files are indexed left-to-right as 9, 8, ..., 1. */
-    static const uint8_t white_hand_rank[9] = {
+    static const uint8_t hand_rank[9] = {
         0, ROOK, 0, 0, 0, 0, 0, BISHOP, 0
-    };
-    static const uint8_t black_hand_rank[9] = {
-        0, BISHOP, 0, 0, 0, 0, 0, ROOK, 0
     };
 
 /* Terminal-only contract: p points to static BSS storage already zeroed by the ELF loader.
@@ -29,11 +26,11 @@ void position_start(Position *p)
     /* Board index = rank * 9 + file. Black starts at the bottom. */
     for (int file = 0; file < 9; ++file) {
         p->board[file] = MAKE_PIECE(1, back_rank[file]);
-        p->board[9 + file] = white_hand_rank[file]
+        p->board[9 + file] = hand_rank[file]
             ? MAKE_PIECE(1, white_hand_rank[file]) : EMPTY;
         p->board[2 * 9 + file] = MAKE_PIECE(1, PAWN);
         p->board[6 * 9 + file] = MAKE_PIECE(0, PAWN);
-        p->board[7 * 9 + file] = black_hand_rank[file]
+        p->board[7 * 9 + file] = hand_rank[8 - file]
             ? MAKE_PIECE(0, black_hand_rank[file]) : EMPTY;
         p->board[8 * 9 + file] = MAKE_PIECE(0, back_rank[file]);
     }
