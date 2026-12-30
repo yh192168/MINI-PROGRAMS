@@ -21,8 +21,8 @@ This index inventories the preserved Git branches from the original MINI-SHOGI d
   - Z80 precomputed-target scanner: **9 B**, 71 oracle cases, CI [52687703490](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52687703490). It receives caller-expanded target addresses; not a move generator.
   - SM83 selected-source vector-list selector: **20 B**, 10 B code + 10 B data, 71 oracle cases, CI [52689583139](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583139).
   - DOS 8086 compact selector: **74 B** when entry DF=0, 71 oracle cases; 75 B version remains the DF-independent entry variant. CI [52688770796](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52688770796).
-- Complete text-only game regression: **4,144 B** Linux x86-64 stripped/trimmed ELF, unchanged SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`, CI [52689583084](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52689583084).
-- The measurements are not interchangeable: each helper excludes caller work under a different ABI; none is a playable Shogi game. The 4,144 B terminal ELF remains the complete human-playable artifact measured in this experiment.
+- Complete text-only game regression: **4,128 B** Linux x86-64 stripped/trimmed ELF, SHA-256 `94c71f4a35d0d1df163a903270ed4168276c8479dc170fc57df53f19f3459577`, default Makefile build/test CI [52690980719](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52690980719). The 4,144 B startup profile is retained as a previous measurement.
+- The measurements are not interchangeable: each helper excludes caller work under a different ABI; none is a playable Shogi game. The 4,128 B terminal ELF is the complete human-playable artifact measured in this experiment.
 
 The historical mainline summary below describes the repository state recorded when this branch archive was first assembled. It does not include, or imply acceptance of, the isolated 2026-12-30 follow-up branch above.
 
