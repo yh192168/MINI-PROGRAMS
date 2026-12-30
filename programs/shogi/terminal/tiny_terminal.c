@@ -112,7 +112,12 @@ static void board(void)
 
 static void hand(int side)
 {
+#ifdef MINI_SHOGI_HAND_COUNTS_LT20
+    /* Prefix 2 + seven entries of at most 4 bytes + newline = 31. */
+    char b[32];
+#else
     char b[48];
+#endif
     int n = 0;
     b[n++] = side ? 'W' : 'B';
     b[n++] = ':';
