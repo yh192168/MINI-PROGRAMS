@@ -25,6 +25,7 @@ scan_loop:
         add a,a
         jr nc,scan_next
         ld c,l
+        ld a,b
         and 0x0f
         ld e,a
         ld a,b
