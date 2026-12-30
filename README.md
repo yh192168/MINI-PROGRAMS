@@ -14,7 +14,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 
 | Project | Work directory | Current verified direction |
 |---|---|---|
-| Shogi | [programs/shogi](programs/shogi/README.md) | **4,144 B** freestanding Linux x86-64 text-only human-vs-computer game; **60 B** Z80 packed-board full-board selector; **79 B** Z80 compact-class full-board selector; **20 B** Z80 caller-preloaded helper; **26 B** 8086 matched-operation helper; **91 B** 8086 board-scanning selector; 145 B pseudo-legal generator; 288 B reduced-rule interaction prototype |
+| Shogi | [programs/shogi](programs/shogi/README.md) | **4,144 B** freestanding Linux x86-64 text-only human-vs-computer game; **53 B** Z80 inline packed-board full-board selector; 60 B Z80 packed-board selector; 79 B Z80 compact-class selector; 20 B Z80 caller-preloaded helper; 26 B 8086 matched-operation helper; 91 B 8086 board-scanning selector; 145 B pseudo-legal generator; 288 B reduced-rule interaction prototype |
 | Othello | [programs/othello](programs/othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **47 B** DOS 8086 COM v30 selector (NO_MOVE supported); **45 B** v32 fast path when a legal move is guaranteed; **42 B** v33 when the first empty square is legal; **39 B** v35 SI-preloaded payload and **31 B** v36 register-preloaded payload (not standalone); 115 B explicit PASS/END DOS profile |
 | Chess | [programs/chess](programs/chess/README.md) | **3,536 B** stripped freestanding Linux x86-64 FEN-to-legal-UCI ELF; 8 valid / 7 invalid FEN tests |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,124 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
