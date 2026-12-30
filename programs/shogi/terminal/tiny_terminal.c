@@ -187,6 +187,18 @@ static int apply_human(const char *s)
 #endif
     if (n == 4 && s[1] == '*') {
         Drop d;
+#ifdef MINI_SHOGI_DROP_SWITCH
+        switch (s[0]) {
+        case 'P': d.kind = PAWN; break;
+        case 'L': d.kind = LANCE; break;
+        case 'N': d.kind = KNIGHT; break;
+        case 'S': d.kind = SILVER; break;
+        case 'G': d.kind = GOLD; break;
+        case 'B': d.kind = BISHOP; break;
+        case 'R': d.kind = ROOK; break;
+        default: return 0;
+        }
+#else
         int k;
 #ifdef MINI_SHOGI_REUSE_GLYPH_NAMES
         for (k = 0; k < 7 && s[0] != names[k + 1]; ++k) {}
@@ -194,8 +206,10 @@ static int apply_human(const char *s)
         static const char pieces[] = "PLNSGBR";
         for (k = 0; k < 7 && s[0] != pieces[k]; ++k) {}
 #endif
-        if (k == 7 || !square(s[2], s[3], &d.to)) return 0;
+        if (k == 7) return 0;
         d.kind = (uint8_t)(k + PAWN);
+#endif
+        if (!square(s[2], s[3], &d.to)) return 0;
         return position_apply_drop_if_king_safe(&game, d);
     }
     if ((n != 4 && n != 5) || (n == 5 && s[4] != '+')) return 0;
