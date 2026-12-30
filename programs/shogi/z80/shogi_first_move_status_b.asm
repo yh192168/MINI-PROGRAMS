@@ -22,12 +22,12 @@ first_move:
 scan_loop:
         ld a,(hl)
         ld b,a
+        and 0x0f
+        ld e,a
+        ld a,b
         add a,a
         jr nc,scan_next
         ld c,l
-        ld a,b
-        and 0x0f
-        ld e,a
         ld a,b
         rrca
         rrca
