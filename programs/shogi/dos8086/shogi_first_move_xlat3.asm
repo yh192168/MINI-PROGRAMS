@@ -31,8 +31,8 @@ org 0x100
     push di
     cbw
     add di,ax
-    test byte [di],0x80
-    js .emit
+    cmp byte [di],0x80
+    je .emit
     pop di
 .loop:
     loop .direction
