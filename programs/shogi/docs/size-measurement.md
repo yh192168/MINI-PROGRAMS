@@ -887,13 +887,40 @@ NASM 3.01 optimization-level sweep for the v79 source (2026-12-30)
 
 | Option | File bytes | SHA-256 | Test result |
 |---|---:|---|---|
-| default | 281 | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Passed |
-| \`-O0\` | 282 | \`6ad9b6774a1b57b6ee82d06bb1a58e9a42a50553308401d2febffe076936b2c9\` | Passed |
-| \`-O1\` | 324 | \`3768e6631bcac187d2e1e3232b9b07b40fd94331722804c1a468978c7ae33f6f\` | Passed |
-| \`-O2\` | 281 | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Passed |
-| \`-Ox\` | 281 | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Passed |
+| default | 281 | `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06` | Passed |
+| `-O0` | 282 | `6ad9b6774a1b57b6ee82d06bb1a58e9a42a50553308401d2febffe076936b2c9` | Passed |
+| `-O1` | 324 | `3768e6631bcac187d2e1e3232b9b07b40fd94331722804c1a468978c7ae33f6f` | Passed |
+| `-O2` | 281 | `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06` | Passed |
+| `-Ox` | 281 | `acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06` | Passed |
 
 [GitHub Actions run 52653921807](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52653921807)
-assembled and tested every profile. NASM \`-O2\` and \`-Ox\` both emit the
+assembled and tested every profile. NASM `-O2` and `-Ox` both emit the
 same 281-byte executable as the default configuration. No optimization
 level improves the existing v79 minimum.
+
+
+DOS 8086 reduced-rule Shogi interaction profile v82 (2026-12-30)
+
+| Version | Optimization | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| v82 | Share the two coordinate-conversion sequences with a CX=2 loop | **278** | \`9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722\` | Current smallest verified |
+| v79 | Share generator success/failure RET via OF-preserving fallthrough | 281 | \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\` | Preceding accepted |
+
+The v82 input parser converts each pair with \`LODSW / SUB AX,5F31h / AAD / STOSB\`.
+The prior binary duplicated that seven-byte sequence twice (14 bytes).
+v82 sets CL=2, runs the sequence once, and uses \`LOOP\` to repeat it
+(11 bytes total). It saves 3 bytes. DOS AH=0Ah preserves CX and the parser
+starts with CH=0, so the loop ends with CX=0 before the first generator call.
+The emulator test harness explicitly verifies this.
+
+NASM 3.01 default and \`-Ox\` produce byte-identical 278-byte outputs.
+SHA-256: \`9de4ee8ddfbe65a6f9ec5c5cc231d34db967bf13c884e6d1f6f71df05d076722\`.
+GitHub Actions [run #52656117259](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52656117259)
+passed exact-size checks, binary comparison, all board/movement/input tests,
+CX/CH invariants, consumed-code buffer lifetime, and the first-generator
+CX-zero check for both builds.
+
+v82 retains the 32-KiB DOS segment-memory precondition and reduced-rule
+scope. It is not standard Shogi: capture-to-hand, promotion, drops, nifu,
+dead-rank restrictions, king safety/check evasion, pawn-drop mate, checkmate
+adjudication, and repetition are not implemented.
