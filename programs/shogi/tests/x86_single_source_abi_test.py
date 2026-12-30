@@ -9,7 +9,7 @@ import sys
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INTR
 from unicorn.x86_const import (
     UC_X86_REG_BX, UC_X86_REG_CS, UC_X86_REG_CX, UC_X86_REG_DS,
-    UC_X86_REG_EFLAGS, UC_X86_REG_ES, UC_X86_REG_IP, UC_X86_REG_SI,
+    UC_X86_REG_DI, UC_X86_REG_EFLAGS, UC_X86_REG_ES, UC_X86_REG_IP, UC_X86_REG_SI,
     UC_X86_REG_SP, UC_X86_REG_SS,
 )
 from shogi_move_oracle import SENTINEL, empty_board, expected_moves, start_position
@@ -18,7 +18,7 @@ LOAD = 0x0100
 RETURN = 0x0200
 BOARD_BASE = 0x2000
 BOARD = BOARD_BASE + 1
-COMMON = LOAD + 17
+COMMON = LOAD + 16
 KNIGHT = COMMON + 8
 
 # Direction-list slices match z80_single_source_v2_test.py exactly.
@@ -45,8 +45,8 @@ def compact_board(board: bytearray) -> bytearray:
 
 
 def run(image: bytes, board: bytearray, source: int, table: int, count: int):
-    if len(image) != 27:
-        raise AssertionError(f"expected 27-byte image, got {len(image)}")
+    if len(image) != 26:
+        raise AssertionError(f"expected 26-byte image, got {len(image)}")
     machine = Uc(UC_ARCH_X86, UC_MODE_16)
     machine.mem_map(0, 0x10000)
     machine.mem_write(0, bytes([0xa5]) * 0x10000)
@@ -59,7 +59,7 @@ def run(image: bytes, board: bytearray, source: int, table: int, count: int):
     machine.reg_write(UC_X86_REG_SP, 0xfffe)
     machine.reg_write(UC_X86_REG_IP, LOAD)
     machine.reg_write(UC_X86_REG_BX, BOARD + source)
-    machine.reg_write(UC_X86_REG_SI, table)
+    machine.reg_write(UC_X86_REG_DI, table)
     machine.reg_write(UC_X86_REG_CX, count)
     machine.reg_write(UC_X86_REG_EFLAGS, 0x400)  # hostile DF=1; CLD must clear it
     exits = []
@@ -75,7 +75,7 @@ def run(image: bytes, board: bytearray, source: int, table: int, count: int):
     machine.emu_start(LOAD, 0x10000, timeout=1_000_000, count=10_000)
     if exits != [0x20]:
         raise AssertionError(f"selector did not return: interrupts={exits!r}")
-    target = machine.reg_read(UC_X86_REG_BX)
+    target = machine.reg_read(UC_X86_REG_SI)
     remaining = machine.reg_read(UC_X86_REG_CX)
     flags = machine.reg_read(UC_X86_REG_EFLAGS)
     return target, remaining, bool(flags & 0x40)
