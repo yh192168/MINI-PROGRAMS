@@ -87,8 +87,9 @@ def execute(image: bytes, board: bytearray, source: int, kind: int):
     machine.pc = LOAD
     machine.ticks_to_stop = 100_000
     machine.run()
-    if not machine.halted:
-        raise AssertionError("8080 routine did not return to HLT")
+    if machine.pc != RETURN + 1:
+        raise AssertionError(
+            f"8080 routine did not return to HLT: PC={machine.pc:04x}")
     return machine.hl, machine.b, machine.f
 
 
