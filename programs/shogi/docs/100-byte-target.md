@@ -31,7 +31,7 @@ The 63-byte predecessor retains separate White-piece classes and an empty-square
 
 The **75-byte entry-point profile** remains the smallest self-initializing COM candidate in this series. It uses the compact piece classes Pawn/Lance=1, Knight=2, Silver=3, Gold=4, Bishop=5, Rook=6, King=7; the caller supplies this encoded board at the fixed mailbox address. Its ordinary and `-Ox` images both passed 71 cases in [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703), SHA-256 `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e`.
 
-The **61-byte callable payload** omits register/table-address setup and additionally uses an occupancy-only board ABI. Caller preconditions: DS addresses the board and code tables; BX=`piece_masks` (base of the seven-byte mask table); BP=direction-table base; DI=mailbox start; CX=130; DF=0. Black classes are Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6. Empty squares and every White piece are collapsed to `80h`; sentinel cells are `FFh`. On success it returns DI=target, BX=source, CF=0; on no move it returns CF=1. This ABI intentionally discards White-piece identity and does not distinguish a capture from an empty destination; that information is not needed by this one-step candidate selector. It is separate from the 75-byte entry-point and 63-byte callable profiles.
+The **61-byte register-preloaded COM payload** omits register/table-address setup and additionally uses an occupancy-only board ABI. Caller preconditions: DS addresses the board and code tables; BX=`piece_masks` (base of the seven-byte mask table); BP=direction-table base; DI=mailbox start; CX=130; DF=0. Black classes are Knight=0, Pawn/Lance=1, Silver=2, Gold=3, Bishop=4, Rook=5, King=6. Empty squares and every White piece are collapsed to `80h`; sentinel cells are `FFh`. On success it returns DI=target, BX=source, CF=0; on no move it returns CF=1. This ABI intentionally discards White-piece identity and does not distinguish a capture from an empty destination; that information is not needed by this one-step candidate selector. It is separate from the 75-byte entry-point and 63-byte callable profiles.
 
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
@@ -39,7 +39,7 @@ The 95-byte no-`CLD` entry-point build was **not accepted**: the emulator test d
 
 ## Related smaller callable helpers
 
-The 8086 45-byte piece-aware single-source selector, 8086 27-byte generic direction-mask selector, and Z80 21-byte vector-list selector are smaller but do not scan the board for a source piece. Their input contracts and exact byte accounting are in the [cross-architecture microcomponent matrix](microcomponent-size-matrix.md). They must not be described as smaller full-board selectors or playable Shogi programs.
+The 8086 45-byte piece-aware single-source COM payload, 8086 27-byte generic direction-mask COM payload, and Z80 21-byte vector-list subroutine are smaller but do not scan the board for a source piece. Their input contracts and exact byte accounting are in the [cross-architecture microcomponent matrix](microcomponent-size-matrix.md). They must not be described as smaller full-board selectors or playable Shogi programs.
 
 ## Component contract
 
@@ -54,9 +54,9 @@ The 8086 45-byte piece-aware single-source selector, 8086 27-byte generic direct
 
 This is a **move-selector component**, not a playable Shogi program or a legal-move generator for complete standard Shogi. A smaller component is not accepted just because it assembles under 100 bytes. The exact measured binary must pass the same independent oracle suite as the unoptimized reference contract.
 
-## Preloaded 63-byte callable-payload ABI
+## Preloaded 63-byte COM-payload ABI
 
-The 63-byte image is a routine payload, not a self-initializing COM entry point. Its entry contract is deliberately explicit:
+The 63-byte image is a register-preloaded DOS COM-format payload, not a self-initializing COM entry point or a normal function-call subroutine. Its entry contract is deliberately explicit:
 
 - CPU: strict 8086; assembler: NASM 3.01; flat `-f bin` output with `org 0x100`.
 - DS must address both the mailbox and the image's lookup tables.
@@ -71,7 +71,7 @@ The 64-byte predecessor retained a dummy zero mask at table index zero and used 
 
 ## Preloaded 61-byte occupancy-only callable ABI
 
-The 61-byte image is a routine payload, not a self-initializing COM entry point. Its input contract is narrower than the 63-byte profile because it collapses all opponent pieces and empty squares into one occupancy value:
+The 61-byte image is a register-preloaded DOS COM-format payload, not a self-initializing COM entry point or a normal function-call subroutine. Its input contract is narrower than the 63-byte profile because it collapses all opponent pieces and empty squares into one occupancy value:
 
 - CPU: strict 8086; assembler: NASM 3.01; flat `-f bin` output with `org 0x100`.
 - DS addresses the mailbox and both lookup tables.
