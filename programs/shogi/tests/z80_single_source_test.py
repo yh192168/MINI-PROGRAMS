@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Z80 single-source selector differential tests using the kosarev/z80 emulator."""
 from pathlib import Path
+import hashlib
 import random
 import sys
 
@@ -47,6 +48,13 @@ def assemble(path: str):
     if len(blocks) != 1:
         raise AssertionError(f"expected one binary block, got {len(blocks)}")
     addr, image = blocks[0]
+    if len(image) != 41:
+        raise AssertionError(
+            f"unexpected Z80 image size: {len(image)} bytes (expected 41)")
+    Path("build").mkdir(exist_ok=True)
+    Path("build/shogi-z80-single-source.bin").write_bytes(image)
+    digest = hashlib.sha256(image).hexdigest()
+    print(f"Z80 image: {len(image)} bytes; SHA-256 {digest}")
     tables = {
         kind: (code.get_symbol(symbol).evaluate(), count)
         for kind, (symbol, count) in TABLES.items()
