@@ -170,8 +170,8 @@ jobs:
           test "$(wc -c < build/shogi-first-move-90-opt.com)" -le 100
           test "$(wc -c < build/shogi-first-move-mask.com)" -le 100
           test "$(wc -c < build/shogi-first-move-mask-opt.com)" -le 81
-          test "$(wc -c < build/shogi-first-move-di.com)" -le 80
-          test "$(wc -c < build/shogi-first-move-di-opt.com)" -le 80
+          test "$(wc -c < build/shogi-first-move-di.com)" -le 79
+          test "$(wc -c < build/shogi-first-move-di-opt.com)" -le 79
           test "$(sha256sum build/shogi-tiny-game.com | awk '{print $1}')" = "514634c8c89e0d1dfefb6554c3bbee9b0169d7dd5ed8eb9745cbc4ab88ff9b31"
       - name: Verify all candidates against the independent move oracle
         run: |
