@@ -204,3 +204,10 @@ separate COM entry profile whose scan registers are initialized by the image.
 - The smallest verified human-playable standard-start terminal engine remains 4,144 B; it is a different and substantially broader contract.
 
 The proposed Guinness title is for a standalone program that plays Shogi. These component measurements are engineering benchmarks, **not Guinness record attempts or evidence that a complete Shogi game fits in these byte counts**. The final accepted metric, platform and evidence requirements must come from Guinness-specific guidelines.
+
+
+## Unverified ABI experiment — 9-byte Z80 precomputed-target scan
+
+A new candidate source is available at [`z80/shogi_precomputed_target_scan.asm`](../z80/shogi_precomputed_target_scan.asm). Its expected instruction encoding is 9 bytes, but this is not yet an assembler-measured or CI-verified result. Unlike the 20-byte vector-list helper, it receives caller-precomputed absolute target low bytes and contains no direction data. The caller therefore performs source-relative address generation and geometric candidate-list construction outside the measured helper. It is a narrower scan primitive, not an equivalent 9-byte replacement for the 20-byte helper.
+
+The harness is [`tests/z80_precomputed_target_scan_test.py`](../tests/z80_precomputed_target_scan_test.py). It checks the exact assembled length and compares returned targets with the independent move oracle. See [the experiment's ABI and accounting notes](z80-precomputed-target-scan.md). Do not add this candidate to the verified-size leaderboard until CI records the exact bytes, SHA-256 and passing test result.
