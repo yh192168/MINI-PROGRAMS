@@ -32,6 +32,8 @@ jobs:
         run: make -C programs/shogi terminal-size-i386
       - name: Build and test Linux-specific overlapped-header i386 ELF
         run: make -C programs/shogi terminal-size-i386-overlap
+      - name: Verify standard-start hand counts for the bounded formatter
+        run: make -C programs/shogi terminal-hand-bound-test
 
 
   size-matrix:
