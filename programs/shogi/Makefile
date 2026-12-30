@@ -14,6 +14,7 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 	-DSHOGI_MAX_MOVES=523
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
+TERMINAL_I386_FLAGS = $(TERMINAL_FLAGS) -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2
 TERMINAL_I386_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
 
@@ -59,9 +60,9 @@ terminal-size-matrix:
 
 # Smaller 32-bit Linux ABI build. Requires GCC multilib headers/toolchain
 # and an x86 Linux kernel with i386 compatibility when run on x86-64.
-terminal-build-i386: terminal/tiny_terminal.c terminal/start_i386.S src/position.c src/movegen.c src/shogi.h
-	$(CC) -m32 $(CPPFLAGS) $(TERMINAL_FLAGS) $(TERMINAL_I386_LINK) \
-		terminal/tiny_terminal.c terminal/start_i386.S src/position.c src/movegen.c \
+terminal-build-i386: terminal/tiny_terminal.c terminal/start_i386_noreturn.S src/position.c src/movegen.c src/shogi.h
+	$(CC) -m32 $(CPPFLAGS) $(TERMINAL_I386_FLAGS) $(TERMINAL_I386_LINK) \
+		terminal/tiny_terminal.c terminal/start_i386_noreturn.S src/position.c src/movegen.c \
 		-o mini-shogi-terminal-i386
 
 terminal-test-i386: terminal-build-i386
