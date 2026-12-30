@@ -17,7 +17,7 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | Linux x86-64 freestanding text-only human game | **4,144 B** | Human vs computer, ASCII board/hands, USI move input; shared legal-action search and trusted generated-move path; GCC 15.2.0 one-load trimmed ELF |
 | DOS COM standard-start move generator | **209 B** | NASM 3.01; initializes start position and emits 30 pseudo-legal board-move pairs |
 | DOS COM first-move selector component | **91 B** | Verified caller-board, Black-side one-step pseudo-legal selector; not a playable game |
-| Z80 flat-binary selected-source selector | **20 B** | Caller-preloaded source and direction list; 71 oracle cases; not a playable game; same-page board contract |
+| Z80 flat-binary selected-source selector | **20 B** | Caller-preloaded source and direction list; 77 oracle cases across all 14 piece kinds; not a playable game; same-page board contract |
 | DOS COM 8086 selected-source comparator | **26 B** | Same logical operation and 71-case oracle as the Z80 component; full 16-bit address addition; not a playable game |
 | DOS COM RAM-input move generator | **145 B** | NASM 3.01; caller-supplied mailbox board; pseudo-legal board moves |
 | DOS COM minimum interaction prototype | **288 B** | NASM 3.01; reduced-rule human input/computer reply; not standard Shogi |
