@@ -6,7 +6,8 @@
 ;   60h = Gold/promoted minor, 44h = Bishop, 40h = Rook
 ;   80h = King/Horse/Dragon, FFh = sentinel/padding
 ; Piece byte high nibble = direction count; low nibble = vector offset.
-; Found: DE=source, HL=target, carry clear. No move: carry set.
+; Found: C=source low byte, HL=target, carry clear. The source page is 20h.
+; No move: carry set. C is preserved by the candidate-check loop.
 ; One-step pseudo-legal candidates only; no slider ray tracing.
 
         org 0x8000
