@@ -967,3 +967,18 @@ byte-identical at 276 B and pass the full test suite.
 [GitHub Actions run #52659131406](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659131406)
 passed the v84 board, movement, capture/blocker, input, CPU response, and
 output tests for both builds. v83 remains the smallest verified candidate.
+
+
+DOS 8086 no-gain alternative v84 (2026-12-30)
+
+| Version | Optimization | File bytes | SHA-256 | Status |
+|---|---|---:|---|---|
+| v84 | Alternate AL/DL/DH coordinate-output register handoff | 276 | `474084af760da6833c67dfe0067d3d5cfcd5dce4ef9bfff5b2226d271e68c255` | Tested, same size as v83 |
+
+v84 exchanges AL with DL before the output loop, removes MOV AL,DL from
+the loop, and uses XCHG AL,DH after each printed character pair. The output
+order remains the same. This is not a size improvement: byte-register XCHG
+uses two bytes on 8086, exactly like the removed MOV. The default and -Ox
+outputs are byte-identical at 276 B and pass the full regression suite.
+[CI run #52659131406](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659131406)
+passed both builds. v83 remains the smallest verified candidate.
