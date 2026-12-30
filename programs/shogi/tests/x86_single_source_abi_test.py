@@ -18,7 +18,7 @@ LOAD = 0x0100
 RETURN = 0x0200
 BOARD_BASE = 0x2000
 BOARD = BOARD_BASE + 1
-COMMON = LOAD + 15
+COMMON = LOAD + 17
 KNIGHT = COMMON + 8
 
 # Direction-list slices match z80_single_source_v2_test.py exactly.
@@ -45,8 +45,8 @@ def compact_board(board: bytearray) -> bytearray:
 
 
 def run(image: bytes, board: bytearray, source: int, table: int, count: int):
-    if len(image) != 25:
-        raise AssertionError(f"expected 25-byte image, got {len(image)}")
+    if len(image) != 27:
+        raise AssertionError(f"expected 27-byte image, got {len(image)}")
     machine = Uc(UC_ARCH_X86, UC_MODE_16)
     machine.mem_map(0, 0x10000)
     machine.mem_write(0, bytes([0xa5]) * 0x10000)
