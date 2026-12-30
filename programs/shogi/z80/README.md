@@ -43,7 +43,7 @@ For sliders, ray tracing is unnecessary when the contract asks only for one avai
 
 The maintained test uses the independent, emulator-independent Shogi move oracle. It assembles the exact source, checks the 20-byte output, executes it in the Z80 emulator, and compares the returned target with the oracle.
 
-- 71 deterministic cases passed.
+- 77 deterministic cases passed.
 - Includes the standard-position pawn and lance, all 14 piece kinds (including promoted minors, Horse and Dragon), a fully blocked knight, and 60 seeded random boards.
 - The binary was uploaded as a GitHub Actions artifact in the same run.
 
