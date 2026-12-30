@@ -105,7 +105,6 @@ generate:
     xchg ax,si
     dec si
     dec si
-    dec si
 .direction:
     lodsb
     shl al,1
@@ -153,6 +152,7 @@ generate:
 back:
     db 27,1,4,12,10,12,4,1,27
 
+db 0
 db 0
 directions:
     db 0x6b,0x6d,0
