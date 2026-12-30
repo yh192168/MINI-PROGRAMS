@@ -179,7 +179,7 @@ def main(source_path: str):
     check(image, origin, board, source, "all-targets-blocked")
     cases += 1
 
-    rng = random.Random(0x5M83)
+    rng = random.Random(0x5A83)
     for index in range(60):
         board = empty_board()
         row = rng.randrange(3, 10)
