@@ -1252,32 +1252,32 @@ adjudication, and repetition are not implemented.
 ## 2026-12-30 — v76: use the final direction terminator as the empty-piece sentinel (282 bytes)
 
 In the previous layout, the empty-piece type zero indexed the byte
-immediately before \`directions\`, which was a separate \`DB 0\`. v76 reverses
+immediately before `directions`, which was a separate `DB 0`. v76 reverses
 the piece-code mapping: each piece code is now the distance from the final
 direction-table terminator back to that piece's list start.
 
 The generator now calculates the pointer as
-\`SI = directions_end - 1 - piece_code\`, using
-\`MOV SI,directions_end-1 / CBW / SUB SI,AX\`. Empty squares have code zero,
-so they point directly at the last \`00h\` terminator (the Rook list's
-terminator). The standalone leading \`DB 0\` is removed. The \`SUB SI,AX\`
-instruction is the same size as the prior \`ADD SI,AX\`, making this a net
+`SI = directions_end - 1 - piece_code`, using
+`MOV SI,directions_end-1 / CBW / SUB SI,AX`. Empty squares have code zero,
+so they point directly at the last `00h` terminator (the Rook list's
+terminator). The standalone leading `DB 0` is removed. The `SUB SI,AX`
+instruction is the same size as the prior `ADD SI,AX`, making this a net
 one-byte data reduction.
 
 All piece IDs are reassigned to the new reverse offsets:
 - Knight 27, Silver 24, King 18, Gold 15.
 - Bishop 9, Rook 4, Lance 1, Pawn 20.
-- Opposing Pawn is \`EBh\`; the four special rook/bishop squares use
-  \`F6h,FBh,04h,09h\`.
+- Opposing Pawn is `EBh`; the four special rook/bishop squares use
+  `F6h,FBh,04h,09h`.
 
 The v76 test suite validates every starting square, all existing pawn/
 bishop/rook interaction tests, both Lance long-capture and blocked-ray
 behavior, bounded/overlong input, retry after an invalid move, CPU no-move
 termination, CX preservation, CH=0 at every generator entry, and the
-consumed-code input-buffer lifetime. Default and \`-Ox\` are byte-identical.
+consumed-code input-buffer lifetime. Default and `-Ox` are byte-identical.
 
-- v76 size: **282 B** in NASM 3.01 default and \`-Ox\`.
-- SHA-256: \`5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5\`.
+- v76 size: **282 B** in NASM 3.01 default and `-Ox`.
+- SHA-256: `5db0472ef95ccd87b1b3ac0379f407874dbc5a0ceedf9777e466177a767607c5`.
 - GitHub Actions [run 52645640111](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52645640111)
   passed exact-size checks, byte comparison, and all v76 tests for both
   binaries.
@@ -1287,3 +1287,54 @@ a reduced-rule Shogi-like movement prototype, not standard Shogi:
 capture-to-hand, promotion, drops, nifu, dead-rank restrictions, king
 safety/check evasion, pawn-drop mate, checkmate adjudication and repetition
 are not implemented.
+
+
+## 2026-12-30 — v79: share the move-generator RET instruction (281 bytes)
+
+The move generator returned on an unsuccessful full scan with a RET
+immediately before the \`.found\` label, and successful move discovery used
+a second RET at \`.found\`. Both paths already rely on OF to communicate their
+result: an unsuccessful scan ends after \`INC BP\` changes \`7FFFh\` to
+\`8000h\` (OF=1), while successful paths reach \`.found\` with OF=0.
+
+The first RET was redundant. Removing it makes the unsuccessful scan fall
+through to the same \`.found: RET\` used by successful paths. RET does not
+modify OF, so the caller's \`JO\` checks still distinguish retry/termination
+from a valid move. This saves one byte.
+
+The v79 test suite checks successful human moves, CPU replies, failed-human
+move retry, CPU no-move termination through the shared RET, all 81 initial
+squares, pawn/bishop/rook movement and capture blockers, Lance long capture
+and blocker behavior, input limits, CX/CH invariants, and the consumed-code
+input buffer lifetime.
+
+- v79 size: **281 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`acd98eda8ddf13092770e0b799c337d2c37e42dd3e6d29a82f1eeda7b33ecd06\`.
+- GitHub Actions [run 52651756503](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52651756503)
+  passed exact-size, byte comparison, and the full v79 test suite for both
+  binaries.
+
+## 2026-12-30 — v80: INC-based square classification, same size (281 bytes)
+
+v80 tries replacing the \`CMP AL,FFh / JE\` sentinel test and
+\`TEST AL,AL / JZ\` empty-square test with \`INC AL / JZ\` and
+\`CMP AL,1 / JE\`. The increment maps the FFh sentinel to zero and an empty
+square to one. For occupied pieces, incrementing the byte does not change
+its sign because all live piece codes are in 01h–1Bh and their opposing
+complements remain E4h–FEh; the existing XOR/sign ownership check therefore
+continues to classify same-side and enemy pieces correctly.
+
+The substitution does **not** reduce size. On 8086, \`CMP AL,imm8\` has a
+two-byte accumulator-specific encoding, so the original two comparisons
+and the replacement sequence both take eight bytes including branches.
+v80 is retained as a same-size alternative with explicit own-piece blocker
+and FFh sentinel-edge tests.
+
+- v80 size: **281 B** in NASM 3.01 default and \`-Ox\`.
+- Default and \`-Ox\` are byte-identical.
+- SHA-256: \`ab80c197aedf4ca4a2858f41f2a7f915821d6426d6a056879e0d2203b4495c9e\`.
+- GitHub Actions [run 52652261569](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52652261569)
+  passed both v79 and v80 tests for both build modes.
+
+The accepted minimum is v79 at **281 B**. v80 does not supersede it.
