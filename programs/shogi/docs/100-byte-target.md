@@ -1,4 +1,4 @@
-# Shogi DOS COM move-selector size track: 100-byte milestone and sub-80-byte target
+# Shogi DOS COM move-selector size track: 100-byte milestone and sub-75-byte target
 
 ## Current objective
 
@@ -163,4 +163,4 @@ The same RAM-input assembly source that had previously measured 152 bytes was re
 
 The `-Ox` output is byte-identical for both candidates in this toolchain. The workflow installs the exact NASM package version and verifies the byte counts, then executes the same independent emulator oracle. This is an assembler/toolchain-specific measured result; the earlier 152-byte build remains in the historical log and must not be silently overwritten.
 
-Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The 100-byte target remains **unreached** and is not a Guinness-approved record.
+Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The 100-byte milestone was subsequently reached by the compact selector; this historical 145-byte move-generator candidate remains a separate pseudo-legal component and is not a Guinness-approved record.
