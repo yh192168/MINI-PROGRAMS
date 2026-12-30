@@ -2,6 +2,12 @@
 
 static Position game;
 
+#ifdef MINI_SHOGI_STATIC_MOVE_BUFFERS
+/* Single-threaded terminal profile: reuse pseudo-legal buffers in zero-filled BSS. */
+static Move terminal_moves[SHOGI_MAX_MOVES];
+static Drop terminal_drops[SHOGI_MAX_MOVES];
+#endif
+
 #if defined(__i386__)
 /* Linux i386 syscall ABI: eax=number, ebx=fd, ecx=buffer, edx=count. */
 static long rd(void *p, unsigned long n)
@@ -204,8 +210,13 @@ static void format_drop(Drop d, char *s)
 
 static int reply(Position *p, char *text)
 {
+#ifdef MINI_SHOGI_STATIC_MOVE_BUFFERS
+    Move *m = terminal_moves;
+    Drop *d = terminal_drops;
+#else
     Move m[SHOGI_MAX_MOVES];
     Drop d[SHOGI_MAX_MOVES];
+#endif
     int n = generate_pseudo_legal(p, m, SHOGI_MAX_MOVES);
     #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
