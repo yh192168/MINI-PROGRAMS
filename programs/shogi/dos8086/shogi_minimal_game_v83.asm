@@ -112,7 +112,7 @@ generate:
     mov cl,9
 .step:
     sar al,1
-    mov bx,bp
+    mov bx,di
     xor al,dh
     sub al,dh
 .oriented:
