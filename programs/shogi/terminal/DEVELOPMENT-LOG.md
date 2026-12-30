@@ -507,3 +507,23 @@ The conventional 3,888-byte ELF32 has SHA-256:
 \`4d0be0afe76949b8ed028180431a0209ba7bd18341dc1f26114978400a2f203e\`.
 
 Both Makefile terminal and size-matrix jobs passed in [CI run 52730869304](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52730869304); the dedicated hand-count formatter test passed in the terminal job. The C11 Ubuntu/macOS and sanitizer workflow [run 52730869313](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52730869313) also passed all jobs.
+
+## 2026-12-30 — USI input and reply buffers reduced from 8 to 6 bytes
+
+The terminal input parser stores one line and adds a NUL terminator. The longest valid USI move is five characters (four square coordinates plus an optional promotion marker); a drop is four characters and quit is one. Therefore an input buffer of six bytes is sufficient. The reply formatter also emits at most five characters plus NUL, so its output buffer can likewise be six bytes.
+
+Changed:
+- \`char input[8], move[8]\` to \`char input[6], move[6]\`.
+- Extended \`terminal/test.py\` with 6-, 7-, and 8-character malformed lines before the existing invalid-move and legal-move cases.
+- Tightened the interaction test to require at least six rejection markers, covering all three overlong inputs plus the existing illegal move, invalid promotion and unavailable drop.
+
+The parser consumes the remainder of an overlong line before returning an error; shortening the destination buffer therefore does not leave trailing characters to be misinterpreted as a second command.
+
+### Verification
+
+- The terminal Makefile build, standard interaction test, 0..18 hand-count formatter test, and size matrix all passed in [CI run 52731731428](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52731731428).
+- The Ubuntu/macOS C11 rules and platform workflow [run 52731731353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52731731353) passed all 20 jobs.
+- Overlapped-header ELF32 remains **3,872 bytes**; SHA-256: \`c925241707794dcb965454a24fbdcd70c887ca0b9b6e1ad35fce9dc45660c681\`.
+- Conventional sectionless ELF32 remains **3,888 bytes**; SHA-256: \`4d0be0afe76949b8ed028180431a0209ba7bd18341dc1f26114978400a2f203e\`.
+
+This buffer reduction did not shorten the executable file; it preserves the 3,872-byte size while bounding the terminal's local input/output buffers exactly to the valid USI protocol lengths.
