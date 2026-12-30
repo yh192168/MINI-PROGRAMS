@@ -696,7 +696,7 @@ ELF32 saves 36 fixed bytes before machine-code differences. The measured program
 The exact same text-only Shogi interaction test was run against the final stripped/trimmed ELF32 binary. Results:
 
 - i386, GCC 15.2, `-m32 -Oz`: 4,365 B.
-- i386, GCC 15.2, `-m32 -march=i386 -Oz -flto` with 4-byte internal stack boundary, nonreturning exit stub, reordered two-byte `Move` bitfields, algebraic mailbox index, bitwise glyph conversion, and bounded hand-count formatting: **3,880 B** in conventional sectionless ELF32; **3,860 B** with the Linux/i386 overlapped-header container.
+- i386, GCC 15.2, `-m32 -march=i386 -Oz -flto` with 4-byte internal stack boundary, nonreturning exit stub, reordered two-byte `Move` bitfields, algebraic mailbox index, bitwise glyph conversion, and bounded hand-count formatting: **3,880 B** in conventional sectionless ELF32; **3,860 B** with the Linux/i386 overlapped-header container and `-march=i386`.
 - x86-64, GCC 15.2, compact startup: 4,128 B.
 
 The conventional 3,880 B ELF32 result is 248 bytes (6.01%) smaller than the 4,128 B ELF64 profile. Its ELF header reports `ET_EXEC`, `EM_386`, one `PT_LOAD`, and no section-header table. SHA-256: `7d094c8835e15dd8c3c7e86f3b159839496bc13f707f91b763a5056d2f9c11e9`; the conventional i386 Makefile build, strip, trim and interaction test passed in [run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895). The reordered two-byte `Move` bitfields (`from:7`, `promote:2`, `to:7`) retain two bits for promotion values, preserving validation of out-of-range promotion values while reducing generated code under this GCC/i386 build.
@@ -707,6 +707,7 @@ A further container-format experiment places the single 32-byte `PT_LOAD` progra
 
 The current integrated candidate is **3,860 B**, combining:
 - the Linux/i386 overlapped-header container (64-byte header region);
+- GCC `-march=i386`, which restricts instruction selection to the original i386 ISA and resulted in 12 fewer bytes than the otherwise identical default `-m32` build;
 - GCC's `-march=i386` target, which changed register allocation and instruction selection and reduced the packed file by 12 bytes versus the prior default `-m32` target;
 - the reordered 2-byte `Move` layout (`from:7, promote:2, to:7`);
 - the algebraic mailbox index `target - 2*(target/11) - 19`, equivalent to the prior row/file conversion for playable mailbox destinations;
@@ -723,3 +724,27 @@ The hand-count optimization is guarded by `MINI_SHOGI_HAND_COUNTS_LT20`; its tes
 The `PT_LOAD` header uses the overlapped `e_shoff`/section-header metadata fields, so general-purpose ELF tools may reject, warn about, or misreport the file. The process loader was tested on Linux/i386-compatible CI runners. Keep the conventional 3,880 B ELF32 profile as the cleaner interoperability option; 3,860 B is the current measured minimum-size artifact.
 
 This is an executable-format / target-ABI optimization rather than a Shogi rule simplification. The trade-off is runtime compatibility: on x86-64 Linux, the kernel must provide IA32 compatibility. The x86-64 binary remains the fallback. The local analysis container used for artifact inspection did not support execution of ELF32, so the actual runtime pass comes from the GitHub Actions x86-64 Linux runner, not a local run.
+
+
+### i386 instruction-set and GCC option audit
+
+The same overlapped ELF32 candidate was rebuilt under several i386 code-generation controls. Each candidate went through the same packer and terminal interaction test:
+
+| Variant | Final bytes | Result |
+|---|---:|---|
+| GCC \`-m32 -Oz -flto\` (default i386 target) | 3,872 | Prior baseline |
+| GCC \`-m32 -march=i386 -Oz -flto\` | **3,860** | Selected minimum; test passed |
+| GCC \`-Os -flto\` | 3,984 | Larger |
+| \`-flto-partition=one\` | 3,860 | Same image/hash as current baseline |
+| \`-fno-tree-dominator-opts\` | 3,880 | Larger |
+| \`-fno-ipa-cp\` | 3,956 | Larger |
+| \`-fno-inline-small-functions\` | 3,860 | Same byte count, different hash |
+| \`-fpack-struct=1\` | 3,932 | Larger |
+| function/jump/loop/label alignment set to 1 | 3,860 | Same image/hash |
+| batched 99-byte board output | 3,888 | Larger |
+
+\`-march=i386\` is a real code-size improvement for this source and compiler: it changes instruction selection and register allocation and reduces the final file by **12 bytes** compared with the previous default \`-m32\` target. It also declares a stricter CPU baseline than the compiler's default i386 multilib target, so consumers should not assume the binary is tuned for newer CPUs.
+
+The board batching experiment allocates a 99-byte temporary row buffer and emits the entire board in one syscall; despite fewer output calls, the additional storage/code increases the final file by 28 bytes relative to 3,860 B. The ordinary 11-byte row loop remains smaller.
+
+CI for the selected \`-march=i386\` profile: [run 52733299895](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299895). The C11 cross-platform rule workflow passed all 20 jobs in [run 52733299945](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52733299945).
