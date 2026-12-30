@@ -96,7 +96,7 @@ layout, guard bytes and return ABI are specified in
 
 | Candidate | Size | Verification | SHA-256 |
 |---|---:|---|---|
-| `shogi_single_source_abi.asm` | **26 B** | 71 oracle cases; independent Unicorn execution; entry tested with DF=1 | `6ceaf7ace302f1b6f9b48b70379fe887b65dfd55640b0ec477dc8706cfcfa8a4` |
+| `shogi_single_source_abi.asm` | **26 B** | 77 oracle cases across all 14 piece kinds; independent Unicorn execution; entry tested with DF=1 | `6ceaf7ace302f1b6f9b48b70379fe887b65dfd55640b0ec477dc8706cfcfa8a4` |
 
 This 8086 routine performs the same selected-source, direction-list operation as the 20-byte Z80 v2 component. The caller supplies the source address, direction-list pointer and count. Unlike the Z80 implementation, the 8086 version uses full 16-bit address addition and does not require source and board to share one 256-byte page. It is therefore a logical same-operation comparison, not a byte-for-byte identical memory ABI. It is not a complete Shogi program.
 
