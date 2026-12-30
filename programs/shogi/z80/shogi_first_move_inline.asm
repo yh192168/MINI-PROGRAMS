@@ -28,10 +28,11 @@ scan_loop:
         and 0x0f
         ld e,a
         ld a,b
-        srl a
-        srl a
-        srl a
-        srl a
+        rrca
+        rrca
+        rrca
+        rrca
+        and 0x0f
         ld b,a
         push hl
 selector:
