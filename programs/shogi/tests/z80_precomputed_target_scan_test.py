@@ -55,6 +55,10 @@ def assemble(path: str):
     addr, image = blocks[0]
     if len(image) != 9:
         raise AssertionError(f"expected 9-byte helper, got {len(image)}")
+    expected = bytes.fromhex("1a 13 6f 7e b7 c8 10 f8 c9")
+    if image != expected:
+        raise AssertionError(
+            f"unexpected Z80 opcodes: {image.hex(' ')} (expected {expected.hex(' ')})")
     Path("build").mkdir(exist_ok=True)
     Path("build/shogi-z80-precomputed-target-scan.bin").write_bytes(image)
     digest = hashlib.sha256(image).hexdigest()
