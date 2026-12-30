@@ -216,3 +216,34 @@ A second file, `shogi_first_move_90.asm`, removes the packed AX return sequence.
 ### Boundary of the 100-byte claim
 
 The component depends on the caller to create and populate the mailbox and to interpret the return ABI. It is not a standalone executable game and must not be described as one. The 288-byte DOS COM interaction prototype and the 4,816-byte Linux terminal game remain separately measured artifacts with different behavior contracts. The new 100-byte target and these playable profiles are not interchangeable.
+
+
+## 2026-12-27 — Verified 91-byte caller-board first-move selector
+
+The two compact selector candidates were assembled and tested by GitHub Actions
+[run 52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353)
+using NASM 3.01 and Unicorn.
+
+| Candidate | Ordinary | `-Ox` | SHA-256 |
+|---|---:|---:|---|
+| `shogi_first_move_100.asm` | 96 B | 96 B | `a2d93d9c7171da380d9381d1d81227da54d27f5e2c36729586aa192ea0b79f64` |
+| `shogi_first_move_90.asm` | **91 B** | **91 B** | `1a41730230e8d468202c95e955e46534345e082f3c0d59979b88af8f129b984f` |
+
+Both ordinary and optimized outputs were byte-identical. Each of the four
+measured images passed 71 independent move-oracle cases. The test deliberately
+enters with DF=1, so both programs execute `CLD` before `LODSB`.
+
+The 91-byte ABI returns the source and destination addresses in BP/BX and
+reports success through CF. The AX-return candidate spends additional bytes
+packing both addresses into AX and zeroing AX on the no-move path. The register
+ABI therefore saves five bytes without changing the tested move-selection
+contract.
+
+**Scope:** caller-supplied 10×13 mailbox; Black side only; first adjacent
+pseudo-legal destination; sliders are treated as one-step pieces. No board
+setup, human input/output, promotion, hands/drops, king safety, checkmate or
+repetition. This is a component, not a playable standard-Shogi program.
+
+The previous no-`CLD` 95-byte candidate remains rejected because it fails
+when the entry direction flag is set. NASM `-Ox` did not reduce either
+accepted candidate.
