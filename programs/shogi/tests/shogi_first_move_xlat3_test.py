@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent emulator tests for the XLAT caller-ABI selector."""
+"""Independent oracle tests for the 61-byte occupancy-only XLAT selector."""
 from pathlib import Path
 import random
 import sys
