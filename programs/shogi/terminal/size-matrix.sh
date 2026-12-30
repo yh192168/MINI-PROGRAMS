@@ -169,6 +169,19 @@ if command -v clang >/dev/null 2>&1; then
     CC=$SAVED_CC
 fi
 
+# Clang + LLD + the same one-load linker script. Earlier Clang probes
+# used the generic linker path and therefore did not test this ELF layout.
+if command -v clang >/dev/null 2>&1 && command -v ld.lld >/dev/null 2>&1; then
+    SAVED_CC=$CC
+    CC=clang
+    CLANG_ELF_COMMON=(-std=c11 -Oz -fno-jump-tables -fomit-frame-pointer \
+                      -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
+    build_elf_min clang-lld-one-load-oz "${CLANG_ELF_COMMON[@]}" -fuse-ld=lld
+    build_elf_min clang-lld-one-load-lto "${CLANG_ELF_COMMON[@]}" -flto -fuse-ld=lld
+    build_elf_min clang-lld-one-load-lto-icf "${CLANG_ELF_COMMON[@]}" -flto -fuse-ld=lld -Wl,--icf=all
+    CC=$SAVED_CC
+fi
+
 if [ -n "$BEST_FILE" ]; then
     cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-best"
     printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
