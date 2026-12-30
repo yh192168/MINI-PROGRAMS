@@ -155,8 +155,10 @@ def check(image: bytes, origin: int, board: bytearray, source: int, label: str):
     ]
     found = bool(flags & 0x40)
     if not expected:
-        if remaining != 0 or found:
-            raise AssertionError(f"{label}: expected no move; B={remaining}, Z={int(found)}")
+        # SM83 DEC B sets Z when the final count reaches zero. Therefore B,
+        # not Z, is the no-move status after the loop exhausts its vectors.
+        if remaining != 0:
+            raise AssertionError(f"{label}: expected no move; B={remaining}")
         return
     if not found or remaining == 0:
         raise AssertionError(f"{label}: expected move; B={remaining}, Z={int(found)}")
