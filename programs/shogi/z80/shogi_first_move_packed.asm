@@ -31,19 +31,17 @@ scan_loop:
         cp 0xff
         jr z,scan_next
 
-        push hl
-        ld c,a
+        ld c,l
+        ld b,a
         and 0x0f
         ld e,a
-        ld a,c
+        ld a,b
         rrca
         rrca
         rrca
         rrca
         and 0x0f
         ld b,a
-        pop hl
-        ld c,l
         push hl
         call selector
         jr z,scan_found
