@@ -33,8 +33,9 @@ jobs:
       - name: Install LLD for controlled Clang one-load ELF comparisons
         run: |
           sudo apt-get update
-          sudo apt-get install -y lld
+          sudo apt-get install -y lld gcc-multilib
           command -v ld.lld
+          gcc -m32 -v
           ld.lld --version
       - name: Compare compiler and legality-path variants
         run: make -C programs/shogi terminal-size-matrix
