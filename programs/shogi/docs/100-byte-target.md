@@ -6,18 +6,20 @@ The active target is **100 bytes for a flat DOS COM component that returns one B
 
 The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,656-byte Linux terminal program remains the most useful standard-rule-oriented human-playable baseline.
 
-## Current candidate status (2026-12-27)
+## Verified candidate status (2026-12-27)
 
-| Candidate | Measured size | Current status |
-|---|---:|---|
-| `shogi_first_move_100.asm` | **96 B expected** | Adds `CLD` to fix DF=1 test entry; NASM/Unicorn CI pending |
-| `shogi_first_move_90.asm` | **91 B expected** | Register-return API variant; adds `CLD`; NASM/Unicorn CI pending |
-| Prior no-`CLD` build | 95 B | Rejected: test initialized DF=1, so `LODSB` traversed the direction table backwards |
-| Existing RAM-input generator | 145 B | Verified previous component baseline; emits all pseudo-legal moves |
+| Candidate | Measured size | Status | SHA-256 |
+|---|---:|---|---|
+| `shogi_first_move_90.asm` | **91 B** | Verified; BP/BX/CF register-return ABI | `1a41730230e8d468202c95e955e46534345e082f3c0d59979b88af8f129b984f` |
+| `shogi_first_move_100.asm` | 96 B | Verified; packed source/destination return in AX | `a2d93d9c7171da380d9381d1d81227da54d27f5e2c36729586aa192ea0b79f64` |
+| Existing RAM-input generator | 145 B | Verified; emits all pseudo-legal board moves | `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8` |
+| Prior no-`CLD` build | 95 B | Rejected; fails when entry DF=1 | — |
+
+GitHub Actions [run 52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353) assembled both ordinary and `-Ox` variants with NASM 3.01. Both variants were byte-identical: 96 B for the AX-return version and 91 B for the BP/BX/CF-return version. Each exact binary passed 71 independent oracle cases. The 91-byte candidate is the smallest verified result under this component contract.
 
 The 95-byte source uses a 10×13 mailbox and checks one-step directions for the eight unpromoted piece kinds. A leading guard byte permits 8-bit signed address offsets while retaining edge safety. The regression tests compare the returned move to a separately written Python move oracle across the standard starting position, piece-specific positions, empty/White-only boards and deterministic random positions.
 
-The 95-byte no-`CLD` build was **not accepted**: the emulator test starts with EFLAGS=0x400, which sets DF=1. Because the candidate used `LODSB` without clearing DF, it read the direction table backwards and produced an invalid move. Both candidates now execute `CLD` before using string instructions. The equivalent local 8086 encoding measures 96 B for the AX-return version and 91 B for the BP/BX/CF-return version; the current NASM 3.01 + Unicorn workflow run [52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353) is still queued, so neither is accepted until that CI passes.
+The 95-byte no-`CLD` build was **not accepted**: the emulator test starts with EFLAGS=0x400, which sets DF=1. Because the candidate used `LODSB` without clearing DF, it read the direction table backwards and produced an invalid move. Both accepted candidates execute `CLD` before using string instructions. The CI result confirms that `-Ox` does not improve either candidate under NASM 3.01.
 
 ## Component contract
 
@@ -25,7 +27,7 @@ The 95-byte no-`CLD` build was **not accepted**: the emulator test starts with E
 - Input: caller-supplied 10×13 mailbox at segment offset 1001h, with a leading 00h guard at 1000h.
 - Board values: 00h sentinel, 80h empty, 01h–08h Black pieces, 81h–88h White pieces.
 - Side: Black only.
-- Move result: candidate-specific ABI. The 95-byte version packs source/destination in AX; the 90-byte variant returns pointers in BP/BX and status in CF.
+- Move result: candidate-specific ABI. The 96-byte version packs source/destination in AX; the 91-byte variant returns pointers in BP/BX and status in CF.
 - Direction flag: the component clears DF with `CLD` before `LODSB`; the test deliberately enters with DF=1.
 - Movement scope: the current experiment checks one step for every direction, including sliders; it does not trace slider rays.
 - Excluded: board setup, input/output, turn management, captures-to-hand, promotion, drops, king safety, check/checkmate and repetition.
