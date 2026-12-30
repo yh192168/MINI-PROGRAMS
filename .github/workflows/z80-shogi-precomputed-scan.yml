@@ -1,0 +1,40 @@
+name: Z80 Shogi precomputed-target scan
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "programs/shogi/z80/shogi_precomputed_target_scan.asm"
+      - "programs/shogi/tests/z80_precomputed_target_scan_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/z80-shogi-precomputed-scan.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "programs/shogi/z80/shogi_precomputed_target_scan.asm"
+      - "programs/shogi/tests/z80_precomputed_target_scan_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
+      - ".github/workflows/z80-shogi-precomputed-scan.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  z80-precomputed-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Z80 assembler and emulator
+        run: python -m pip install "z80==1.2.0"
+      - name: Assemble and test against independent Shogi oracle
+        run: python programs/shogi/tests/z80_precomputed_target_scan_test.py programs/shogi/z80/shogi_precomputed_target_scan.asm
+      - name: Upload exact binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-z80-precomputed-target-scan
+          path: build/shogi-z80-precomputed-target-scan.bin
+          if-no-files-found: error
