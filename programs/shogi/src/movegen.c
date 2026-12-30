@@ -1,6 +1,7 @@
 #include "shogi.h"
 
 #include <stddef.h>
+#include <string.h>
 
 #ifdef MINI_SHOGI_MAILBOX
 
@@ -111,12 +112,22 @@ int generate_pseudo_legal(const Position *p, Move *out, int capacity)
     if (capacity < 0 || out == NULL)
         capacity = 0;
 
+#ifdef MINI_SHOGI_MAILBOX_MEMSET_INIT
+    memset(board, MAILBOX_OFFBOARD, sizeof board);
+#else
     for (int i = 0; i < MAILBOX_SIZE; ++i)
         board[i] = MAILBOX_OFFBOARD;
+#endif
+#ifdef MINI_SHOGI_MAILBOX_MEMCPY_ROWS
+    for (int row = 0; row < 9; ++row)
+        memcpy(board + (row + 2) * MAILBOX_WIDTH + 1,
+               p->board + row * 9, 9);
+#else
     for (int row = 0; row < 9; ++row)
         for (int file = 0; file < 9; ++file)
             board[(row + 2) * MAILBOX_WIDTH + file + 1] =
                 p->board[row * 9 + file];
+#endif
 
     side = p->side_to_move;
     forward = side ? MAILBOX_WIDTH : -MAILBOX_WIDTH;

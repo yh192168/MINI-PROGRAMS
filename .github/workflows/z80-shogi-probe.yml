@@ -5,15 +5,27 @@ on:
     branches: ["**"]
     paths:
       - "programs/shogi/z80/**"
-      - "programs/shogi/tests/z80_single_source_test.py"
       - "programs/shogi/tests/z80_single_source_v2_test.py"
+      - "programs/shogi/tests/z80_first_move_test.py"
+      - "programs/shogi/tests/z80_first_move_packed_test.py"
+      - "programs/shogi/tests/z80_first_move_inline_test.py"
+      - "programs/shogi/tests/z80_first_move_signpacked_test.py"
+      - "programs/shogi/tests/z80_first_move_signpacked_ret_test.py"
+      - "programs/shogi/tests/z80_first_move_signpacked_carry_test.py"
+      - "programs/shogi/tests/z80_first_move_status_b_test.py"
+      - "programs/shogi/tests/z80_first_move_compact_meta_test.py"
+      - "programs/shogi/tests/z80_first_move_packed_test.py"
+      - "programs/shogi/tests/z80_first_move_inline_test.py"
+      - "programs/shogi/tests/z80_first_move_signpacked_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
     branches: [main]
     paths:
       - "programs/shogi/z80/**"
-      - "programs/shogi/tests/z80_single_source_test.py"
+      - "programs/shogi/tests/z80_single_source_v2_test.py"
+      - "programs/shogi/tests/z80_first_move_test.py"
+      - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   workflow_dispatch:
 
@@ -35,22 +47,45 @@ jobs:
       - name: Install Z80 assembler and emulator
         run: python -m pip install "z80==1.2.0"
 
-      - name: Assemble and compare with the independent Shogi oracle
-        run: python programs/shogi/tests/z80_single_source_test.py programs/shogi/z80/shogi_single_source.asm
-
       - name: Assemble and compare zero-empty encoding with the independent Shogi oracle
         run: python programs/shogi/tests/z80_single_source_v2_test.py programs/shogi/z80/shogi_single_source_v2.asm
 
-      - name: Upload exact Z80 binary
-        uses: actions/upload-artifact@v4
-        with:
-          name: shogi-z80-single-source
-          path: build/shogi-z80-single-source.bin
-          if-no-files-found: error
+      - name: Assemble and test integrated full-board Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_test.py programs/shogi/z80/shogi_first_move.asm
+
+      - name: Assemble and test packed-board full-board Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_packed_test.py programs/shogi/z80/shogi_first_move_packed.asm
+
+      - name: Assemble and test inlined packed-board Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_inline_test.py programs/shogi/z80/shogi_first_move_inline.asm
+
+      - name: Assemble and test sign-packed full-board Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_signpacked_test.py programs/shogi/z80/shogi_first_move_signpacked.asm
+
+      - name: Assemble and test direct RET Z sign-packed Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_signpacked_ret_test.py programs/shogi/z80/shogi_first_move_signpacked_ret.asm
+
+      - name: Assemble and test carry-propagating sign-packed Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_signpacked_carry_test.py programs/shogi/z80/shogi_first_move_signpacked_carry.asm
+
+      - name: Assemble and test B-status sign-packed Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_status_b_test.py programs/shogi/z80/shogi_first_move_status_b.asm
+
+      - name: Assemble and test compact-metadata B-status Z80 candidate
+        run: python programs/shogi/tests/z80_first_move_compact_meta_test.py programs/shogi/z80/shogi_first_move_compact_meta.asm
 
       - name: Upload zero-empty Z80 binary
         uses: actions/upload-artifact@v4
         with:
-          name: shogi-z80-single-source-v2
-          path: build/shogi-z80-single-source-v2.bin
+          name: shogi-z80-selector-candidates
+          path: |
+            build/shogi-z80-single-source-v2.bin
+            build/shogi-z80-first-move.bin
+            build/shogi-z80-first-move-packed.bin
+            build/shogi-z80-first-move-inline.bin
+            build/shogi-z80-first-move-signpacked.bin
+            build/shogi-z80-first-move-signpacked-ret.bin
+            build/shogi-z80-first-move-signpacked-carry.bin
+            build/shogi-z80-first-move-status-b.bin
+            build/shogi-z80-first-move-compact-meta.bin
           if-no-files-found: error

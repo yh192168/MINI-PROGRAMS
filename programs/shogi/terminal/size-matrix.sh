@@ -128,6 +128,15 @@ build_elf_min gcc-one-load-trust-generated "${COMMON[@]}" -fno-tree-dominator-op
 build_elf_min gcc-one-load-shared-move-search "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
 build_elf_min gcc-one-load-shared-search-default "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
 build_elf_min gcc-shared-search-proven-capacity "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY
+build_elf_min gcc-shared-search-mailbox-memset "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT
+build_elf_min gcc-shared-search-zeroed-startpos "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STARTPOS_ZEROED_STORAGE
+build_elf_min gcc-shared-search-static-startpos "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STATIC_START_POSITION
+build_elf_min gcc-shared-search-sparse-startpos "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STARTPOS_SPARSE_BSS
+build_elf_min gcc-sparse-startpos-assume-elf-stack "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STARTPOS_SPARSE_BSS -DMINI_SHOGI_ASSUME_ELF_STACK_ALIGNMENT
+build_elf_min gcc-shared-search-sparse-startpos-memset-pawns "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STARTPOS_SPARSE_BSS_MEMSET
+build_elf_min gcc-shared-search-startpos-board-image "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STARTPOS_ZEROED_STORAGE -DMINI_SHOGI_STARTPOS_BOARD_IMAGE
+build_elf_min gcc-shared-search-zeroed-startpos-memcpy-rows "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_STARTPOS_ZEROED_STORAGE -DMINI_SHOGI_MAILBOX_MEMCPY_ROWS
+build_elf_min gcc-shared-search-mailbox-memset-memcpy-rows "${COMMON[@]}" -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT -DMINI_SHOGI_MAILBOX_MEMCPY_ROWS
 build_elf_min gcc-one-load-shared-search-no-dom "${COMMON[@]}" -fno-tree-dominator-opts -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
 build_elf_min gcc-one-load-shared-search-no-tail "${COMMON[@]}" -fno-tree-tail-merge -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
 build_elf_min gcc-one-load-shared-search-inplace "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_INPLACE_LEGAL_MOVE
@@ -157,18 +166,52 @@ build_elf_min gcc-one-load-no-tail-no-inline-functions "${COMMON[@]}" -fno-tree-
 build_elf_min gcc-one-load-no-tail-no-ipa-clone "${COMMON[@]}" -fno-tree-dominator-opts -fno-tree-tail-merge -fno-ipa-cp-clone -fno-partial-inlining
 
 if command -v clang >/dev/null 2>&1; then
+    printf "\nClang compiler: %s\n" "$(clang --version 2>/dev/null | head -n 1)"
+    if command -v ld.lld >/dev/null 2>&1; then
+        printf "LLD linker: %s\n" "$(ld.lld --version 2>/dev/null | head -n 1)"
+    else
+        printf "LLD linker: not installed (Clang LTO profiles skipped)\n"
+    fi
     CLANG_COMMON=(-std=c11 -Oz -fno-jump-tables -fomit-frame-pointer \
                   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic)
-    # Clang is measured without LTO as its linker plugin availability varies.
     SAVED_CC=$CC
     CC=clang
+    # First compare the same pre-link flags as the existing GCC matrix.
     build clang-oz "${CLANG_COMMON[@]}"
     build clang-oz-direct "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK
     build clang-oz-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_INPLACE_LEGAL_MOVE
     build clang-oz-direct-inplace "${CLANG_COMMON[@]}" -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
+
+    # Then measure the same one-load ELF contract as the 4,144-byte release.
+    build_elf_min clang-one-load "${CLANG_COMMON[@]}"
+    build_elf_min clang-one-load-trusted-generated "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES
+    build_elf_min clang-one-load-shared-search "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH
+    build_elf_min clang-one-load-shared-capacity "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_ASSUME_MOVE_CAPACITY
+    build_elf_min clang-one-load-shared-capacity-mailbox-memset "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT
+    build_elf_min clang-one-load-shared-capacity-zeroed-startpos "${CLANG_COMMON[@]}" \
+        -DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+        -DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_MAILBOX_MEMSET_INIT \
+        -DMINI_SHOGI_STARTPOS_ZEROED_STORAGE
+
+    # LLVM LTO is a separate profile requiring the LLD linker plugin.
+    if command -v ld.lld >/dev/null 2>&1; then
+        build_elf_min clang-lto-shared-search "${CLANG_COMMON[@]}" \
+            -flto -fuse-ld=lld -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+            -DMINI_SHOGI_SHARE_MOVE_SEARCH
+        build_elf_min clang-lto-shared-capacity "${CLANG_COMMON[@]}" \
+            -flto -fuse-ld=lld -DMINI_SHOGI_TRUST_GENERATED_MOVES \
+            -DMINI_SHOGI_SHARE_MOVE_SEARCH -DMINI_SHOGI_ASSUME_MOVE_CAPACITY
+    else
+        printf 'SKIP clang-lto: ld.lld not installed\n'
+    fi
     CC=$SAVED_CC
 fi
-
 if [ -n "$BEST_FILE" ]; then
     cp "$BEST_FILE" "$OUT_DIR/mini-shogi-terminal-best"
     printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"

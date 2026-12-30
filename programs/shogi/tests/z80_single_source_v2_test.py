@@ -24,6 +24,12 @@ TABLES = {
     6: ("vectors_common", 4, 4),  # Bishop's four adjacent diagonals.
     7: ("vectors_common", 0, 4),  # Rook's four orthogonals.
     8: ("vectors_common", 0, 8),  # King: all adjacent directions.
+    9: ("vectors_common", 0, 6),  # Promoted minors move as Gold.
+    10: ("vectors_common", 0, 6),
+    11: ("vectors_common", 0, 6),
+    12: ("vectors_common", 0, 6),
+    13: ("vectors_common", 0, 8),  # Horse: any adjacent square is reachable.
+    14: ("vectors_common", 0, 8),  # Dragon: any adjacent square is reachable.
 }
 
 
@@ -90,7 +96,7 @@ def execute(image: bytes, addr: int, table: int, count: int,
 def check(path_data, board: bytearray, source: int, label: str):
     addr, image, tables = path_data
     kind = board[source]
-    if kind not in range(1, 9):
+    if kind not in range(1, 15):
         raise AssertionError(f"{label}: source must be a Black piece")
     table, count = tables[kind]
     result_hl, remaining, flags = execute(
@@ -115,7 +121,7 @@ def check(path_data, board: bytearray, source: int, label: str):
         raise AssertionError(
             f"{label}: target {target} not in oracle list {expected}")
     value = board[target]
-    if value not in (0, 0x80) and not (0x81 <= value <= 0x88):
+    if value not in (0, 0x80) and not (0x81 <= value <= 0x8e):
         raise AssertionError(f"{label}: target is blocked ({value:#x})")
 
 
@@ -129,7 +135,7 @@ def main(path: str):
     check(path_data, board, 100, "start-lance")
     cases += 1
 
-    for kind in range(1, 9):
+    for kind in range(1, 15):
         board = empty_board()
         source = 6 * 10 + 5
         board[source] = kind
@@ -150,7 +156,7 @@ def main(path: str):
         row = rng.randrange(3, 10)
         col = rng.randrange(1, 8)
         source = row * 10 + col
-        kind = rng.randrange(1, 9)
+        kind = rng.randrange(1, 15)
         board[source] = kind
         for _ in range(rng.randrange(1, 30)):
             r = rng.randrange(2, 11)
@@ -158,7 +164,7 @@ def main(path: str):
             pos = r * 10 + c
             if pos == source:
                 continue
-            other_kind = rng.randrange(1, 9)
+            other_kind = rng.randrange(1, 15)
             side = rng.randrange(2)
             board[pos] = other_kind | (0x80 if side else 0)
         check(path_data, board, source, f"random-{index}")
