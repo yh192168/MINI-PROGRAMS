@@ -3421,3 +3421,12 @@ The existing 75-byte candidate remains the compatibility control and must contin
 - The 74-byte NASM output has **not** been assembled in this environment: NASM is not installed.
 - The 74-byte Unicorn test has **not** been executed in this environment: Unicorn is not installed.
 - GitHub workflow files and their commands are committed, but no run result has been observed. The new 74-byte size/hash and the 9-byte Z80 assembled size/hash remain pending.
+
+
+### Follow-up: exact Z80 bytes executed locally
+
+A second local check now executes the exact nine-byte image `1A 13 6F 7E B7 C8 10 F8 C9` in a small instruction interpreter rather than checking the move-selection logic alone. The interpreter implements each opcode in the candidate, including the relative displacement of `DJNZ`, the zero-flag return, and the 16-bit stack return. **All 71 candidate cases passed.**
+
+The repository test was also tightened to compare the assembler output byte-for-byte against this exact nine-byte sequence, not just check `len(image) == 9`.
+
+Environment check: `nasm`, `unicorn`, and the Python `z80` package are absent in the local execution container. Therefore the local run is an opcode-interpreter verification only. The actual `z80==1.2.0` assembly/emulator test and the NASM/Unicorn 74-byte DOS test still require their configured GitHub Actions runners. Neither candidate has been promoted to the verified size table.
