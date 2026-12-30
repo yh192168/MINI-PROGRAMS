@@ -133,3 +133,26 @@ so every candidate is assembled, hashed, and run through the same oracle.
 References:
 - LeanChess, “The Book of Lean” (80186 `PUSHA/POPA` notes): https://leanchess.github.io/
 - NASM manual, “Optimizing jump lengths and sizes”: https://www.nasm.us/doc/nasm04.html
+
+
+## 2026-12-30 update: separate the two Knight jumps from adjacent masks
+
+The 10-bit mask selector stored nine 16-bit masks (18 bytes). Inspection
+showed that two of the ten direction offsets are Knight jumps and are only
+used by the Knight; all other pieces use the remaining eight adjacent
+directions.
+
+A tested DOS COM variant stores one byte per piece for the eight adjacent
+directions (9 bytes), then appends the two Knight offsets to the shared
+direction table. The Knight path sets bits 8 and 9 in DH; non-Knight pieces
+clear DH and use DL. The existing ten-step shift/LODSB loop is shared. The
+result is a 77-byte component, two bytes smaller than the 79-byte version.
+
+This is a measured compression of the data model, not a claim that arbitrary
+bit packing is always beneficial. The extra dispatch and decoding code is
+included in the final byte count. Both ordinary and NASM `-Ox` builds pass
+the same 71-case independent oracle. The result is still a narrowly scoped
+component, not a playable Shogi game.
+
+Verification: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52659972318
+SHA-256: `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c`.
