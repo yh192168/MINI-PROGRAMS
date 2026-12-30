@@ -88,7 +88,7 @@ def check(path_data, board: bytearray, source: int, label: str):
     result_hl, remaining, flags = execute(
         image, addr, table, count, board, source)
     expected = [
-        dst for src, dst in expected_moves(oracle_board(board), 0)
+        dst for src, dst in expected_moves(board, 0)
         if src == source
     ]
     found = bool(flags & 0x40)
