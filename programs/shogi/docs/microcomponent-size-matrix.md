@@ -8,13 +8,13 @@ This matrix compares **small helper components**, not complete Shogi games. A co
 
 | Target | Raw image | Code + embedded data | Caller work excluded | Verification |
 |---|---:|---:|---|---|
-| Z80, strict base instruction set | **20 B** | 10 B code + 10 B direction data | Selects source piece and piece-specific vector list; sets registers and board page | 71 independent oracle cases; commit `cfa7c86` adds the zero-empty candidate to CI |
+| Z80, strict base instruction set | **20 B candidate** | 10 B code + 10 B direction data by instruction encoding | Selects source piece and piece-specific vector list; sets registers and board page | 71-case oracle harness exists; first CI attempt failed before execution because the test imported the DOS/Unicorn harness. Import was corrected to the pure-Python oracle in commit `2e5a8a2`; a fresh execution is still required |
 | MOS 6502, NMOS-compatible | **28 B** | 18 B code + 10 B direction data | Selects source piece and vector-list slice; sets zero-page pointer, source offset and Y count | 71 independent oracle cases; CI run [52678136003](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52678136003) |
 | 8086 DOS COM selector | **91 B** | Code and piece-direction tables in one COM image | Scans the 130-byte mailbox to find a source; fixed Black-side selector ABI | 71 independent oracle cases; CI run [52048388353](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52048388353) |
 | 8086 DOS COM RAM-input move generator | 145 B | Code and tables | Caller supplies board and side; emits all pseudo-legal board moves | 69 independent board cases |
 | Linux x86-64 text-only human game | **4,144 B** | Stripped, one-load ELF | No GUI; human input, ASCII board/hands, deterministic legal CPU reply | Extended terminal interaction and size-matrix CI run [52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778) |
 
-The 20-byte Z80 and 28-byte 6502 components are the smallest measured images in this table, but neither is a standalone game. Their callers supply the selected piece and movement-list metadata. The 91-byte 8086 component performs a board scan itself, so its larger size includes work that is external to the 8-bit routines. Do not claim that the 20-byte image is a 20-byte Shogi game.
+The 20-byte Z80 image is the smallest current size candidate, but it is not yet a verified test result. The 28-byte 6502 component is the smallest fully verified image in this table. Neither is a standalone game. Their callers supply the selected piece and movement-list metadata. The 91-byte 8086 component performs a board scan itself, so its larger size includes work that is external to the 8-bit routines. Do not claim that the 20-byte image is a 20-byte Shogi game.
 
 The 4,144-byte Linux executable is the relevant small, human-playable candidate in this set. It is not byte-for-byte comparable to the raw Z80/6502 subroutines: it includes input/output, position state, move legality, and the game loop. It starts from the standard position and has documented limits on SFEN, repetition history, and tournament adjudication. See [terminal/README.md](../terminal/README.md).
 
@@ -47,7 +47,7 @@ The 6502 routine and Z80 routine share a similar caller-supplied-source contract
 
 ## Architecture decision
 
-For the **smallest selector component**, continue optimizing the Z80 20-byte candidate first. Keep the 6502 28-byte version as an independent architecture comparator and the 8086 91-byte version as the integrated board-scanning comparator.
+For the **smallest selector component**, continue optimizing the Z80 20-byte candidate first, but do not promote it to the verified-baseline column until the fixed 71-case harness passes. Keep the verified 6502 28-byte version as an independent architecture comparator and the 8086 91-byte version as the integrated board-scanning comparator.
 
 For a **standalone playable game**, keep the freestanding Linux terminal build as the correctness-oriented baseline. DOS COM, Z80, or 6502 should only replace it after the same complete interaction and legal-move contract has been implemented and independently tested. A flat binary format removes executable headers and runtime dependencies, but it does not remove the bytes needed for board initialization, input/output, game state, or Shogi rules.
 
