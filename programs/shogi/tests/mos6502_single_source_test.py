@@ -18,7 +18,7 @@ VECTOR_COMMON_OFFSET = 18
 TABLES = {
     1: (3, 1),  # Pawn
     2: (3, 1),  # Lance
-    3: (8, 2),  # Knight
+    3: (4, 2),  # Knight reuses -11/-9 with source offset pre-biased by -10.
     4: (3, 5),  # Silver
     5: (0, 6),  # Gold
     6: (4, 4),  # Bishop
@@ -50,8 +50,8 @@ def assemble(source_path: str, config_path: str) -> bytes:
         check=True,
     )
     image = image_path.read_bytes()
-    if len(image) != 28:
-        raise AssertionError(f"expected 28-byte 6502 image, got {len(image)}")
+    if len(image) != 26:
+        raise AssertionError(f"expected 26-byte 6502 image, got {len(image)}")
     digest = hashlib.sha256(image).hexdigest()
     print(f"6502 image: {len(image)} bytes; SHA-256 {digest}")
     return image
@@ -68,7 +68,7 @@ def execute(image: bytes, board: bytearray, source: int, kind: int):
     table = LOAD + VECTOR_COMMON_OFFSET + table_offset
     memory[0x00] = table & 0xff
     memory[0x01] = (table >> 8) & 0xff
-    memory[0x02] = source & 0xff
+    memory[0x02] = (source - (10 if kind == 3 else 0)) & 0xff
 
     # Execute a real JSR/RTS pair to test the subroutine calling convention.
     memory[CALLER:CALLER + 4] = [
@@ -131,6 +131,14 @@ def main(source_path: str, config_path: str):
         board[source + delta] = 1
     check(image, board, source, "all-targets-blocked")
     cases += 1
+
+    for kind in range(1, 9):
+        for col in (0, 8):
+            board = empty_board()
+            source = 4 * 10 + col
+            board[source] = kind
+            check(image, board, source, f"edge-{kind}-{col}")
+            cases += 1
 
     rng = random.Random(0x6502)
     for index in range(60):
