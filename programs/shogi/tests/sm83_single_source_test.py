@@ -18,7 +18,7 @@ CODE_BYTES = 11
 TABLES = {
     1: (3, 1),
     2: (3, 1),
-    3: (8, 2),
+    3: (4, 2),
     4: (3, 5),
     5: (0, 6),
     6: (4, 4),
@@ -101,8 +101,8 @@ def assemble(source_path: str) -> tuple[bytes, int]:
     start = addresses[0]
     if start != LOAD:
         raise AssertionError(f"expected SM83 code at {LOAD:04x}, got {start:04x}")
-    if addresses != list(range(start, start + 21)):
-        raise AssertionError(f"expected one contiguous 21-byte SM83 image; addresses={addresses}")
+    if addresses != list(range(start, start + 19)):
+        raise AssertionError(f"expected one contiguous 19-byte SM83 image; addresses={addresses}")
     image = bytes(memory[address] for address in addresses)
     digest = hashlib.sha256(image).hexdigest()
     Path("build/shogi-sm83.bin").write_bytes(image)
@@ -131,7 +131,7 @@ def execute(image: bytes, origin: int, board: bytearray, source: int, kind: int)
     source_address = BOARD + source
     table_offset, count = TABLES[kind]
     machine.hl = source_address
-    machine.c = source_address & 0xff
+    machine.c = (source_address - (10 if kind == 3 else 0)) & 0xff
     machine.de = origin + CODE_BYTES + table_offset
     machine.b = count
     machine.sp = 0xfffe
@@ -190,6 +190,14 @@ def main(source_path: str):
         board[source + delta] = 1
     check(image, origin, board, source, "all-targets-blocked")
     cases += 1
+
+    for kind in range(1, 9):
+        for col in (0, 8):
+            board = empty_board()
+            source = 4 * 10 + col
+            board[source] = kind
+            check(image, origin, board, source, f"edge-{kind}-{col}")
+            cases += 1
 
     rng = random.Random(0x5A83)
     for index in range(60):
