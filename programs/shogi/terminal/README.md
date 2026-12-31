@@ -1,71 +1,92 @@
 # MINI-SHOGI terminal player
 
-A text-only, human-versus-computer Shogi game. No GUI, terminal UI library,
-C runtime, dynamic library, or external engine is used.
+A text-only, human-versus-computer Shogi game. The board and both hands
+use plain ASCII. There is no GUI, terminal UI library, C runtime, dynamic
+library, or external engine. The computer chooses the first legal action;
+it does not search or evaluate strategy.
 
-Build on Linux x86-64 with GCC 15.2 or a compatible GCC release:
+You play Black. Enter USI moves such as `7g7f`, drops such as `P*7f`,
+add `+` to request promotion, and enter `q` to quit.
+
+## Smallest verified playable profile
+
+The current smallest complete, human-playable candidate is the **3,944-byte
+Linux i386 ELF32 executable**.
+
+- CPU/ABI: Intel 80386 instruction set, Linux i386 system-call ABI.
+- Toolchain: GCC 15.2.0, `-m32 -march=i386 -Oz -flto`.
+- Format: static ET_EXEC ELF32, one PT_LOAD segment; section metadata removed.
+- System calls: direct `int 0x80` read/write/exit; no libc or dynamic loader.
+- Build: freestanding; `-nostdinc` with minimal `stddef.h` / `stdint.h`
+  wrappers based on GCC intrinsic type definitions. No multilib libc headers
+  or runtime libraries are linked.
+- SHA-256: `498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001`.
+- Verification: [GitHub Actions run 52890894155](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52890894155).
+  The binary was tested before stripping, after stripping, and after ELF
+  section-metadata removal. The exact 3,944-byte artifact passed all terminal
+  interaction tests. ELF32 structure, i386 machine type, single PT_LOAD and
+  absence of undefined symbols were checked.
+- CI artifact: `mini-shogi-terminal-i386` in the run above.
+
+Reproduce from this directory on a Linux host with a GCC toolchain capable of
+emitting i386 code and GNU binutils:
 
 ```sh
-make terminal-build
-./mini-shogi-terminal
+make terminal-i386-build
+make terminal-i386-test
+make terminal-i386-size
+./mini-shogi-terminal-i386
 ```
 
-You play Black. Enter moves in USI square notation, for example `7g7f`,
-or drops such as `P*7f`. Add `+` to choose promotion. Enter `q` to quit.
-The computer plays White and selects the first legal action; it does not
-search or evaluate strategy. The compact board and hands are plain ASCII.
+The build does not require 32-bit libc development headers or a 32-bit
+userspace runtime. Running the resulting executable requires a Linux kernel
+that supports the i386 system-call ABI (or IA-32 compatibility on an x86-64
+kernel).
 
-The current verified one-load ELF is **4,144 bytes** after stripping and
-removing non-loadable section metadata. It uses GCC 15.2.0 on Ubuntu 26.04,
-Linux x86-64. The release SHA-256 is
+## x86-64 comparison profile
+
+The previous **4,144-byte** profile remains available for native Linux
+x86-64 systems. It uses GCC 15.2.0 and direct x86-64 `syscall` instructions;
+its SHA-256 is
 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
-GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778)
-passed the exact terminal interaction tests. The tested size matrix selected
-`gcc-shared-search-proven-capacity`, also 4,144 bytes with the same hash.
-The normal Makefile release target now enables the terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY` proof flag; it uses default GCC pass settings.
+It was verified by
+[terminal run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778).
 
-The terminal uses one first-legal-action search routine for two purposes:
-it checks for a human-side legal action on a temporary position copy and
-selects/applies the computer's first legal action on the live position.
-This replaces a separate legal-move-existence search loop. Move generation,
-promotion and mandatory-promotion checks, king safety, hand inventory,
-drops, nifu, dead-rank restrictions and pawn-drop-mate checks remain active.
+| Profile | Final bytes | Unstripped / intermediate | Notes |
+|---|---:|---:|---|
+| Linux i386 ELF32 | **3,944 B** | 5,204 B initially; 4,128 B after strip | Current smallest playable build |
+| Linux x86-64 ELF64 | 4,144 B | 5,816 B initially | Native 64-bit alternative |
 
-The 523-slot generator buffer is proven sufficient: board pseudo-legal destinations are bounded by the full physical piece inventory at 308 (18 pawns×6 + 4 lances×8 + 4 knights×6 + 4 silvers×6 + 4 golds×6 + 2 bishops×20 + 2 rooks×20 + 2 kings×8). Drop candidates are at most 523 (72 pawn + 72 lance + 63 knight + 79 each silver, gold, bishop and rook); the existing rules test explicitly reaches and asserts the 523 maximum. The terminal preconditions also guarantee valid positions and non-null output arrays, so negative generator returns are impossible. The normal generator API and reference builds keep all defensive checks.
+The i386 result is 200 bytes (about 4.8%) smaller. The ELF32 header plus
+program-header table is 84 bytes (52 + 32), compared with 120 bytes for ELF64
+(64 + 56). The remaining reduction comes from the architecture-specific
+machine code and data layout. This measurement does not prove that every
+Shogi implementation is smaller on i386; it is the measured result for this
+same implementation and behavior contract.
 
-The terminal-only build also prechecks human board-move source/destination
-pairs against the pseudo-legal generator before using the trusted generated
-move path. The normal reference engine does not enable the terminal-only
-trusted path. The extended tests reject pseudo-illegal `7g7e`, an unavailable
-promotion `7g7f+`, and a pawn drop `P*7f` when no pawn is held, then verify
-legal `7g7f`, a computer reply, board/hands and clean exit.
+## Preserved behavior and declared limits
 
-The compact profile starts only from the standard position. It does not load
-arbitrary SFEN positions, track repetition/perpetual-check history, or
-adjudicate every tournament ending. It is a minimal playable opponent, not
-a strong engine or a complete tournament arbiter. It requires the Linux
-kernel; it is not a bare-metal executable.
+The human plays Black and the program plays White. Both sides use the same
+first-legal-action search path: the human-side check runs on a temporary
+position copy, while the CPU selects and applies its first legal action on
+the live position. It includes standard movement, captures, promotion and
+mandatory-promotion checks, king safety, hand inventory, drops, nifu,
+dead-rank restrictions and pawn-drop-mate checks.
 
-## Recent size comparison
+The 523-slot generator buffer is proven sufficient for the terminal profile:
+board pseudo-legal destinations are bounded at 308 across the full physical
+piece inventory; drops are bounded at 523. The reference generator keeps its
+defensive capacity checks. The terminal-only capacity assumption is not
+enabled in the general-purpose reference engine.
 
-| Profile | Bytes | Result |
-|---|---:|---|
-| Shared-search, default GCC pass settings | **4,176** | selected |
-| Shared-search, no dominator opts | 4,192 | +16 B |
-| Shared-search, no tail merge | 4,192 | +16 B |
-| Shared-search, in-place move variant | 4,272 | +96 B |
-| Earlier shared-search profile | 4,208 | previous release |
-| Trusted generated-move profile | 4,496 | previous release |
-| Compact-UI profile | 4,656 | previous release |
-| Original compact ELF | 4,816 | previous release |
+Human board moves are checked against generated pseudo-legal candidates
+before the trusted terminal-only application path is used. Drop legality is
+still validated. The interaction tests reject pseudo-illegal `7g7e`, an
+unavailable promotion `7g7f+`, and an unavailable pawn drop `P*7f`, then
+verify a legal move, CPU reply, board/hands display and clean exit.
 
-All matrix candidates were stripped and run through the same interaction test
-before being measured. The 4,176-byte normal release is tested again by CI.
-
-## Size target
-
-The active component target is 100 bytes for a caller-board DOS COM move
-generator; that is not a complete playable Shogi game. The 4,176-byte Linux
-ELF is the verified playable baseline. DOS generators are smaller components,
-not complete games. See `../docs/100-byte-target.md` and
-`../docs/record-definition.md`.
+The compact profile starts only from the standard initial position. It does
+not load arbitrary SFEN positions, track repetition/perpetual-check history,
+or adjudicate every tournament ending. It is a minimal playable opponent,
+not a strong engine or complete tournament arbiter. It requires the Linux
+kernel and is not a bare-metal executable.
