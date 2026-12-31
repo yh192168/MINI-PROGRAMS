@@ -11,7 +11,7 @@
       "id": "shogi",
       "name": "Japanese Shogi",
       "category": "board-game",
-      "status": "verified-text-game-4144B; standard-start-only; terminal-only proven 523-slot move bound; no repetition/perpetual-check or full tournament adjudication; separate-move-generator-components",
+      "status": "verified-playable-3944B-i386; standard-start-only; terminal-only proven 523-slot move bound; no repetition/perpetual-check or full tournament adjudication; separate move-generator components",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/shogi/README.md",
       "path": "programs/shogi",
@@ -42,6 +42,20 @@
       ],
       "playable_profiles": [
         {
+          "name": "Freestanding Linux i386 ELF32 text-only human-vs-computer Shogi, shared search and proven 523-slot move capacity",
+          "bytes": 3944,
+          "platform": "Linux i386; 80386 instruction set",
+          "format": "stripped one-PT_LOAD ELF32 ET_EXEC with non-loadable section metadata removed",
+          "sha256": "498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001",
+          "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -m32 -march=i386 -nostdinc -std=c11 -Oz -flto; freestanding; GCC-intrinsic stddef/stdint wrappers; custom ELF32 linker script",
+          "runtime": "Linux i386 read/write/exit int 0x80 syscalls; requires Linux i386 ABI support or IA-32 compatibility; no C library, multilib libc headers, runtime library, dynamic loader or undefined symbols",
+          "scope": "Text-only human vs deterministic first-legal-action CPU from standard initial position. ASCII board/hands, USI move/drop input, promotion and legal-move filtering. Shared legal-action search for human-side no-move detection and CPU reply. Human board input is prechecked against generated candidates before trusted application. Terminal-only capacity assumption: board pseudo-legal moves bounded by 308 across all 40 physical pieces; drops bounded by 523 (72 pawn +72 lance +63 knight +4×79); rules test asserts the 523 maximum. Generic reference generator checks remain enabled. Does not load arbitrary SFEN, track repetition/perpetual-check history or adjudicate all tournament endings.",
+          "verification": "GitHub Actions terminal run 52890894155 succeeded. Unstripped ELF 5,204 B; stripped ELF 4,128 B; final metadata-trimmed ELF32 3,944 B. ELF32 ET_EXEC/i386 and one PT_LOAD checked; nm -u empty; exact executable passed interaction tests before stripping, after stripping and after metadata removal. SHA-256 498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001. Artifact uploaded as mini-shogi-terminal-i386.",
+          "readme": "programs/shogi/terminal/README.md",
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+          "smallest": true
+        },
+        {
           "name": "Freestanding Linux x86-64 text-only human-vs-computer Shogi, shared search and proven 523-slot move capacity",
           "bytes": 4144,
           "platform": "Linux x86-64",
@@ -51,7 +65,10 @@
           "scope": "Text-only human vs deterministic first-legal-action CPU from standard initial position. ASCII board/hands, USI move/drop input, promotion and legal-move filtering. Shared legal-action search for human-side no-move detection and CPU reply. Human board input is prechecked against generated candidates before trusted application. Terminal-only capacity assumption: board pseudo-legal moves bounded by 308 across all 40 physical pieces; drops bounded by 523 (72 pawn +72 lance +63 knight +4×79); rules test asserts the 523 maximum. Generic reference generator checks remain enabled. Does not track repetition/perpetual-check history or adjudicate all tournament endings.",
           "verification": "GitHub Actions terminal run 52066917778 and reference/size run 52066917782 passed. Unstripped binary 5,816 B; stripped and metadata-trimmed ELF 4,144 B. SHA-256 da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2. Exact stripped file passed terminal interaction tests; matrix selected gcc-shared-search-proven-capacity with identical hash. Generic reference C11 path retains defensive checks.",
           "readme": "programs/shogi/terminal/README.md",
-          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md"
+          "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+          "previous_release": true,
+          "native_64bit_alternative": true,
+          "smallest": false
         },
         {
           "name": "Freestanding Linux x86-64 Shogi shared legal-action search, default GCC (previous release)",
