@@ -370,6 +370,9 @@ the same `terminal/test.py` human-interaction suite.
 | `-Oz -fjump-tables -DMINI_SHOGI_BATCH_BOARD_OUTPUT` | 3,928 B | `3afb057a1e2e0ed8e118609612469df46c7ef74918441dd638b64b30e2f71d5c` |
 | `-Oz -fjump-tables -fno-tree-switch-conversion` | 4,024 B | `29b6cfbccf118e698ba28cbfa0f43f85025aea8c4956a638c89234fddbe7ba71` |
 | `-Oz -fjump-tables -fno-ipa-icf` | 3,904 B | identical to jump-table base |
+| `-Oz -fjump-tables -DMINI_SHOGI_INPLACE_LEGAL_MOVE` | 3,940 B | `d3d0e4cfe70fad2854f410c827c2e8b323e162ab8a54ecb634e35a05c4c89fc9` |
+| `-Oz -fjump-tables -DMINI_SHOGI_DIRECT_ATTACK` | 4,568 B | `8a058fd4ce285d1c120aac8e2bb5a9d74c36baf88853b927f98bbe9b06265230` |
+| `-Oz -fjump-tables -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE` | 4,604 B | `a1d7588b4bf39f8a71b70e43bebcf692f49aedee7be0f98913a2f6f5a400ccdb` |
 | `-Oz -fjump-tables -fno-crossjumping` | 4,180 B | `1c512eecd7baf2f5dd278bce9a1a392f35d98dcec8e97876d613aa78a321d532` |
 
 The smallest candidate was `-Oz -flto -fjump-tables`, **3,904 bytes**.
@@ -397,7 +400,7 @@ jump tables always save space.
 - After removing non-loadable section metadata: **3,904 bytes**.
 - ELF: ET_EXEC/i386, exactly one PT_LOAD; `nm -u` is empty.
 - SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
-- Verification: [GitHub Actions run 52904186990](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All eighteen matrix outputs also passed the same post-minimization test.
+- Verification: [GitHub Actions run 52904375183](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All twenty-one matrix outputs also passed the same post-minimization test.
 - The 3,944-byte no-jump-table i386 build remains documented as the previous verified baseline; the 4,144-byte x86-64 build remains a native 64-bit alternative.
 
 
@@ -428,3 +431,11 @@ The 18-profile matrix added three code-generation experiments:
 baseline. All 18 candidates passed the exact same post-minimization
 interaction test. The map and symbol reports are retained in the CI
 artifact for run 52904186990.
+
+
+The final three i386 code-path experiments showed that the in-place legal
+move implementation is 36 B larger than the selected baseline. The direct
+attack implementation is 664 B larger; combining it with in-place move
+application is 700 B larger. This is consistent with the selected profile's
+compact attack detection through the pseudo-legal move generator. Neither
+alternative is retained as the smallest candidate.
