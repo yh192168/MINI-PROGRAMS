@@ -54,7 +54,7 @@ index calculation and an indirect jump through a table of case addresses.
 The jump table adds data, but it replaces enough repeated branch code to
 reduce the final ELF by 40 bytes overall. The resulting indirect dispatch is
 visible in the disassembly as an indexed jump through `[ecx*4 + table]`.
-This was measured and tested, not assumed: all twenty-two compiler/ABI and fixed-start candidates passed the same terminal interaction test after stripping and
+This was measured and tested, not assumed: all twenty-three compiler/ABI and fixed-start candidates passed the same terminal interaction test after stripping and
 ELF32 metadata removal.
 
 The selected matrix candidate was 3,904 B. `-Os` produced 4,068 B;
@@ -63,10 +63,12 @@ pointer 4,484 B; and disabling dominator/tail-merge optimizations 3,952 /
 3,960 B. The new stack-boundary and code-alignment variants also remained
 3,904 B; `-mregparm=3` produced the same 3,904-byte image as the baseline
 jump-table profile. Disabling cross-jumping increased the result to 4,180 B. Batching the nine board rows into one output buffer increased it to 3,928 B; disabling GCC switch conversion increased it to 4,024 B; disabling IPA identical-code folding made no difference. The in-place legal-move variant produced 3,940 B; direct attack detection produced 4,568 B; combining direct attacks with in-place application produced 4,604 B.
-The 3,904-byte result is the smallest verified candidate in this 22-profile
+The 3,904-byte result is the smallest verified candidate in this 23-profile
 matrix. The fixed-start initial-move-check elimination candidate was 3,912 B
-(8 B larger), despite removing a source-level check; all twenty-two candidates
-passed the same interaction test.
+(8 B larger), despite removing a source-level check. The guarded
+impossible-promotion-attempt candidate was 4,012 B (108 B larger): its
+rank/kind checks cost more than the skipped retry path saved. All twenty-three
+candidates passed the same interaction test.
 
 ## x86-64 comparison profile
 
