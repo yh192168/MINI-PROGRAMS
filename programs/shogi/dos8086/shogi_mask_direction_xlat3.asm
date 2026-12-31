@@ -3,11 +3,12 @@ cpu 8086
 org 0x100
 
 ; Generic one-source directional selector.
-; Caller ABI: DS=board/directions, SI=10-byte direction table,
-; DI=source square, DX=10-bit direction mask, CX=10, DF=0.
+; Caller ABI: DS=board/directions, SI=8-byte direction table,
+; DI=source square (Knight bias: -10), DX=8-bit direction mask, CX=8, DF=0.
 ; Board: 80h=empty or White-occupied, FFh=sentinel.
 ; On success BX=target and CX>0; no target => CX=0. CF is unspecified.
 ; Piece-to-mask translation is caller work and is NOT included.
+; Knight mask uses shared -11/-9 entries with DI pre-biased by -10.
 ; Every direction is one-step only; sliders are not ray-traced.
 
 .direction:
@@ -25,4 +26,4 @@ org 0x100
     ret
 
 directions:
-    db 0xf5,0xf6,0xf7,0xff,0x01,0x09,0x0a,0x0b,0xeb,0xed
+    db 0xf5,0xf6,0xf7,0xff,0x01,0x09,0x0a,0x0b
