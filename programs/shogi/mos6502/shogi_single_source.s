@@ -22,5 +22,3 @@ found:
 
 vectors_common:
     .byte $ff,$01,$0a,$f6,$f5,$f7,$09,$0b
-vectors_knight:
-    .byte $eb,$ed
