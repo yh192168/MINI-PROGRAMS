@@ -57,6 +57,15 @@ remain within the same 256-byte page; the 10×13 test mailbox and the Knight
 bias satisfy that contract. CI: [run 52889758949](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889758949).
 SHA-256: `d413cf3ce547a5a1804495528f38f596d4b28e308e39e3a357198be15a6042d2`.
 
+The 8086-specific result uses a slightly different input ABI from the
+Z80/8080 helpers: DI is the caller-supplied source pointer, DX is an eight-bit
+direction mask, SI points to the eight-byte vector table, and CX starts at
+eight. For Knights only, DI is pre-biased by -10 and the mask selects the
+existing -11/-9 table entries. The helper uses ADD BL,AL, so this caller bias
+must keep the selected source and all candidate targets in the same 256-byte
+page. The 89-case Unicorn run verifies both file edges and top-corner Knight
+positions under that page-local mailbox contract.
+
 The 89 cases per current helper include the initial position, each unpromoted
 piece class, blocked candidates, both file edges, Knight top-corner
 no-move cases, and deterministic randomized boards. The SM83-linked image
