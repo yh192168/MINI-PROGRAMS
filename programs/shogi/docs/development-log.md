@@ -3481,3 +3481,24 @@ These are chess precedents, not Shogi benchmarks. They support studying raw bina
 2. Add promoted-piece descriptors and differential tests; preserve the current eight-piece image as a separately named baseline.
 3. Add true sliding-ray traversal for lance, bishop, rook, horse, and dragon, measuring each step independently.
 4. Keep the 4,144-byte Linux ELF as the separate human-playable baseline.
+
+## 2026-12-31 — 58-byte integrated Z80 selector and shared-page comparison
+
+### v7: inline the single-use selector body
+
+- The v6 `select_source` subroutine has exactly one call site in the whole image. Inlining it avoids the two-byte `CALL` and avoids a subroutine-only terminal `RET`; successful candidate detection still uses the existing conditional `RET Z` to return directly to the external caller.
+- On failure, the inlined move loop falls through to `LD L,C`, restoring the scan cursor, then continues the reverse scan. The existing multi-rejected-source regression remains in the 72-case oracle suite.
+- CI run [52922335582](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52922335582) passed: **58 bytes**, 72 independent one-step oracle cases, SHA-256 `fdf3143db4cfe2dbdb8f3c01571c9d902de4d7d59453d54a03a7bd5384730594`; exact artifact uploaded.
+- v7 is five bytes smaller than v6 (63 B) and 33 bytes (36.3%) smaller than the 91-byte 8086 board-scanning selector under the narrowly defined one-step contract. The board representation and output ABI differ.
+
+### v8: shared-page layout experiment
+
+- Tried placing the 130-byte mailbox at 8001h–8082h and starting the executable immediately after it at 8083h. This allows the program to use `LD D,H` rather than loading a fixed descriptor page into D.
+- Because the descriptor table now starts at offset 83h instead of 00h, the descriptor index needs an additional `ADD A,83h`. The exact v8 image therefore grows to **59 bytes**, despite saving one byte in the page-register load. It passed 72 oracle cases in [CI run 52922817451](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52922817451), SHA-256 `3876c5748da1a4726d1b2827e4b9c4011e3f56c7e4ec0c41db3f6e5804d32904`; artifact uploaded. It is retained as a measured negative result, not promoted over v7.
+
+### Next work
+
+1. Examine the descriptor and direction data encoding for a compact form that saves more bytes than the decoding logic costs.
+2. Extend to promoted pieces with explicit table/test changes.
+3. Add sliding-ray traversal and legality features as separate measured profiles.
+4. Preserve the 4,144-byte Linux terminal ELF as the current human-playable baseline until a Z80 build matches the same input/output and rule contract.
