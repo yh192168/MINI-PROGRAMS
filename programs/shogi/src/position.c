@@ -124,11 +124,18 @@ int position_apply_pseudo_legal_move(Position *p, Move move)
     /* All rejectable conditions were checked above. This private build
        receives only generated moves, so commit directly without a second
        rollback copy. */
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+    if (p->move_number == UINT32_MAX)
+        return 0;
+#endif
     if (captured_piece != EMPTY)
         ++p->hand[p->side_to_move][hand_index];
     p->board[move.to] = moving_piece;
     p->board[move.from] = EMPTY;
     p->side_to_move = (uint8_t)(1 - p->side_to_move);
+#ifndef MINI_SHOGI_NO_MOVE_NUMBER
+    ++p->move_number;
+#endif
 #else
     /* Commit only after every validation has succeeded. */
     next = *p;
