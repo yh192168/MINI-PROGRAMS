@@ -14,7 +14,8 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | Profile | Size | Scope |
 |---|---:|---|
 | Linux x86-64 freestanding standard-start USI profile | **5,264 B** | Legal move generation/replay from the standard initial position; no libc, SFEN loader, repetition history, or move counter |
-| Linux x86-64 freestanding text-only human game | **4,144 B** | Human vs computer, ASCII board/hands, USI move input; shared legal-action search and trusted generated-move path; GCC 15.2.0 one-load trimmed ELF |
+| Linux i386 freestanding text-only human game | **3,944 B** | Current smallest playable profile; ELF32 ET_EXEC, one PT_LOAD, 80386 code, direct `int 0x80` calls; no libc or multilib runtime |
+| Linux x86-64 freestanding text-only human game | **4,144 B** | Native 64-bit alternative; same ASCII/USI behavior, shared legal-action search and trusted generated-move path |
 | DOS COM standard-start move generator | **209 B** | NASM 3.01; initializes start position and emits 30 pseudo-legal board-move pairs |
 | DOS COM first-move selector, self-initializing entry profile | **75 B** | Compact Pawn/Lance class ABI; component only, not a playable game |
 | Z80 raw-binary single-source selector, zero-empty ABI | **18 B** | 10 B code + 8 B direction data; Knight reuses shared vectors through a -10 source bias; not a game |
@@ -38,7 +39,7 @@ The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi 
 
 An earlier build of the unchanged RAM-input source measured 152 B with a different NASM toolchain. The current CI pins NASM 3.01 and reproduces 145 B. The 152-byte result remains in the chronological log as a historical measurement, not the current best. Its SHA-256 is `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`. The standard-start 209 B image hash is `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
 
-**The original 100-byte DOS COM entry-point milestone has been achieved by the 75-byte profile. The 61-byte full-board COM payload is a separate register-preloaded entry ABI. The 18-byte zero-empty Z80, 19-byte SM83, 20-byte Intel 8080 and 23-byte MOS 6502 images are subroutines whose caller supplies a selected source and vector list; the 27/45-byte 8086 images are register-preloaded COM payloads whose caller-side source selection or mask preparation is excluded. The active targets of 74 bytes (entry profile) and 60 bytes (full-board callable) apply only to the 8086 full-board track.** This is a component target, not a complete playable Shogi game. The smallest artifact is 288 B but has no move-input validation. The smallest with empty-source rejection is 289 B; the smallest with both empty-source and opponent-side-source rejection is 299 B. The broadest tested input-sanity checks are in v13 at 307 B. None validates standard movement geometry or implements the remaining standard rules. The smallest verified human-playable standard-start terminal game remains the 4,144-byte Linux terminal game. The 100-byte milestone has been reached by a separate narrow selector component; its 145-byte result is a general pseudo-legal move generator. See [the cross-architecture microcomponent matrix](docs/microcomponent-size-matrix.md) for exact helper ABIs, and [the Intel 8080 helper notes](i8080/README.md) for the 22-byte 8080 port, [the 8086 100-byte track](docs/100-byte-target.md) for the separate 75-byte entry and 61-byte full-board profiles, and [the historical 300-byte target](docs/300-byte-target.md) for the reduced-rule interaction experiments.
+**The original 100-byte DOS COM entry-point milestone has been achieved by the 75-byte profile. The 61-byte full-board COM payload is a separate register-preloaded entry ABI. The 18-byte zero-empty Z80, 19-byte SM83, 20-byte Intel 8080 and 23-byte MOS 6502 images are subroutines whose caller supplies a selected source and vector list; the 27/45-byte 8086 images are register-preloaded COM payloads whose caller-side source selection or mask preparation is excluded. The active targets of 74 bytes (entry profile) and 60 bytes (full-board callable) apply only to the 8086 full-board track.** This is a component target, not a complete playable Shogi game. The smallest artifact is 288 B but has no move-input validation. The smallest with empty-source rejection is 289 B; the smallest with both empty-source and opponent-side-source rejection is 299 B. The broadest tested input-sanity checks are in v13 at 307 B. None validates standard movement geometry or implements the remaining standard rules. The smallest verified human-playable standard-start terminal game is now the 3,944-byte Linux i386 terminal build; the earlier 4,144-byte x86-64 build remains a native 64-bit alternative. The 100-byte milestone has been reached by a separate narrow selector component; its 145-byte result is a general pseudo-legal move generator. See [the cross-architecture microcomponent matrix](docs/microcomponent-size-matrix.md) for exact helper ABIs, and [the Intel 8080 helper notes](i8080/README.md) for the 22-byte 8080 port, [the 8086 100-byte track](docs/100-byte-target.md) for the separate 75-byte entry and 61-byte full-board profiles, and [the historical 300-byte target](docs/300-byte-target.md) for the reduced-rule interaction experiments.
 
 ### Cross-architecture microcomponents
 
@@ -46,7 +47,11 @@ The smallest verified selected-source helper is the 18-byte zero-empty Z80 profi
 
 ### Text-only human game
 
-A separate freestanding Linux x86-64 executable is available for direct human play. It uses only an ASCII board, ASCII hand display, and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-move policy. The verified one-load ELF candidate is 4,144 bytes after stripping and removing non-loadable section metadata (SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`), using the GCC 15.2.0 `gcc-shared-search-proven-capacity` matrix profile. It passed the extended human-interaction test and size matrix in [terminal CI run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778). This unifies the terminal's human-side legal-action-existence check and CPU first-legal-action search. The earlier 4,176-byte default-GCC shared-search build, 4,208-byte shared-search build, 4,496-byte trusted-generated build, 4,656-byte compact-UI build and 4,816-byte original release remain verified historical baselines. The terminal-only capacity flag is safe under the documented 523-slot upper bound; reference builds retain defensive count checks. The selected build removes both prior experimental GCC flags, which made the linked output 32 bytes larger. See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
+A separate freestanding Linux executable is available for direct human play. It uses an ASCII board, ASCII hand display and typed USI moves; there is no GUI or terminal UI dependency. The human plays Black and the program plays White using a deterministic first-legal-action policy.
+
+The current smallest verified playable profile is **3,944 bytes**, Linux i386 ELF32 ET_EXEC (SHA-256 `498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001`). It was built with GCC 15.2.0, `-m32 -march=i386 -Oz -flto`, direct Linux `int 0x80` calls, one PT_LOAD, no libc, no dynamic loader and no undefined symbols. The exact minimized binary passed the terminal interaction tests and ELF32 structural checks in [terminal CI run 52890894155](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52890894155). Its source build uses `-nostdinc` with minimal GCC-intrinsic `stddef.h` / `stdint.h` definitions; no 32-bit libc development package is required.
+
+The previous **4,144-byte Linux x86-64** profile remains available as a native 64-bit alternative (SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`; [terminal CI run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778)). The new i386 candidate is 200 bytes smaller. Both share the same Shogi logic and declared limitations. The game starts from the standard position, omits arbitrary SFEN loading and repetition history, and does not adjudicate every tournament ending. See [terminal implementation and instructions](terminal/README.md) and the [terminal development log](terminal/DEVELOPMENT-LOG.md).
 
 ## Build and verify
 
@@ -60,6 +65,7 @@ make shogi-terminal
 make shogi-terminal-test
 make shogi-terminal-size
 make shogi-terminal-matrix
+make -C programs/shogi terminal-i386-build terminal-i386-test terminal-i386-size
 ```
 
 Or enter this directory:
@@ -72,6 +78,9 @@ make terminal-build
 make terminal-test
 make terminal-size
 make terminal-size-matrix
+make terminal-i386-build
+make terminal-i386-test
+make terminal-i386-size
 ```
 
 The normal C build needs a C11 compiler. The DOS COM experiment additionally uses NASM. Independent DOS execution tests use Python and Unicorn; those are verification dependencies, not runtime dependencies of the COM binary.
