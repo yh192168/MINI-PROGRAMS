@@ -21,11 +21,11 @@ build()
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_FIXED_HISTORY -DMINI_SHOGI_HISTORY_CAPACITY=65536u \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none -Wl,-N \
-        terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c \
+        terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c src/history.c \
         -o "$raw" >"$log" 2>&1; then
         printf 'BUILD_FAILED %-28s\n' "$name"
         cat "$log"
@@ -65,12 +65,12 @@ build_elf_min()
         -fno-unwind-tables -fno-asynchronous-unwind-tables \
         -ffunction-sections -fdata-sections \
         -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-        -DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+        -DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_FIXED_HISTORY -DMINI_SHOGI_HISTORY_CAPACITY=65536u \
         -DSHOGI_MAX_MOVES=523 \
         -nostdlib -static -no-pie -Wl,-e,_start \
         -Wl,--gc-sections -Wl,--build-id=none \
         -Wl,-T,terminal/elf-x86_64.ld \
-        terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c \
+        terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c src/history.c \
         -o "$raw" >"$log" 2>&1; then
         printf 'ELF_BUILD_FAILED %-24s\n' "$name"
         cat "$log"
