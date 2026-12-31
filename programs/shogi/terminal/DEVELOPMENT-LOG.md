@@ -458,3 +458,27 @@ result: removing a source-level operation does not guarantee a smaller
 machine-code image, because it changes GCC/LTO inlining and code layout.
 The candidate remains in the matrix as a reproducible measurement, but is
 not selected. The best verified executable remains 3,904 bytes.
+
+## 2026-12-31: guarded promotion-attempt elimination experiment
+
+The CPU reply loop normally tests each generated board move first without
+promotion, then retries the same move with promotion enabled. A new
+compile-time candidate, `MINI_SHOGI_SKIP_IMPOSSIBLE_PROMOTION`, uses the
+moving piece kind and source/destination ranks to skip that second attempt
+unless the piece is promotable and either square is in its promotion zone.
+The test is limited to the terminal reply path and retains the normal
+legality validator for every attempted move.
+
+GitHub Actions run [52905728019](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52905728019)
+built the candidate and ran the same terminal interaction suite. The result
+was **4,012 bytes**, SHA-256
+`a8d779a8a33b30b0f5da04074dd315e3fb75887fb561f27e8d9f132e21848956`.
+This is 108 bytes larger than the selected 3,904-byte build. The additional
+rank, side, and piece-kind conditions cost more machine code than the
+omitted promotion retries save in this build. The candidate is retained in
+the size matrix as a measured negative result, not selected for release.
+
+The 23-profile i386 matrix completed successfully. Its best remains
+`gcc-i386-oz-jump-tables` at **3,904 bytes**, SHA-256
+`853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
+Both the candidate and the selected artifact passed the terminal test suite.
