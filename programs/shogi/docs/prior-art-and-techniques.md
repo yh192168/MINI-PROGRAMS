@@ -105,3 +105,16 @@ GitHub Actions Run #282 verified the relative-direction table optimization at 13
 - lighttransport/tinyshogi: https://github.com/lighttransport/tinyshogi
 
 The external measurements above are reproduced as published claims, not independently rebuilt measurements. No third-party implementation code is copied into MINI-SHOGI by this survey.
+
+
+## Z80 instruction-encoding reference applied to MINI-SHOGI
+
+The official Zilog Z80 CPU User Manual documents relative branches as two-byte instructions: one opcode byte and one signed 8-bit displacement. The Z80 instruction reference likewise documents DJNZ as a two-byte relative branch that decrements B and branches while B is nonzero. These encodings are directly relevant to the current tiny selector: its short `JR` branches and `DJNZ` direction loop avoid three-byte absolute jumps and separate decrement/compare/branch sequences. The displacement window is finite, so a source change that moves a loop farther away can force a larger absolute jump or a trampoline; byte counts must be taken from the assembled image.
+
+The 75-byte integrated Z80 scanner also exploits instruction-level flag behavior rather than only shortening mnemonics. In its documented board alphabet, empty/White cells are `00h`, sentinel cells are `FFh`, and Black piece kinds are `01h..08h`. After `DEC A`, the two excluded values become `FFh` and `FEh`; `ADD A,A` sets carry for both. The eight valid piece codes become `00h..07h`, whose doubled values do not set carry. `JR C` therefore skips either non-source class in one branch. This replaced two separate zero tests with a single carry test, saving two bytes in the emitted image. This is valid only for the stated byte encoding; it must not be generalized to promoted-piece codes or arbitrary board bytes without a new proof and test.
+
+References:
+- Zilog, Z80 CPU User Manual (official PDF), relative addressing and instruction descriptions: https://www.zilog.com/docs/z80/um0080.pdf
+- Zilog, Z80 instruction description, including DJNZ: https://zany80.github.io/documentation/Z80/UserManual.html
+- LeanChess size and architecture discussion: https://leanchess.github.io/
+- lighttransport/tinyshogi, C11 standard-Shogi rules/reference implementation: https://github.com/lighttransport/tinyshogi
