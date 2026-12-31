@@ -61,7 +61,7 @@ ELF32 metadata removal.
 The selected matrix candidate was 3,904 B. `-Os` produced 4,068 B;
 `-Oz` without LTO 4,369 B; disabling inlining 4,172 B; retaining the frame
 pointer 4,484 B; and disabling dominator/tail-merge optimizations 3,952 /
-3,960 B. `-mregparm=3` produced the same 3,944-byte image as the previous
+3,960 B. `-mregparm=3` produced the same 3,904-byte image as the previous
 no-jump-table profile. The 3,904-byte result is the smallest verified
 candidate in this measured matrix.
 
