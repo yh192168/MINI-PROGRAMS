@@ -82,6 +82,11 @@ build_one gcc-i386-oz-regparm3 -Oz -mregparm=3
 build_one gcc-i386-oz-no-dom -Oz -fno-tree-dominator-opts
 build_one gcc-i386-oz-no-tail-merge -Oz -fno-tree-tail-merge
 build_one gcc-i386-oz-jump-tables -Oz -fjump-tables
+build_one gcc-i386-oz-jump-stack4 -Oz -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2
+build_one gcc-i386-oz-jump-align1 -Oz -fjump-tables -falign-functions=1 -falign-jumps=1 -falign-loops=1
+build_one gcc-i386-oz-jump-stack4-align1 -Oz -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -falign-functions=1 -falign-jumps=1 -falign-loops=1
+build_one gcc-i386-oz-jump-regparm3 -Oz -fjump-tables -mregparm=3
+build_one gcc-i386-oz-jump-no-crossjump -Oz -fjump-tables -fno-crossjumping
 
 printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
 sha256sum "$OUT/best"
