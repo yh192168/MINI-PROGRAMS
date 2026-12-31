@@ -39,3 +39,25 @@ jobs:
           path: programs/shogi/build/terminal-matrix
           if-no-files-found: error
           retention-days: 30
+
+  terminal-i386:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install 32-bit GCC support
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib
+      - name: Build i386 freestanding Shogi
+        run: make -C programs/shogi terminal-i386-build
+      - name: Verify i386 executable and human interaction
+        run: make -C programs/shogi terminal-i386-test
+      - name: Measure minimized ELF32 image
+        run: make -C programs/shogi terminal-i386-size
+      - name: Upload exact i386 candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-terminal-i386
+          path: programs/shogi/mini-shogi-terminal-i386-stripped
+          if-no-files-found: error
+          retention-days: 30
