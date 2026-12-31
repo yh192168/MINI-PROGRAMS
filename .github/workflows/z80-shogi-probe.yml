@@ -14,6 +14,7 @@ on:
       - "programs/shogi/tests/z80_board_scan_v6_test.py"
       - "programs/shogi/tests/z80_board_scan_v7_test.py"
       - "programs/shogi/tests/z80_board_scan_v8_test.py"
+      - "programs/shogi/tests/z80_board_scan_v9_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
@@ -127,9 +128,19 @@ jobs:
           path: build/shogi-z80-board-scan-v7.bin
           if-no-files-found: error
 
+      - name: Assemble and test flag-encoding Z80 selector
+        run: python programs/shogi/tests/z80_board_scan_v9_test.py programs/shogi/z80/shogi_board_scan_v9.asm
+
       - name: Upload shared-page Z80 v8 binary
         uses: actions/upload-artifact@v4
         with:
           name: shogi-z80-board-scan-v8
           path: build/shogi-z80-board-scan-v8.bin
+          if-no-files-found: error
+
+      - name: Upload flag-encoding Z80 v9 binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-z80-board-scan-v9
+          path: build/shogi-z80-board-scan-v9.bin
           if-no-files-found: error
