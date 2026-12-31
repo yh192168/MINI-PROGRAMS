@@ -8,7 +8,7 @@ OUT="build/terminal-i386-matrix"
 mkdir -p "$OUT"
 
 BASE=(
-  -m32 -march=i386 -nostdinc -Iterminal/i386_include
+  -m32 -march=i386 -nostdinc -Iterminal/i386_include -Isrc
   -std=c11 -fno-jump-tables -fomit-frame-pointer
   -fno-ident -fvisibility=hidden -Wall -Wextra -Wpedantic
   -ffreestanding -fno-builtin -fno-pie -fno-stack-protector
