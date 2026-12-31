@@ -11,7 +11,7 @@ hashes remain useful as reproducible baselines.
 | Z80 zero-empty selector v2 | 10 B | 8 B | **18 B** | `713339038b9a12b19723e2796565210a3b3e931fbe26b77e7e1b1877d9fc5cf2` | 89 oracle cases; [CI run 52888604703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888604703) |
 | SM83/Game Boy selector | 11 B | 8 B | **19 B** | `0e2051c4b0f451b50d581af504e354164fd0dafbc54284bf4256e5ca9df86744` | 89 oracle cases; [CI run 52888618309](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888618309) |
 | Intel 8080 selector | 12 B | 8 B | **20 B** | `6e21a0f1e59630e39a5f0ebe391e72f674ce7e64c84b833c2cb68eb37204ea47` | 89 oracle cases; [CI run 52888611736](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888611736) |
-| MOS 6502 selector | 15 B | 8 B | **23 B** | `c1ad92721dfbc72b030bdd338e1e9d88002f522952568788cf035b749a51ecf5` | 89 oracle cases; [CI run 52888778347](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888778347) |
+| MOS 6502 selector | 15 B | 8 B | **23 B** | `c1ad92721dfbc72b030bdd338e1e9d88002f522952568788cf035b749a51ecf5` | 89 oracle cases; [CI run 52889010836](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889010836) |
 
 ### Why the two-byte Knight table disappeared
 
