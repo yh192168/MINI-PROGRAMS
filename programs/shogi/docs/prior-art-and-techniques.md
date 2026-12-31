@@ -300,24 +300,55 @@ safety and game adjudication are outside the 21-byte image.
 Official instruction reference:
 https://www.zilog.com/docs/z80/um0080.pdf#page=292
 
-## 2026-12-30 8086 selected-source helper results
+## 2026-12-31 8086 selected-source helper results
 
-Two additional strict-8086 profiles were measured. Neither scans the board
-for a source piece:
+The strict-8086 direction-mask helper has been reduced from 27 to **25 bytes**.
+It remains a register-preloaded DOS COM-format payload rather than a complete
+Shogi program. It still does not scan for a source piece:
 
-- **27 B generic direction-mask helper**: includes a ten-byte vector table;
-  caller supplies the ten-bit direction mask and source square. It returns
-  target in BX and uses CX as its result count. Its ADD BL,AL requires
-  source and target to remain in the same 256-byte page.
+- **25 B generic direction-mask helper**: 17 B of code and an eight-byte
+  direction table. The caller supplies the source address and eight-bit
+  direction mask; the helper returns the candidate in BX and uses CX as its
+  remaining-direction/result count. The caller still selects the source and
+  maps the piece class to a mask.
 - **45 B piece-aware single-source helper**: includes seven mask bytes and
   ten direction bytes; caller supplies the source and piece class.
+- **61 B full-board scan payload**: caller preloads registers and compact
+  mailbox; this profile scans for a source piece.
 
-The 27-byte and 45-byte images both passed ordinary and NASM -Ox builds
-against the 71-case independent oracle:
-- 27 B: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52667698024
-  SHA-256 1f1b9af7b6173412e5d568e353ac9c1c17931a020dcf061fc20e586bbea1897a.
-- 45 B: https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52666568010
-  SHA-256 4b75a0d3f224fabe608b504b7d7532a16f37cf1a6ac60207a6e409cf3ac5ddaf.
+### Why the direction table is now eight bytes
+
+The old 10-entry table was:
+
+`-11, -10, -9, -1, +1, +9, +10, +11, -21, -19`.
+
+Only the Knight used the final two entries. In the 10-column mailbox, the
+Knight's forward jumps satisfy:
+
+`-21 = -10 + (-11)`
+`-19 = -10 + (-9)`.
+
+The common eight-byte table already stores -11 and -9. The revised caller
+therefore changes the Knight mask from bits 8 and 9 (`0x0300`) to bits 0 and
+2 (`0x0005`), and passes DI = source-address - 10. The loop then adds the
+shared -11/-9 offsets to that biased source address. All other piece masks
+continue to use their original direction entries and unmodified DI.
+
+This reduces only initialized table data: the loop remains 17 bytes, while
+the direction data drops from 10 to 8 bytes. The executable image is 25
+bytes. The byte-level difference is demonstrated by NASM 3.01 builds with
+and without `-Ox`; the outputs are byte-identical. The test uses the
+independent mailbox move oracle for 89 cases, including both file edges,
+top-corner Knight no-move positions, blocked destinations, and deterministic
+random boards. Because the loop updates BL rather than all of BX, DI and
+every candidate must remain within the same 256-byte page.
+
+- **25 B**: [GitHub Actions run 52889758949](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889758949), 89 oracle cases; SHA-256
+  `d413cf3ce547a5a1804495528f38f596d4b28e308e39e3a357198be15a6042d2`.
+- Historical 27 B: [run 52667698024](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52667698024), 71 oracle cases; SHA-256
+  `1f1b9af7b6173412e5d568e353ac9c1c17931a020dcf061fc20e586bbea1897a`.
+- **45 B**: [run 52666568010](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52666568010), 71 oracle cases; SHA-256
+  `4b75a0d3f224fabe608b504b7d7532a16f37cf1a6ac60207a6e409cf3ac5ddaf`.
 
 A contract-by-contract comparison is maintained in
 [the microcomponent size matrix](microcomponent-size-matrix.md).
