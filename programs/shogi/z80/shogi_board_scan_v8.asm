@@ -12,14 +12,14 @@
         org 0x8083
 
 descriptors:
-        db 1,0xb5
-        db 1,0xb5
-        db 2,0xba
-        db 5,0xb5
-        db 6,0xb2
-        db 4,0xb6
-        db 4,0xb2
-        db 8,0xb2
+        db 1,0xb7
+        db 1,0xb7
+        db 2,0xbc
+        db 5,0xb7
+        db 6,0xb4
+        db 4,0xb8
+        db 4,0xb4
+        db 8,0xb4
 
 entry:
         ld hl,0x8082
@@ -30,6 +30,7 @@ scan:
         jr c,next
 
 select_source:
+        add a,0x83
         ld e,a
         ld d,h
         ld a,(de)
