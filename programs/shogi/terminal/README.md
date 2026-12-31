@@ -19,8 +19,8 @@ The current verified one-load ELF is **4,144 bytes** after stripping and
 removing non-loadable section metadata. It uses GCC 15.2.0 on Ubuntu 26.04,
 Linux x86-64. The release SHA-256 is
 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
-GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778)
-passed the exact terminal interaction tests. The tested size matrix selected
+GitHub Actions [terminal run 52924667489](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52924667489)
+passed the current terminal build and interaction tests. The tested size matrix selected
 `gcc-shared-search-proven-capacity`, also 4,144 bytes with the same hash.
 The normal Makefile release target now enables the terminal-only `MINI_SHOGI_ASSUME_MOVE_CAPACITY` proof flag; it uses default GCC pass settings.
 
@@ -60,7 +60,7 @@ kernel; it is not a bare-metal executable.
 | Original compact ELF | 4,816 | previous release |
 
 All matrix candidates were stripped and run through the same interaction test
-before being measured. The 4,176-byte normal release is tested again by CI.
+before being measured. The 4,176-byte default-pass build is a historical comparison; the current selected terminal release is 4,144 bytes, verified by the terminal run above.
 
 ## Size target and scope distinction
 
