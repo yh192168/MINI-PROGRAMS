@@ -2,7 +2,7 @@
 
 ## Latest verified cross-architecture results — 2026-12-31
 
-The measurements below supersede the earlier 20/21/22/28-byte helper rows
+The measurements below supersede the earlier 20/21/22/28-byte and 27-byte helper rows
 in the historical comparison sections that follow. The previous binaries and
 hashes remain useful as reproducible baselines.
 
@@ -12,6 +12,7 @@ hashes remain useful as reproducible baselines.
 | SM83/Game Boy selector | 11 B | 8 B | **19 B** | `0e2051c4b0f451b50d581af504e354164fd0dafbc54284bf4256e5ca9df86744` | 89 oracle cases; [CI run 52888618309](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888618309) |
 | Intel 8080 selector | 12 B | 8 B | **20 B** | `6e21a0f1e59630e39a5f0ebe391e72f674ce7e64c84b833c2cb68eb37204ea47` | 89 oracle cases; [CI run 52888611736](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888611736) |
 | MOS 6502 selector | 15 B | 8 B | **23 B** | `c1ad92721dfbc72b030bdd338e1e9d88002f522952568788cf035b749a51ecf5` | 89 oracle cases; [CI run 52889010836](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889010836) |
+| 8086 mask selector v2 | 17 B | 8 B | **25 B** | `d413cf3ce547a5a1804495528f38f596d4b28e308e39e3a357198be15a6042d2` | 89 oracle cases; ordinary and `-Ox` identical; [CI run 52889758949](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889758949) |
 
 ### Why the two-byte Knight table disappeared
 
@@ -37,7 +38,26 @@ One shared RTS handles both paths. The board page is aligned at `$2000`, with
 the playable mailbox beginning at `$2001`; the test converts the returned
 page-relative offset back to the oracle's mailbox-relative square number.
 
-The 89 cases per architecture include the initial position, each unpromoted
+The 8086 helper preserves its 17-byte mask-driven loop but reduces the
+direction list from ten bytes to eight. Its old table was ordered
+`-11,-10,-9,-1,+1,+9,+10,+11,-21,-19`, with the Knight mask selecting the
+last two values. The new mask selects entries 0 and 2 (`-11,-9`), while the
+caller supplies DI as the source address minus 10 for a Knight. Therefore the
+candidate offsets remain exactly `-21` and `-19`. Other pieces keep their
+unmodified source address and mask bits. The loop now examines eight bits;
+the source-selection and piece-to-mask conversion are still outside the
+payload.
+
+The 25-byte DOS COM-format helper passed 89 oracle cases. The suite checks
+each piece on both file edges, Knight positions at both top corners, blocked
+destinations, the initial position, and deterministic randomized boards.
+The test confirms ordinary NASM and `-Ox` produce byte-identical images.
+Because the code uses `ADD BL,AL`, its source and candidate addresses must
+remain within the same 256-byte page; the 10×13 test mailbox and the Knight
+bias satisfy that contract. CI: [run 52889758949](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889758949).
+SHA-256: `d413cf3ce547a5a1804495528f38f596d4b28e308e39e3a357198be15a6042d2`.
+
+The 89 cases per current helper include the initial position, each unpromoted
 piece class, blocked candidates, both file edges, Knight top-corner
 no-move cases, and deterministic randomized boards. The SM83-linked image
 is executed with a Z80 emulator for the shared base-opcode subset; that is not
