@@ -61,7 +61,7 @@ ELF32 metadata removal.
 The selected matrix candidate was 3,904 B. `-Os` produced 4,068 B;
 `-Oz` without LTO 4,369 B; disabling inlining 4,172 B; retaining the frame
 pointer 4,484 B; and disabling dominator/tail-merge optimizations 3,952 /
-3,960 B. `-mregparm=3` produced the same 3,904-byte image as the previous
+3,960 B. `-mregparm=3` produced the same 3,944-byte image as the previous
 no-jump-table profile. The 3,904-byte result is the smallest verified
 candidate in this measured matrix.
 
@@ -76,7 +76,7 @@ It was verified by
 
 | Profile | Final bytes | Unstripped / intermediate | Notes |
 |---|---:|---:|---|
-| Linux i386 ELF32 with jump table | **3,904 B** | 5,164 B initially; 4,088 B after strip | Current smallest playable build
+| Linux i386 ELF32 with jump table | **3,904 B** | 5,164 B initially; 4,088 B after strip | Current smallest playable build |
 | Linux i386 ELF32 without jump table | 3,944 B | Previous verified baseline; 40 B larger | Superseded by `-fjump-tables` |
 | Linux x86-64 ELF64 | 4,144 B | 5,816 B initially | Native 64-bit alternative |
 
