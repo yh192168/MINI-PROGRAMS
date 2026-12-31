@@ -19,7 +19,7 @@ CODE_BYTES = 12
 TABLES = {
     1: (3, 1),  # Pawn/Lance: shared forward offset.
     2: (3, 1),
-    3: (8, 2),  # Knight table starts after eight shared directions.
+    3: (4, 2),  # Knight shares -11/-9 with source low byte biased by -10.
     4: (3, 5),  # Silver.
     5: (0, 6),  # Gold.
     6: (4, 4),  # Bishop.
@@ -60,8 +60,8 @@ def assemble(source_path: str) -> bytes:
     if result.stderr:
         print(result.stderr)
     image = output.read_bytes()
-    if len(image) != 22:
-        raise AssertionError(f"expected 22-byte 8080 image, got {len(image)}")
+    if len(image) != 20:
+        raise AssertionError(f"expected 20-byte 8080 image, got {len(image)}")
     digest = hashlib.sha256(image).hexdigest()
     print(f"8080 image: {len(image)} bytes; SHA-256 {digest}")
     return image
@@ -79,7 +79,7 @@ def execute(image: bytes, board: bytearray, source: int, kind: int):
     source_address = BOARD + source
     table_offset, count = TABLES[kind]
     machine.hl = source_address
-    machine.c = source_address & 0xff
+    machine.c = (source_address - (10 if kind == 3 else 0)) & 0xff
     machine.de = LOAD + CODE_BYTES + table_offset
     machine.b = count
     machine.sp = 0xfffe
@@ -145,6 +145,14 @@ def main(source_path: str):
         board[source + delta] = 1
     check(image, board, source, "all-targets-blocked")
     cases += 1
+
+    for kind in range(1, 9):
+        for col in (0, 8):
+            board = empty_board()
+            source = 4 * 10 + col
+            board[source] = kind
+            check(image, board, source, f"edge-{kind}-{col}")
+            cases += 1
 
     rng = random.Random(0x8080)
     for index in range(60):
