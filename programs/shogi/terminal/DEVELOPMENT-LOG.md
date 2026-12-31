@@ -367,6 +367,9 @@ the same `terminal/test.py` human-interaction suite.
 | `-Oz -fjump-tables -falign-functions=1 -falign-jumps=1 -falign-loops=1` | 3,904 B | identical to jump-table base |
 | `-Oz -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2` plus alignments set to 1 | 3,904 B | identical to stack-boundary candidate |
 | `-Oz -fjump-tables -mregparm=3` | 3,904 B | identical to jump-table base |
+| `-Oz -fjump-tables -DMINI_SHOGI_BATCH_BOARD_OUTPUT` | 3,928 B | `3afb057a1e2e0ed8e118609612469df46c7ef74918441dd638b64b30e2f71d5c` |
+| `-Oz -fjump-tables -fno-tree-switch-conversion` | 4,024 B | `29b6cfbccf118e698ba28cbfa0f43f85025aea8c4956a638c89234fddbe7ba71` |
+| `-Oz -fjump-tables -fno-ipa-icf` | 3,904 B | identical to jump-table base |
 | `-Oz -fjump-tables -fno-crossjumping` | 4,180 B | `1c512eecd7baf2f5dd278bce9a1a392f35d98dcec8e97876d613aa78a321d532` |
 
 The smallest candidate was `-Oz -flto -fjump-tables`, **3,904 bytes**.
@@ -394,6 +397,34 @@ jump tables always save space.
 - After removing non-loadable section metadata: **3,904 bytes**.
 - ELF: ET_EXEC/i386, exactly one PT_LOAD; `nm -u` is empty.
 - SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
-- Verification: [GitHub Actions run 52892557881](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All fifteen matrix outputs also passed the same post-minimization test.
+- Verification: [GitHub Actions run 52904186990](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All eighteen matrix outputs also passed the same post-minimization test.
 - The 3,944-byte no-jump-table i386 build remains documented as the previous verified baseline; the 4,144-byte x86-64 build remains a native 64-bit alternative.
 
+
+
+## 2026-12-31: linked-symbol size diagnostics and three additional profiles
+
+The matrix builder now emits a linker map and a sorted unstripped-symbol
+size report for each candidate. This makes the next optimization target
+evidence-based rather than inferred from source line count. In the selected
+3,904-byte image, the largest linked functions are:
+
+| Symbol | Linked size |
+|---|---:|
+| `tiny_terminal_main` | 691 B |
+| `generate_pseudo_legal.constprop.0` | 632 B |
+| `reply` | 486 B |
+| `position_apply_legal_move` | 431 B |
+| `position_apply_drop_if_king_safe` | 211 B |
+| `drop_is_pseudo_legal` | 170 B |
+| `hand` | 153 B |
+| `side_has_legal_board_reply` | 129 B |
+| `mailbox_slide.constprop.0` | 119 B |
+| `mailbox_step` | 109 B |
+
+The 18-profile matrix added three code-generation experiments:
+`MINI_SHOGI_BATCH_BOARD_OUTPUT` (3,928 B), `-fno-tree-switch-conversion`
+(4,024 B), and `-fno-ipa-icf` (3,904 B). None beats the 3,904-byte
+baseline. All 18 candidates passed the exact same post-minimization
+interaction test. The map and symbol reports are retained in the CI
+artifact for run 52904186990.
