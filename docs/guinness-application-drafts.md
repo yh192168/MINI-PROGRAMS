@@ -56,7 +56,7 @@ The proposed record measures the size, in bytes, of one runnable program that st
 - Compiler/build: GCC 15.2.0; `-m32 -march=i386 -Oz -flto -fjump-tables`; freestanding, `-nostdinc`, no C library, multilib libc headers, runtime library or dynamic loader; direct Linux i386 `int 0x80` system calls.
 - Independent interaction and ELF32/size verification: [GitHub Actions run 52892557881](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881). Native x86-64 alternative: [run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778).
 
-The 15-profile i386 compiler/ABI matrix measured `-Os`, no-LTO, inlining,
+The 18-profile i386 compiler/ABI matrix measured `-Os`, no-LTO, inlining,
 frame-pointer, `-mregparm=3`, dominator/tail-merge, and jump-table options.
 The selected `-fjump-tables` build emits an indexed dispatch table for the
 piece-kind `switch` in `src/movegen.c`, removing enough conditional-branch
