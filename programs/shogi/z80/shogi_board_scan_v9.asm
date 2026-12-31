@@ -12,20 +12,20 @@
         org 0x8000
 
 descriptors:
+        db 1,0x31
         db 1,0x32
-        db 1,0x32
-        db 2,0x37
-        db 5,0x32
-        db 6,0x2f
-        db 4,0x33
-        db 4,0x2f
-        db 8,0x2f
+        db 2,0x36
+        db 5,0x31
+        db 6,0x2e
+        db 4,0x32
+        db 4,0x2e
+        db 8,0x2e
 
 entry:
         ld hl,0x2082
 scan:
         ld a,(hl)
-        sla a
+        add a,a
         jr c,next
 
 select_source:
