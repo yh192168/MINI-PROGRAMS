@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Z80 single-source selector with zero-empty board encoding using the kosarev/z80 emulator."""
+"""Z80 one-step selector tested against the pure-Python Shogi oracle."""
 from pathlib import Path
 import hashlib
 import random
 import sys
 
 from z80 import Asm, SourceFile, Z80Machine
-from shogi_move_oracle import BACK, empty_board, expected_moves, start_position
+from shogi_move_oracle import empty_board, expected_one_step_moves, start_position
 
-ORG = 0x8000
 RETURN = 0x0200
 BOARD_BASE = 0x2000
 BOARD = BOARD_BASE + 1
@@ -16,16 +15,15 @@ BOARD_BYTES = 130
 SENTINEL = 0x0f
 
 TABLES = {
-    1: ("vectors_common", 3, 1),  # Pawn and Lance share -10.
-    2: ("vectors_common", 3, 1),
+    1: ("vectors_common", 3, 1),  # Pawn: -10.
+    2: ("vectors_common", 3, 1),  # Lance: one-step probe only.
     3: ("vectors_knight", 0, 2),
-    4: ("vectors_common", 3, 5),  # Silver: -10,-11,-9,+9,+11.
-    5: ("vectors_common", 0, 6),  # Gold: orthogonals + forward diagonals.
-    6: ("vectors_common", 4, 4),  # Bishop's four adjacent diagonals.
-    7: ("vectors_common", 0, 4),  # Rook's four orthogonals.
-    8: ("vectors_common", 0, 8),  # King: all adjacent directions.
+    4: ("vectors_common", 3, 5),  # Silver.
+    5: ("vectors_common", 0, 6),  # Gold.
+    6: ("vectors_common", 4, 4),  # Bishop: adjacent diagonal probes.
+    7: ("vectors_common", 0, 4),  # Rook: adjacent orthogonal probes.
+    8: ("vectors_common", 0, 8),  # King.
 }
-
 
 
 def compact_board(board: bytearray) -> bytearray:
@@ -96,24 +94,24 @@ def check(path_data, board: bytearray, source: int, label: str):
     result_hl, remaining, flags = execute(
         image, addr, table, count, board, source)
     expected = [
-        dst for src, dst in expected_moves(board, 0)
+        dst for src, dst in expected_one_step_moves(board, 0)
         if src == source
     ]
     found = bool(flags & 0x40)
     if not expected:
         if found or remaining != 0:
             raise AssertionError(
-                f"{label}: expected no move (Z=0,B=0), "
+                f"{label}: expected no one-step move (Z=0,B=0), "
                 f"got Z={int(found)}, B={remaining}")
         return
     if not found or remaining == 0:
         raise AssertionError(
-            f"{label}: expected a move (Z=1,B>0), "
+            f"{label}: expected a one-step move (Z=1,B>0), "
             f"got Z={int(found)}, B={remaining}")
     target = result_hl - BOARD
     if target not in expected:
         raise AssertionError(
-            f"{label}: target {target} not in oracle list {expected}")
+            f"{label}: target {target} not in one-step oracle list {expected}")
     value = board[target]
     if value not in (0, 0x80) and not (0x81 <= value <= 0x88):
         raise AssertionError(f"{label}: target is blocked ({value:#x})")
@@ -144,13 +142,15 @@ def main(path: str):
     check(path_data, board, source, "all-targets-blocked")
     cases += 1
 
+    # Differential cases deliberately include sliding pieces. The expected
+    # result is the adjacent square only, never a distant square on the ray.
     rng = random.Random(0x80B)
     for index in range(60):
         board = empty_board()
         row = rng.randrange(3, 10)
         col = rng.randrange(1, 8)
         source = row * 10 + col
-        kind = rng.randrange(1, 9)
+        kind = rng.choice((1, 2, 3, 4, 5, 6, 7, 8))
         board[source] = kind
         for _ in range(rng.randrange(1, 30)):
             r = rng.randrange(2, 11)
@@ -164,7 +164,12 @@ def main(path: str):
         check(path_data, board, source, f"random-{index}")
         cases += 1
 
-    print(f"Z80 zero-empty selector passed: {len(path_data[1])} bytes; {cases} oracle cases.")
+    if cases != 71:
+        raise AssertionError(f"test count changed unexpectedly: {cases}")
+    print(
+        f"Z80 one-step selector passed: {len(path_data[1])} bytes; "
+        f"{cases} oracle cases."
+    )
 
 
 if __name__ == "__main__":
