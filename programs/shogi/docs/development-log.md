@@ -3546,3 +3546,22 @@ These are chess precedents, not Shogi benchmarks. They support studying raw bina
 2. Add promoted-piece movement descriptors while retaining the current eight-piece selector as a stable baseline.
 3. Add sliding-ray traversal, then legal-move filtering and drops as separate measured steps.
 4. Preserve the 4,144-byte Linux ELF as the current human-playable standard-start baseline.
+
+## 2026-12-31 — MDL 2.6.3 optimizer benchmark
+
+### Experiment design
+
+- Added `tests/z80_mdl_candidate_test.py`, a generic harness that assembles MDL-produced Z80 source, measures the exact emitted raw image, and executes it against the independent 72-case one-step Shogi oracle.
+- Added `.github/workflows/z80-mdl-experiment.yml`, pinning the external MDL optimizer to v2.6.3. It runs pattern-based size optimization with code reorganization and data analysis in one job, and search-based size optimization in a second job.
+- The tests retain the v10 memory contract: image starts at 8000h, leading guard at 807Dh, mailbox at 807Eh..80FFh. Any optimized image overlapping the guard is rejected.
+
+### Results
+
+- Pattern/reorganization job: 0 patterns applied, 0 reorganization moves, 0 bytes saved. MDL's data optimizer produced one 8-byte containment hint for `vectors_common` inside the larger `entry` block. It was not treated as a valid saving because the direction-vector bytes are still used by the descriptor-selected movement loops; removing their label does not remove their binary function.
+- Search-based job: with `-so size -so-checks 1000 -so-threads 2 -so-stop-after 30`, MDL reported 0 optimizations and 0 bytes saved.
+- Both outputs reassembled to the same 55-byte raw image as v10, SHA-256 `f5062d4f58805454745240e30fbb8aad9a1133bdf141bdf8f4febf83a5dc2c09`, and both passed 72 independent oracle cases.
+- Both artifacts were uploaded in [workflow run 52925814079](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52925814079).
+
+### Conclusion
+
+MDL is now part of the reproducible optimization toolchain, but it has not improved the current 55-byte selector. Its 8-byte data hint remains unaccepted until a concrete replacement representation is implemented and tested. The 55-byte Z80 v10 image remains the verified integrated-selector baseline.
