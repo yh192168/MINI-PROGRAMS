@@ -3392,3 +3392,26 @@ These are chess precedents, not Shogi benchmarks. They support studying raw bina
 2. Fix or dispatch the Z80 CI job so the corrected test executes on GitHub Actions.
 3. Build a complete Z80 caller around the 20-byte subroutine, including source selection and piece-to-vector dispatch, and measure that integrated component.
 4. Keep the 4,144-byte terminal game as the separate human-playable baseline; do not trade away standard Shogi legality merely to lower a component number.
+
+
+## 2026-12-31 — Z80 one-step oracle repair and integrated mailbox selector
+
+### Correcting the previous CI result
+
+- The Z80 workflow on the pre-fix main commit invoked the removed shogi_single_source.asm and its obsolete test. The v2 test was therefore skipped; the previous status could not be described as a verified Z80 result.
+- The v2 test was also comparing a one-step selector with the full ray-move oracle. Added expected_one_step_moves() to tests/shogi_move_oracle.py and changed the test to use that contract. Sliding pieces deliberately contribute one adjacent candidate per direction; ray traversal is not implemented in this component.
+- Replaced the stale Z80 workflow step with the current v2 source/test. CI run 52911161352 completed successfully: 20 bytes, SHA-256 431cf0beb2cd1c4630c557e8d67fa4b30461df7028da9b09e676a7c23c65d999, 71 independent oracle cases. Artifact shogi-z80-single-source-v2 was uploaded.
+
+### Integrated 77-byte Z80 mailbox selector
+
+- Added z80/shogi_board_scan_v1.asm. Unlike the 20-byte helper, this image scans the mailbox, skips empty/White/sentinel cells, dispatches all eight unpromoted piece kinds through a compact descriptor table, and returns the first adjacent one-step pseudo-legal destination.
+- Added tests/z80_board_scan_test.py, which verifies assembled layout, descriptor-to-vector offsets, board scan, register return contract, no-move positions, occupied-board behaviour, all eight piece kinds, standard start position, and deterministic random boards against the one-step oracle.
+- CI run 52911526881 completed successfully. The integrated binary is 77 bytes; SHA-256 a756c4e6213d82e1b4ff87dec4721477fecc892467505ce61846f2d49fa72743; all 71 oracle cases passed and the exact binary artifact was uploaded.
+- Under the limited contract of first Black one-step pseudo-legal move selection, the 77-byte Z80 image is 14 bytes (15.4%) smaller than the 91-byte 8086 DOS COM selector. This is a useful architecture comparison, but board encodings and return ABIs differ; it is not a complete-game comparison.
+- The current main-branch tree contains only the MOS 6502 README, not its source or test files. Keep the older 28-byte claim as historical evidence until it can be rebuilt from preserved inputs.
+
+### Next work
+
+1. Optimize the integrated Z80 selector below 77 bytes without moving hidden work into the caller.
+2. Add a complete one-step candidate contract for promoted pieces and confirm how promotion flags are handled.
+3. Implement sliding rays and then legal-move filtering, hands/drops, promotion, king safety, and text interaction. Maintain the 4,144-byte Linux terminal game as a separate playable baseline.
