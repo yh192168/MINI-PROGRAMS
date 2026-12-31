@@ -8,9 +8,9 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 	-fno-unwind-tables -fno-asynchronous-unwind-tables \
 	-ffunction-sections -fdata-sections \
 	-DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
-	-DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+	-DMINI_SHOGI_PACKED_MOVE -DMINI_SHOGI_FIXED_HISTORY \
 	-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
-	-DMINI_SHOGI_ASSUME_MOVE_CAPACITY \
+	-DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DMINI_SHOGI_HISTORY_CAPACITY=65536u \
 	-DSHOGI_MAX_MOVES=523
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
@@ -31,9 +31,9 @@ test: mini-shogi tests/test.c tests/history_test.c tests/rules_test.c src/positi
 	./test-rules
 	sh tests/protocol_test.sh ./mini-shogi
 
-terminal-build: terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c src/shogi.h
+terminal-build: terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c src/history.c src/shogi.h
 	$(CC) $(CPPFLAGS) $(TERMINAL_FLAGS) $(TERMINAL_LINK) \
-		terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c \
+		terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c src/history.c \
 		-o mini-shogi-terminal
 
 terminal-test: terminal-build
@@ -42,6 +42,8 @@ terminal-test: terminal-build
 	cp mini-shogi-terminal mini-shogi-terminal-stripped
 	strip --strip-all mini-shogi-terminal-stripped
 	python3 terminal/test.py ./mini-shogi-terminal-stripped
+	$(CC) $(CPPFLAGS) -std=c11 -O2 -DMINI_SHOGI_FIXED_HISTORY tests/history_test.c src/history.c -o test-history-fixed
+	./test-history-fixed
 
 terminal-size: terminal-build
 	printf "unstripped bytes: "; wc -c < mini-shogi-terminal
@@ -59,4 +61,4 @@ size:
 	sh bench/measure-size.sh
 
 clean:
-	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped test-mini-shogi test-history test-rules
+	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped test-mini-shogi test-history test-history-fixed test-rules
