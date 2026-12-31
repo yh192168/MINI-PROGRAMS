@@ -32,6 +32,7 @@ jobs:
         with:
           python-version: "3.12"
 
+# The Z80 tests use the pure-Python Shogi oracle; they must not import the DOS/Unicorn harness.
       - name: Install Z80 assembler and emulator
         run: python -m pip install "z80==1.2.0"
 
