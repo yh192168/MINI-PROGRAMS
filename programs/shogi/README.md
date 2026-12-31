@@ -22,7 +22,7 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 | SM83/Game Boy raw-binary single-source selector | **19 B** | 11 B code + 8 B direction data; helper only, not full ROM |
 | Z80 raw-binary single-source selector | **21 B** | 11 B code + 10 B direction data; caller selects source/list; not a game |
 | Intel 8080 raw-binary single-source selector | **20 B** | 12 B code + 8 B direction data; caller selects source/list; not a game |
-| DOS COM generic direction-mask selector | **27 B** | Caller supplies source and 10-bit direction mask; CX result ABI; not a game |
+| DOS COM generic direction-mask selector | **25 B** | 17 B code + 8 B direction data; Knight reuses -11/-9 with caller DI bias -10; 89 oracle cases; not a game |
 | DOS COM piece-aware single-source selector | **45 B** | Caller supplies source and piece class; mask/vector tables included; not a game |
 | DOS COM first-move selector, full-board occupancy-only preloaded payload | **61 B** | Scans compact 10×13 board; preloaded ABI; not standalone |
 | DOS COM first-move selector, preloaded payload (historical) | **63 B** | BX/BP/DI/CX/DF preloaded ABI; not standalone and not a game |
