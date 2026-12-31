@@ -14,14 +14,14 @@ The current smallest complete, human-playable candidate is the **3,944-byte
 Linux i386 ELF32 executable**.
 
 - CPU/ABI: Intel 80386 instruction set, Linux i386 system-call ABI.
-- Toolchain: GCC 15.2.0, `-m32 -march=i386 -Oz -flto`.
+- Toolchain: GCC 15.2.0, `-m32 -march=i386 -Oz -flto -fjump-tables`.
 - Format: static ET_EXEC ELF32, one PT_LOAD segment; section metadata removed.
 - System calls: direct `int 0x80` read/write/exit; no libc or dynamic loader.
 - Build: freestanding; `-nostdinc` with minimal `stddef.h` / `stdint.h`
   wrappers based on GCC intrinsic type definitions. No multilib libc headers
   or runtime libraries are linked.
-- SHA-256: `498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001`.
-- Verification: [GitHub Actions run 52890894155](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52890894155).
+- SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
+- Verification: [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558).
   The binary was tested before stripping, after stripping, and after ELF
   section-metadata removal. The exact 3,944-byte artifact passed all terminal
   interaction tests. ELF32 structure, i386 machine type, single PT_LOAD and
@@ -43,6 +43,27 @@ userspace runtime. Running the resulting executable requires a Linux kernel
 that supports the i386 system-call ABI (or IA-32 compatibility on an x86-64
 kernel).
 
+### Why jump tables save 40 bytes
+
+The mailbox move generator dispatches piece movement through
+`switch (kind)` in `src/movegen.c`. Under the earlier `-fno-jump-tables`
+profile, GCC emitted a chain of comparisons and conditional branches for
+the piece-kind cases. With `-fjump-tables`, it emits a bounds check, an
+index calculation and an indirect jump through a table of case addresses.
+The jump table adds data, but it replaces enough repeated branch code to
+reduce the final ELF by 40 bytes overall. The resulting indirect dispatch is
+visible in the disassembly as an indexed jump through `[ecx*4 + table]`.
+This was measured and tested, not assumed: all ten compiler/ABI matrix
+candidates passed the same terminal interaction test after stripping and
+ELF32 metadata removal.
+
+The selected matrix candidate was 3,904 B. `-Os` produced 4,068 B;
+`-Oz` without LTO 4,369 B; disabling inlining 4,172 B; retaining the frame
+pointer 4,484 B; and disabling dominator/tail-merge optimizations 3,952 /
+3,960 B. `-mregparm=3` produced the same 3,944-byte image as the previous
+no-jump-table profile. The 3,904-byte result is the smallest verified
+candidate in this measured matrix.
+
 ## x86-64 comparison profile
 
 The previous **4,144-byte** profile remains available for native Linux
@@ -54,10 +75,10 @@ It was verified by
 
 | Profile | Final bytes | Unstripped / intermediate | Notes |
 |---|---:|---:|---|
-| Linux i386 ELF32 | **3,944 B** | 5,204 B initially; 4,128 B after strip | Current smallest playable build |
+| Linux i386 ELF32 with jump table | **3,904 B** | 5,164 B initially; 4,088 B after strip | Current smallest playable build |\n| Linux i386 ELF32 without jump table | 3,944 B | Previous verified baseline; 40 B larger | Superseded by `-fjump-tables` |
 | Linux x86-64 ELF64 | 4,144 B | 5,816 B initially | Native 64-bit alternative |
 
-The i386 result is 200 bytes (about 4.8%) smaller. The ELF32 header plus
+The i386 result is 240 bytes (about 5.8%) smaller than x86-64. The earlier i386 build without jump tables was 3,944 bytes; the selected `-fjump-tables` profile saves another 40 bytes. The ELF32 header plus
 program-header table is 84 bytes (52 + 32), compared with 120 bytes for ELF64
 (64 + 56). The remaining reduction comes from the architecture-specific
 machine code and data layout. This measurement does not prove that every
