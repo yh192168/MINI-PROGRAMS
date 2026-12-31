@@ -23,4 +23,10 @@ assert "B:" in s and "W:" in s
 s = run("q\n")
 assert "> " in s
 assert not re.search(r"(?m)^=", s)
+
+s = run("r\n")
+assert "Black resigns; White wins" in s
+
+s = run("d\n")
+assert "Failed declaration: Black loses" in s
 print("Compact terminal Shogi tests passed.")
