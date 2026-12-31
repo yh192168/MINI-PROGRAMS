@@ -22,6 +22,7 @@ BASE=(
 LINK=(
   -m32 -nostdlib -static -no-pie -Wl,-e,_start
   -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
+  "-Wl,-Map=$OUT/$name.map"
 )
 
 BEST=999999
@@ -50,6 +51,11 @@ build_one() {
     nm -u "$raw"
     return 1
   fi
+
+  {
+    printf "\\nLargest linked symbols (decimal bytes):\\n"
+    nm -S --size-sort --radix=d "$raw" | tail -n 60
+  } >>"$log"
 
   cp "$raw" "$bin"
   strip --strip-all "$bin"
