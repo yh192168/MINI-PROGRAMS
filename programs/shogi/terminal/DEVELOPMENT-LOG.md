@@ -331,3 +331,64 @@ The binary requires a Linux kernel that supports the i386 system-call ABI.
 On x86-64 Linux this means IA-32 compatibility must be enabled. The candidate
 is not a bare-metal image and does not remove the kernel dependency. The
 4,144-byte x86-64 version remains available as a native 64-bit alternative.
+
+
+## 2026-12-31 — GCC jump-table dispatch reduces i386 Shogi to 3,904 bytes
+
+### Hypothesis
+
+The i386 profile had explicitly disabled jump tables. The mailbox move
+generator dispatches piece movement through `switch (kind)`; on this small
+target, a compact indexed jump table may occupy fewer bytes than a chain of
+piece-kind comparisons and conditional branches. This needed a size matrix
+and full interaction tests because jump tables add data and are not always
+smaller.
+
+### Reproducible compiler/ABI matrix
+
+Added `terminal/i386-size-matrix.sh`, `terminal-i386-matrix` and an Actions
+artifact. Each candidate was built as a freestanding i386 ELF32, stripped,
+trimmed to its single PT_LOAD segment, structurally checked, and run through
+the same `terminal/test.py` human-interaction suite.
+
+| i386 candidate | Final bytes | SHA-256 |
+|---|---:|---|
+| `-Oz -flto -fno-jump-tables` | 3,944 B | `498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001` |
+| `-Os -flto` | 4,068 B | `19f0767068c77e4403048bef185e54ca3449f181884fd03f858ea1d2fb45e545` |
+| `-Oz` without LTO | 4,369 B | `2bdab1ab9ab497a993ad5da883e36d83e3129229362dbcceff9192423d9f3811` |
+| `-Oz -fno-inline` | 4,172 B | `c086bd425fbbd27e04fb508433925fe0e93a717adef996c0fc5d6f484a3b8483` |
+| `-Oz -fno-inline-small-functions` | 3,944 B | `ec1f65f5b7cb31a9f093358d24026cade39777b0f2af6b53586b3bd56e2f2be2` |
+| `-Oz -fno-omit-frame-pointer` | 4,484 B | `229020fb0f8739eafaa80ed1ace8681b941a31ca13b9f87533e6d1d04bc74138` |
+| `-Oz -mregparm=3` | 3,944 B | identical to baseline |
+| `-Oz -fno-tree-dominator-opts` | 3,952 B | `785dddad9306c5f5ed7d2f2c9eba921aa43d5691ae59ef080a2ce33181707eb5` |
+| `-Oz -fno-tree-tail-merge` | 3,960 B | `0677918a185f4bc7716b287ba4b3605419ce85a90bc7acae2239bfbe9ff15be7` |
+| `-Oz -fjump-tables` | **3,904 B** | `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f` |
+
+The smallest candidate was `-Oz -flto -fjump-tables`, **3,904 bytes**.
+It is 40 bytes smaller than the no-jump-table i386 baseline and 240 bytes
+(about 5.8%) smaller than the 4,144-byte x86-64 alternative.
+
+### Why this particular flag helps
+
+In `src/movegen.c`, the mailbox pseudo-legal move generator dispatches the
+piece kinds with `switch (kind)`. With `-fno-jump-tables`, GCC emitted a
+longer set of comparisons and conditional branches. With `-fjump-tables`,
+the final code uses a bounds check, an index calculation and an indexed
+indirect jump through a table of case addresses. The table adds bytes, but
+removes more repeated dispatch code; the complete measured ELF shrinks by
+40 bytes. The disassembly of the final image contains the form
+`jmp DWORD PTR [ecx*4 + table]`. This is an observed property of this
+particular Shogi move generator and GCC build, not a universal rule that
+jump tables always save space.
+
+### Final candidate verification
+
+- Compiler: GCC 15.2.0; `-m32 -march=i386 -Oz -flto -fjump-tables`.
+- Unstripped ELF32: **5,164 bytes**.
+- After `strip --strip-all`: **4,088 bytes**.
+- After removing non-loadable section metadata: **3,904 bytes**.
+- ELF: ET_EXEC/i386, exactly one PT_LOAD; `nm -u` is empty.
+- SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
+- Verification: [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All ten matrix outputs also passed the same post-minimization test.
+- The 3,944-byte no-jump-table i386 build remains documented as the previous verified baseline; the 4,144-byte x86-64 build remains a native 64-bit alternative.
+
