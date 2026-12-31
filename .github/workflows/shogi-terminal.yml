@@ -50,6 +50,15 @@ jobs:
         run: make -C programs/shogi terminal-i386-test
       - name: Measure minimized ELF32 image
         run: make -C programs/shogi terminal-i386-size
+      - name: Compare i386 compiler and ABI variants
+        run: make -C programs/shogi terminal-i386-matrix
+      - name: Upload i386 compiler matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-terminal-i386-size-matrix
+          path: programs/shogi/build/terminal-i386-matrix
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload exact i386 candidate
         uses: actions/upload-artifact@v4
         with:
