@@ -3524,3 +3524,25 @@ These are chess precedents, not Shogi benchmarks. They support studying raw bina
 2. Extend board encoding and descriptors for promoted minors, horse and dragon, with separate differential fixtures.
 3. Add sliding-ray traversal for lance, bishop and rook; then legal-move filtering and drops as separately measured stages.
 4. Keep the 4,144-byte Linux terminal ELF as the human-playable standard-start baseline.
+
+## 2026-12-31 — 55-byte shared-page forward-scan Z80 selector
+
+### Memory layout
+
+- v10 places the 57-byte predecessor's instruction/data model into one shared 256-byte page and moves the 130-byte mailbox to the upper end of that page. The raw image occupies 8000h..8036h; a leading guard byte is at 807Dh; the mailbox occupies 807Eh..80FFh.
+- The descriptor table and direction data remain at the start of page 80h. Since H is 80h for both the mailbox and program, the move loop uses `LD D,H` rather than `LD D,80h`, saving one byte without a descriptor-base correction.
+- The mailbox is scanned forward from 807Eh. `INC L / JR NZ,scan` stops when the last byte FFh increments to 00h. This replaces a final `XOR A` no-move status reset with the Z flag already set by the wrap, saving one additional byte.
+- The leading guard at 807Dh is required: the upper-left playable square can produce an extreme knight offset of -21, which addresses the byte immediately before the mailbox. That guard is encoded as sentinel 80h and has bit 6 clear, so `BIT 6,(HL)` correctly blocks it. The v10 test has a dedicated upper-left knight case to prevent the adjacent program/data region being treated as a free square.
+
+### Verification
+
+- CI run [52924434680](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52924434680) passed 72 independent one-step oracle cases and uploaded the exact raw binary.
+- Measured image: **55 bytes**; SHA-256 `f5062d4f58805454745240e30fbb8aad9a1133bdf141bdf8f4febf83a5dc2c09`.
+- v10 is two bytes smaller than the 57-byte v9 selector, and 36 bytes (39.6%) smaller than the 91-byte 8086 board-scanning selector under the narrow one-step contract. This is not a full Shogi game; it does not implement promoted pieces, sliding rays, hands/drops, king safety, or text I/O.
+
+### Next work
+
+1. Examine descriptor encoding and the eight piece-kind dispatch entries for a net size reduction.
+2. Add promoted-piece movement descriptors while retaining the current eight-piece selector as a stable baseline.
+3. Add sliding-ray traversal, then legal-move filtering and drops as separate measured steps.
+4. Preserve the 4,144-byte Linux ELF as the current human-playable standard-start baseline.
