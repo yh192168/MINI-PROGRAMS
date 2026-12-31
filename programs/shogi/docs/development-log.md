@@ -3502,3 +3502,25 @@ These are chess precedents, not Shogi benchmarks. They support studying raw bina
 2. Extend to promoted pieces with explicit table/test changes.
 3. Add sliding-ray traversal and legality features as separate measured profiles.
 4. Preserve the 4,144-byte Linux terminal ELF as the current human-playable baseline until a Z80 build matches the same input/output and rule contract.
+
+## 2026-12-31 — 57-byte Z80 selector through board-state flag encoding
+
+### Board encoding
+
+- v9 changes the compact mailbox representation instead of changing the rules or the caller contract. Black piece kinds are encoded as 00h..07h (piece-kind index); empty and White-occupied cells use C0h..CFh (bit 6 set); the off-board sentinel is 80h (bit 7 set, bit 6 clear).
+- At source scan, `LD A,(HL) / ADD A,A / JR C,next` does two jobs: high-bit values (empty, White, sentinel) set carry and are skipped, while Black piece codes 00h..07h become the even descriptor offsets 00h,02h,...,0Eh. This replaces v7's `LD A,(HL) / DEC A / ADD A,A / JR C,next` with one fewer byte.
+- At target check, `BIT 6,(HL) / RET NZ` accepts empty/White codes C0h..CFh, but rejects both Black piece codes 00h..07h and the sentinel 80h. The sentinel therefore remains blocked at board edges; no out-of-bounds move is treated as available.
+- The move-found status uses the Z flag: a successful `BIT 6` leaves Z=0 and `RET NZ` returns; if the whole scan finds no move, `XOR A / RET` returns Z=1. Carry is not used for result reporting because the address calculation inside the move loop can change it.
+
+### Verification
+
+- CI run [52923827325](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52923827325) passed **72 independent one-step oracle cases** and uploaded the exact 57-byte raw Z80 image.
+- SHA-256: `ed4c52e12711934b7be8ed88be8b9d80743114942faf84e2a900a575aab7ff16`.
+- v9 is one byte smaller than v7 (58 B) and 34 bytes (37.4%) smaller than the 91-byte 8086 board-scanning selector under the narrowly scoped one-step contract. The board encoding and output ABI differ; this is not a complete Shogi game or a byte-for-byte identical platform comparison.
+
+### Next work
+
+1. Try reducing descriptor storage without adding larger decode logic; retain the 57-byte image as the verified baseline.
+2. Extend board encoding and descriptors for promoted minors, horse and dragon, with separate differential fixtures.
+3. Add sliding-ray traversal for lance, bishop and rook; then legal-move filtering and drops as separately measured stages.
+4. Keep the 4,144-byte Linux terminal ELF as the human-playable standard-start baseline.
