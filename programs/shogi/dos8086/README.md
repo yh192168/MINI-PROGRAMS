@@ -85,7 +85,6 @@ It remains a one-step pseudo-legal selector, not a playable Shogi game.
 | Candidate | NASM size | Verification | SHA-256 |
 |---|---:|---|---|
 | `shogi_first_move_compact.asm` | **75 B** | 71 oracle cases; ordinary and `-Ox` identical | `6e2554b825d6e2eeac6a7d7dd2de886827b54f82a0cca8b55fc7f38d9c57315e` |
-| `shogi_first_move_8mask_v2.asm` | 76 B | 71 oracle cases; ordinary and `-Ox` identical | `a98d1210ec2bcc0381a9c4d763d5e8e949a4a41d997c9153d3eecc40d509b020` |
 | `shogi_first_move_8mask.asm` | 77 B | 71 oracle cases; ordinary and `-Ox` identical | `043c1062e6c169c26962f110bd0c486758c3edd10e98f296af68b9e8353c081c` |
 
 The 75-byte result is verified by [run 52661080703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52661080703).
@@ -119,19 +118,25 @@ These payloads are narrower than the 61-byte full-board scanner: the test harnes
 
 | Candidate | NASM size | Contract | SHA-256 |
 |---|---:|---|---|
-| `shogi_mask_direction_xlat3.asm` | **27 B** | Caller-supplied DX direction mask; CX status; 10-byte direction table | `1f1b9af7b6173412e5d568e353ac9c1c17931a020dcf061fc20e586bbea1897a` |
+| `shogi_mask_direction_xlat3.asm` | **25 B** | Caller-supplied 8-bit direction mask; CX status; 8-byte direction table; Knight DI bias -10 | `d413cf3ce547a5a1804495528f38f596d4b28e308e39e3a357198be15a6042d2` |
 | `shogi_single_source_xlat.asm` | **45 B** | Caller-supplied source square and compact piece class; includes mask and direction tables | `4b75a0d3f224fabe608b504b7d7532a16f37cf1a6ac60207a6e409cf3ac5ddaf` |
 
-Both ordinary and NASM `-Ox` outputs were byte-identical and each build
-passed 71 independent oracle cases. The 27-byte helper has a strict page-local
-address contract because it updates only BL when adding a signed vector to DI;
-the source and every target must stay in the same 256-byte page. Its caller
-must precompute the direction mask. The 45-byte helper performs the mask
-lookup itself but still relies on the caller to choose a source piece. Neither
-initializes a board, scans for a source, handles sliding rays, promotion,
-hands/drops or king safety.
+Both ordinary and NASM `-Ox` outputs are byte-identical. The new 25-byte
+helper passed 89 independent oracle cases; the 45-byte helper retains its
+71-case result. The 25-byte helper removes the two Knight-only offsets from
+the original ten-byte direction table. It reuses the common `-11` and `-9`
+entries with the caller pre-biasing DI by `-10` for a Knight:
+`-10 + (-11) = -21` and `-10 + (-9) = -19`. Other pieces use the original
+source address. The helper now scans eight direction bits and includes eight
+direction bytes. Its strict page-local address contract remains because it
+updates only BL when adding a signed vector to DI; source and every candidate
+target must stay in the same 256-byte page. The caller still selects the
+source and computes the piece's direction mask. Neither this helper nor the
+45-byte helper initializes a board, scans for a source, traces slider rays,
+handles promotion, hands/drops or king safety.
 
-- 27-byte helper: [GitHub Actions run 52667698024](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52667698024).
+- 25-byte helper: [GitHub Actions run 52889758949](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889758949), 89 oracle cases; SHA-256 `d413cf3ce547a5a1804495528f38f596d4b28e308e39e3a357198be15a6042d2`.
+- Historical 27-byte helper: [GitHub Actions run 52667698024](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52667698024).
 - 45-byte helper: [GitHub Actions run 52666568010](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52666568010).
 - Cross-architecture comparison, including the 21-byte Z80 single-source
   routine: [microcomponent size matrix](../docs/microcomponent-size-matrix.md).
@@ -144,6 +149,6 @@ hands/drops or king safety.
 | `shogi_ram_movegen.asm` | 145 B | RAM-input pseudo-legal board-move generator; not a game |
 | `shogi_minimal_game.asm` | 486 B | Larger reduced-rule interactive prototype; not standard Shogi |
 
-The smallest verified human-playable standard-rule-oriented terminal baseline
-remains the separate 4,816-byte freestanding Linux x86-64 executable described
+The smallest verified human-playable standard-start terminal baseline
+remains the separate 4,144-byte freestanding Linux x86-64 executable described
 in `programs/shogi/terminal/README.md`.
