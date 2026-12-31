@@ -99,6 +99,7 @@ build_one gcc-i386-oz-jump-inplace -Oz -fjump-tables -DMINI_SHOGI_INPLACE_LEGAL_
 build_one gcc-i386-oz-jump-direct-attack -Oz -fjump-tables -DMINI_SHOGI_DIRECT_ATTACK
 build_one gcc-i386-oz-jump-direct-inplace -Oz -fjump-tables -DMINI_SHOGI_DIRECT_ATTACK -DMINI_SHOGI_INPLACE_LEGAL_MOVE
 build_one gcc-i386-oz-jump-assume-initial -Oz -fjump-tables -DMINI_SHOGI_ASSUME_INITIAL_MOVES
+build_one gcc-i386-oz-jump-skip-impossible-promotion -Oz -fjump-tables -DMINI_SHOGI_SKIP_IMPOSSIBLE_PROMOTION
 
 printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
 sha256sum "$OUT/best"
