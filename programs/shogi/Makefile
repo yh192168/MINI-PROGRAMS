@@ -27,7 +27,7 @@ TERMINAL_I386_FLAGS = -m32 -march=i386 -nostdinc -Iterminal/i386_include -std=c1
 TERMINAL_I386_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-i386-build terminal-i386-test terminal-i386-size terminal-i386-matrix
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-i386-build terminal-i386-test terminal-i386-size terminal-i386-matrix terminal-i386-clang-matrix
 
 all: mini-shogi
 
@@ -71,6 +71,9 @@ terminal-i386-size: terminal-i386-build
 
 terminal-i386-matrix: terminal/i386-size-matrix.sh terminal/tiny_terminal.c terminal/start-i386.S terminal/elf-i386.ld terminal/test.py terminal/minimize_elf32.py terminal/verify_elf32.py
 	bash terminal/i386-size-matrix.sh
+
+terminal-i386-clang-matrix: terminal/clang-i386-size-matrix.sh terminal/tiny_terminal.c terminal/start-i386.S terminal/elf-i386.ld terminal/test.py terminal/minimize_elf32.py terminal/verify_elf32.py
+	CC=clang bash terminal/clang-i386-size-matrix.sh
 
 terminal-test: terminal-build
 	test -z "$(nm -u mini-shogi-terminal)"
