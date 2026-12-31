@@ -3436,3 +3436,26 @@ These are chess precedents, not Shogi benchmarks. They support studying raw bina
 2. Extend the integrated selector to promoted pieces; this requires separate move-vector contracts for promoted pawn/lance/knight/silver, horse and dragon.
 3. Add sliding-ray traversal and legal-move filtering, then measure each feature's byte cost separately.
 4. Keep the 4,144-byte Linux ELF as the separate playable, text-only human-game baseline until a Z80 program matches the same input/output and legal-move contract.
+
+## 2026-12-31 — 68-byte integrated Z80 selector
+
+### Optimization path
+
+- The 77-byte v1 forward scanner was reduced to 75 bytes in v2 by merging the empty-cell and sentinel tests with DEC A / ADD A,A / JR C.
+- The 71-byte v3 reverses mailbox scan order. Since the mailbox occupies low-byte offsets 01h..82h within one 256-byte page, it can start at 2082h and walk toward 2001h. `DEC L / JR NZ` replaces the previous increment plus compare-and-branch sequence; `INC L` makes the no-move return flag Z=0 after the low byte wraps to 00h.
+- The 68-byte v4 changes descriptor pairs from [pointer,count] to [count,pointer]. This lets the routine load B directly from the first byte, then load the vector pointer into E, eliminating the temporary pointer in C and the later `LD E,C` (one byte saved).
+- The v4 caller enters with H=20h because HL points into the mailbox. The descriptor lookup uses DE and does not modify H, so the explicit `LD H,20h` before the move loop was redundant and was removed (two bytes saved).
+- Combined with the four-byte reverse-scan loop reduction from v3, v4 is 68 bytes: 7 bytes smaller than v2 (75 B) and 9 bytes smaller than v1 (77 B).
+
+### Verification
+
+- CI run [52921241771](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52921241771) verified the 71-byte v3 candidate against 71 independent one-step oracle cases and uploaded its exact binary.
+- CI run [52921517074](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52921517074) verified the 68-byte v4 candidate against 71 independent one-step oracle cases and uploaded its exact binary. SHA-256: `f677049cd1a9606585e6ed639785e54fdcf8d34d50af93cebc92d2e697b1fb2d`.
+- The 68-byte v4 selector is 23 bytes (25.3%) smaller than the 91-byte 8086 board-scanning selector under a narrowly similar one-step contract. The board encoding and output ABI differ, and neither candidate is a complete Shogi game.
+
+### Next work
+
+1. Search for a cheaper descriptor representation without increasing instruction bytes or hidden caller work.
+2. Extend the selector to promoted pieces and test the movement vectors for promoted minors, horse and dragon.
+3. Add sliding-ray traversal, then promotion-choice and legal-move filtering; report each stage as a separate measured profile.
+4. Keep the 4,144-byte Linux terminal ELF as the separate human-playable baseline.
