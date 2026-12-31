@@ -37,7 +37,7 @@ build_one() {
   local log="$OUT/$name.log"
 
   printf '\n== %s (%s) ==\n' "$name" "$opt"
-  if ! "$CC" "${BASE[@]}" "$opt" "$@" -flto "${LINK[@]}" \
+  if ! "$CC" "${BASE[@]}" "$opt" -flto "$@" "${LINK[@]}" \
       terminal/tiny_terminal.c terminal/start-i386.S src/position.c src/movegen.c \
       -o "$raw" >"$log" 2>&1; then
     printf 'BUILD_FAILED %s\n' "$name"
