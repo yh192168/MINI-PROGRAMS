@@ -10,20 +10,20 @@ add `+` to request promotion, and enter `q` to quit.
 
 ## Smallest verified playable profile
 
-The current smallest complete, human-playable candidate is the **3,904-byte
+The current smallest complete, human-playable candidate is the **3,892-byte
 Linux i386 ELF32 executable**.
 
 - CPU/ABI: Intel 80386 instruction set, Linux i386 system-call ABI.
-- Toolchain: GCC 15.2.0, `-m32 -march=i386 -Oz -flto -fjump-tables`.
+- Toolchain: GCC 15.2.0, `-m32 -march=i386 -Oz -flto -fjump-tables -DMINI_SHOGI_REPLY_DIRECT_SAFE`.
 - Format: static ET_EXEC ELF32, one PT_LOAD segment; section metadata removed.
 - System calls: direct `int 0x80` read/write/exit; no libc or dynamic loader.
 - Build: freestanding; `-nostdinc` with minimal `stddef.h` / `stdint.h`
   wrappers based on GCC intrinsic type definitions. No multilib libc headers
   or runtime libraries are linked.
-- SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
-- Verification: [GitHub Actions run 52892557881](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881).
+- SHA-256: `5af34520f4ed72d3f1759e3a9f482d4989aa23c0eb47209a465a7738b3d8f964`.
+- Verification: [GitHub Actions run 52906644115](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52906644115).
   The binary was tested before stripping, after stripping, and after ELF
-  section-metadata removal. The exact 3,904-byte artifact passed all terminal
+  section-metadata removal. The exact 3,892-byte artifact passed all terminal
   interaction tests. ELF32 structure, i386 machine type, single PT_LOAD and
   absence of undefined symbols were checked.
 - CI artifact: `mini-shogi-terminal-i386` in the run above.
@@ -54,23 +54,28 @@ index calculation and an indirect jump through a table of case addresses.
 The jump table adds data, but it replaces enough repeated branch code to
 reduce the final ELF by 40 bytes overall. The resulting indirect dispatch is
 visible in the disassembly as an indexed jump through `[ecx*4 + table]`.
-This was measured and tested, not assumed: all twenty-four compiler/ABI and fixed-start candidates passed the same terminal interaction test after stripping and
+This was measured and tested, not assumed: all twenty-five compiler/ABI and reply-path candidates passed the same terminal interaction test after stripping and
 ELF32 metadata removal.
 
-The selected matrix candidate was 3,904 B. `-Os` produced 4,068 B;
+The selected matrix candidate is now 3,892 B using `MINI_SHOGI_REPLY_DIRECT_SAFE`. `-Os` produced 4,068 B;
 `-Oz` without LTO 4,369 B; disabling inlining 4,172 B; retaining the frame
 pointer 4,484 B; and disabling dominator/tail-merge optimizations 3,952 /
 3,960 B. The new stack-boundary and code-alignment variants also remained
 3,904 B; `-mregparm=3` produced the same 3,904-byte image as the baseline
 jump-table profile. Disabling cross-jumping increased the result to 4,180 B. Batching the nine board rows into one output buffer increased it to 3,928 B; disabling GCC switch conversion increased it to 4,024 B; disabling IPA identical-code folding made no difference. The in-place legal-move variant produced 3,940 B; direct attack detection produced 4,568 B; combining direct attacks with in-place application produced 4,604 B.
-The 3,904-byte result is the smallest verified candidate in this 24-profile
+The 3,892-byte result is the smallest verified candidate in this 25-profile
 matrix. The fixed-start initial-move-check elimination candidate was 3,912 B
 (8 B larger), despite removing a source-level check. The guarded
 impossible-promotion-attempt candidate was 4,012 B (108 B larger): its
 rank/kind checks cost more than the skipped retry path saved. Direct
 in-place CPU reply application measured 3,928 B (24 B larger), as the
 rollback implementation cost more than the caller-side copy it removed.
-All twenty-four candidates passed the same interaction test.
+Transactional direct CPU reply application (`MINI_SHOGI_REPLY_DIRECT_SAFE`)
+measured 3,892 B (12 B smaller than the 3,904-byte jump-table baseline):
+`reply()` now calls the existing copy-then-commit legal-move validator on the
+live position, eliminating the extra caller-side position copy without
+changing failure semantics. All twenty-five candidates passed the same
+interaction test.
 
 ## x86-64 comparison profile
 
@@ -83,11 +88,12 @@ It was verified by
 
 | Profile | Final bytes | Unstripped / intermediate | Notes |
 |---|---:|---:|---|
-| Linux i386 ELF32 with jump table | **3,904 B** | 5,164 B initially; 4,088 B after strip | Current smallest playable build |
-| Linux i386 ELF32 without jump table | 3,944 B | Previous verified baseline; 40 B larger | Superseded by `-fjump-tables` |
+| Linux i386 ELF32 with jump table + transactional direct reply | **3,892 B** | 5,152 B initially; 4,076 B after strip | Current smallest playable build |
+| Linux i386 ELF32 with jump table (previous) | 3,904 B | 5,164 B initially; 4,088 B after strip | Superseded by direct reply path |
+| Linux i386 ELF32 without jump table | 3,944 B | Previous verified baseline; 52 B larger | Superseded by `-fjump-tables` |
 | Linux x86-64 ELF64 | 4,144 B | 5,816 B initially | Native 64-bit alternative |
 
-The i386 result is 240 bytes (about 5.8%) smaller than x86-64. The earlier i386 build without jump tables was 3,944 bytes; the selected `-fjump-tables` profile saves another 40 bytes. The ELF32 header plus
+The i386 result is 252 bytes (about 6.1%) smaller than x86-64. The earlier i386 build without jump tables was 3,944 bytes; the selected profile is 52 bytes smaller, including the 40-byte jump-table saving and a further 12-byte saving from transactional direct reply. The ELF32 header plus
 program-header table is 84 bytes (52 + 32), compared with 120 bytes for ELF64
 (64 + 56). The remaining reduction comes from the architecture-specific
 machine code and data layout. This measurement does not prove that every
