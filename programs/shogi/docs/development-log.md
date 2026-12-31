@@ -3459,3 +3459,25 @@ These are chess precedents, not Shogi benchmarks. They support studying raw bina
 2. Extend the selector to promoted pieces and test the movement vectors for promoted minors, horse and dragon.
 3. Add sliding-ray traversal, then promotion-choice and legal-move filtering; report each stage as a separate measured profile.
 4. Keep the 4,144-byte Linux terminal ELF as the separate human-playable baseline.
+
+## 2026-12-31 — 66-byte and 63-byte stackless Z80 selectors
+
+### v5: remove the caller's save/restore sequence
+
+- The 66-byte v5 candidate removes `PUSH HL`, `POP DE`, and `EX DE,HL` from the outer scan loop and replaces them with `LD L,C` after a failed source search. `select_source` already copies the source square's low byte into C before examining candidate destinations. On failure, C is unchanged, so reloading L from C restores the mailbox scan pointer. On success, the selector returns with Z=1, so `RET Z` exits while HL still contains the target and C still identifies the source.
+- Added a deterministic dense-board regression: every playable cell is a Black pawn except one empty target; only the pawn immediately behind that target can move there. The reverse scan must reject many earlier sources, restore the scan pointer each time, and eventually find the unique move.
+- CI run [52921854662](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52921854662) passed 72 independent oracle cases and uploaded the 66-byte image. SHA-256: `74ac6ea133b2bbb0f50f2fec3b2f34594c6b32234ff885b9511892ed722ed1cf`.
+
+### v6: reuse the piece index computed by the scan loop
+
+- The board scanner already executes `LD A,(HL) / DEC A / ADD A,A` to skip empty/White/sentinel cells and map Black piece kinds 01h..08h to descriptor offsets 00h,02h,..0Eh. `CALL` does not alter A, but the older subroutine reread `(HL)` and repeated DEC/ADD. v6 passes the precomputed descriptor offset in A and starts `select_source` with `LD E,A / LD D,80h`, removing three redundant bytes.
+- The v6 candidate measures 63 bytes: 37 bytes of instructions, 16 bytes of descriptors, and 10 bytes of direction data. It retains v5's 72-case regression suite.
+- CI run [52922001313](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52922001313) completed successfully: 63 bytes, 72 independent oracle cases, SHA-256 `bebfcb38b55148b518277a6a0edf51b2def4c64aa0db110d4d5143336326139c`; exact binary artifact uploaded.
+- Under the documented one-step mailbox-selector contract, v6 is 28 bytes (30.8%) smaller than the 91-byte 8086 board-scanning selector. Board encoding and return ABI differ, and this is not a complete Shogi engine.
+
+### Next work
+
+1. Examine whether the move-vector data can be rearranged to reduce descriptor bytes without adding more instruction bytes.
+2. Add promoted-piece descriptors and differential tests; preserve the current eight-piece image as a separately named baseline.
+3. Add true sliding-ray traversal for lance, bishop, rook, horse, and dragon, measuring each step independently.
+4. Keep the 4,144-byte Linux ELF as the separate human-playable baseline.
