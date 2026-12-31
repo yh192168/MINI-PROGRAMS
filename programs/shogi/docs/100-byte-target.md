@@ -6,7 +6,7 @@ This document preserves the earlier DOS COM target and its measurements; it is n
 
 The historical target was **100 bytes for a flat DOS COM component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. The component is not a complete Shogi game: it does not initialize the board, read human input, print a move, or implement the full rules. The caller supplies the board and interprets the result. The exact CPU, board encoding, guard bytes and register-return contract are part of the measurement.
 
-The 300-byte human-playable target was suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,656-byte Linux terminal program remains the most useful standard-rule-oriented human-playable baseline.
+The 300-byte human-playable DOS COM target is historical; its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The current human-playable standard-start baseline is the 4,144-byte Linux x86-64 terminal ELF. Separately, the smallest integrated one-step selector is the 55-byte Z80 v10 image documented in [the cross-architecture matrix](microcomponent-size-matrix.md).
 
 ## Verified candidate status (2026-12-27)
 
@@ -109,7 +109,7 @@ The current 209-byte DOS COM baseline is only a move-generation prototype. It in
 
 We will keep three scopes separate:
 
-1. **Tiny code experiment:** fixed position and a narrowly defined operation. This is where the 100-byte target is pursued.
+1. **Tiny code experiment:** caller-supplied board state and a narrowly defined operation. The historical DOS COM target is archived here; the current cross-architecture selector baseline is maintained in `microcomponent-size-matrix.md`.
 2. **Weak playable Shogi opponent:** no search or strategic evaluation, but it must accept a position and return a legal Shogi move. It still needs the relevant Shogi rules; weak strength does not remove rule-handling code.
 3. **Full-rules engine:** the separate C reference implementation, including game history and adjudication work.
 
