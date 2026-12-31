@@ -184,6 +184,25 @@ static int reply(Position *p, char *text)
             format_move(m[i], text);
             return 1;
         }
+#ifdef MINI_SHOGI_SKIP_IMPOSSIBLE_PROMOTION
+        {
+            int kind = PIECE_KIND(p->board[m[i].from]);
+            int side = p->side_to_move;
+            int from_rank = m[i].from / 9;
+            int to_rank = m[i].to / 9;
+            int zone = side ? (from_rank >= 6 || to_rank >= 6)
+                            : (from_rank <= 2 || to_rank <= 2);
+            if (kind >= PAWN && kind <= ROOK && kind != GOLD && zone) {
+                next = *p;
+                m[i].promote = 1;
+                if (position_apply_legal_move(&next, m[i])) {
+                    *p = next;
+                    format_move(m[i], text);
+                    return 1;
+                }
+            }
+        }
+#else
         next = *p;
         m[i].promote = 1;
         if (position_apply_legal_move(&next, m[i])) {
@@ -191,6 +210,7 @@ static int reply(Position *p, char *text)
             format_move(m[i], text);
             return 1;
         }
+#endif
     }
     n = generate_pseudo_legal_drops(p, d, SHOGI_MAX_MOVES);
     #ifndef MINI_SHOGI_ASSUME_MOVE_CAPACITY
