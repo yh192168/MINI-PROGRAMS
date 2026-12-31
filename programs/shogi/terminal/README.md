@@ -21,7 +21,7 @@ Linux i386 ELF32 executable**.
   wrappers based on GCC intrinsic type definitions. No multilib libc headers
   or runtime libraries are linked.
 - SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
-- Verification: [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558).
+- Verification: [GitHub Actions run 52892557881](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881).
   The binary was tested before stripping, after stripping, and after ELF
   section-metadata removal. The exact 3,904-byte artifact passed all terminal
   interaction tests. ELF32 structure, i386 machine type, single PT_LOAD and
