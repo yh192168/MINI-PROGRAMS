@@ -18,7 +18,7 @@ SENTINEL = 0x0f
 TABLES = {
     1: ("vectors_common", 3, 1),  # Pawn and Lance share -10.
     2: ("vectors_common", 3, 1),
-    3: ("vectors_knight", 0, 2),
+    3: ("vectors_common", 4, 2),
     4: ("vectors_common", 3, 5),  # Silver: -10,-11,-9,+9,+11.
     5: ("vectors_common", 0, 6),  # Gold: orthogonals + forward diagonals.
     6: ("vectors_common", 4, 4),  # Bishop's four adjacent diagonals.
@@ -48,9 +48,9 @@ def assemble(path: str):
     if len(blocks) != 1:
         raise AssertionError(f"expected one binary block, got {len(blocks)}")
     addr, image = blocks[0]
-    if len(image) != 20:
+    if len(image) != 18:
         raise AssertionError(
-            f"unexpected Z80 image size: {len(image)} bytes (expected 20)")
+            f"unexpected Z80 image size: {len(image)} bytes (expected 18)")
     Path("build").mkdir(exist_ok=True)
     Path("build/shogi-z80-single-source-v2.bin").write_bytes(image)
     digest = hashlib.sha256(image).hexdigest()
@@ -63,7 +63,7 @@ def assemble(path: str):
 
 
 def execute(image: bytes, addr: int, table: int, count: int,
-            board: bytearray, source: int):
+            board: bytearray, source: int, bias: int = 0):
     if addr < BOARD_BASE + 1 + BOARD_BYTES and BOARD_BASE < addr + len(image):
         raise AssertionError("Z80 program overlaps board workspace")
     machine = Z80Machine()
@@ -74,7 +74,7 @@ def execute(image: bytes, addr: int, table: int, count: int,
 
     source_address = BOARD + source
     machine.hl = source_address
-    machine.c = source_address & 0xff
+    machine.c = (source_address - bias) & 0xff
     machine.de = table
     machine.b = count
     machine.sp = 0xfffe
@@ -94,7 +94,8 @@ def check(path_data, board: bytearray, source: int, label: str):
         raise AssertionError(f"{label}: source must be a Black piece")
     table, count = tables[kind]
     result_hl, remaining, flags = execute(
-        image, addr, table, count, board, source)
+        image, addr, table, count, board, source,
+        10 if kind == 3 else 0)
     expected = [
         dst for src, dst in expected_moves(board, 0)
         if src == source
@@ -143,6 +144,14 @@ def main(path: str):
         board[source + delta] = 1
     check(path_data, board, source, "all-targets-blocked")
     cases += 1
+
+    for kind in range(1, 9):
+        for col in (0, 8):
+            board = empty_board()
+            source = 4 * 10 + col
+            board[source] = kind
+            check(path_data, board, source, f"edge-{kind}-{col}")
+            cases += 1
 
     rng = random.Random(0x80B)
     for index in range(60):
