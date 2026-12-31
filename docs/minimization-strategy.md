@@ -23,7 +23,7 @@ Separate component experiments remain useful but are not playable-game records: 
 
 The current Shogi comparison was extended to a second executable ABI:
 the same terminal C implementation now builds as i386 ELF32. The exact
-3,944-byte file passed the same interaction tests as the 4,144-byte x86-64
+3,904-byte file passed the same interaction tests as the 4,144-byte x86-64
 build. Its ELF32 header plus one program header is 84 bytes (52 + 32), while
 the ELF64 pair is 120 bytes (64 + 56). The 36-byte fixed metadata difference
 is only part of the 200-byte overall result; the remaining difference is
