@@ -2,7 +2,7 @@
 
 ## Historical objective (superseded 2026-12-31)
 
-This document preserves the earlier target and its measurements. The current cross-architecture status is maintained in [the microcomponent size matrix](microcomponent-size-matrix.md). The smallest current size candidate is a 20-byte Z80 one-piece selector, but its independent CI rerun is pending; the verified alternatives are the 28-byte MOS 6502 selector and 91-byte 8086 selector.
+This document preserves the earlier DOS COM target and its measurements; it is not the current cross-architecture size leaderboard. The current status is maintained in [the microcomponent size matrix](microcomponent-size-matrix.md). As of 2026-12-31, the smallest verified caller-assisted selector subroutine is 20 bytes on Z80, and the smallest verified integrated board-scanning one-step selector is 55 bytes on Z80 (72 oracle cases; [CI run 52924434680](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52924434680)). The historical DOS COM 8086 selector is 91 bytes and passes its 71-case oracle; the old 28-byte MOS 6502 result is not currently reproducible because its source and test are absent from the main-branch tree.
 
 The historical target was **100 bytes for a flat DOS COM component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. The component is not a complete Shogi game: it does not initialize the board, read human input, print a move, or implement the full rules. The caller supplies the board and interprets the result. The exact CPU, board encoding, guard bytes and register-return contract are part of the measurement.
 
@@ -159,4 +159,4 @@ The same RAM-input assembly source that had previously measured 152 bytes was re
 
 The `-Ox` output is byte-identical for both candidates in this toolchain. The workflow installs the exact NASM package version and verifies the byte counts, then executes the same independent emulator oracle. This is an assembler/toolchain-specific measured result; the earlier 152-byte build remains in the historical log and must not be silently overwritten.
 
-Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The 100-byte target remains **unreached** and is not a Guinness-approved record.
+Both binaries remain pseudo-legal board-move generators, not playable Shogi engines. The historical 100-byte DOS COM **selector** threshold was met by the separate 91-byte 8086 selector described above. The 145-byte RAM-input **all-moves generator** remains 45 bytes above a 100-byte goal; it has a broader output contract and must not be compared to the 91-byte first-move selector as if they performed the same work. Neither result is a Guinness-approved record.
