@@ -13,7 +13,7 @@ selected-source subroutine, not a standalone computer or complete Shogi game.
 - Direction data: **8 bytes**
 - Total: **23 bytes**
 - SHA-256: `c1ad92721dfbc72b030bdd338e1e9d88002f522952568788cf035b749a51ecf5`
-- Verification: **89 independent oracle cases**, [CI run 52888778347](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888778347)
+- Verification: **89 independent oracle cases**, [CI run 52889010836](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889010836)
 
 The harness enters through a real JSR and returns through RTS. It uses py65
 1.2.0 to execute the exact assembled image.
