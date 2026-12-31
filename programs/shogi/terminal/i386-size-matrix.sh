@@ -22,7 +22,6 @@ BASE=(
 LINK=(
   -m32 -nostdlib -static -no-pie -Wl,-e,_start
   -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
-  "-Wl,-Map=$OUT/$name.map"
 )
 
 BEST=999999
@@ -38,7 +37,7 @@ build_one() {
   local log="$OUT/$name.log"
 
   printf '\n== %s (%s) ==\n' "$name" "$opt"
-  if ! "$CC" "${BASE[@]}" "$opt" -flto "$@" "${LINK[@]}" \
+  if ! "$CC" "${BASE[@]}" "$opt" -flto "$@" "-Wl,-Map=$OUT/$name.map" "${LINK[@]}" \
       terminal/tiny_terminal.c terminal/start-i386.S src/position.c src/movegen.c \
       -o "$raw" >"$log" 2>&1; then
     printf 'BUILD_FAILED %s\n' "$name"
