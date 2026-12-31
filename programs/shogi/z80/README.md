@@ -1,23 +1,17 @@
 # Z80 Shogi microcomponents
 
-This directory contains two verified single-source move-candidate selectors.
-They are subroutine payloads, not complete Shogi programs. Neither includes
-source-piece search, board initialization, a loader, text I/O, or game flow.
+The active zero-empty selector is an **18-byte raw binary**, including all direction data. It is a selected-source subroutine, not a complete game.
 
 ## Verified images
 
-| Source | Size | Code | Direction data | SHA-256 | CI |
+| Source | Size | Code | Data | SHA-256 | Verification |
 |---|---:|---:|---:|---|---|
-| `shogi_single_source_v2.asm` | **20 B** | 10 B | 10 B | `431cf0beb2cd1c4630c557e8d67fa4b30461df7028da9b09e676a7c23c65d999` | [run 52671906430](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52671906430) |
-| `shogi_single_source.asm` | 21 B | 11 B | 10 B | `a0d399ee2bd0d90b3058c46e0c94edad66fbf72e04a8f89e097df2154c6fd63e` | [run 52669668077](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52669668077) |
+| `shogi_single_source_v2.asm` | **18 B** | 10 B | 8 B | `713339038b9a12b19723e2796565210a3b3e931fbe26b77e7e1b1877d9fc5cf2` | 89 oracle cases; [CI run 52888604703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888604703) |
+| `shogi_single_source.asm` | 21 B | 11 B | 10 B | `a0d399ee2bd0d90b3058c46e0c94edad66fbf72e04a8f89e097df2154c6fd63e` | Historical predecessor; 71 cases; [run 52669668077](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52669668077) |
 
-Both images use the documented base Z80 instruction set and passed **71
-independent mailbox-oracle cases**. Both are assembled and emulated with
-`z80==1.2.0`. CI builds and uploads both exact raw binaries.
+## 18-byte zero-empty selector
 
-## 20-byte profile: zero-empty board encoding
-
-This is the smallest measured Z80 profile. Its 10-byte loop is:
+The code is 10 bytes:
 
 ```asm
 ld a,(de)
@@ -31,75 +25,50 @@ djnz selector
 ret
 ```
 
-The 10 data bytes comprise eight common direction offsets and the two
-Knight jumps. The 20-byte size is 10 bytes of code plus all 10 initialized
-data bytes. The test writes the exact 20-byte image to
-`build/shogi-z80-single-source-v2.bin`.
+The full data is the eight-byte common vector sequence
+`FF 01 0A F6 F5 F7 09 0B`, representing `-1,+1,+10,-10,-11,-9,+9,+11`.
+The separate two-byte Knight list is no longer needed. Knight uses table
+offset 4, count 2 (`-11,-9`), while the caller biases C by -10:
+`(source_low - 10) + (-11,-9) = source_low + (-21,-19)`.
+The data reduction costs no additional instructions.
 
-The 20-byte ABI:
+## Calling contract
 
-- `HL`: selected source-square address.
-- `H`: page shared by the source and every candidate destination; only L is
-  replaced for target calculation.
-- `C`: low byte of the source address.
-- `DE`: pointer to the selected contiguous direction-list slice. It can
-  address another page of the same 64KB address space.
-- `B`: number of direction offsets, 1 through 8.
-- `SP`: valid stack with a return address (normally supplied by CALL).
-- Board encoding: `00h` means empty or White-occupied; Black pieces are
-  nonzero; `FFh` is the mailbox sentinel.
+- HL: selected source-square address; H is the page shared by source and targets.
+- C: source address low byte; for Knight, (source low byte - 10) modulo 256.
+- DE: pointer to the selected slice of the eight-byte table.
+- B: number of offsets, 1 through 8.
+- SP: valid stack with a return address.
+- Board encoding: 00h is empty or White-occupied; nonzero bytes are blocked; FFh is the mailbox sentinel.
 
-On finding a target, the routine returns with Z=1, HL=target and B>0.
-When all entries are exhausted, B=0. **B is the authoritative no-move
-status**; the caller must not infer no-move from the Z flag alone. Board
-compaction to the zero-empty encoding is external to the 20-byte image.
+| Piece | Table offset | Count | C adjustment |
+|---|---:|---:|---:|
+| Pawn | 3 | 1 | 0 |
+| Lance | 3 | 1 | 0 |
+| Knight | 4 | 2 | -10 |
+| Silver | 3 | 5 | 0 |
+| Gold | 0 | 6 | 0 |
+| Bishop | 4 | 4 | 0 |
+| Rook | 0 | 4 | 0 |
+| King | 0 | 8 | 0 |
 
-## 21-byte predecessor
+Success returns Z=1, HL=target, B>0. Exhaustion returns B=0, Z=0:
+DJNZ preserves the Z flag from the last board-byte test.
 
-The predecessor uses the same code/data layout but tests target bytes against
-`80h` with `CP 80h`, rather than testing zero with `OR A`. It therefore
-expects `80h` for empty or White-occupied squares. All other contract details
-and the source/target same-page restriction are unchanged.
-
-## Shared direction data
-
-The eight-byte common sequence is:
-
-`FF 01 0A F6 F5 F7 09 0B`
-
-These are signed offsets -1, +1, +10, -10, -11, -9, +9, +11. The separate
-Knight list is `EB ED`, or -21 and -19. The caller selects:
-
-| Piece | Table slice | Count |
-|---|---|---:|
-| Pawn | Common + 3 | 1 |
-| Lance | Common + 3 | 1 |
-| Knight | Knight + 0 | 2 |
-| Silver | Common + 3 | 5 |
-| Gold | Common + 0 | 6 |
-| Bishop | Common + 4 | 4 |
-| Rook | Common + 0 | 4 |
-| King | Common + 0 | 8 |
-
-## Reproduce the tests
-
-From the repository root:
+## Reproduce
 
 ```sh
 python -m pip install "z80==1.2.0"
 python programs/shogi/tests/z80_single_source_v2_test.py programs/shogi/z80/shogi_single_source_v2.asm
-python programs/shogi/tests/z80_single_source_test.py programs/shogi/z80/shogi_single_source.asm
 ```
 
-The shared oracle is in `programs/shogi/tests/shogi_move_oracle.py`.
+The active test compares the exact binary against the independent Python
+mailbox oracle over 89 cases, including file edges and top-corner Knight cases.
 
 ## Limits
 
-Both are one-step pseudo-legal selectors for a caller-selected Black piece.
-They do not select a source piece, trace sliders, implement promotion,
-hands/drops, nifu, dead-rank restrictions, king safety, check/checkmate,
-uchifuzume, repetition, USI, or tournament adjudication. They are not
-standalone or playable Shogi software and are not record claims.
-
-For the exact Z80, 8080 and 8086 calling contracts, see
-[the cross-architecture size matrix](../docs/microcomponent-size-matrix.md).
+The helper checks one-step pseudo-legal destinations for a caller-selected
+Black piece. It does not select a source, trace sliding rays, implement
+promotion, hands/drops, nifu, dead-rank restrictions, king safety,
+uchifuzume, checkmate, repetition, USI, board setup, text I/O, or game flow.
+It is not a playable Shogi program or a Guinness record claim.
