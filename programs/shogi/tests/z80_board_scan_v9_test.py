@@ -54,9 +54,9 @@ def assemble(path: str):
     expected_symbols = {
         "descriptors": 0x8000,
         "entry": 0x8010,
-        "select_source": 0x8016,
-        "vectors_common": 0x802e,
-        "vectors_knight": 0x8036,
+        "select_source": 0x8017,
+        "vectors_common": 0x802f,
+        "vectors_knight": 0x8037,
     }
     if symbols != expected_symbols:
         raise AssertionError(f"layout changed: {symbols!r}")
