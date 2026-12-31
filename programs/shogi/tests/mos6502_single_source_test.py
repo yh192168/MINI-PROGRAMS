@@ -103,8 +103,11 @@ def check(image: bytes, board: bytearray, source: int, label: str):
         return
     if carry != 0:
         raise AssertionError(f"{label}: expected N=0 for a found move, got N={int(bool(carry))}")
-    if target not in expected:
-        raise AssertionError(f"{label}: target {target} not in oracle list {expected}")
+    # X is an offset from the page-aligned $2000 base; the mailbox starts at
+    # $2001, so convert it back to the oracle's board-relative square index.
+    target_square = (target - 1) & 0xff
+    if target_square not in expected:
+        raise AssertionError(f"{label}: target {target_square} not in oracle list {expected}")
 
 
 def main(source_path: str, config_path: str):
