@@ -6,7 +6,7 @@ import random
 import sys
 
 from z80 import Asm, SourceFile, Z80Machine
-from dos8086_movegen_test import BACK, expected_moves
+from shogi_move_oracle import BACK, expected_moves
 
 ORG = 0x8000
 RETURN = 0x0200
