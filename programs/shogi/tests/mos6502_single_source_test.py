@@ -78,7 +78,7 @@ def execute(image: bytes, board: bytearray, source: int, kind: int):
     mpu.pc = CALLER
     mpu.sp = 0xff
     mpu.y = count - 1
-    mpu.p = 0x20
+    mpu.p = 0x21  # Start with carry set; the loop's CLC owns carry normalization.
     for _ in range(1000):
         if mpu.pc == RETURN:
             break
@@ -92,16 +92,16 @@ def check(image: bytes, board: bytearray, source: int, label: str):
     kind = board[source]
     if kind not in range(1, 9):
         raise AssertionError(f"{label}: source must be a Black piece")
-    target, carry = execute(image, board, source, kind)
+    target, status = execute(image, board, source, kind)
     expected = [
         dst for src, dst in expected_moves(board, 0)
         if src == source
     ]
     if not expected:
-        if carry != 0x80:
-            raise AssertionError(f"{label}: expected N=1 for no move, got N={int(bool(carry))}")
+        if status != 0x80:
+            raise AssertionError(f"{label}: expected N=1 for no move, got N={int(bool(status))}")
         return
-    if carry != 0:
+    if status != 0:
         raise AssertionError(f"{label}: expected N=0 for a found move, got N={int(bool(carry))}")
     # X is an offset from the page-aligned $2000 base; the mailbox starts at
     # $2001, so convert it back to the oracle's board-relative square index.
