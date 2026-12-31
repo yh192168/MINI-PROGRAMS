@@ -5,8 +5,8 @@
 ;   C0h..CFh = empty or White-occupied squares (bit 6 set).
 ;   80h = sentinel / off-board (bit 6 clear, bit 7 set).
 ; Scans in reverse mailbox order. Sliders are probed one adjacent square only.
-; Output on success: C = source address low byte, HL = target address, C=0.
-; Output on failure: C=1. Board and stack are caller-owned.
+; Output on success: C = source address low byte, HL = target address, Z=0.
+; Output on failure: Z=1. Board and stack are caller-owned.
 ; Descriptor bytes are [direction-count, direction-vector-low-byte].
 
         org 0x8000
@@ -50,7 +50,7 @@ move_loop:
 next:
         dec l
         jr nz,scan
-        scf
+        xor a
         ret
 
 vectors_common:
