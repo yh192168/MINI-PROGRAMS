@@ -15,7 +15,19 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
 
-.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix
+TERMINAL_I386_FLAGS = -m32 -march=i386 -std=c11 -Oz -flto -fno-jump-tables \
+	-fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra \
+	-Wpedantic -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
+	-fno-unwind-tables -fno-asynchronous-unwind-tables \
+	-ffunction-sections -fdata-sections \
+	-DMINI_SHOGI_I386 -DMINI_SHOGI_MAILBOX -DMINI_SHOGI_MAILBOX_SHARED_DIRS \
+	-DMINI_SHOGI_NO_MOVE_NUMBER -DMINI_SHOGI_PACKED_MOVE \
+	-DMINI_SHOGI_TRUST_GENERATED_MOVES -DMINI_SHOGI_SHARE_MOVE_SEARCH \
+	-DMINI_SHOGI_ASSUME_MOVE_CAPACITY -DSHOGI_MAX_MOVES=523
+TERMINAL_I386_LINK = -m32 -nostdlib -static -no-pie -Wl,-e,_start \
+	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-i386.ld
+
+.PHONY: all test size clean terminal-build terminal-test terminal-size terminal-size-matrix terminal-i386-build terminal-i386-test terminal-i386-size
 
 all: mini-shogi
 
@@ -35,6 +47,29 @@ terminal-build: terminal/tiny_terminal.c terminal/start.S src/position.c src/mov
 	$(CC) $(CPPFLAGS) $(TERMINAL_FLAGS) $(TERMINAL_LINK) \
 		terminal/tiny_terminal.c terminal/start.S src/position.c src/movegen.c \
 		-o mini-shogi-terminal
+
+terminal-i386-build: terminal/tiny_terminal.c terminal/start-i386.S terminal/elf-i386.ld src/position.c src/movegen.c src/shogi.h
+	$(CC) $(CPPFLAGS) $(TERMINAL_I386_FLAGS) $(TERMINAL_I386_LINK) \
+		terminal/tiny_terminal.c terminal/start-i386.S src/position.c src/movegen.c \
+		-o mini-shogi-terminal-i386
+
+terminal-i386-test: terminal-i386-build
+	test -z "$(nm -u mini-shogi-terminal-i386)"
+	test "$(readelf -h mini-shogi-terminal-i386 | grep 'Class:' | awk '{print $2}')" = ELF32
+	test "$(readelf -h mini-shogi-terminal-i386 | grep 'Machine:' | sed 's/.*: //')" = Intel 80386
+	test "$(readelf -l mini-shogi-terminal-i386 | grep -c ' LOAD ')" -eq 1
+	python3 terminal/test.py ./mini-shogi-terminal-i386
+	cp mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped
+	strip --strip-all mini-shogi-terminal-i386-stripped
+	python3 terminal/test.py ./mini-shogi-terminal-i386-stripped
+
+terminal-i386-size: terminal-i386-build
+	cp mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped
+	strip --strip-all mini-shogi-terminal-i386-stripped
+	python3 terminal/minimize_elf32.py mini-shogi-terminal-i386-stripped
+	python3 terminal/test.py ./mini-shogi-terminal-i386-stripped
+	printf "stripped ELF32 bytes: "; wc -c < mini-shogi-terminal-i386-stripped
+	sha256sum mini-shogi-terminal-i386-stripped
 
 terminal-test: terminal-build
 	test -z "$(nm -u mini-shogi-terminal)"
@@ -59,4 +94,4 @@ size:
 	sh bench/measure-size.sh
 
 clean:
-	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped test-mini-shogi test-history test-rules
+	rm -f mini-shogi mini-shogi-tiny mini-shogi-terminal mini-shogi-terminal-stripped mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped test-mini-shogi test-history test-rules
