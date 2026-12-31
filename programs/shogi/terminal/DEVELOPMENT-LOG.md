@@ -276,3 +276,58 @@ GitHub Actions [terminal run 52066917778](https://github.com/yh192168/MINI-PROGR
 - Reduction from the 4,176-byte release: **32 bytes (0.77%)**. Reduction from the original 4,816-byte release: **672 bytes (13.95%)**.
 
 This change relies on the declared standard-start-only terminal state and fixed capacity. It does not add SFEN support, repetition/perpetual-check history or complete tournament-ending adjudication.
+
+
+## 2026-12-31 — i386 ELF32 profile reduces the playable game to 3,944 bytes
+
+### Hypothesis
+
+The 4,144-byte x86-64 terminal player already avoids libc and the dynamic
+loader, but its ELF64 metadata and 64-bit ABI still carry fixed overhead.
+Rebuilding the same C rules/UI implementation for 32-bit i386 should reduce
+pointer/argument widths, use the compact ELF32 header/program-header layout,
+and retain the same game behavior.
+
+### Implementation
+
+- Added an i386 Linux syscall backend in `terminal/tiny_terminal.c` using
+  `int 0x80` for read, write and exit.
+- Added `terminal/start-i386.S` and `terminal/elf-i386.ld` for a freestanding
+  i386 entry point and one-PT_LOAD ELF32 image.
+- Added minimal `stddef.h` and `stdint.h` definitions based on GCC intrinsic
+  types. The i386 build uses `-nostdinc`; no 32-bit libc headers, runtime,
+  dynamic loader or multilib library is linked.
+- Added `terminal/verify_elf32.py` and `terminal/minimize_elf32.py` to
+  verify the ELF32 ET_EXEC/i386 header and remove non-loadable section
+  metadata.
+- Added `terminal-i386-build`, `terminal-i386-test` and
+  `terminal-i386-size` Makefile targets plus a dedicated CI job.
+
+### Verified result
+
+- CPU: Intel 80386 instruction set (`-m32 -march=i386`).
+- Compiler: GCC 15.2.0; `-std=c11 -Oz -flto`; freestanding, no libc.
+- Unstripped ELF: **5,204 bytes**.
+- After `strip --strip-all`: **4,128 bytes**.
+- Final after ELF32 section-metadata removal: **3,944 bytes**.
+- SHA-256: `498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001`.
+- Verification: [GitHub Actions run 52890894155](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52890894155) succeeded. The ELF32 structural verifier confirmed i386 ET_EXEC and exactly one PT_LOAD. `nm -u` returned no undefined symbols. The exact executable passed the human-interaction tests before stripping, after stripping, and after final metadata removal. The final artifact was uploaded as `mini-shogi-terminal-i386`.
+
+### Comparison and reasoning
+
+The previous freestanding Linux x86-64 build is 4,144 bytes
+(`da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`).
+The i386 build is 200 bytes smaller, a reduction of approximately 4.8%,
+while using the same Shogi logic and text interface. ELF32's ELF header and
+single program header occupy 84 bytes (52 + 32), versus 120 bytes for ELF64
+(64 + 56). That accounts for 36 bytes of fixed-format difference; the
+remaining measured reduction is due to the compiler's i386 code/data output.
+This is an observed result for this program, not a universal claim that
+32-bit executables are always smaller.
+
+### Runtime boundary
+
+The binary requires a Linux kernel that supports the i386 system-call ABI.
+On x86-64 Linux this means IA-32 compatibility must be enabled. The candidate
+is not a bare-metal image and does not remove the kernel dependency. The
+4,144-byte x86-64 version remains available as a native 64-bit alternative.
