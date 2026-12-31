@@ -20,15 +20,19 @@
       "bench": "programs/shogi/bench",
       "docs": "programs/shogi/docs",
       "verified_candidate": {
-        "bytes": 145,
-        "platform": "DOS COM / 8086 real mode",
-        "toolchain": "NASM 3.01",
-        "profile": "RAM-input pseudo-legal board move generator",
-        "sha256": "31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8",
-        "verification": "69 independent Unicorn board cases; GitHub Actions run 51773628728",
-        "scope": "RAM-input pseudo-legal board-move generator; not a playable Shogi engine"
+        "name": "Freestanding Linux i386 ELF32 text-only human-vs-computer Shogi, shared search and proven 523-slot move capacity",
+        "bytes": 3944,
+        "platform": "Linux i386; 80386 instruction set",
+        "format": "stripped one-PT_LOAD ELF32 ET_EXEC with non-loadable section metadata removed",
+        "sha256": "498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001",
+        "toolchain": "Ubuntu 26.04 runner GCC 15.2.0; -m32 -march=i386 -nostdinc -std=c11 -Oz -flto; freestanding; GCC-intrinsic stddef/stdint wrappers; custom ELF32 linker script",
+        "runtime": "Linux i386 read/write/exit int 0x80 syscalls; requires Linux i386 ABI support or IA-32 compatibility; no C library, multilib libc headers, runtime library, dynamic loader or undefined symbols",
+        "scope": "Text-only human vs deterministic first-legal-action CPU from standard initial position. ASCII board/hands, USI move/drop input, promotion and legal-move filtering. Shared legal-action search for human-side no-move detection and CPU reply. Human board input is prechecked against generated candidates before trusted application. Terminal-only capacity assumption: board pseudo-legal moves bounded by 308 across all 40 physical pieces; drops bounded by 523 (72 pawn +72 lance +63 knight +4×79); rules test asserts the 523 maximum. Generic reference generator checks remain enabled. Does not load arbitrary SFEN, track repetition/perpetual-check history or adjudicate all tournament endings.",
+        "verification": "GitHub Actions terminal run 52890894155 succeeded. 3,944 B final ELF32; passed tests before strip, after strip and after section-metadata removal; one PT_LOAD; nm -u empty; artifact mini-shogi-terminal-i386 uploaded.",
+        "readme": "programs/shogi/terminal/README.md",
+        "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
+        "smallest": true
       },
-      "target_bytes": 100,
       "historical_candidates": [
         {
           "bytes": 209,
@@ -134,7 +138,18 @@
           "measurement": "programs/shogi/terminal/DEVELOPMENT-LOG.md",
           "previous_release": true
         }
-      ]
+      ],
+      "component_candidate": {
+        "bytes": 145,
+        "platform": "DOS COM / 8086 real mode",
+        "toolchain": "NASM 3.01",
+        "profile": "RAM-input pseudo-legal board move generator",
+        "sha256": "31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8",
+        "verification": "69 independent Unicorn board cases; GitHub Actions run 51773628728",
+        "scope": "Component only: caller-supplied mailbox board, emits pseudo-legal board moves; not a playable Shogi program.",
+        "name": "DOS COM RAM-input pseudo-legal board move generator"
+      },
+      "component_target_bytes": 100
     },
     {
       "id": "othello",
