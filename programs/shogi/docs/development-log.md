@@ -3347,3 +3347,48 @@ GitHub Actions associated with the latest main commit at the time of this audit 
 3. Keep the website and registry synchronized with measured facts, not planned sizes.
 4. Start the smallest useful calculator and Tetris reference contracts after the Shogi experiment queue is reviewed.
 5. Minimize the development toolchain and build process separately from the measured runtime executable; publish both sets of dependencies.
+
+
+## 2026-12-31 — Cross-architecture microcomponent review and Z80 test isolation
+
+### Objective
+
+Reconcile the small DOS COM experiments with the newer Z80 and MOS 6502 candidates, distinguish component size from playable-game size, and remove an unnecessary emulator dependency from the Z80 differential test.
+
+### Repository changes
+
+- Added `docs/microcomponent-size-matrix.md` with the 20-byte Z80 candidate, verified 28-byte MOS 6502 component, verified 91-byte 8086 selector, and the separate 4,144-byte Linux terminal game.
+- Updated `README.md` to distinguish the smallest current size candidate from verified results and to link the cross-architecture matrix.
+- Marked `docs/100-byte-target.md` as historical; its 91-byte selector result remains a useful verified 8086 baseline.
+- Updated `docs/experiment-branches.md` with the cross-architecture status.
+- Changed `tests/z80_single_source_test.py` to import `BACK` and `expected_moves` from the pure-Python `shogi_move_oracle.py`, rather than importing them from `dos8086_movegen_test.py`.
+
+### Evidence and design review
+
+- The 20-byte Z80 v2 image is 10 bytes of instructions plus 10 bytes of direction data by the encoded source layout. Its caller supplies the selected source square, piece-specific vector list, count, and shared 256-byte board page.
+- The first Z80 CI attempt (run 52671547084) failed before the test body executed: the test imported the DOS test module, which required the unrelated `unicorn` package. The import was redirected to the existing pure-Python oracle. **The corrected Z80 test has not yet been rerun**, so the 20-byte figure remains a candidate, not an accepted verified result.
+- The 28-byte MOS 6502 selector is documented as 18 bytes of code plus 10 bytes of direction data, with 71 oracle cases and CI run 52678136003.
+- The 91-byte 8086 selector remains verified against 71 oracle cases in CI run 52048388353. Unlike the Z80/6502 subroutines, it scans the board to locate a source piece, so caller work is not equivalent.
+- The 4,144-byte freestanding Linux terminal executable remains the smallest documented human-playable standard-start terminal game. It must not be compared as an equivalent behavior contract to a selector subroutine.
+
+### Prior-art review
+
+- LeanChess documents a 288-byte DOS COM chess program and discusses 80186 instruction encoding savings from PUSHA/POPA.
+- Super Micro Chess Engine reports 455 bytes for a reduced chess program and 583 bytes for a full-FIDE-rule edition.
+- Toledo Atomchess documents a 326-byte x86 assembly edition and a larger fuller-movement edition.
+
+These are chess precedents, not Shogi benchmarks. They support studying raw binaries, instruction encodings, and rule-scope accounting; they do not prove that a Shogi implementation of the same size is possible.
+
+### Verification status
+
+- The documentation edits were committed to `main`.
+- The Z80 import-only correction was committed as `2e5a8a2`; no new Z80 workflow run was observed for that commit during this session.
+- No executable was rebuilt in this session. No new byte count is claimed.
+- The MOS 6502 and 8086 measurements above are carried forward from their recorded CI evidence, not rerun here.
+
+### Next work
+
+1. Run the corrected Z80 v2 test with `z80==1.2.0` and the shared pure-Python oracle; preserve the exact raw binary and SHA-256.
+2. Fix or dispatch the Z80 CI job so the corrected test executes on GitHub Actions.
+3. Build a complete Z80 caller around the 20-byte subroutine, including source selection and piece-to-vector dispatch, and measure that integrated component.
+4. Keep the 4,144-byte terminal game as the separate human-playable baseline; do not trade away standard Shogi legality merely to lower a component number.
