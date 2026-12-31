@@ -557,3 +557,49 @@ For every proposed compact Shogi engine, record separately:
 
 This avoids treating a 2,500-line C source, a 21-byte move helper, a 32 KiB
 cartridge ROM, and a freestanding Linux ELF as interchangeable size results.
+
+
+## 2026-12-31: source-coordinate bias removes the separate Knight table
+
+The 8-bit selector experiments previously stored ten direction bytes: eight
+common one-step offsets plus the Knight jumps -21 and -19. The mailbox stride
+is 10, so the Knight offsets are exactly:
+
+`-21 = -10 + (-11)`
+`-19 = -10 + (-9)`
+
+The common direction table already contains -11 and -9. For a Knight only,
+the caller subtracts 10 from the source-low coordinate before entering the
+selector and points the vector pointer at the common table slice at offset 4.
+All other pieces use their original source coordinate. This is a data
+representation change, not an instruction-level guess: the arithmetic
+identity proves the resulting candidate addresses are identical.
+
+This removes two initialized bytes with no added instructions in the Z80,
+SM83 or Intel 8080 loops. The measured binaries are now:
+- Z80: 18 B (10 code + 8 data), [89-case CI](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888604703), SHA-256
+  `713339038b9a12b19723e2796565210a3b3e931fbe26b77e7e1b1877d9fc5cf2`.
+- SM83: 19 B (11 code + 8 data), [89-case CI](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888618309), SHA-256
+  `0e2051c4b0f451b50d581af504e354164fd0dafbc54284bf4256e5ca9df86744`.
+- Intel 8080: 20 B (12 code + 8 data), [89-case CI](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888611736), SHA-256
+  `6e21a0f1e59630e39a5f0ebe391e72f674ce7e64c84b833c2cb68eb37204ea47`.
+
+The 6502 version uses the same eight-byte table but has a different output
+convention. Its 15-byte code returns the page-relative target in X. A found
+zero byte leaves Z=1/N=0. If every target is blocked, DEY underflows Y to FFh,
+setting N=1; one shared RTS handles both outcomes. Its 23-byte code/data image
+passed 89 independent cases, [CI run](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52889010836),
+SHA-256
+`c1ad92721dfbc72b030bdd338e1e9d88002f522952568788cf035b749a51ecf5`.
+
+The added tests deliberately cover both file edges and Knight positions on
+the top corners of the mailbox. The 6502 page-aligned board base is $2000 and
+the mailbox begins at $2001; this keeps out-of-board Knight destinations
+inside the sentinel area rather than wrapping an 8-bit index into a different
+address. The test also enters with carry set to confirm the code's per-loop
+CLC makes the ADC independent of the caller's initial carry bit.
+
+All four measurements are still selected-source one-step pseudo-legal
+subroutines. They do not include source scanning, board setup, slider-ray
+traversal, promotions, drops, king safety, adjudication, or human I/O. The
+component sizes are not whole-game or Guinness record measurements.
