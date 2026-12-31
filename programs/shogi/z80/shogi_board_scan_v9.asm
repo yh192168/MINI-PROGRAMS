@@ -1,7 +1,7 @@
 ; Z80 whole-mailbox first-move selector v9, one-step movement only.
 ; Input board: 10x13 mailbox at 2001h..2082h, all within page 20h.
 ; Encoding:
-;   00h,02h,...,0Eh = Black piece kinds Pawn..King (kind index * 2).
+;   00h..07h = Black piece kinds Pawn..King (kind index).
 ;   C0h..CFh = empty or White-occupied squares (bit 6 set).
 ;   80h = sentinel / off-board (bit 6 clear, bit 7 set).
 ; Scans in reverse mailbox order. Sliders are probed one adjacent square only.
@@ -12,14 +12,14 @@
         org 0x8000
 
 descriptors:
-        db 1,0x31
         db 1,0x32
-        db 2,0x36
-        db 5,0x31
-        db 6,0x2e
-        db 4,0x32
-        db 4,0x2e
-        db 8,0x2e
+        db 1,0x32
+        db 2,0x37
+        db 5,0x32
+        db 6,0x2f
+        db 4,0x33
+        db 4,0x2f
+        db 8,0x2f
 
 entry:
         ld hl,0x2082
