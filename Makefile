@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := all
-.PHONY: all shogi shogi-test shogi-size shogi-clean shogi-terminal shogi-terminal-test shogi-terminal-size shogi-terminal-matrix test size clean programs-test programs-build programs-size standalone-build standalone-test standalone-size packages
+.PHONY: all shogi shogi-test shogi-size shogi-clean shogi-terminal shogi-terminal-test shogi-terminal-size shogi-terminal-matrix shogi-terminal-i386-build shogi-terminal-i386-test shogi-terminal-i386-size test size clean programs-test programs-build programs-size standalone-build standalone-test standalone-size packages
 
 all: shogi
 
@@ -23,6 +23,15 @@ shogi-terminal-size:
 
 shogi-terminal-matrix:
 	$(MAKE) -C programs/shogi terminal-size-matrix
+
+shogi-terminal-i386-build:
+	$(MAKE) -C programs/shogi terminal-i386-build
+
+shogi-terminal-i386-test:
+	$(MAKE) -C programs/shogi terminal-i386-test
+
+shogi-terminal-i386-size:
+	$(MAKE) -C programs/shogi terminal-i386-size
 
 programs-test:
 	$(MAKE) -C programs test
