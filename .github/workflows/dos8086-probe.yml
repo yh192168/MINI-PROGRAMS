@@ -2,7 +2,7 @@ name: Shogi DOS COM assembly probes
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "programs/shogi/dos8086/**"
       - "programs/shogi/tests/dos8086_movegen_test.py"
