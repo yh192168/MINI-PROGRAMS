@@ -118,3 +118,20 @@ References:
 - Zilog, Z80 instruction description, including DJNZ: https://zany80.github.io/documentation/Z80/UserManual.html
 - LeanChess size and architecture discussion: https://leanchess.github.io/
 - lighttransport/tinyshogi, C11 standard-Shogi rules/reference implementation: https://github.com/lighttransport/tinyshogi
+
+## External Z80 optimizer experiment: MDL 2.6.3
+
+[MDL Z80 optimizer](https://github.com/santiontanon/mdlz80optimizer) is an Apache-2.0 Java tool with several independent optimization paths, including pattern-based instruction rewriting (`-po size`), search-based optimization (`-so size`), code reorganization (`-ro`), and data-layout suggestions (`-do`). The experiment pinned release v2.6.3 rather than floating to an unversioned latest download.
+
+### Reproducible result on the 55-byte Z80 v10 selector
+
+- Pattern-based size optimization plus code reorganization reported 0 patterns applied, 0 reorganization moves, and 0 bytes saved.
+- Search-based size optimization, with 1,000 random checks, 2 threads, and a 30-optimization cap, reported 0 transformations and 0 bytes saved.
+- Both generated assembler outputs reassembled to the exact same 55-byte raw image and SHA-256 `f5062d4f58805454745240e30fbb8aad9a1133bdf141bdf8f4febf83a5dc2c09`. Each passed the same independent 72-case one-step Shogi oracle.
+- The data optimizer reported an 8-byte potential containment: `vectors_common` was identified as contained in a larger block labelled `entry`. This is a structural hint, not a validated removal. The 8 direction bytes are actually addressed by the movement descriptors; deleting them without replacing their function would break candidate generation. No 8-byte saving was accepted.
+
+The experiment workflow and artifacts are in [CI run 52925814079](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52925814079). This is a useful negative result: MDL 2.6.3 did not improve this hand-arranged Z80 code under the tested settings. The 55-byte selector remains the verified baseline. Any future MDL suggestion must be emitted as a new binary and pass the independent oracle before its byte count is accepted.
+
+References:
+- MDL optimizer source, options, and license: https://github.com/santiontanon/mdlz80optimizer
+- MDL 2.6.3 pinned release: https://github.com/santiontanon/mdlz80optimizer/releases/tag/v2.6.3
