@@ -439,3 +439,22 @@ attack implementation is 664 B larger; combining it with in-place move
 application is 700 B larger. This is consistent with the selected profile's
 compact attack detection through the pseudo-legal move generator. Neither
 alternative is retained as the smallest candidate.
+
+
+## 2026-12-31: fixed-start initial move check experiment
+
+The terminal game always calls `position_start()` and does not load arbitrary
+positions. Therefore the first side-to-move is known to be the standard
+initial position, which has legal moves. Added
+`MINI_SHOGI_ASSUME_INITIAL_MOVES` to compile out the redundant initial
+`position_has_legal_move()` / shared `reply()` probe before the first user
+input. This optimization is valid only for the fixed-start terminal profile;
+it must not be enabled in a general position-loading engine.
+
+The candidate was built and passed the same terminal interaction suite in
+GitHub Actions run 52904614455. Its final ELF was **3,912 bytes**, 8 bytes
+larger than the 3,904-byte selected baseline. This is an important negative
+result: removing a source-level operation does not guarantee a smaller
+machine-code image, because it changes GCC/LTO inlining and code layout.
+The candidate remains in the matrix as a reproducible measurement, but is
+not selected. The best verified executable remains 3,904 bytes.
