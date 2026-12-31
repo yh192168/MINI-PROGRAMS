@@ -1,6 +1,8 @@
 #include "shogi.h"
 
 static Position game;
+static GameHistory history;
+static int impasse_notice;
 
 static long rd(void *p, unsigned long n)
 {
@@ -160,6 +162,80 @@ static void format_drop(Drop d, char *s)
     s[4] = 0;
 }
 
+static int record_position(void)
+{
+    int gave_check = position_in_check(&game, game.side_to_move);
+    int result;
+
+    if (gave_check < 0 ||
+        !game_history_push(&history, &game, gave_check)) {
+        puts1("History capacity or position error\n");
+        return 1;
+    }
+
+    result = game_history_result(&history);
+    switch (result) {
+    case HISTORY_NONE:
+        break;
+    case HISTORY_DRAW:
+        puts1("Sennichite: replay (draw)\n");
+        return 1;
+    case HISTORY_BLACK_LOSES:
+        puts1("Black loses by continuous check; White wins\n");
+        return 1;
+    case HISTORY_WHITE_LOSES:
+        puts1("White loses by continuous check; Black wins\n");
+        return 1;
+    case HISTORY_BOTH_PERPETUAL_CHECK:
+        puts1("Mutual continuous check: referee adjudication required\n");
+        return 1;
+    default:
+        puts1("Invalid game history\n");
+        return 1;
+    }
+
+    if (!impasse_notice && position_impasse_due(&game) == 1) {
+        puts1("500-move impasse candidate; referee adjudication required\n");
+        impasse_notice = 1;
+    }
+    return 0;
+}
+
+static int human_declaration(void)
+{
+    int result = position_entering_king_declaration(&game);
+
+    if (result == DECLARATION_WINS)
+        puts1("Black wins by entering-king declaration\n");
+    else if (result == DECLARATION_REPLAY)
+        puts1("Entering-king declaration: replay\n");
+    else if (result == DECLARATION_LOSES)
+        puts1("Failed declaration: Black loses\n");
+    else
+        puts1("Invalid position; declaration unavailable\n");
+    return 1;
+}
+
+static int computer_declaration(void)
+{
+    int result = position_entering_king_declaration(&game);
+
+    if (result == DECLARATION_WINS) {
+        puts1("White wins by entering-king declaration\n");
+        return 1;
+    }
+    if (result == DECLARATION_REPLAY) {
+        puts1("Entering-king declaration: replay\n");
+        return 1;
+    }
+    if (result == DECLARATION_INVALID) {
+        puts1("Invalid position; game stopped\n");
+        return 1;
+    }
+    /* The computer does not attempt a declaration that would lose. */
+    return 0;
+}
+
 static int reply(Position *p, char *text)
 {
     Move m[SHOGI_MAX_MOVES];
@@ -203,52 +279,71 @@ int tiny_terminal_main(void)
 {
     char input[8], move[8];
     position_start(&game);
+    game_history_init(&history);
+    impasse_notice = 0;
+    if (!game_history_push(&history, &game, 0)) {
+        puts1("Unable to initialize game history\n");
+        return 1;
+    }
+
     puts1("SHOGI\n");
     board();
     hand(0); hand(1);
     for (;;) {
         int n;
-#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
-        {
-            Position probe = game;
-            if (!reply(&probe, move)) {
-                puts1("Mate\n");
-                break;
-            }
-        }
-#else
-        if (!position_has_legal_move(&game)) {
-            puts1("Mate\n");
+        Position probe = game;
+
+        if (!reply(&probe, move)) {
+            if (position_in_check(&game, game.side_to_move))
+                puts1("Checkmate: Black loses\n");
+            else
+                puts1("No legal move: Black loses\n");
             break;
         }
-#endif
+
         puts1("> ");
         n = line(input, sizeof(input));
         if (!n) break;
-        if (n < 0 || input[0] == 'q') {
-            if (n < 0) puts1("!\n");
-            else break;
+        if (n < 0) {
+            puts1("!\n");
             continue;
+        }
+        if (input[0] == 'q')
+            break;
+        if (input[0] == 'r') {
+            puts1("Black resigns; White wins\n");
+            break;
+        }
+        if (input[0] == 'd') {
+            human_declaration();
+            break;
         }
         if (!apply_human(input)) {
             puts1("!\n");
             continue;
         }
-#ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
+        if (record_position())
+            break;
+
+        if (computer_declaration())
+            break;
+
         if (!reply(&game, move)) {
-#else
-        if (!reply(&game, move)) {
-#endif
-            puts1("Win\n");
-            board(); hand(0); hand(1);
+            if (position_in_check(&game, game.side_to_move))
+                puts1("Checkmate: Black wins\n");
+            else
+                puts1("White has no legal move; Black wins\n");
             break;
         }
         puts1("=");
         puts1(move);
         puts1("\n");
+        if (record_position())
+            break;
         board();
         hand(0); hand(1);
     }
+    game_history_destroy(&history);
     return 0;
 }
 
