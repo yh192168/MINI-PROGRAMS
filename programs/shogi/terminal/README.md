@@ -10,7 +10,7 @@ add `+` to request promotion, and enter `q` to quit.
 
 ## Smallest verified playable profile
 
-The current smallest complete, human-playable candidate is the **3,944-byte
+The current smallest complete, human-playable candidate is the **3,904-byte
 Linux i386 ELF32 executable**.
 
 - CPU/ABI: Intel 80386 instruction set, Linux i386 system-call ABI.
@@ -23,7 +23,7 @@ Linux i386 ELF32 executable**.
 - SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
 - Verification: [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558).
   The binary was tested before stripping, after stripping, and after ELF
-  section-metadata removal. The exact 3,944-byte artifact passed all terminal
+  section-metadata removal. The exact 3,904-byte artifact passed all terminal
   interaction tests. ELF32 structure, i386 machine type, single PT_LOAD and
   absence of undefined symbols were checked.
 - CI artifact: `mini-shogi-terminal-i386` in the run above.
@@ -35,6 +35,7 @@ emitting i386 code and GNU binutils:
 make terminal-i386-build
 make terminal-i386-test
 make terminal-i386-size
+make terminal-i386-matrix
 ./mini-shogi-terminal-i386
 ```
 
@@ -75,7 +76,8 @@ It was verified by
 
 | Profile | Final bytes | Unstripped / intermediate | Notes |
 |---|---:|---:|---|
-| Linux i386 ELF32 with jump table | **3,904 B** | 5,164 B initially; 4,088 B after strip | Current smallest playable build |\n| Linux i386 ELF32 without jump table | 3,944 B | Previous verified baseline; 40 B larger | Superseded by `-fjump-tables` |
+| Linux i386 ELF32 with jump table | **3,904 B** | 5,164 B initially; 4,088 B after strip | Current smallest playable build
+| Linux i386 ELF32 without jump table | 3,944 B | Previous verified baseline; 40 B larger | Superseded by `-fjump-tables` |
 | Linux x86-64 ELF64 | 4,144 B | 5,816 B initially | Native 64-bit alternative |
 
 The i386 result is 240 bytes (about 5.8%) smaller than x86-64. The earlier i386 build without jump tables was 3,944 bytes; the selected `-fjump-tables` profile saves another 40 bytes. The ELF32 header plus
