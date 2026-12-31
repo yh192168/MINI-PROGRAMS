@@ -66,3 +66,21 @@ jobs:
           path: programs/shogi/mini-shogi-terminal-i386-stripped
           if-no-files-found: error
           retention-days: 30
+
+  terminal-i386-clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang and LLVM linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Compare Clang i386 compiler profiles
+        run: make -C programs/shogi terminal-i386-clang-matrix
+      - name: Upload tested Clang candidates and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-shogi-terminal-i386-clang-size-matrix
+          path: programs/shogi/build/terminal-i386-clang-matrix
+          if-no-files-found: error
+          retention-days: 30
