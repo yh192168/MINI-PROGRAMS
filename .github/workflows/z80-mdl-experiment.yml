@@ -1,0 +1,107 @@
+name: Z80 MDL optimizer experiments
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "programs/shogi/z80/shogi_board_scan_v10.asm"
+      - "programs/shogi/tests/z80_mdl_candidate_test.py"
+      - ".github/workflows/z80-mdl-experiment.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "programs/shogi/z80/shogi_board_scan_v10.asm"
+      - "programs/shogi/tests/z80_mdl_candidate_test.py"
+      - ".github/workflows/z80-mdl-experiment.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pattern-and-reorganization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Z80 emulator
+        run: python -m pip install "z80==1.2.0"
+
+      - name: Download pinned MDL 2.6.3 optimizer
+        run: curl --fail --location --retry 3 https://github.com/santiontanon/mdlz80optimizer/releases/download/v2.6.3/mdl.jar --output mdl.jar
+
+      - name: Run pattern-based size optimizer and code reorganizer
+        run: |
+          mkdir -p build
+          java -jar mdl.jar programs/shogi/z80/shogi_board_scan_v10.asm \
+            -cpu z80 -dialect mdl -po size -ro -do -hex0x \
+            -asm build/mdl-pattern-reorg.asm
+
+      - name: Verify optimized output against independent Shogi oracle
+        run: python programs/shogi/tests/z80_mdl_candidate_test.py build/mdl-pattern-reorg.asm
+
+      - name: Upload pattern/reorganization candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-z80-mdl-pattern-reorg
+          path: |
+            build/mdl-pattern-reorg.asm
+            build/mdl-pattern-reorg.bin
+          if-no-files-found: error
+
+  search-based-optimization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Z80 emulator
+        run: python -m pip install "z80==1.2.0"
+
+      - name: Download pinned MDL 2.6.3 optimizer
+        run: curl --fail --location --retry 3 https://github.com/santiontanon/mdlz80optimizer/releases/download/v2.6.3/mdl.jar --output mdl.jar
+
+      - name: Run search-based size optimizer
+        run: |
+          mkdir -p build
+          java -jar mdl.jar programs/shogi/z80/shogi_board_scan_v10.asm \
+            -cpu z80 -dialect mdl -so size -so-checks 1000 \
+            -so-threads 2 -so-stop-after 30 -hex0x \
+            -asm build/mdl-search.asm
+
+      - name: Verify optimized output against independent Shogi oracle
+        run: python programs/shogi/tests/z80_mdl_candidate_test.py build/mdl-search.asm
+
+      - name: Upload search-based candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-z80-mdl-search
+          path: |
+            build/mdl-search.asm
+            build/mdl-search.bin
+          if-no-files-found: error
