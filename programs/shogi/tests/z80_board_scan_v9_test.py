@@ -27,7 +27,7 @@ def compact_board(board: bytearray) -> bytearray:
         elif value & 0x80:
             result[index] = 0xc1
         else:
-            result[index] = (value - 1) * 2
+            result[index] = value - 1
     return result
 
 
@@ -54,9 +54,9 @@ def assemble(path: str):
     expected_symbols = {
         "descriptors": 0x8000,
         "entry": 0x8010,
-        "select_source": 0x8017,
-        "vectors_common": 0x802f,
-        "vectors_knight": 0x8037,
+        "select_source": 0x8016,
+        "vectors_common": 0x802e,
+        "vectors_knight": 0x8036,
     }
     if symbols != expected_symbols:
         raise AssertionError(f"layout changed: {symbols!r}")
