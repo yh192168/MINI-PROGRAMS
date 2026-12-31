@@ -216,6 +216,7 @@ int tiny_terminal_main(void)
     hand(0); hand(1);
     for (;;) {
         int n;
+#ifndef MINI_SHOGI_ASSUME_INITIAL_MOVES
 #ifdef MINI_SHOGI_SHARE_MOVE_SEARCH
         {
             Position probe = game;
@@ -229,6 +230,7 @@ int tiny_terminal_main(void)
             puts1("Mate\n");
             break;
         }
+#endif
 #endif
         puts1("> ");
         n = line(input, sizeof(input));
