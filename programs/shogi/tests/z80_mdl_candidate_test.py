@@ -6,14 +6,14 @@ import random
 import sys
 
 from z80 import Asm, SourceFile, Z80Machine
-from shogi_move_oracle import empty_board, expected_one_step_moves, start_position
+from shogi_move_oracle import empty_board, expected_one_step_moves, move_vectors, start_position
 
 RETURN = 0x0200
 BOARD_BASE = 0x807d
 BOARD = BOARD_BASE + 1
 BOARD_BYTES = 130
 SENTINEL = 0x0f
-EXPECTED_CASES = 72
+EXPECTED_CASES = 103
 
 
 def compact_board(board: bytearray) -> bytearray:
@@ -149,6 +149,21 @@ def main(path: str):
     board[2 * 10] = 3
     check(candidate, board, "upper-left knight sentinel guard")
     cases += 1
+
+    # Exhaustively isolate every one-step direction for all eight kinds.
+    # Alternate empty targets and White-occupied (capturable) targets.
+    for kind in range(1, 9):
+        for vector_index, (dr, dc, _limit) in enumerate(move_vectors(kind, 0)):
+            board = empty_board()
+            for row in range(2, 11):
+                for col in range(9):
+                    board[row * 10 + col] = SENTINEL
+            source = 6 * 10 + 4
+            target = (6 + dr) * 10 + 4 + dc
+            board[source] = kind
+            board[target] = 0 if vector_index % 2 == 0 else 0x81
+            check(path_data, board, f"direction-{kind}-{vector_index}")
+            cases += 1
 
     rng = random.Random(0x80B)
     for index in range(58):
