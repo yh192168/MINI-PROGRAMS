@@ -17,6 +17,7 @@ on:
       - "programs/shogi/tests/z80_board_scan_v9_test.py"
       - "programs/shogi/tests/z80_board_scan_v10_test.py"
       - "programs/shogi/tests/z80_board_scan_v11_test.py"
+      - "programs/shogi/tests/z80_board_scan_v12_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
@@ -160,9 +161,19 @@ jobs:
           path: build/shogi-z80-board-scan-v10.bin
           if-no-files-found: error
 
+      - name: Assemble and test caller-pointer Z80 selector
+        run: python programs/shogi/tests/z80_board_scan_v12_test.py programs/shogi/z80/shogi_board_scan_v12.asm
+
       - name: Upload caller-page Z80 v11 binary
         uses: actions/upload-artifact@v4
         with:
           name: shogi-z80-board-scan-v11
           path: build/shogi-z80-board-scan-v11.bin
+          if-no-files-found: error
+
+      - name: Upload caller-pointer Z80 v12 binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-z80-board-scan-v12
+          path: build/shogi-z80-board-scan-v12.bin
           if-no-files-found: error
