@@ -482,3 +482,25 @@ The 23-profile i386 matrix completed successfully. Its best remains
 `gcc-i386-oz-jump-tables` at **3,904 bytes**, SHA-256
 `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
 Both the candidate and the selected artifact passed the terminal test suite.
+
+## 2026-12-31: direct in-place CPU reply experiment
+
+The usual CPU reply loop copies the full `Position` before trying a candidate,
+then copies the accepted position back. The legal-move function also creates
+its own transactional copy. Added `MINI_SHOGI_REPLY_INPLACE` together with
+`MINI_SHOGI_INPLACE_LEGAL_MOVE` to test applying candidates directly to the
+live position and relying on the in-place validator to roll back rejected
+moves.
+
+The candidate passed the terminal interaction suite and the i386 ELF checks
+in GitHub Actions run
+[52906312644](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52906312644).
+It measured **3,928 bytes**, SHA-256
+`acf7f7ea2047a9ff1c8ac2cae289c34d92a555bff616da3d31a878e226de5c2c`,
+24 bytes larger than the selected 3,904-byte baseline. The approach is not
+selected. The result suggests that the explicit rollback implementation
+costs more code than the outer copy/commit sequence it removes.
+
+The i386 matrix now contains 24 profiles. The selected
+`gcc-i386-oz-jump-tables` executable remains **3,904 bytes** with SHA-256
+`853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
