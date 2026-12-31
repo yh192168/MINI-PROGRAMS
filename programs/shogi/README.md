@@ -35,7 +35,7 @@ The readable C11 reference implements standard Shogi movement, captures, promoti
 
 The freestanding 5,264 B Linux ELF is a separate playable-engine profile. It uses direct Linux x86-64 syscalls and has no libc or dynamic-loader dependency. It accepts the standard-start USI workflow and filters legal moves; it does not load arbitrary SFEN positions, maintain in-process repetition history, or track move numbers. Its 5,264-byte size is therefore not the same contract as a general-purpose full-SFEN USI engine. The 5,264 B candidate, SHA-256 `b76f0132746714904fd0315b06fccc57cb32df258a0d54c2a4fba2010990f548`, passed the freestanding protocol tests in [GitHub Actions run #51913014049](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51913014049). It is 8 bytes smaller than the prior 5,272 B candidate.
 
-The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi programs**. The 288 B v4 file is the smallest interaction prototype. The 289 B v8 adds empty-source rejection, the 299 B v11 also rejects human attempts to move opponent-side pieces, and the 307 B v13 additionally rejects friendly-occupied destinations. All passed their recorded interaction tests in [DOS CI run 52043824001](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52043824001). None is **standard Shogi**: captures are discarded and movement geometry, promotion, drops, hands, sliding-piece range, king safety, checkmate, and repetition are omitted. Do not compare these byte counts with the 4,656 B human-playable terminal engine as equivalent functionality. Details, hashes and per-version contracts are in [the DOS COM experiment notes](dos8086/README.md).
+The 145 B and 209 B files are narrow assembly experiments, **not playable Shogi programs**. The 288 B v4 file is the smallest interaction prototype. The 289 B v8 adds empty-source rejection, the 299 B v11 also rejects human attempts to move opponent-side pieces, and the 307 B v13 additionally rejects friendly-occupied destinations. All passed their recorded interaction tests in [DOS CI run 52043824001](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52043824001). None is **standard Shogi**: captures are discarded and movement geometry, promotion, drops, hands, sliding-piece range, king safety, checkmate, and repetition are omitted. Do not compare these byte counts with the 3,904 B human-playable terminal engine as equivalent functionality. Details, hashes and per-version contracts are in [the DOS COM experiment notes](dos8086/README.md).
 
 An earlier build of the unchanged RAM-input source measured 152 B with a different NASM toolchain. The current CI pins NASM 3.01 and reproduces 145 B. The 152-byte result remains in the chronological log as a historical measurement, not the current best. Its SHA-256 is `31b9f209f283902b1a9597abb49308ad6d9f20c1d6bf4b76a902587c85461fc8`. The standard-start 209 B image hash is `441da293fb498345ef9f8c63eebc36c2dd240b965a30e9582f63fe66ea9796c5`.
 
@@ -43,7 +43,16 @@ An earlier build of the unchanged RAM-input source measured 152 B with a differe
 
 ### Cross-architecture microcomponents
 
-The smallest verified selected-source helper is the 18-byte zero-empty Z80 profile. Its 21-byte predecessor uses the earlier 80h-empty encoding. The same two-byte Knight-table removal yields 19 bytes on SM83 and 20 bytes on Intel 8080; the MOS 6502 translation measures 23 bytes with a different flag-return ABI. All four active helpers now use only eight shared direction bytes; the Knight reuses the common -11/-9 pair by biasing the caller's source offset by -10. Their latest tests use 89 independent oracle cases, including file-edge and top-corner Knight cases. All four active helpers now share an eight-byte direction table. Knight selection reuses the common -11/-9 pair by biasing the source offset by -10. Their latest tests use 89 independent oracle cases, including file-edge and top-corner Knight positions. These helpers do not reduce the 61-byte/75-byte 8086 full-board profiles, whose contracts include scanning the mailbox for a source piece.
+The smallest verified selected-source helper is the 18-byte zero-empty Z80
+profile. The 19-byte SM83, 20-byte Intel 8080, 23-byte MOS 6502 and 25-byte
+8086 helpers use the same eight-byte common direction table and re-use the
+Knight's -11/-9 offsets with a caller-side -10 coordinate bias. All five
+helpers have 89 independent oracle cases, including file-edge and Knight
+top-corner conditions. The Z80/SM83/8080/6502/8086 files are components with
+different caller ABIs; none is a complete game. They do not replace the
+61-byte/75-byte 8086 profiles, which have different source-scanning and
+entry-point contracts.
+
 
 ### Text-only human game
 
@@ -65,7 +74,8 @@ make shogi-terminal
 make shogi-terminal-test
 make shogi-terminal-size
 make shogi-terminal-matrix
-make -C programs/shogi terminal-i386-build terminal-i386-test terminal-i386-size
+make -C programs/shogi terminal-i386-build terminal-i386-test terminal-i386-size terminal-i386-matrix
+make shogi-terminal-i386-matrix
 ```
 
 Or enter this directory:
@@ -81,6 +91,7 @@ make terminal-size-matrix
 make terminal-i386-build
 make terminal-i386-test
 make terminal-i386-size
+make terminal-i386-matrix
 ```
 
 The normal C build needs a C11 compiler. The DOS COM experiment additionally uses NASM. Independent DOS execution tests use Python and Unicorn; those are verification dependencies, not runtime dependencies of the COM binary.
