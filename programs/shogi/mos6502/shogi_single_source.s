@@ -9,16 +9,14 @@ board_page = $2000
 .segment "CODE"
 selector:
     lda (vector_ptr),y
+    clc
     adc source_low
     tax
     lda board_page,x
-    beq found
+    beq done
     dey
     bpl selector
-    sec
-    rts
-found:
-    clc
+done:
     rts
 
 vectors_common:
