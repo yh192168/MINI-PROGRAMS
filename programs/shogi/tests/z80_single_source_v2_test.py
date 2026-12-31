@@ -153,6 +153,13 @@ def main(path: str):
             check(path_data, board, source, f"edge-{kind}-{col}")
             cases += 1
 
+    for col in (0, 8):
+        board = empty_board()
+        source = 2 * 10 + col
+        board[source] = 3
+        check(path_data, board, source, f"knight-top-corner-{col}")
+        cases += 1
+
     rng = random.Random(0x80B)
     for index in range(60):
         board = empty_board()
