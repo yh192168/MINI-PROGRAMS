@@ -22,7 +22,7 @@ BOARD_BYTES = 130
 MASK = {
     1: 0x0002,  # Pawn/Lance, one step forward
     2: 0x0002,
-    3: 0x0300,  # Knight's two forward jumps
+    3: 0x0005,  # Knight reuses -11/-9; caller pre-biases DI by -10
     4: 0x00a7,  # Silver
     5: 0x005f,  # Gold
     6: 0x00a5,  # Bishop, one diagonal step
@@ -76,7 +76,7 @@ def compact_board(board: bytearray) -> bytearray:
 def run(image: bytes, board: bytearray, source: int):
     if len(image) >= BOARD_BASE - LOAD:
         raise AssertionError("COM image overlaps board workspace")
-    direction_bytes = bytes([0xf5, 0xf6, 0xf7, 0xff, 0x01, 0x09, 0x0a, 0x0b, 0xeb, 0xed])
+    direction_bytes = bytes([0xf5, 0xf6, 0xf7, 0xff, 0x01, 0x09, 0x0a, 0x0b])
     direction_offset = image.find(direction_bytes)
     if direction_offset < 0 or image.find(direction_bytes, direction_offset + 1) >= 0:
         raise AssertionError("unique direction table not found")
@@ -92,9 +92,9 @@ def run(image: bytes, board: bytearray, source: int):
         emu.reg_write(reg, 0)
     emu.reg_write(UC_X86_REG_SP, 0xfffe)
     emu.reg_write(UC_X86_REG_EFLAGS, 0)
-    emu.reg_write(UC_X86_REG_DI, BOARD + source)
+    emu.reg_write(UC_X86_REG_DI, BOARD + source - (10 if board[source] == 3 else 0))
     emu.reg_write(UC_X86_REG_SI, LOAD + direction_offset)
-    emu.reg_write(UC_X86_REG_CX, 10)
+    emu.reg_write(UC_X86_REG_CX, 8)
     emu.reg_write(UC_X86_REG_DX, MASK[board[source]])
     emu.reg_write(UC_X86_REG_IP, LOAD)
     exits = []
@@ -128,7 +128,7 @@ def check(image: bytes, board: bytearray, source: int, label: str):
         return
     if remaining == 0:
         raise AssertionError(f"{label}: expected CX>0 on a found move")
-    if got_source != BOARD + source:
+    if got_source != BOARD + source - (10 if board[source] == 3 else 0):
         raise AssertionError(f"{label}: source pointer changed: {got_source:04x}")
     target = got_target - BOARD
     if target not in expected:
@@ -162,6 +162,21 @@ def main(path: str):
         b[source + delta] = 1
     check(image, b, source, "all-targets-blocked")
     cases += 1
+
+    for kind in range(1, 9):
+        for col in (0, 8):
+            b = mailbox()
+            source = 4 * 10 + col
+            b[source] = kind
+            check(image, b, source, f"file-edge-{kind}-{col}")
+            cases += 1
+
+    for col in (0, 8):
+        b = mailbox()
+        source = 2 * 10 + col
+        b[source] = 3
+        check(image, b, source, f"knight-top-corner-{col}")
+        cases += 1
 
     rng = random.Random(0x29B)
     for n in range(60):
