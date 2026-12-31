@@ -21,7 +21,7 @@ org 0x100
     je .done
 .loop:
     loop .direction
-    ; CX is zero when all ten directions were exhausted.
+    ; CX is zero when all eight directions were exhausted.
 .done:
     ret
 
