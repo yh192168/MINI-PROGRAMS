@@ -13,7 +13,7 @@ BOARD_BASE = 0x8000
 BOARD = BOARD_BASE + 1
 BOARD_BYTES = 130
 SENTINEL = 0x0f
-EXPECTED_SIZE = 57
+EXPECTED_SIZE = 59
 EXPECTED_CASES = 72
 
 
@@ -53,8 +53,8 @@ def assemble(path: str):
         "descriptors": 0x8083,
         "entry": 0x8093,
         "select_source": 0x809b,
-        "vectors_common": 0x80b2,
-        "vectors_knight": 0x80ba,
+        "vectors_common": 0x80b4,
+        "vectors_knight": 0x80bc,
     }
     if symbols != expected_symbols:
         raise AssertionError(f"layout changed: {symbols!r}")
