@@ -29,7 +29,6 @@ on:
       - "programs/shogi/tests/shogi_first_move_90_test.py"
       - "programs/shogi/tests/shogi_first_move_di_test.py"
       - "programs/shogi/tests/shogi_first_move_8mask_test.py"
-      - "programs/shogi/tests/shogi_first_move_8mask_v2_test.py"
       - "programs/shogi/tests/shogi_first_move_compact_test.py"
       - "programs/shogi/tests/shogi_first_move_preloaded_test.py"
       - "programs/shogi/tests/shogi_first_move_xlat_test.py"
@@ -41,7 +40,6 @@ on:
       - "programs/shogi/dos8086/shogi_first_move_90.asm"
       - "programs/shogi/dos8086/shogi_first_move_di.asm"
       - "programs/shogi/dos8086/shogi_first_move_8mask.asm"
-      - "programs/shogi/dos8086/shogi_first_move_8mask_v2.asm"
       - "programs/shogi/dos8086/shogi_first_move_compact.asm"
       - "programs/shogi/dos8086/shogi_first_move_preloaded.asm"
       - "programs/shogi/dos8086/shogi_first_move_xlat.asm"
@@ -152,8 +150,6 @@ jobs:
           nasm -Ox -f bin programs/shogi/dos8086/shogi_first_move_di.asm -o build/shogi-first-move-di-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_first_move_8mask.asm -o build/shogi-first-move-8mask.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_first_move_8mask.asm -o build/shogi-first-move-8mask-opt.com
-          nasm -f bin programs/shogi/dos8086/shogi_first_move_8mask_v2.asm -o build/shogi-first-move-8mask-v2.com
-          nasm -Ox -f bin programs/shogi/dos8086/shogi_first_move_8mask_v2.asm -o build/shogi-first-move-8mask-v2-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_first_move_compact.asm -o build/shogi-first-move-compact.com
           nasm -Ox -f bin programs/shogi/dos8086/shogi_first_move_compact.asm -o build/shogi-first-move-compact-opt.com
           nasm -f bin programs/shogi/dos8086/shogi_first_move_preloaded.asm -o build/shogi-first-move-preloaded.com
@@ -217,8 +213,6 @@ jobs:
           test "$(wc -c < build/shogi-first-move-di-opt.com)" -le 79
           test "$(wc -c < build/shogi-first-move-8mask.com)" -le 77
           test "$(wc -c < build/shogi-first-move-8mask-opt.com)" -le 77
-          test "$(wc -c < build/shogi-first-move-8mask-v2.com)" -le 76
-          test "$(wc -c < build/shogi-first-move-8mask-v2-opt.com)" -le 76
           test "$(wc -c < build/shogi-first-move-compact.com)" -le 75
           test "$(wc -c < build/shogi-first-move-compact-opt.com)" -le 75
           test "$(wc -c < build/shogi-first-move-preloaded.com)" -le 68
@@ -283,8 +277,6 @@ jobs:
           build/venv/bin/python programs/shogi/tests/shogi_first_move_di_test.py build/shogi-first-move-di-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_8mask_test.py build/shogi-first-move-8mask.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_8mask_test.py build/shogi-first-move-8mask-opt.com
-          build/venv/bin/python programs/shogi/tests/shogi_first_move_8mask_v2_test.py build/shogi-first-move-8mask-v2.com
-          build/venv/bin/python programs/shogi/tests/shogi_first_move_8mask_v2_test.py build/shogi-first-move-8mask-v2-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_compact_test.py build/shogi-first-move-compact.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_compact_test.py build/shogi-first-move-compact-opt.com
           build/venv/bin/python programs/shogi/tests/shogi_first_move_preloaded_test.py build/shogi-first-move-preloaded.com
@@ -351,8 +343,6 @@ jobs:
             build/shogi-first-move-di-opt.com
             build/shogi-first-move-8mask.com
             build/shogi-first-move-8mask-opt.com
-            build/shogi-first-move-8mask-v2.com
-            build/shogi-first-move-8mask-v2-opt.com
             build/shogi-first-move-compact.com
             build/shogi-first-move-compact-opt.com
             build/shogi-first-move-preloaded.com
