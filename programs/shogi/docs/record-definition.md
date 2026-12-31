@@ -139,7 +139,7 @@ A dynamic history module detects fourfold repetition and identifies a single sid
 
 The following decisions must still be resolved before implementation is considered specification-complete:
 
-1. Target platform and architecture for the primary record attempt.
+1. Official platform/architecture scope remains subject to Guinness approval. The current smallest measured playable candidate is Linux i386 ELF32; a separate 4,144-byte x86-64 build remains available.
 2. Exact treatment of both-sides-perpetual-check, agreement-based earlier impasse, event-specific 27-point variants, resignation, and complete tournament adjudication. Fourfold repetition, single-side perpetual-check detection, entering-king declaration evaluation, and mechanical 500-move impasse-candidate detection are implemented and tested. The code does not verify whether either player still has a mating prospect, so it is not a full impasse arbiter.
 3. Whether the official title measures only executable bytes or includes required runtime assets.
 4. Whether Guinness World Records accepts a deterministic legal-move player as a qualifying Shogi-playing program.
@@ -172,6 +172,35 @@ The implementation detects the mechanical 500-move boundary only when at least o
 
 ## 10. Latest measurement and submission status
 
-The current measured profile is 4,144 bytes, SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`. It uses a shared first-legal-action search routine both to detect the human side's available legal moves (on a copied position) and to select/apply the CPU response; this removes a separate duplicated search function. Human board moves are checked against generated pseudo-legal candidates before the trusted terminal-only application path is used. The trusted flag is not enabled in the standard reference engine. The exact stripped file passed [terminal CI run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778). The earlier 4,176-byte default-GCC shared-search, 4,208-byte shared-search, 4,496-byte trusted-generated and 4,656-byte compact-UI variants remain historical tested candidates. The current terminal-only profile proves the 523-slot maximum for both board moves and drops and removes three repeated count checks; the generic move-generation API retains defensive checks. Its result is recorded in `programs/shogi/terminal/README.md` and `programs/shogi/terminal/DEVELOPMENT-LOG.md`. The 100-byte pseudo-legal generator target and other component sizes are not complete-game results. The exact candidate used GCC 15.2.0 with default pass settings; unstripped size 5,816 bytes; final stripped and section-metadata-trimmed ELF 4,144 bytes.
+The current smallest verified playable candidate is a **3,944-byte Linux
+i386 ELF32 ET_EXEC** with SHA-256
+`498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001`.
+It uses the same text-only standard-start human-vs-deterministic-CPU game
+logic as the 4,144-byte x86-64 alternative, but targets the Intel 80386
+instruction set and Linux i386 syscall ABI. It has one PT_LOAD segment, no
+libc, no dynamic loader and no undefined external symbols. Its i386 build
+uses GCC 15.2.0, `-m32 -march=i386 -Oz -flto`, freestanding direct
+`int 0x80` syscalls and minimal compiler-intrinsic type headers. It does not
+link a 32-bit C library or require multilib runtime libraries.
 
-The proposal has not been submitted or approved. The next formal step is to search Guinness's logged-in database and, if no matching title exists, submit a new-title proposal. Only after acceptance should the exact official rules and evidence checklist govern the final candidate and record attempt.
+The exact final 3,944-byte file passed human-interaction tests before
+stripping, after stripping and after ELF section-metadata removal. The
+ELF32 verifier confirmed ET_EXEC/i386 and exactly one PT_LOAD. These results
+are in [GitHub Actions run 52890894155](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52890894155).
+The previous 4,144-byte x86-64 candidate remains a native 64-bit alternative
+with SHA-256
+`da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
+
+The code starts only from the standard initial position and does not support
+arbitrary SFEN loading, repetition/perpetual-check history, or complete
+tournament-ending adjudication. The player is a deterministic first-legal-
+action opponent, not a strategic search engine. The i386 candidate also
+requires a Linux kernel with i386 ABI support (or IA-32 compatibility when
+running on x86-64). The result is an executable-size experiment, not a
+bare-metal program or an official Guinness record.
+
+The proposal has not been submitted or approved. Guinness must still decide
+whether the provisional Shogi title and its platform/dependency scope are
+acceptable, and must define the official byte-counting and evidence rules.
+Only after acceptance should the exact official rules govern the final
+candidate and record attempt.
