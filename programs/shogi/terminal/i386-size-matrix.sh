@@ -92,6 +92,9 @@ build_one gcc-i386-oz-jump-align1 -Oz -fjump-tables -falign-functions=1 -falign-
 build_one gcc-i386-oz-jump-stack4-align1 -Oz -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2 -falign-functions=1 -falign-jumps=1 -falign-loops=1
 build_one gcc-i386-oz-jump-regparm3 -Oz -fjump-tables -mregparm=3
 build_one gcc-i386-oz-jump-no-crossjump -Oz -fjump-tables -fno-crossjumping
+build_one gcc-i386-oz-jump-batch-board -Oz -fjump-tables -DMINI_SHOGI_BATCH_BOARD_OUTPUT
+build_one gcc-i386-oz-jump-no-switch-conversion -Oz -fjump-tables -fno-tree-switch-conversion
+build_one gcc-i386-oz-jump-no-ipa-icf -Oz -fjump-tables -fno-ipa-icf
 
 printf '\nBEST: %s (%s bytes)\n' "$BEST_NAME" "$BEST"
 sha256sum "$OUT/best"
