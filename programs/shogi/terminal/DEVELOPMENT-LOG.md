@@ -504,3 +504,39 @@ costs more code than the outer copy/commit sequence it removes.
 The i386 matrix now contains 24 profiles. The selected
 `gcc-i386-oz-jump-tables` executable remains **3,904 bytes** with SHA-256
 `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
+
+## 2026-12-31: transactional direct reply path selected at 3,892 bytes
+
+The in-place rollback candidate measured 3,928 B, so it was not selected.
+A more compact variant was then tested: `MINI_SHOGI_REPLY_DIRECT_SAFE`
+makes `reply()` call `position_apply_legal_move(p, move)` directly on the
+live position, without creating a caller-side `Position next` copy.
+The normal legal-move validator remains transactional: it creates its own
+temporary position and commits to `p` only after all legality checks pass.
+A rejected candidate therefore leaves the live position unchanged; the
+explicit rollback path and `MINI_SHOGI_INPLACE_LEGAL_MOVE` are not needed.
+
+The candidate measured **3,892 bytes**, SHA-256
+`5af34520f4ed72d3f1759e3a9f482d4989aa23c0eb47209a465a7738b3d8f964`.
+It saves 12 B relative to the prior 3,904-byte jump-table build, 52 B
+relative to the 3,944-byte no-jump-table build, and 252 B relative to the
+4,144-byte x86-64 build.
+
+The selected option was added to `TERMINAL_I386_FLAGS` in
+`programs/shogi/Makefile`, so the ordinary `terminal-i386-build`,
+`terminal-i386-test`, and `terminal-i386-size` targets now reproduce the
+smaller result. GitHub Actions run
+[52906644115](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52906644115)
+verified the exact production Makefile build: ELF32 i386 ET_EXEC, one
+PT_LOAD segment, no undefined symbols, and **3,892 bytes** after stripping
+and removal of non-loadable section metadata. The exact artifact passed the
+terminal interaction tests before and after minimization. Its unstripped
+image was 5,152 B; after stripping it was 4,076 B; final loadable image was
+3,892 B.
+
+The i386 matrix now contains 25 profiles. The new
+`gcc-i386-oz-jump-reply-direct-safe` candidate was also built and passed
+the same post-minimization interaction test. It is the matrix winner at
+**3,892 B**. The previous 3,904-byte `gcc-i386-oz-jump-tables` remains
+recorded as the prior best; the 3,928-byte in-place rollback version and
+the 3,912-byte fixed-start shortcut remain measured but rejected.
