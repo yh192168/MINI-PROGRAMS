@@ -162,7 +162,7 @@ def main(path: str):
             target = (6 + dr) * 10 + 4 + dc
             board[source] = kind
             board[target] = 0 if vector_index % 2 == 0 else 0x81
-            check(path_data, board, f"direction-{kind}-{vector_index}")
+            check(candidate, board, f"direction-{kind}-{vector_index}")
             cases += 1
 
     rng = random.Random(0x80B)
