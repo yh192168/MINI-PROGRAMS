@@ -1,10 +1,12 @@
-# Active 100-byte target: DOS COM Shogi move selector
+# Historical 100-byte target: DOS COM Shogi move selector
 
-## Current objective
+## Historical objective (superseded 2026-12-31)
 
-The active target is **100 bytes for a flat DOS COM component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. The component is not a complete Shogi game: it does not initialize the board, read human input, print a move, or implement the full rules. The caller supplies the board and interprets the result. The exact CPU, board encoding, guard bytes and register-return contract are part of the measurement.
+This document preserves the earlier target and its measurements. The current cross-architecture status is maintained in [the microcomponent size matrix](microcomponent-size-matrix.md). The smallest current size candidate is a 20-byte Z80 one-piece selector, but its independent CI rerun is pending; the verified alternatives are the 28-byte MOS 6502 selector and 91-byte 8086 selector.
 
-The 300-byte human-playable target has been suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,656-byte Linux terminal program remains the most useful standard-rule-oriented human-playable baseline.
+The historical target was **100 bytes for a flat DOS COM component that returns one Black move candidate from a caller-supplied Shogi mailbox board**. The component is not a complete Shogi game: it does not initialize the board, read human input, print a move, or implement the full rules. The caller supplies the board and interprets the result. The exact CPU, board encoding, guard bytes and register-return contract are part of the measurement.
+
+The 300-byte human-playable target was suspended as the active optimization metric. Its prior work is preserved in [the 300-byte target record](300-byte-target.md), and the 288-byte interactive reduced-rule COM version remains a separate benchmark. The 4,656-byte Linux terminal program remains the most useful standard-rule-oriented human-playable baseline.
 
 ## Verified candidate status (2026-12-27)
 
