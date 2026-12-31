@@ -15,11 +15,21 @@ For every size result, preserve the exact bytes, SHA-256, source commit, CPU/OS/
 | Game | Verified runnable binary | Contract and known exclusions |
 |---|---:|---|
 | Othello / Reversi | **190 B** — DOS COM, 8086, v46 | Human vs deterministic first-legal-move CPU; one-byte square input, direct CP437-compatible 8×8 board output, flips, forced passes, end detection and outcome. Verified by DOSBox against an independent rules oracle. |
-| Japanese Shogi | **4,144 B** — Linux x86-64 freestanding one-load ELF | Human vs deterministic first-legal-action CPU; ASCII board/hands, USI move and drop input, promotion, standard piece movement and king-safe legal actions. This compact profile does not track repetition or adjudicate every tournament ending. |
+| Japanese Shogi | **3,944 B** — Linux i386 freestanding one-load ELF32 | Human vs deterministic first-legal-action CPU; ASCII board/hands, USI move/drop input, promotion, standard movement and king-safe legal actions. Standard-start only; no repetition history or complete tournament adjudication. The 4,144 B x86-64 build remains a native 64-bit alternative. |
 
 The 190-byte and 4,144-byte binaries are different games, instruction sets and executable formats. They are not ranked against one another. Each game has its own proposed record definition and must be compared only with candidates implementing the same approved rules and interface.
 
 Separate component experiments remain useful but are not playable-game records: Othello's 30-byte inline fragment / 47-byte DOS COM move selector and Shogi's 145-byte pseudo-legal board move generator are not complete games.
+
+The current Shogi comparison was extended to a second executable ABI:
+the same terminal C implementation now builds as i386 ELF32. The exact
+3,944-byte file passed the same interaction tests as the 4,144-byte x86-64
+build. Its ELF32 header plus one program header is 84 bytes (52 + 32), while
+the ELF64 pair is 120 bytes (64 + 56). The 36-byte fixed metadata difference
+is only part of the 200-byte overall result; the remaining difference is
+architecture-specific code/data generation. The i386 file uses Linux
+`int 0x80` syscalls and therefore still requires a Linux kernel supporting
+the i386 ABI. It is not bare metal.
 
 ## Theory: reduce fixed cost before game logic
 
@@ -44,7 +54,7 @@ Separate component experiments remain useful but are not playable-game records: 
 
 ### Shogi
 
-- Use the 4,496-byte trusted-generated-move terminal ELF as the current playable baseline; retain the 4,656-byte compact-UI ELF as the previous verified release. Keep the 145-byte and 209-byte DOS generators and 288-byte reduced-rule game as explicitly separate experiments.
+- Use the 3,944-byte Linux i386 ELF32 terminal executable as the current playable baseline. The 4,144-byte x86-64 build remains the native 64-bit alternative; retain the earlier 4,496-byte trusted-generated-move ELF and 4,656-byte compact-UI ELF as historical releases. Keep the 145-byte and 209-byte DOS generators and 288-byte reduced-rule game as explicitly separate experiments.
 - The compact UI uses 11-byte rows (rank plus nine piece glyphs and newline). A further 160-byte reduction trusts generator-produced CPU moves and prechecks human board-move coordinates against the pseudo-legal list; drop legality and king-safety checks remain active. The 4,496-byte result is tested after stripping.
 - Next attack code size rather than only output: packed piece/square representation, mailbox stride, promoted/unpromoted encoding, shared step/ray traversal, hand storage, drop candidate generation, king-safety fast path, and USI parser/output. Validate all legal actions after each change.
 - Compare 8086/80186 and Z80 versions under an identical standard-Shogi contract. The 100-byte pseudo-legal component experiment cannot substitute for the complete game.
