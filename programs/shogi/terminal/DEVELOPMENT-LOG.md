@@ -363,6 +363,11 @@ the same `terminal/test.py` human-interaction suite.
 | `-Oz -fno-tree-dominator-opts` | 3,952 B | `785dddad9306c5f5ed7d2f2c9eba921aa43d5691ae59ef080a2ce33181707eb5` |
 | `-Oz -fno-tree-tail-merge` | 3,960 B | `0677918a185f4bc7716b287ba4b3605419ce85a90bc7acae2239bfbe9ff15be7` |
 | `-Oz -fjump-tables` | **3,904 B** | `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f` |
+| `-Oz -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2` | 3,904 B | `ccb89a10590901490864bfa3239ffd3603f7c83790cb2966f5f06331e9e3644a` |
+| `-Oz -fjump-tables -falign-functions=1 -falign-jumps=1 -falign-loops=1` | 3,904 B | identical to jump-table base |
+| `-Oz -fjump-tables -mpreferred-stack-boundary=2 -mincoming-stack-boundary=2` plus alignments set to 1 | 3,904 B | identical to stack-boundary candidate |
+| `-Oz -fjump-tables -mregparm=3` | 3,904 B | identical to jump-table base |
+| `-Oz -fjump-tables -fno-crossjumping` | 4,180 B | `1c512eecd7baf2f5dd278bce9a1a392f35d98dcec8e97876d613aa78a321d532` |
 
 The smallest candidate was `-Oz -flto -fjump-tables`, **3,904 bytes**.
 It is 40 bytes smaller than the no-jump-table i386 baseline and 240 bytes
@@ -389,6 +394,6 @@ jump tables always save space.
 - After removing non-loadable section metadata: **3,904 bytes**.
 - ELF: ET_EXEC/i386, exactly one PT_LOAD; `nm -u` is empty.
 - SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
-- Verification: [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All ten matrix outputs also passed the same post-minimization test.
+- Verification: [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All fifteen matrix outputs also passed the same post-minimization test.
 - The 3,944-byte no-jump-table i386 build remains documented as the previous verified baseline; the 4,144-byte x86-64 build remains a native 64-bit alternative.
 
