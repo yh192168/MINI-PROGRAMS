@@ -54,16 +54,18 @@ index calculation and an indirect jump through a table of case addresses.
 The jump table adds data, but it replaces enough repeated branch code to
 reduce the final ELF by 40 bytes overall. The resulting indirect dispatch is
 visible in the disassembly as an indexed jump through `[ecx*4 + table]`.
-This was measured and tested, not assumed: all ten compiler/ABI matrix
+This was measured and tested, not assumed: all fifteen compiler/ABI matrix
 candidates passed the same terminal interaction test after stripping and
 ELF32 metadata removal.
 
 The selected matrix candidate was 3,904 B. `-Os` produced 4,068 B;
 `-Oz` without LTO 4,369 B; disabling inlining 4,172 B; retaining the frame
 pointer 4,484 B; and disabling dominator/tail-merge optimizations 3,952 /
-3,960 B. `-mregparm=3` produced the same 3,944-byte image as the previous
-no-jump-table profile. The 3,904-byte result is the smallest verified
-candidate in this measured matrix.
+3,960 B. The new stack-boundary and code-alignment variants also remained
+3,904 B; `-mregparm=3` produced the same 3,904-byte image as the baseline
+jump-table profile. Disabling cross-jumping increased the result to 4,180 B.
+The 3,904-byte result is the smallest verified candidate in this 15-profile
+matrix.
 
 ## x86-64 comparison profile
 
