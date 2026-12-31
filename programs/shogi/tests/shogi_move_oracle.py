@@ -92,3 +92,30 @@ def expected_moves(board: bytearray, side: int):
                         break
                     out.append((source, destination))
     return out
+
+
+def expected_one_step_moves(board: bytearray, side: int):
+    """Return only the first square in each movement direction.
+
+    Sliding pieces deliberately produce one adjacent candidate per ray here.
+    This oracle is for the tiny Z80 selector, not a complete move generator.
+    """
+    out = []
+    for row in range(2, 11):
+        for col in range(0, 9):
+            source = row * WIDTH + col
+            piece = board[source]
+            if piece in (0, SENTINEL) or ((piece >> 7) & 1) != side:
+                continue
+            kind = piece & 15
+            for dr, dc, _limit in move_vectors(kind, side):
+                rr = row + dr
+                cc = col + dc
+                destination = rr * WIDTH + cc
+                occupant = board[destination]
+                if occupant == SENTINEL:
+                    continue
+                if occupant and ((occupant >> 7) & 1) == side:
+                    continue
+                out.append((source, destination))
+    return out
