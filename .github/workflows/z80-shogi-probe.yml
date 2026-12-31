@@ -8,6 +8,7 @@ on:
       - "programs/shogi/tests/z80_single_source_v2_test.py"
       - "programs/shogi/tests/z80_board_scan_test.py"
       - "programs/shogi/tests/z80_board_scan_v2_test.py"
+      - "programs/shogi/tests/z80_board_scan_v3_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
@@ -61,9 +62,19 @@ jobs:
           path: build/shogi-z80-board-scan-v1.bin
           if-no-files-found: error
 
+      - name: Assemble and test the reverse-scan integrated selector
+        run: python programs/shogi/tests/z80_board_scan_v3_test.py programs/shogi/z80/shogi_board_scan_v3.asm
+
       - name: Upload optimized integrated Z80 v2 binary
         uses: actions/upload-artifact@v4
         with:
           name: shogi-z80-board-scan-v2
           path: build/shogi-z80-board-scan-v2.bin
+          if-no-files-found: error
+
+      - name: Upload reverse-scan integrated Z80 v3 binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-z80-board-scan-v3
+          path: build/shogi-z80-board-scan-v3.bin
           if-no-files-found: error
