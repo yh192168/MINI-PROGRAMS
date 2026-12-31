@@ -3415,3 +3415,24 @@ These are chess precedents, not Shogi benchmarks. They support studying raw bina
 1. Optimize the integrated Z80 selector below 77 bytes without moving hidden work into the caller.
 2. Add a complete one-step candidate contract for promoted pieces and confirm how promotion flags are handled.
 3. Implement sliding rays and then legal-move filtering, hands/drops, promotion, king safety, and text interaction. Maintain the 4,144-byte Linux terminal game as a separate playable baseline.
+
+## 2026-12-31 — 75-byte integrated Z80 selector
+
+### Optimization
+
+- Added z80/shogi_board_scan_v2.asm as a separate candidate and retained v1 (77 bytes) unchanged for reproducibility.
+- Replaced the source-cell skip sequence OR A / JR Z / INC A / JR Z (6 bytes) with DEC A / ADD A,A / JR C (4 bytes). For the defined mailbox alphabet, empty/White cells are 00h and sentinels are FFh; after DEC, both values produce a high-bit value, so doubling sets carry. Black piece kinds 01h..08h become 00h..07h before doubling and do not set carry. This combines both exclusions in one conditional branch and saves exactly two encoded bytes.
+- The first CI run caught stale absolute offsets in the descriptor table after the two-byte code shrink. The test compared the table against the actual assembled vector labels and failed before accepting the candidate. Updated the descriptor offsets to the new vector addresses and reran CI.
+
+### Verification
+
+- CI run 52911959252 completed successfully. The exact raw Z80 image is 75 bytes; SHA-256 4db7b7436a0f2eda22cf488a8a78406d4eba94f8b256dca1b43d34be35bcd242; 71 independent one-step oracle cases passed; the artifact shogi-z80-board-scan-v2 was uploaded.
+- The 75-byte v2 image is two bytes smaller than verified v1 (77 bytes) and 16 bytes (17.6%) smaller than the 91-byte 8086 selector under a narrowly similar board-scan/one-step contract. Board encodings and return ABIs differ, so this is not a strict same-binary-format contest.
+- The 20-byte caller-assisted Z80 selector remains separately verified at 71 oracle cases in CI run 52911161352.
+
+### Next work
+
+1. Explore whether descriptor tables can be encoded in fewer bytes without adding more instruction bytes or caller setup.
+2. Extend the integrated selector to promoted pieces; this requires separate move-vector contracts for promoted pawn/lance/knight/silver, horse and dragon.
+3. Add sliding-ray traversal and legal-move filtering, then measure each feature's byte cost separately.
+4. Keep the 4,144-byte Linux ELF as the separate playable, text-only human-game baseline until a Z80 program matches the same input/output and legal-move contract.
