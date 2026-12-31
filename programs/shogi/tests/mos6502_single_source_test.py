@@ -14,7 +14,7 @@ CALLER = 0x0200
 RETURN = CALLER + 3
 BOARD_PAGE = 0x2000
 BOARD = BOARD_PAGE + 1
-VECTOR_COMMON_OFFSET = 17
+VECTOR_COMMON_OFFSET = 15
 TABLES = {
     1: (3, 1),  # Pawn
     2: (3, 1),  # Lance
@@ -50,8 +50,8 @@ def assemble(source_path: str, config_path: str) -> bytes:
         check=True,
     )
     image = image_path.read_bytes()
-    if len(image) != 25:
-        raise AssertionError(f"expected 25-byte 6502 image, got {len(image)}")
+    if len(image) != 23:
+        raise AssertionError(f"expected 23-byte 6502 image, got {len(image)}")
     digest = hashlib.sha256(image).hexdigest()
     print(f"6502 image: {len(image)} bytes; SHA-256 {digest}")
     return image
@@ -85,7 +85,7 @@ def execute(image: bytes, board: bytearray, source: int, kind: int):
         mpu.step()
     else:
         raise AssertionError("6502 selector failed to return")
-    return mpu.x, mpu.p & 1
+    return mpu.x, mpu.p & 0x80
 
 
 def check(image: bytes, board: bytearray, source: int, label: str):
@@ -98,11 +98,11 @@ def check(image: bytes, board: bytearray, source: int, label: str):
         if src == source
     ]
     if not expected:
-        if carry != 1:
-            raise AssertionError(f"{label}: expected C=1 for no move, got C={carry}")
+        if carry != 0x80:
+            raise AssertionError(f"{label}: expected N=1 for no move, got N={int(bool(carry))}")
         return
     if carry != 0:
-        raise AssertionError(f"{label}: expected C=0 for a found move, got C={carry}")
+        raise AssertionError(f"{label}: expected N=0 for a found move, got N={int(bool(carry))}")
     if target not in expected:
         raise AssertionError(f"{label}: target {target} not in oracle list {expected}")
 
