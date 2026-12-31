@@ -394,6 +394,6 @@ jump tables always save space.
 - After removing non-loadable section metadata: **3,904 bytes**.
 - ELF: ET_EXEC/i386, exactly one PT_LOAD; `nm -u` is empty.
 - SHA-256: `853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
-- Verification: [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All fifteen matrix outputs also passed the same post-minimization test.
+- Verification: [GitHub Actions run 52892557881](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881) passed the normal x86-64 terminal job, i386 build/test/size/matrix job, and compiler matrix job. The exact 3,904-byte final executable passed the interaction tests before stripping, after stripping, and after section-metadata removal. All fifteen matrix outputs also passed the same post-minimization test.
 - The 3,944-byte no-jump-table i386 build remains documented as the previous verified baseline; the 4,144-byte x86-64 build remains a native 64-bit alternative.
 
