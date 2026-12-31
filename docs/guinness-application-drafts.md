@@ -54,7 +54,7 @@ The proposed record measures the size, in bytes, of one runnable program that st
 - The previous **4,144-byte Linux x86-64** candidate remains available as a native 64-bit alternative; SHA-256 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
 - Source: `programs/shogi/terminal/tiny_terminal.c` with the shared rules engine.
 - Compiler/build: GCC 15.2.0; `-m32 -march=i386 -Oz -flto`; freestanding, `-nostdinc`, no C library, multilib libc headers, runtime library or dynamic loader; direct Linux i386 `int 0x80` system calls.
-- Independent interaction and compiler-matrix verification: [GitHub Actions run 52064027628](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52062239445).
+- Independent interaction and ELF32/size verification: [GitHub Actions run 52890894155](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52890894155). Native x86-64 alternative: [run 52066917778](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52066917778).
 
 ### Known scope limitations
 
