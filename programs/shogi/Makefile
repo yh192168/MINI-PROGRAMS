@@ -15,7 +15,7 @@ TERMINAL_FLAGS = -std=c11 -Oz -flto -fno-jump-tables -fomit-frame-pointer \
 TERMINAL_LINK = -nostdlib -static -no-pie -Wl,-e,_start \
 	-Wl,--gc-sections -Wl,--build-id=none -Wl,-T,terminal/elf-x86_64.ld
 
-TERMINAL_I386_FLAGS = -m32 -march=i386 -std=c11 -Oz -flto -fno-jump-tables \
+TERMINAL_I386_FLAGS = -m32 -march=i386 -nostdinc -Iterminal/i386_include -std=c11 -Oz -flto -fno-jump-tables \
 	-fomit-frame-pointer -fno-ident -fvisibility=hidden -Wall -Wextra \
 	-Wpedantic -ffreestanding -fno-builtin -fno-pie -fno-stack-protector \
 	-fno-unwind-tables -fno-asynchronous-unwind-tables \
