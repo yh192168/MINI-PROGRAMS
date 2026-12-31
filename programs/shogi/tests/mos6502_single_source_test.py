@@ -68,7 +68,7 @@ def execute(image: bytes, board: bytearray, source: int, kind: int):
     table = LOAD + VECTOR_COMMON_OFFSET + table_offset
     memory[0x00] = table & 0xff
     memory[0x01] = (table >> 8) & 0xff
-    memory[0x02] = (source - (10 if kind == 3 else 0)) & 0xff
+    memory[0x02] = (source + 1 - (10 if kind == 3 else 0)) & 0xff
 
     # Execute a real JSR/RTS pair to test the subroutine calling convention.
     memory[CALLER:CALLER + 4] = [
@@ -139,6 +139,13 @@ def main(source_path: str, config_path: str):
             board[source] = kind
             check(image, board, source, f"edge-{kind}-{col}")
             cases += 1
+
+    for col in (0, 8):
+        board = empty_board()
+        source = 2 * 10 + col
+        board[source] = 3
+        check(image, board, source, f"knight-top-corner-{col}")
+        cases += 1
 
     rng = random.Random(0x6502)
     for index in range(60):
