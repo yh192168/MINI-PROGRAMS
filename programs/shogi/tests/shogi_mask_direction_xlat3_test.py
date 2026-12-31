@@ -18,7 +18,7 @@ BOARD_BASE = 0x1000
 BOARD = 0x1001
 BOARD_BYTES = 130
 
-# Direction bit order matches the ten-byte table embedded in the payload.
+# Direction bit order matches the eight-byte table embedded in the payload.
 MASK = {
     1: 0x0002,  # Pawn/Lance, one step forward
     2: 0x0002,
