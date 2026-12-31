@@ -196,7 +196,7 @@ after stripping and ELF section-metadata removal.
 The exact final 3,904-byte file passed human-interaction tests before
 stripping, after stripping and after ELF section-metadata removal. The
 ELF32 verifier confirmed ET_EXEC/i386 and exactly one PT_LOAD. These results
-are in [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558).
+are in [GitHub Actions run 52892557881](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52892557881).
 The previous **3,944-byte no-jump-table i386** candidate remains a verified
 historical baseline. The **4,144-byte x86-64** candidate remains a native
 64-bit alternative with SHA-256
