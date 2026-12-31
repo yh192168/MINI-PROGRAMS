@@ -7,11 +7,12 @@ This index inventories the preserved Git branches from the original MINI-SHOGI d
 ## Verified mainline status
 
 - Current mainline: `main`, under `programs/shogi/`.
-- Current target: **100 bytes** (not achieved).
-- Current smallest verified DOS COM candidate: **145 bytes**, NASM 3.01, RAM-input pseudo-legal board-move generator.
-- Separate standard-start candidate: **209 bytes**, pseudo-legal board-move generator.
-- Historical RAM-input measurement: **152 bytes** with the earlier NASM toolchain.
-- None of these three small assembly candidates is a complete playable Shogi program or a Guinness-certified record.
+- Smallest current size candidate: **20 bytes**, Z80 one-piece selector with 10 bytes of code and 10 bytes of direction data. Its first CI run failed before executing the test because of an unnecessary Unicorn import; the import was replaced with the pure-Python oracle in commit `2e5a8a2`. A fresh execution is still pending, so this is not yet a verified result.
+- Smallest verified microcomponent: **28 bytes**, MOS 6502 one-piece selector; 71 oracle cases; CI run `52678136003`.
+- Verified 8086 DOS COM selector: **91 bytes**, 71 oracle cases; CI run `52048388353`.
+- DOS COM RAM-input pseudo-legal move generator: **145 bytes**, NASM 3.01; standard-start generator: **209 bytes**.
+- Smallest verified human-playable standard-start terminal game: **4,144 bytes**, freestanding Linux x86-64 ELF. It is a separate behavior contract from the microcomponents.
+- None of the microcomponents is a complete playable Shogi program or a Guinness-certified record.
 
 ## Complete preserved branch inventory
 
