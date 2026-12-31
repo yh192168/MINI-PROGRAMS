@@ -11,14 +11,14 @@
         org 0x8000
 
 descriptors:
-        db vectors_common+3,1
-        db vectors_common+3,1
-        db vectors_knight,2
-        db vectors_common+3,5
-        db vectors_common,6
-        db vectors_common+4,4
-        db vectors_common,4
-        db vectors_common,8
+        db 0x40,1
+        db 0x40,1
+        db 0x45,2
+        db 0x40,5
+        db 0x3d,6
+        db 0x41,4
+        db 0x3d,4
+        db 0x3d,8
 
 entry:
         ld hl,0x2082
