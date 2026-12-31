@@ -13,6 +13,7 @@ on:
       - "programs/shogi/tests/z80_board_scan_v5_test.py"
       - "programs/shogi/tests/z80_board_scan_v6_test.py"
       - "programs/shogi/tests/z80_board_scan_v7_test.py"
+      - "programs/shogi/tests/z80_board_scan_v8_test.py"
       - "programs/shogi/tests/shogi_move_oracle.py"
       - ".github/workflows/z80-shogi-probe.yml"
   pull_request:
@@ -116,9 +117,19 @@ jobs:
           path: build/shogi-z80-board-scan-v6.bin
           if-no-files-found: error
 
+      - name: Assemble and test shared-page Z80 selector
+        run: python programs/shogi/tests/z80_board_scan_v8_test.py programs/shogi/z80/shogi_board_scan_v8.asm
+
       - name: Upload inlined reverse-scan Z80 v7 binary
         uses: actions/upload-artifact@v4
         with:
           name: shogi-z80-board-scan-v7
           path: build/shogi-z80-board-scan-v7.bin
+          if-no-files-found: error
+
+      - name: Upload shared-page Z80 v8 binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: shogi-z80-board-scan-v8
+          path: build/shogi-z80-board-scan-v8.bin
           if-no-files-found: error
