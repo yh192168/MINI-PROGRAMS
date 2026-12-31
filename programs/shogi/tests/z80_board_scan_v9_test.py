@@ -111,7 +111,7 @@ def check(path_data, board: bytearray, label: str):
     target_address, source_low, flags = execute(
         image, addr, symbols["entry"], board)
     expected = expected_one_step_moves(board, 0)
-    found = not bool(flags & 0x01)  # Carry clear = selected move; set = none.
+    found = not bool(flags & 0x40)  # Z clear = selected move; Z set = none.
 
     if not expected:
         if found:
@@ -123,7 +123,7 @@ def check(path_data, board: bytearray, label: str):
 
     if not found:
         raise AssertionError(
-            f"{label}: expected a move, selector returned C=1 (no move)")
+            f"{label}: expected a move, selector returned Z=1 (no move)")
 
     source = (source_low - (BOARD & 0xff)) & 0xff
     target = target_address - BOARD
