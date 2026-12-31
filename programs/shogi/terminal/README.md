@@ -62,10 +62,8 @@ kernel; it is not a bare-metal executable.
 All matrix candidates were stripped and run through the same interaction test
 before being measured. The 4,176-byte normal release is tested again by CI.
 
-## Size target
+## Size target and scope distinction
 
-The active component target is 100 bytes for a caller-board DOS COM move
-generator; that is not a complete playable Shogi game. The 4,176-byte Linux
-ELF is the verified playable baseline. DOS generators are smaller components,
-not complete games. See `../docs/100-byte-target.md` and
-`../docs/record-definition.md`.
+The smallest verified integrated one-step selector is the 55-byte Z80 raw binary, with caller-supplied mailbox memory and an explicit sentinel guard. It is not a playable game and does not implement full Shogi movement or rules. The historical 100-byte DOS COM selector threshold was met by a separate 91-byte 8086 component; the RAM-input DOS COM generator that emits all pseudo-legal board moves is 145 bytes and remains above 100 bytes. These are different contracts and must not be combined into one size claim.
+
+The current human-playable standard-start Linux x86-64 terminal ELF is **4,144 bytes**. It includes the board, input/output, legal-move filtering, hands/drops and the documented rule checks, so its size is not comparable to a move-selector component. See `../docs/microcomponent-size-matrix.md`, `../docs/100-byte-target.md` and `../docs/record-definition.md`.
