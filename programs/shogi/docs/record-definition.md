@@ -172,23 +172,34 @@ The implementation detects the mechanical 500-move boundary only when at least o
 
 ## 10. Latest measurement and submission status
 
-The current smallest verified playable candidate is a **3,944-byte Linux
+The current smallest verified playable candidate is a **3,904-byte Linux
 i386 ELF32 ET_EXEC** with SHA-256
-`498f4bb02dea587e78b86d98136b38a2a8e03a61537d6418d746038e9bda8001`.
+`853566c79b4a92f72d6fb534243437245c4c8e0ecd99ff7ccdd5bb9a8e98387f`.
 It uses the same text-only standard-start human-vs-deterministic-CPU game
 logic as the 4,144-byte x86-64 alternative, but targets the Intel 80386
 instruction set and Linux i386 syscall ABI. It has one PT_LOAD segment, no
-libc, no dynamic loader and no undefined external symbols. Its i386 build
-uses GCC 15.2.0, `-m32 -march=i386 -Oz -flto`, freestanding direct
-`int 0x80` syscalls and minimal compiler-intrinsic type headers. It does not
-link a 32-bit C library or require multilib runtime libraries.
+libc, no dynamic loader and no undefined external symbols. The selected
+compiler profile is GCC 15.2.0, `-m32 -march=i386 -Oz -flto -fjump-tables`,
+freestanding direct `int 0x80` syscalls, and minimal compiler-intrinsic
+type headers. It does not link a 32-bit C library or require multilib runtime
+libraries.
 
-The exact final 3,944-byte file passed human-interaction tests before
+A 10-profile i386 matrix measured `-Os`, LTO, inlining, frame-pointer,
+register-parameter and jump-table variants. The selected `-fjump-tables`
+candidate is 40 bytes smaller than the earlier 3,944-byte i386 profile.
+The reason is visible in the emitted code: the move generator's
+`switch (kind)` uses a bounds check and an indexed indirect jump through a
+table of case addresses, replacing a longer comparison/conditional-branch
+chain. All ten final matrix binaries passed the same human-interaction test
+after stripping and ELF section-metadata removal.
+
+The exact final 3,904-byte file passed human-interaction tests before
 stripping, after stripping and after ELF section-metadata removal. The
 ELF32 verifier confirmed ET_EXEC/i386 and exactly one PT_LOAD. These results
-are in [GitHub Actions run 52890894155](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52890894155).
-The previous 4,144-byte x86-64 candidate remains a native 64-bit alternative
-with SHA-256
+are in [GitHub Actions run 52891853558](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52891853558).
+The previous **3,944-byte no-jump-table i386** candidate remains a verified
+historical baseline. The **4,144-byte x86-64** candidate remains a native
+64-bit alternative with SHA-256
 `da2815fc5e773e73e975e2c729fb4182437d3db30a903f5095e263ddce0efad2`.
 
 The code starts only from the standard initial position and does not support
