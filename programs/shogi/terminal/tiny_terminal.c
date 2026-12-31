@@ -177,7 +177,7 @@ static int reply(Position *p, char *text)
     if (n < 0 || n > SHOGI_MAX_MOVES) return 0;
 #endif
     for (int i = 0; i < n; ++i) {
-#ifdef MINI_SHOGI_REPLY_INPLACE
+#if defined(MINI_SHOGI_REPLY_INPLACE) || defined(MINI_SHOGI_REPLY_DIRECT_SAFE)
         m[i].promote = 0;
         if (position_apply_legal_move(p, m[i])) {
             format_move(m[i], text);
