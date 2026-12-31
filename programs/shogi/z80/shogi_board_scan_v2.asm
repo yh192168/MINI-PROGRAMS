@@ -13,14 +13,14 @@
 ; [vector-low-byte, candidate-count] for piece kinds PAWN..KING.
 ; Offsets are checked against the assembled vector labels by the test harness.
 descriptors:
-        db 0x46,1
-        db 0x46,1
-        db 0x4b,2
-        db 0x46,5
-        db 0x43,6
-        db 0x47,4
-        db 0x43,4
-        db 0x43,8
+        db 0x44,1
+        db 0x44,1
+        db 0x49,2
+        db 0x44,5
+        db 0x41,6
+        db 0x45,4
+        db 0x41,4
+        db 0x41,8
 
 entry:
         ld hl,0x2001
