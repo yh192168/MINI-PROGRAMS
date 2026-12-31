@@ -3,11 +3,11 @@
 vector_ptr = $00
 source_low = $02
 board_page = $2001
+; Carry must be clear on entry; the caller owns this one-bit precondition.
 
 .segment "CODE"
 selector:
     lda (vector_ptr),y
-    clc
     adc source_low
     tax
     lda board_page,x
