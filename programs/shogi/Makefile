@@ -55,9 +55,7 @@ terminal-i386-build: terminal/tiny_terminal.c terminal/start-i386.S terminal/elf
 
 terminal-i386-test: terminal-i386-build
 	test -z "$(nm -u mini-shogi-terminal-i386)"
-	test "$(readelf -h mini-shogi-terminal-i386 | grep 'Class:' | awk '{print $2}')" = ELF32
-	test "$(readelf -h mini-shogi-terminal-i386 | grep 'Machine:' | sed 's/.*: //')" = Intel 80386
-	test "$(readelf -l mini-shogi-terminal-i386 | grep -c ' LOAD ')" -eq 1
+	python3 terminal/verify_elf32.py mini-shogi-terminal-i386
 	python3 terminal/test.py ./mini-shogi-terminal-i386
 	cp mini-shogi-terminal-i386 mini-shogi-terminal-i386-stripped
 	strip --strip-all mini-shogi-terminal-i386-stripped
