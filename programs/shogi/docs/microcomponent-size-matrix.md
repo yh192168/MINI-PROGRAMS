@@ -1,5 +1,56 @@
 # Shogi microcomponent size matrix
 
+## Latest verified cross-architecture results — 2026-12-31
+
+The measurements below supersede the earlier 20/21/22/28-byte helper rows
+in the historical comparison sections that follow. The previous binaries and
+hashes remain useful as reproducible baselines.
+
+| CPU / artifact | Code | Direction data | Total | SHA-256 | Verification |
+|---|---:|---:|---:|---|---|
+| Z80 zero-empty selector v2 | 10 B | 8 B | **18 B** | `713339038b9a12b19723e2796565210a3b3e931fbe26b77e7e1b1877d9fc5cf2` | 89 oracle cases; [CI run 52888604703](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888604703) |
+| SM83/Game Boy selector | 11 B | 8 B | **19 B** | `0e2051c4b0f451b50d581af504e354164fd0dafbc54284bf4256e5ca9df86744` | 89 oracle cases; [CI run 52888618309](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888618309) |
+| Intel 8080 selector | 12 B | 8 B | **20 B** | `6e21a0f1e59630e39a5f0ebe391e72f674ce7e64c84b833c2cb68eb37204ea47` | 89 oracle cases; [CI run 52888611736](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888611736) |
+| MOS 6502 selector | 15 B | 8 B | **23 B** | `c1ad92721dfbc72b030bdd338e1e9d88002f522952568788cf035b749a51ecf5` | 89 oracle cases; [CI run 52888778347](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/52888778347) |
+
+### Why the two-byte Knight table disappeared
+
+The mailbox stride is ten cells. The Knight's forward jumps are therefore
+`-21` and `-19`, which equal `-10 + (-11)` and `-10 + (-9)`. The eight-byte
+common direction table already contains `-11` and `-9`. Instead of storing
+`EB ED` as a second table, the caller biases the source-low register by -10
+for Knights and points to the common table's two-byte slice. For every other
+piece, the original source-low value is passed unchanged.
+
+This is a data-layout optimization rather than a compiler guess: the
+coordinate identity proves that the two Knight offsets can be represented
+using existing bytes. The Z80 code remains 10 bytes; the SM83 code remains
+11 bytes; the 8080 code remains 12 bytes. Their only image-size reduction is
+the two removed table bytes. Each test harness independently supplies the
+biased register value and compares the actual machine result with the shared
+Python Shogi mailbox oracle.
+
+The 6502 version also has a compact return ABI. The common eight-byte table
+is retained; its 15-byte code returns the page-relative target in X. A found
+zero byte sets Z=1/N=0, while exhausting the list underflows Y and sets N=1.
+One shared RTS handles both paths. The board page is aligned at `$2000`, with
+the playable mailbox beginning at `$2001`; the test converts the returned
+page-relative offset back to the oracle's mailbox-relative square number.
+
+The 89 cases per architecture include the initial position, each unpromoted
+piece class, blocked candidates, both file edges, Knight top-corner
+no-move cases, and deterministic randomized boards. The SM83-linked image
+is executed with a Z80 emulator for the shared base-opcode subset; that is not
+a full Game Boy boot test.
+
+**Scope reminder:** these are selected-source, one-step pseudo-legal helper
+payloads. They do not scan for a source piece, trace sliding rays, implement
+promotions, drops, king safety, checkmate, repetition, USI, input/output,
+board initialization, or a playable game. They cannot be compared as whole
+Shogi applications or used as a standalone Guinness record claim.
+
+---
+
 Research snapshot: 2026-12-30. These are **measured helper payloads/subroutines**, not standalone Shogi games. They are deliberately listed by input contract and included data rather than sorted into one misleading leaderboard.
 
 ## Verified measurements
